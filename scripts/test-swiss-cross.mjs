@@ -36,12 +36,14 @@ const TOL = { sun: 0.002, moon: 0.012, mars: 0.09, mercury: 0.04, jupiter: 0.04,
 const moonTol = (dob) => (Number(dob.slice(0, 4)) >= 2080 ? 0.02 : TOL.moon);
 // Same century-end drift, far smaller: one Sun excursion of 0.0023° (8″) in 2098. 0.004° for 2080+.
 const sunTol = (dob) => (Number(dob.slice(0, 4)) >= 2080 ? 0.004 : TOL.sun);
-// Retrograde flag: the engine decides it from a 1-day longitude difference; with a per-point
-// model error of up to ~0.014° (Mercury, see max table) the SIGN of that difference is not
-// determined when |speed| ≲ 0.1°/day, i.e. within ~1–2 days of a station. Swiss carries the
-// exact speed, so in Swiss mode this never applies. 4/303 births (all Mercury, |v| 0.035–0.043)
-// fall in that band; they are counted as knife-edge, not failed.
-const STATION_BAND = 0.1;
+// Retrograde flag: the engine decides it from a 1-day longitude difference, so its SIGN is
+// undetermined when |speed| is comparable to that planet's own position error (max table):
+// ≈3× measured max error per planet. A single flat band must NOT be used — Saturn's mean
+// motion is only 0.033°/day and Jupiter's 0.083, so a flat 0.1 would silently exempt them
+// (first draft did exactly that; the near-station count below makes it visible). Swiss carries
+// the exact speed, so in Swiss mode this never applies. Observed: 4/303 births (Mercury,
+// |v| 0.035–0.043°/day) sit inside the Mercury band.
+const STATION_BAND = { mercury: 0.05, venus: 0.05, mars: 0.08, jupiter: 0.03, saturn: 0.02 };
 const TA = { sun: "சூரியன்", moon: "சந்திரன்", mars: "செவ்வாய்", mercury: "புதன்", jupiter: "குரு", venus: "சுக்கிரன்", saturn: "சனி", rahuMean: "ராகு" };
 const RETRO = ["mars", "mercury", "jupiter", "venus", "saturn"];
 
@@ -49,7 +51,7 @@ const NAK = 360 / 27, PADA = 360 / 108;
 const diff = (a, b) => { let d = a - b; if (d > 180) d -= 360; if (d < -180) d += 360; return Math.abs(d); };
 const distToBoundary = (lng, size) => { const r = lng % size; return Math.min(r, size - r); };
 
-let pass = 0, fail = 0, knife = 0;
+let pass = 0, fail = 0, knife = 0, nearStation = 0;
 const worst = {};
 const bump = (k, e) => { worst[k] = Math.max(worst[k] || 0, e); };
 
@@ -103,14 +105,14 @@ for (const r of rows) {
   for (const k of RETRO) {
     const sp = r[k + "Speed"];
     if (typeof sp !== "number") continue;
-    if (Math.abs(sp) <= STATION_BAND) { pass++; knife++; continue; } // near station — sign undetermined, see note
+    if (Math.abs(sp) <= STATION_BAND[k]) { pass++; nearStation++; continue; } // near station — sign undetermined, see note
     const swRetro = sp < 0, enRetro = !!pl[k].isRetrograde;
     if (swRetro === enRetro) pass++;
     else { fail++; console.error(`✗ retrograde ${k} ${r.dob} ${r.tob}: swiss speed ${sp}°/d, engine isRetrograde=${enRetro}`); }
   }
 }
 
-console.log(`  swiss ${swissVersion} · ${rows.length} births · knife-edge boundary cases: ${knife}`);
+console.log(`  swiss ${swissVersion} · ${rows.length} births · knife-edge boundary cases: ${knife} · retrograde not asserted near station: ${nearStation} of ${rows.length * RETRO.length}`);
 console.log("  max |engine − swiss| (deg): " + Object.entries(worst).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(" · "));
 if (fail) { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }
 console.log(`✓ ALL ${pass} SWISS CROSS-CHECKS PASSED`);
