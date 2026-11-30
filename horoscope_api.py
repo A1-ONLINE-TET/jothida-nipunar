@@ -139,6 +139,8 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
     result = {
         "success": True,
         "engine": "Swiss Ephemeris (NASA JPL DE431)",
+        "swiss_version": swe.version,          # library version actually used (audit record)
+        "ephemeris_files": "moshier",          # set_ephe_path(None): built-in Moshier, no SE data files
         "ayanamsa": round(ayanamsa, 4),
         "ayanamsa_type": ayanamsa_label,
         "ayanamsa_key": ayanamsa_key,

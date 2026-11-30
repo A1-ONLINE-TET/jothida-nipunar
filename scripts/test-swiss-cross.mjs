@@ -130,6 +130,19 @@ for (const r of rows) {
     else { fail++; console.error(`✗ ayanamsa ${k} ${r.dob}: engine ${sys.calc(T).toFixed(6)}°, swiss ${r["ay_" + k]}° (Δ ${e.toFixed(6)}°)`); }
   }
 }
+// 6. Time scale + audit helpers: jdUtOf must reproduce Swiss julday(local) − tz/24 (fixture
+//    jdUt, 6 dp ≈ 0.09 s) and ayanamsaAt must be the same number the systems table gives.
+let jdWorst = 0;
+for (const r of rows) {
+  const e = Math.abs(m.jdUtOf(r.dob, r.tob, tz) - r.jdUt);
+  jdWorst = Math.max(jdWorst, e);
+  if (e <= 1e-5) pass++; else { fail++; console.error(`✗ jdUt ${r.dob} ${r.tob}: engine ${m.jdUtOf(r.dob, r.tob, tz).toFixed(6)}, swiss ${r.jdUt}`); }
+  for (const k of AY_KEYS) {
+    const T = (r.jdUt - 2451545.0) / 36525;
+    if (Math.abs(m.ayanamsaAt(k, r.jdUt) - m.AYANAMSA_SYSTEMS[k].calc(T)) < 1e-12) pass++; else { fail++; console.error(`✗ ayanamsaAt ${k} ${r.dob}`); }
+  }
+}
+console.log(`  max |jdUt engine − swiss| (days): ${jdWorst.toExponential(2)}`);
 console.log("  max |ayanamsa engine − swiss| (deg): " + AY_KEYS.map((k) => `${k} ${(ayWorst[k] || 0).toFixed(5)}`).join(" · "));
 console.log(`  swiss ${swissVersion} · ${rows.length} births · knife-edge boundary cases: ${knife} · retrograde not asserted near station: ${nearStation} of ${rows.length * RETRO.length}`);
 console.log("  max |engine − swiss| (deg): " + Object.entries(worst).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(" · "));

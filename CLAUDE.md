@@ -232,6 +232,10 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
       fallback — app உடையாது, ஆனால் Swiss இல்லாமல் போகும்; அதை logs-இல் மட்டுமே கண்டுபிடிக்க முடியும் (கீழே).
     - keep-warm cron `*/10 * * * *` (`[triggers]` + `scheduled()` → backend `/`): free tier-க்காகச் சேர்த்தது; paid-இல் தேவையில்லை, தீங்கும் இல்லை.
     - **சரிபார்ப்பு:** Render → Logs-இல் `"GET /api/horoscope?..." 200 -` (401 = token mismatch); `/api/compute` பதிலில் `source: "swiss"`.
+    - **கணக்குப் பதிவு (`calc`, 2026-12-01):** `/api/compute` பதிலில் `report`-உடன் `calc` (`buildCalcRecord`, compute.js) — source, positions
+      {engine, Swiss version, ephemeris}, ayanamsa {key, பெயர், பிறப்பு நேர மதிப்பு, Swiss மதிப்பு}, node, house system, time {dob, time, IANA zone,
+      offset, **jdUt**}, place, lagnaDeg, verification. **Developer-facing மட்டும்** — திரையில் prose-ஆகக் காட்டாதே (CLAUDE.md "விளக்கம் வேண்டாம்"
+      விதி); support/debug + harness-க்கு. `jdUtOf`/`ayanamsaAt` (engine.js) 303 பிறப்புகளுக்கு Swiss `julday`-உடன் சோதிக்கப்படுகின்றன.
       ⚠ Render logs-இல் Python `print` வர `sys.stdout.reconfigure(line_buffering=True)` தேவை (app.py-இல் உள்ளது) — இல்லாவிட்டால் வரியே தெரியாது.
     - ⚠ **Worker-இன் Production branch = `claude/gifted-bell-30bulb`** (Cloudflare → jothidarjothi → Settings → Builds). `main`, `claude/sharp-pasteur-*`
       பழைய code (endpoints/CORS இல்லை). "Builds for non-production branches" ON இருந்தால் வேறு branch push-ஐயும் deploy செய்துவிடும் —

@@ -90,6 +90,8 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
+import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS } from "../../src/engine.js";
+
 export function buildHoroscope(birth, swissJson) {
   useZone(birth);
   if (swissJson) {
@@ -97,6 +99,37 @@ export function buildHoroscope(birth, swissJson) {
     if (h && h.placements) return h;
   }
   return generateHoroscope(birth.dobISO, birth.time24, birth.lat, birth.lon, false, birth.ayanamsaKey);
+}
+
+// Calculation-audit record returned next to the report by /api/compute. DEVELOPER-FACING:
+// it is never rendered as prose in the app (CLAUDE.md: no method explanations on screen);
+// it exists so support/debugging and the cross-check harness can see exactly which engine,
+// settings and time scale produced a chart. Additive — clients ignore unknown fields.
+export function buildCalcRecord(birth, swissJson, h) {
+  const tzOffset = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
+  const jdUt = jdUtOf(birth.dobISO, birth.time24, tzOffset);
+  const key = birth.ayanamsaKey || "lahiri";
+  const sys = AYANAMSA_SYSTEMS[key] || AYANAMSA_SYSTEMS.lahiri;
+  const swiss = !!(swissJson && swissJson.planets);
+  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+  return {
+    schema: 1,
+    source: swiss ? "swiss" : "local",
+    positions: swiss
+      ? { engine: "swiss-ephemeris", version: swissJson.swiss_version || null, ephemeris: swissJson.ephemeris_files || null }
+      : { engine: "in-worker", version: null, ephemeris: "meeus+jpl-kepler" },
+    ayanamsa: {
+      key, name: sys.name, degAtBirth: r6(ayanamsaAt(key, jdUt)),
+      ...(swiss && typeof swissJson.ayanamsa === "number" ? { swissDeg: swissJson.ayanamsa } : {}),
+    },
+    node: swiss ? (swissJson.node_type || "mean") : NODE_TYPE,
+    houseSystem: "whole-sign",
+    ascendant: "placidus-asc-point",
+    time: { dobISO: birth.dobISO, time24: birth.time24, zone: birth.tz || "Asia/Kolkata", utcOffsetHours: tzOffset, jdUt: r6(jdUt) },
+    place: { lat: birth.lat, lon: birth.lon },
+    lagnaDeg: h && typeof h.lagnaFullLong === "number" ? h.lagnaFullLong : null,
+    verification: ["scripts/test-swiss-cross.mjs", "scripts/test-ephemeris.mjs"],
+  };
 }
 
 export function computeFullReport(h, birth) {

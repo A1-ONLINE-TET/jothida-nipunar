@@ -15,6 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
+import { buildCalcRecord } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
@@ -286,7 +287,8 @@ export default {
         const swiss = await fetchSwiss(env, birth);
         const h = buildHoroscope(birth, swiss);
         const report = computeFullReport(h, birth);
-        return json(env, origin, { source: swiss ? "swiss" : "local", report });
+        // `calc` = developer-facing calculation-audit record (engine, settings, time scale); not UI text.
+        return json(env, origin, { source: swiss ? "swiss" : "local", report, calc: buildCalcRecord(birth, swiss, h) });
       }
 
       // ── /api/predict — birth-chart AI reading (prompt built server-side) ──

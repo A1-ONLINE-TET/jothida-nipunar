@@ -5985,3 +5985,21 @@ export { NAK_SPAN, subLordOf, drishtiVirupa, virupaGrade } from "./precision.js"
 export { PLANET_IN_HOUSE, HOUSE_THEMES, LIFE_AREAS } from "./bhava-phalam.js";
 // அஷ்டகவர்க்க சோதனை / கக்ஷ்யா helpers (pure; unit-tested in scripts/test-engine.mjs)
 export { trikonaSodhana, ekadhipatyaSodhana, sodhyaPindaOf, kakshyaOf, kakshyaBindu };
+
+// ── Calculation-audit helpers (pure) ──
+// jdUtOf: Julian Day (UT) of a civil birth instant — the same Meeus formula generateHoroscope
+// uses internally; verified against Swiss `julday(local) − tz/24` for 303 births in
+// scripts/test-swiss-cross.mjs. ayanamsaAt: the engine's ayanamsa for a system at that JD.
+function jdUtOf(dobISO, time24, tzOffsetHours = 5.5) {
+  const [y0, m0, d] = String(dobISO).split("-").map(Number);
+  const [hh, mm] = String(time24 || "06:00").split(":").map(Number);
+  const utcHours = (Number.isFinite(hh) ? hh : 6) + (Number.isFinite(mm) ? mm : 0) / 60 - tzOffsetHours;
+  let y = y0, m = m0;
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5 + utcHours / 24;
+}
+function ayanamsaAt(key, jdUt) {
+  return (AYANAMSA_SYSTEMS[key] || AYANAMSA_SYSTEMS.lahiri).calc((jdUt - 2451545.0) / 36525);
+}
+export { jdUtOf, ayanamsaAt };
