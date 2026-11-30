@@ -269,5 +269,45 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   eqA("kakshya bindu sample (Sun)", [kb.rashiIdx, kb.idx, kb.lord, kb.bindu], [9, 4, "சுக்கிரன்", false]);
 }
 
+// ── வர்க்க விதிகள் (D2…D60) — classical rule per varga, hand-derived expectations (2026-12-01) ──
+// Each expectation is written from the rule itself (BPHS ch. 6 / standard tables), not from
+// the code, so a formula drift fails here. Signs: 0 மேஷம் … 11 மீனம். Odd signs = even index.
+{
+  const mkp = (rashiIdx, deg) => [{ ta: "சூரியன்", symbol: "☉", rashiIdx, rashi: m.RASHIS[rashiIdx], degExact: deg, degree: Math.floor(deg), fullLong: rashiIdx * 30 + deg }];
+  const V = (name, fn, field, rashiIdx, deg, want) => eq(`${name} ${m.RASHIS[rashiIdx]} ${deg}°`, fn(mkp(rashiIdx, deg))[0][field], want);
+  // D2 ஹோரை: odd sign 0–15° சூரியன்(சிம்மம்) / 15–30° சந்திரன்(கடகம்); even sign reversed
+  V("D2", m.calcD2Hora, "d2Rashi", 0, 10, 4); V("D2", m.calcD2Hora, "d2Rashi", 0, 20, 3);
+  V("D2", m.calcD2Hora, "d2Rashi", 1, 10, 3); V("D2", m.calcD2Hora, "d2Rashi", 1, 20, 4);
+  // D3 திரேக்காணம்: 10° parts → same, 5th, 9th from the sign
+  V("D3", m.calcD3Drekkana, "d3Rashi", 0, 5, 0); V("D3", m.calcD3Drekkana, "d3Rashi", 0, 15, 4); V("D3", m.calcD3Drekkana, "d3Rashi", 0, 25, 8); V("D3", m.calcD3Drekkana, "d3Rashi", 3, 25, 11);
+  // D4 சதுர்த்தாம்சம்: 7.5° parts → same, 4th, 7th, 10th
+  V("D4", m.calcD4Chaturthamsa, "d4Rashi", 0, 20, 6); V("D4", m.calcD4Chaturthamsa, "d4Rashi", 4, 10, 7);
+  // D7 சப்தாம்சம்: odd sign counts from itself, even sign from its 7th
+  V("D7", m.calcD7Saptamsa, "d7Rashi", 0, 0.5, 0); V("D7", m.calcD7Saptamsa, "d7Rashi", 0, 29, 6); V("D7", m.calcD7Saptamsa, "d7Rashi", 1, 0.5, 7); V("D7", m.calcD7Saptamsa, "d7Rashi", 1, 29, 1);
+  // D9 நவாம்சம்: 3°20′ parts; movable from itself, fixed from its 9th, dual from its 5th
+  V("D9", m.calculateNavamsa, "navRashiIdx", 0, 10.5, 3); V("D9", m.calculateNavamsa, "navRashiIdx", 1, 1, 9); V("D9", m.calculateNavamsa, "navRashiIdx", 2, 1, 6); V("D9", m.calculateNavamsa, "navRashiIdx", 11, 29, 11);
+  // D10 தசாம்சம்: 3° parts; odd from itself, even from its 9th
+  V("D10", m.calcD10Dasamsa, "d10Rashi", 0, 4, 1); V("D10", m.calcD10Dasamsa, "d10Rashi", 1, 4, 10);
+  // D12 துவாதசாம்சம்: 2.5° parts from the sign itself
+  V("D12", m.calcD12Dwadasamsa, "d12Rashi", 0, 2, 0); V("D12", m.calcD12Dwadasamsa, "d12Rashi", 0, 29, 11); V("D12", m.calcD12Dwadasamsa, "d12Rashi", 4, 7.5, 7);
+  // D16 ஷோடசாம்சம்: 1°52′30″; movable from மேஷம், fixed from சிம்மம், dual from தனுசு
+  V("D16", m.calcD16Shodasamsa, "d16Rashi", 3, 0.5, 0); V("D16", m.calcD16Shodasamsa, "d16Rashi", 1, 0.5, 4); V("D16", m.calcD16Shodasamsa, "d16Rashi", 5, 0.5, 8); V("D16", m.calcD16Shodasamsa, "d16Rashi", 0, 29.9, 3);
+  // D20 விம்சாம்சம்: 1.5°; movable from மேஷம், fixed from தனுசு, dual from சிம்மம்
+  V("D20", m.calcD20Vimsamsa, "d20Rashi", 0, 0.5, 0); V("D20", m.calcD20Vimsamsa, "d20Rashi", 1, 0.5, 8); V("D20", m.calcD20Vimsamsa, "d20Rashi", 2, 0.5, 4);
+  // D24 சதுர்விம்சாம்சம்: 1.25°; odd from சிம்மம், even from கடகம்
+  V("D24", m.calcD24Siddhamsa, "d24Rashi", 0, 0.5, 4); V("D24", m.calcD24Siddhamsa, "d24Rashi", 1, 0.5, 3); V("D24", m.calcD24Siddhamsa, "d24Rashi", 0, 29.9, 3);
+  // D27 பாம்சம்: 1°6′40″; fiery from மேஷம், earthy from கடகம், airy from துலாம், watery from மகரம்
+  V("D27", m.calcD27Bhamsa, "d27Rashi", 0, 0.5, 0); V("D27", m.calcD27Bhamsa, "d27Rashi", 1, 0.5, 3); V("D27", m.calcD27Bhamsa, "d27Rashi", 2, 0.5, 6); V("D27", m.calcD27Bhamsa, "d27Rashi", 3, 0.5, 9);
+  // D30 திரிம்சாம்சம்: odd 0–5 செவ்வாய்(மேஷம்) · 5–10 சனி(கும்பம்) · 10–18 குரு(தனுசு) · 18–25 புதன்(மிதுனம்) · 25–30 சுக்கிரன்(துலாம்)
+  V("D30", m.calcD30Trimsamsa, "d30Rashi", 0, 3, 0); V("D30", m.calcD30Trimsamsa, "d30Rashi", 0, 7, 10); V("D30", m.calcD30Trimsamsa, "d30Rashi", 0, 12, 8); V("D30", m.calcD30Trimsamsa, "d30Rashi", 0, 27, 6);
+  // D40 கவேதாம்சம்: 0.75°; odd from மேஷம், even from துலாம்
+  V("D40", m.calcD40Khavedamsa, "d40Rashi", 0, 0.5, 0); V("D40", m.calcD40Khavedamsa, "d40Rashi", 1, 0.5, 6); V("D40", m.calcD40Khavedamsa, "d40Rashi", 0, 29.9, 3);
+  // D45 அக்ஷவேதாம்சம்: 2/3°; movable from மேஷம், fixed from சிம்மம், dual from தனுசு
+  V("D45", m.calcD45Akshavedamsa, "d45Rashi", 0, 0.5, 0); V("D45", m.calcD45Akshavedamsa, "d45Rashi", 1, 0.5, 4); V("D45", m.calcD45Akshavedamsa, "d45Rashi", 2, 0.5, 8);
+  // D60 ஷஷ்டியாம்சம்: 0.5°; sign = (own sign + part); name index reversed in even signs
+  V("D60", m.calcD60Shashtiamsa, "d60Rashi", 0, 0.25, 0); V("D60", m.calcD60Shashtiamsa, "d60Rashi", 0, 29.75, 11); V("D60", m.calcD60Shashtiamsa, "d60Rashi", 1, 6.1, 1);
+  V("D60 part", m.calcD60Shashtiamsa, "d60Part", 0, 0.25, 1); V("D60 part", m.calcD60Shashtiamsa, "d60Part", 1, 0.25, 60);
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }
