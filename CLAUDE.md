@@ -221,6 +221,20 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   - Premium ₹49 ஆழமான பதில்: `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` secrets (optional — இல்லாவிட்டால் /api/order 503).
   - கருத்து/புகார் → உரிமையாளரின் WhatsApp (விருப்பம்): `WHATSAPP_PHONE` + `CALLMEBOT_APIKEY` secrets (`docs/PLAY-STORE.md` 6அ). இல்லாவிட்டால் எதுவும்
     அனுப்பப்படாது. **உரிமையாளரின் எண்ணை நிரலிலோ, client-இலோ, பதிலிலோ ஒருபோதும் வைக்காதே** (`wa.me` இணைப்பும் கூடாது — எண் தெரிந்துவிடும்).
+  - **Swiss Ephemeris — LIVE (2026-11-30):** `worker/wrangler.toml` `EPHEMERIS_MODE = "swiss"`. கிரக/லக்ன நிலைகள் Python backend-இலிருந்து
+    (pyswisseph, Lahiri, mean node, whole-sign); வர்க்கம்/தசை/பலம்/யோகம் எல்லாம் அதன் மேல் in-Worker engine (`buildHoroscope` → `parseBackendResponse`).
+    - Backend = **தனி repo** `A1-ONLINE-TET/jothida-api` (`app.py` = இந்த repo-வின் `horoscope_api.py`-இன் நகல் — ஒன்றை மாற்றினால் மற்றதையும்),
+      branch `main` → Render service `jothida-api` (https://jothida-api.onrender.com, **paid Starter** — தூங்காது), push = auto-deploy (~40s).
+      Render Environment: `INTERNAL_TOKEN` (fail-closed: இல்லாவிட்டால் start ஆகாது).
+    - Worker secrets: `SWISS_BACKEND_URL` = https://jothida-api.onrender.com, `INTERNAL_TOKEN` = Render-இல் உள்ள **அதே** value.
+      Lahiri அயனாம்சத்துக்கு மட்டும் Swiss (`fetchSwiss`); kp/raman in-Worker. backend அடையவில்லை / 401 → Worker தானாக in-Worker engine-க்கு
+      fallback — app உடையாது, ஆனால் Swiss இல்லாமல் போகும்; அதை logs-இல் மட்டுமே கண்டுபிடிக்க முடியும் (கீழே).
+    - keep-warm cron `*/10 * * * *` (`[triggers]` + `scheduled()` → backend `/`): free tier-க்காகச் சேர்த்தது; paid-இல் தேவையில்லை, தீங்கும் இல்லை.
+    - **சரிபார்ப்பு:** Render → Logs-இல் `"GET /api/horoscope?..." 200 -` (401 = token mismatch); `/api/compute` பதிலில் `source: "swiss"`.
+      ⚠ Render logs-இல் Python `print` வர `sys.stdout.reconfigure(line_buffering=True)` தேவை (app.py-இல் உள்ளது) — இல்லாவிட்டால் வரியே தெரியாது.
+    - ⚠ **Worker-இன் Production branch = `claude/gifted-bell-30bulb`** (Cloudflare → jothidarjothi → Settings → Builds). `main`, `claude/sharp-pasteur-*`
+      பழைய code (endpoints/CORS இல்லை). "Builds for non-production branches" ON இருந்தால் வேறு branch push-ஐயும் deploy செய்துவிடும் —
+      2026-11-30 இப்படியே app உடைந்தது (x-access-code CORS, festivals/vratham 404). வேறு branch-இல் வேலை செய்தால் Worker build-ஐப் பார்.
   - CORS allow-list `ALLOWED_ORIGINS` in `worker/wrangler.toml` — புதிய domain சேர்த்தால் இங்கே சேர்.
   - Access gate: **இப்போது அணைக்கப்பட்டுள்ளது** (பொது வெளியீடு, உரிமையாளர் கோரிக்கை 2026-11) — `worker/wrangler.toml` `ACCESS_GATE = "off"` +
     `src/main.jsx` `ACCESS_GATE_ON = false`. Cloudflare-இல் `ACCESS_CODE` / `VITE_REQUIRE_ACCESS` இருந்தாலும் கேட்கப்படாது. மீண்டும் மூட
