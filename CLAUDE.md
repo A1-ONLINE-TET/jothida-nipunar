@@ -266,8 +266,12 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 ## 🧪 Commands
 - `npm install` — dependencies (root: client; `worker/`: wrangler)
 - `npm run build` — client build (deploy முன் இதை pass செய்ய வேண்டும்)
-- `npm test` — 131 golden engine tests + 1080 ephemeris ஒப்பீடுகள் + 144 பண்டிகைச் சோதனைகள் + 2120 விரத நாள் சோதனைகள்
-  + 104 பாதுகாப்பு விதிச் சோதனைகள் + பெயர்ப் பட்டியல் சோதனை + 12 அறிவிப்புச் சோதனைகள் + மொழிச் சோதனைகள் (engine.js / festivals.js / vratham.js / safety.js மாற்றினால் இதை ஓட்டு)
+- `npm test` (2026-12-01 நிலை) — 59 precision + **141 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை உட்பட) + 1080 ephemeris
+  (astronomy-engine ref) + **15453 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt)
+  + **201 integrated-report** (`test-integrated.mjs`) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 4780 மொழி.
+  engine.js / worker compute / festivals / vratham / safety / i18n எதை மாற்றினாலும் இதை ஓட்டு; green இல்லாமல் push இல்லை.
+- `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). வானியல்/அயனாம்ச
+  மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.
 - Worker bundle check: `cd worker && npx wrangler deploy --dry-run`
 
 ## 🔭 Engine துல்லியம் & நேரம் (2026-11 audit)
