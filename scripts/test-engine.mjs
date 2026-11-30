@@ -229,5 +229,45 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("health backtest runs with windows from-to", !!bt && !!bt.windows?.md?.start);
 }
 
+// ── அஷ்டகவர்க்க சோதனை — trikona / ekadhipatya / sodhya pinda / kakshya (2026-12-01) ──
+// Pure rule helpers are checked on hand-worked cases (one per BPHS 67 branch), then the
+// 1981-01-29 chart freezes goldens so any change to the reductions is visible.
+{
+  const eqA = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`, JSON.stringify(got) === JSON.stringify(want));
+  eqA("trikona sodhana hand example", m.trikonaSodhana([3,1,2,0,5,4,2,2,2,1,0,3]), [1,0,2,0,3,3,2,2,0,0,0,3]);
+  const Z = () => new Array(12).fill(0);
+  const occ = (...i) => { const o = new Array(12).fill(false); i.forEach(x => { o[x] = true; }); return o; };
+  const pair = (x, y, o, a = 0, b = 7) => { const arr = Z(); arr[a] = x; arr[b] = y; const r = m.ekadhipatyaSodhana(arr, o); return [r[a], r[b]]; };
+  eqA("ekadhipatya: neither occupied, equal → 0,0", pair(4, 4, occ()), [0, 0]);
+  eqA("ekadhipatya: neither occupied, unequal → larger cut to smaller", pair(5, 2, occ()), [2, 2]);
+  eqA("ekadhipatya: one occupied, empty has more → equal", pair(3, 5, occ(0)), [3, 3]);
+  eqA("ekadhipatya: one occupied, empty has fewer → 0", pair(3, 1, occ(0)), [3, 0]);
+  eqA("ekadhipatya: one occupied, equal → empty 0", pair(3, 3, occ(0)), [3, 0]);
+  eqA("ekadhipatya: both occupied → unchanged", pair(3, 5, occ(0, 7)), [3, 5]);
+  eqA("ekadhipatya: a zero → unchanged", pair(0, 5, occ()), [0, 5]);
+  eqA("ekadhipatya: saturn pair 9/10 equal, none occupied", pair(2, 2, occ(), 9, 10), [0, 0]);
+  eq("sodhya pinda all-ones, no planets", m.sodhyaPindaOf(new Array(12).fill(1), []).total, 96);
+  { const b = new Array(12).fill(1); b[0] = 2; const p = m.sodhyaPindaOf(b, [{ ta: "சூரியன்", rashiIdx: 0 }]); eqA("sodhya pinda with Sun in Aries", [p.rasi, p.graha, p.total], [103, 10, 113]); }
+  eqA("kakshya boundaries", [0, 3.75, 29.99, 33.75, 359.9].map(x => { const k = m.kakshyaOf(x); return `${k.rashiIdx}/${k.idx}/${k.lord}`; }), ["0/0/சனி", "0/1/குரு", "0/7/லக்னம்", "1/1/குரு", "11/7/லக்னம்"]);
+  const h = m.generateHoroscope("1981-01-29", "10:51", 8.7642, 78.1348, true);
+  const av = m.calcAshtakavarga(h.placements, h.lagna);
+  eqA("SAV unchanged by the sodhana work", av.sav, [29,24,29,35,32,19,29,32,30,29,24,25]);
+  eqA("sodhita SAV golden", av.sodhitaSav, [1,3,6,12,9,4,7,4,7,14,2,1]);
+  eqA("sodhya pinda golden", Object.fromEntries(Object.keys(av.bav).map(p => [p, av.sodhyaPinda[p].total])),
+    { "சூரியன்": 78, "சந்திரன்": 82, "செவ்வாய்": 90, "புதன்": 63, "குரு": 156, "சுக்கிரன்": 148, "சனி": 210 });
+  let inv = true;
+  for (const p of Object.keys(av.bav)) {
+    if (av.bav[p].reduce((s, v) => s + v, 0) !== av.totals[p]) inv = false;
+    for (let i = 0; i < 12; i++) {
+      if (!(av.sodhita[p][i] <= av.trikona[p][i] && av.trikona[p][i] <= av.bav[p][i])) inv = false;
+      if (av.givers[p][i].length !== av.bav[p][i]) inv = false;
+    }
+  }
+  ok("sodhita ≤ trikona ≤ bav, givers = counts, BAV totals hold", inv);
+  const sun = h.placements.find(x => x.ta === "சூரியன்");
+  const kb = m.kakshyaBindu(av, "சூரியன்", sun.rashiIdx * 30 + sun.degExact);
+  eqA("kakshya bindu sample (Sun)", [kb.rashiIdx, kb.idx, kb.lord, kb.bindu], [9, 4, "சுக்கிரன்", false]);
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

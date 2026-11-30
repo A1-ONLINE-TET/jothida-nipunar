@@ -3225,6 +3225,41 @@ ${aiPart}
               <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
                 சராசரி: {ashtakavargaData.savAvg} பிந்து/வீடு • பச்சை=வலிமை (கோசாரத்துக்கு நல்லது) • சிவப்பு=பலவீனம் • மொத்தம்: 337 பிந்துக்கள்
               </div>
+              {Array.isArray(ashtakavargaData.sodhitaSav) && ashtakavargaData.sodhyaPinda && (() => {
+                const red = ashtakavargaData.sodhitaSav;
+                const avg = red.reduce((s, v) => s + v, 0) / 12;
+                return (
+                  <>
+                    <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",margin:"16px 0 12px",paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+                      {t("deep.av.sodhitaTitle")}
+                    </div>
+                    <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6}}>
+                      {red.map((count, i) => {
+                        const col = count > avg + 2 ? "#2e7d5b" : count < avg - 2 ? "#c0564f" : "#a9823c";
+                        return (
+                          <div key={i} style={{background:`${col}10`, border:`1px solid ${col}30`, borderRadius:12, padding:"6px 4px", textAlign:"center"}}>
+                            <div style={{fontSize:12,color:"#4a5365"}}>{RASHIS[i].slice(0,3)}</div>
+                            <div style={{fontSize:14,fontWeight:700,color:col}}>{count}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",margin:"16px 0 10px",paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+                      {t("deep.av.pindaTitle")}
+                    </div>
+                    <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                      {Object.entries(ashtakavargaData.sodhyaPinda).map(([name, p]) => (
+                        <div key={name} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                          <div style={{fontSize:13.5,fontWeight:700,color:"#1f3f68"}}>{name}</div>
+                          <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>
+                            {t("deep.av.rasi")} {p.rasi} · {t("deep.av.graha")} {p.graha} · <b style={{color:"#1f3f68"}}>{t("deep.av.total")} {p.total}</b>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           )}
 

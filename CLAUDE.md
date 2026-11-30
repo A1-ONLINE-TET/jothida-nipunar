@@ -284,6 +284,11 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
   (இல்லையேல் IST 05:30 வரை நேற்றைய தேதி). Server அனுப்பும் Date-கள் wall-clock; client `reviveDates()` அவற்றை
   wall-clock ஆகவே மீட்கும்.
 - **விதி அட்டவணைகள்** (அஷ்டகவர்க்கம், பொருத்தம், வர்க்கங்கள், தசை, கோசார வேதை) classical அட்டவணையுடன் சரிபார்க்கப்பட்டவை.
+- **அஷ்டகவர்க்க சோதனை (2026-12-01):** `calcAshtakavarga` → பழைய `bav/sav/savAvg/totals` மாறாமல், கூடுதலாக `givers` (யார் பிந்து தந்தார்),
+  `trikona` (திரிகோண சோதனை), `sodhita` (ஏகாதிபத்திய சோதனை, பராசர அத். 67 — நான்கு கிளைகளும் engine comment-இல்), `sodhitaSav`,
+  `sodhyaPinda` {rasi, graha, total}. Pure helpers `trikonaSodhana / ekadhipatyaSodhana / sodhyaPindaOf / kakshyaOf / kakshyaBindu`
+  (கையால் கணக்கிட்ட cases + 1981 golden, `test-engine.mjs`). "ஆழம்" → அஷ்டகவர்க்கப் பக்கம் சோதனைக்குப் பின் SAV + சோத்ய பிண்டம் காட்டும்
+  (`deep.av.*` i18n). கோசார பலனுக்கு raw bindu + கக்ஷ்யா (`calcNakshatraBhavaLinks`); சோதித்த மதிப்புகள் ஆயுள்/பலன் மதிப்பீட்டுக்கு.
   ரத்தினப் பரிந்துரை `worker/src/remedy.js`-இல் மட்டும் — வேறெங்கும் "அணியுங்கள்" என்று சேர்க்காதே.
 
 ## ⚠️ Gotchas

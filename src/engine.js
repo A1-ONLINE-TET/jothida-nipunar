@@ -2498,11 +2498,13 @@ function calcAshtakavarga(placements, lagnaRashiIdx) {
     if (p) refRashi[name] = p.rashiIdx;
   });
 
-  const bav = {}; // per-planet 12-house bindu array
+  const bav = {};    // per-planet 12-rashi bindu array (index = rashi 0..11)
+  const givers = {}; // per-planet, per-rashi: which contributors gave each bindu (kakshya / transit use)
   const targetPlanets = ["சூரியன்","சந்திரன்","செவ்வாய்","புதன்","குரு","சுக்கிரன்","சனி"];
 
   targetPlanets.forEach(target => {
     const houseCounts = new Array(12).fill(0);
+    const who = Array.from({ length: 12 }, () => []);
     const rules = BAV_RULES[target];
     Object.keys(rules).forEach(refName => {
       const refIdx = refRashi[refName];
@@ -2510,9 +2512,11 @@ function calcAshtakavarga(placements, lagnaRashiIdx) {
       rules[refName].forEach(houseNum => {
         const actualRashi = (refIdx + houseNum - 1) % 12;
         houseCounts[actualRashi]++;
+        who[actualRashi].push(refName);
       });
     });
     bav[target] = houseCounts;
+    givers[target] = who;
   });
 
   // Sarvashtakavarga — sum of all 7 planets' bindus per rashi
@@ -2521,7 +2525,96 @@ function calcAshtakavarga(placements, lagnaRashiIdx) {
 
   const savAvg = sav.reduce((a,b)=>a+b,0) / 12; // ~28.08
 
-  return { bav, sav, savAvg: Math.round(savAvg*10)/10, totals: BAV_TOTALS };
+  // ── சோதனை (பராசர ஹோரை அத். 66–67): திரிகோண சோதனை → ஏகாதிபத்திய சோதனை → சோத்ய பிண்டம் ──
+  // occupied[r] = one of the 7 classical planets sits in rashi r (nodes are not counted).
+  const occupied = new Array(12).fill(false);
+  targetPlanets.forEach(name => { const p = placements.find(pp => pp.ta === name); if (p) occupied[p.rashiIdx] = true; });
+  const trikona = {}, sodhita = {}, sodhyaPinda = {};
+  const sodhitaSav = new Array(12).fill(0);
+  targetPlanets.forEach(t => {
+    trikona[t] = trikonaSodhana(bav[t]);
+    sodhita[t] = ekadhipatyaSodhana(trikona[t], occupied);
+    sodhita[t].forEach((v, i) => { sodhitaSav[i] += v; });
+    sodhyaPinda[t] = sodhyaPindaOf(sodhita[t], placements);
+  });
+
+  // bav/sav/savAvg/totals are the raw (unreduced) figures every existing screen uses; the
+  // reduced figures are additive fields.
+  return { bav, sav, savAvg: Math.round(savAvg*10)/10, totals: BAV_TOTALS,
+    givers, trikona, sodhita, sodhitaSav, sodhyaPinda };
+}
+
+// திரிகோண சோதனை — the three rashis of each triplicity (0-4-8, 1-5-9, 2-6-10, 3-7-11): when all
+// three hold bindus, the smallest count is taken away from each of the three; if any of them is
+// already 0 the group is left untouched. Pure; returns a new array.
+function trikonaSodhana(bindus) {
+  const out = bindus.slice();
+  for (let g = 0; g < 4; g++) {
+    const idx = [g, g + 4, g + 8];
+    const vals = idx.map(i => out[i]);
+    if (vals.some(v => v === 0)) continue;
+    const min = Math.min(...vals);
+    idx.forEach(i => { out[i] -= min; });
+  }
+  return out;
+}
+
+// ஏகாதிபத்திய சோதனை — the two rashis owned by one planet (செவ்வாய் 0/7, சுக்கிரன் 1/6, புதன் 2/5,
+// குரு 8/11, சனி 9/10; சூரியன்/சந்திரன் own one sign each). With trikona-reduced counts x, y:
+//   either is 0, or both rashis hold a planet              → no change
+//   neither holds a planet: x == y → both become 0; otherwise the larger is cut to the smaller
+//   only one holds a planet: the EMPTY rashi becomes equal to the occupied one if it had more,
+//                            and 0 if it had the same or fewer; the occupied rashi never changes.
+function ekadhipatyaSodhana(bindus, occupied) {
+  const out = bindus.slice();
+  const PAIRS = [[0, 7], [1, 6], [2, 5], [8, 11], [9, 10]];
+  for (const [a, b] of PAIRS) {
+    const x = out[a], y = out[b];
+    if (x === 0 || y === 0) continue;
+    const oa = !!occupied[a], ob = !!occupied[b];
+    if (oa && ob) continue;
+    if (!oa && !ob) {
+      if (x === y) { out[a] = 0; out[b] = 0; }
+      else if (x > y) out[a] = y;
+      else out[b] = x;
+      continue;
+    }
+    const [occ, emp] = oa ? [a, b] : [b, a];
+    out[emp] = out[emp] > out[occ] ? out[occ] : 0;
+  }
+  return out;
+}
+
+// சோத்ய பிண்டம் — ராசி பிண்டம் = Σ reduced bindus × rashi multiplier (மேஷம் 7, ரிஷபம் 10, மிதுனம் 8,
+// கடகம் 4, சிம்மம் 10, கன்னி 5, துலாம் 7, விருச்சிகம் 8, தனுசு 9, மகரம் 5, கும்பம் 11, மீனம் 12);
+// கிரக பிண்டம் = Σ over the 7 planets of the reduced bindus in the rashi each occupies × planet
+// multiplier (சூரியன் 5, சந்திரன் 5, செவ்வாய் 8, புதன் 5, குரு 10, சுக்கிரன் 7, சனி 5).
+const PINDA_RASHI_MULT = [7, 10, 8, 4, 10, 5, 7, 8, 9, 5, 11, 12];
+const PINDA_GRAHA_MULT = { "சூரியன்": 5, "சந்திரன்": 5, "செவ்வாய்": 8, "புதன்": 5, "குரு": 10, "சுக்கிரன்": 7, "சனி": 5 };
+function sodhyaPindaOf(sodhitaBindus, placements) {
+  const rasi = sodhitaBindus.reduce((s, v, i) => s + v * PINDA_RASHI_MULT[i], 0);
+  let graha = 0;
+  for (const name of Object.keys(PINDA_GRAHA_MULT)) {
+    const p = placements.find(pp => pp.ta === name);
+    if (p) graha += sodhitaBindus[p.rashiIdx] * PINDA_GRAHA_MULT[name];
+  }
+  return { rasi, graha, total: rasi + graha };
+}
+
+// கக்ஷ்யா — each rashi is 8 parts of 3°45′ whose lords run சனி, குரு, செவ்வாய், சூரியன், சுக்கிரன்,
+// புதன், சந்திரன், லக்னம். kakshyaOf(longitude) → { idx 0..7, lord, rashiIdx }. kakshyaBindu(av,
+// planet, longitude) → bindu: true when that kakshya's lord contributed a bindu to the planet in
+// that rashi (the sharpest favourable transit zone).
+const KAKSHYA_LORDS = ["சனி","குரு","செவ்வாய்","சூரியன்","சுக்கிரன்","புதன்","சந்திரன்","லக்னம்"];
+function kakshyaOf(fullLong) {
+  const lng = ((fullLong % 360) + 360) % 360;
+  const idx = Math.min(7, Math.floor((lng % 30) / 3.75));
+  return { idx, lord: KAKSHYA_LORDS[idx], rashiIdx: Math.floor(lng / 30) };
+}
+function kakshyaBindu(av, planetTa, fullLong) {
+  const k = kakshyaOf(fullLong);
+  const who = av && av.givers && av.givers[planetTa] ? av.givers[planetTa][k.rashiIdx] : null;
+  return { ...k, bindu: !!(who && who.includes(k.lord)) };
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -5890,3 +5983,5 @@ export {
 export { analyzeKeyLifeAreas, analyzeFamilyHealthIndications, analyzeMarriage } from "./deep-analysis.js";
 export { NAK_SPAN, subLordOf, drishtiVirupa, virupaGrade } from "./precision.js";
 export { PLANET_IN_HOUSE, HOUSE_THEMES, LIFE_AREAS } from "./bhava-phalam.js";
+// அஷ்டகவர்க்க சோதனை / கக்ஷ்யா helpers (pure; unit-tested in scripts/test-engine.mjs)
+export { trikonaSodhana, ekadhipatyaSodhana, sodhyaPindaOf, kakshyaOf, kakshyaBindu };
