@@ -133,7 +133,10 @@ async function fetchSwiss(env, birth) {
     const [h, mn] = birth.time24.split(":").map(Number);
     const u = new URL(env.SWISS_BACKEND_URL.replace(/\/$/, "") + "/api/horoscope");
     const [y, m, d] = birth.dobISO.split("-").map(Number);
-    u.search = new URLSearchParams({ year: y, month: m, day: d, hour: h, minute: mn, lat: birth.lat, lon: birth.lon, tz: 5.5 }).toString();
+    // Birth-place civil offset (normalizeBirth: IANA zone → hours, incl. historical/DST),
+    // so Swiss mode matches the in-Worker engine for births outside India too.
+    const tz = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
+    u.search = new URLSearchParams({ year: y, month: m, day: d, hour: h, minute: mn, lat: birth.lat, lon: birth.lon, tz }).toString();
     const res = await fetch(u, { headers: { "X-Internal-Token": env.INTERNAL_TOKEN || "" } });
     if (!res.ok) return null;
     return await res.json();
@@ -499,5 +502,16 @@ export default {
     } catch (e) {
       return json(env, origin, { error: "bad request" }, 400);
     }
+  },
+
+  // ── Keep-warm (cron, see wrangler.toml [triggers]) ──
+  // The Swiss-Ephemeris backend runs on a free host that spins down after
+  // ~15 min idle; a cold start (~50s) would make fetchSwiss time out and
+  // silently fall back to the in-Worker engine. Pinging its unauthenticated
+  // "/" health route every 10 min keeps it warm. No-op unless Swiss mode is on.
+  async scheduled(event, env, ctx) {
+    if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL) return;
+    const url = env.SWISS_BACKEND_URL.replace(/\/$/, "") + "/";
+    ctx.waitUntil(fetch(url, { method: "GET" }).catch(() => {}));
   },
 };

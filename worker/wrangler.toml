@@ -57,3 +57,11 @@ AI_PROVIDER = "claude"
 # [[kv_namespaces]]
 # binding = "RL"
 # id = "PASTE_KV_NAMESPACE_ID"
+
+# ── Keep-warm cron ───────────────────────────────────────────────────
+# Pings the Swiss-Ephemeris backend every 10 minutes so the free-tier
+# host never spins down. Without this, a cold start (~50s) can make the
+# Worker time out and fall back to the in-Worker engine. Handled by the
+# scheduled() export in src/index.js (only pings when EPHEMERIS_MODE=swiss).
+[triggers]
+crons = ["*/10 * * * *"]
