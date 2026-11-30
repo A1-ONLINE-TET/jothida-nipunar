@@ -42,7 +42,7 @@ ACCESS_GATE = "off"
 
 # Which ephemeris to use by default: "meeus" (in-Worker JS, fully self-contained)
 # or "swiss" (proxy the high-precision Python backend, requires SWISS_BACKEND_URL).
-EPHEMERIS_MODE = "meeus"
+EPHEMERIS_MODE = "swiss"
 
 # AI provider: "claude" (default) or "gemini".
 # Set the matching secret: wrangler secret put ANTHROPIC_API_KEY  (Claude)
