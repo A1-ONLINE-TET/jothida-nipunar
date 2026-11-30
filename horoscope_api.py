@@ -109,9 +109,11 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
     ayanamsa = swe.get_ayanamsa_ut(jd)  # UT variant — jd here is UT, not ET
 
     # ── Ascendant (Lagna) ──
-    houses = swe.houses(jd, lat, lon, b'P')
-    asc_tropical = houses[1][0]
-    asc_sidereal = (asc_tropical - ayanamsa) % 360
+    # Sidereal ascendant straight from Swiss (FLG_SIDEREAL). swe.houses() returns the
+    # ascendant referred to the TRUE equinox (apparent sidereal time); subtracting the
+    # MEAN ayanamsa from it left ±17" of nutation in the lagna. Found by
+    # scripts/test-swiss-cross.mjs in the main repo (2026-12-01).
+    asc_sidereal = swe.houses_ex(jd, lat, lon, b'P', swe.FLG_SIDEREAL)[1][0] % 360
     lagna_rashi = int(asc_sidereal / 30)
     lagna_deg = round(asc_sidereal % 30, 2)
     lagna_nak = int(asc_sidereal / (360 / 27))
@@ -143,10 +145,14 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
 
     # ── Planets ──
     for en, ta, symbol, pid in PLANETS:
-        pos, ret = swe.calc_ut(jd, pid, swe.FLG_SWIEPH | swe.FLG_SPEED)
+        # FLG_SIDEREAL: Swiss returns the sidereal longitude in one consistent frame
+        # (mean-equinox tropical minus mean ayanamsa) — nutation-free, as a star-fixed
+        # zodiac must be. The earlier "apparent (true-equinox) longitude minus
+        # get_ayanamsa_ut (mean)" left nutation (±17") in every position.
+        pos, ret = swe.calc_ut(jd, pid, swe.FLG_SWIEPH | swe.FLG_SPEED | swe.FLG_SIDEREAL)
         speed = pos[3] if len(pos) > 3 else 0
         is_retro = speed < 0
-        sid_long = (pos[0] - ayanamsa) % 360
+        sid_long = pos[0] % 360
         rashi = int(sid_long / 30)
         degree = round(sid_long % 30, 2)
         nak = int(sid_long / (360 / 27))
@@ -172,8 +178,8 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
         })
 
     # ── Rahu & Ketu ──
-    rahu_pos = swe.calc_ut(jd, swe.MEAN_NODE)[0]
-    rahu_sid = (rahu_pos[0] - ayanamsa) % 360
+    rahu_pos = swe.calc_ut(jd, swe.MEAN_NODE, swe.FLG_SWIEPH | swe.FLG_SIDEREAL)[0]
+    rahu_sid = rahu_pos[0] % 360
     ketu_sid = (rahu_sid + 180) % 360
 
     for name_en, name_ta, symbol, sid_long in [
