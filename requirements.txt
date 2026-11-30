@@ -1,0 +1,3 @@
+# ஜோதிட நிபுணர் — Swiss Ephemeris backend (horoscope_api.py)
+# Pinned so every deploy computes identical placements.
+pyswisseph==2.10.3.2

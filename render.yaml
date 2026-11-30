@@ -1,0 +1,24 @@
+# ───────────────────────────────────────────────────────────────────
+# Render.com blueprint — Swiss Ephemeris backend for ஜோதிட நிபுணர்
+# ───────────────────────────────────────────────────────────────────
+# One-click deploy:
+#   1. Push this repo to GitHub (branch claude/gifted-bell-30bulb).
+#   2. Render dashboard → New → Blueprint → pick this repo.
+#   3. Render reads this file and creates the service below.
+#   4. Set INTERNAL_TOKEN (same secret you put on the Cloudflare Worker).
+#   5. Copy the service URL → set it as SWISS_BACKEND_URL on the Worker.
+# The service refuses to start unless INTERNAL_TOKEN is set (fail-closed).
+# ───────────────────────────────────────────────────────────────────
+services:
+  - type: web
+    name: jothida-swiss-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python horoscope_api.py
+    healthCheckPath: /   # unauthenticated liveness route (no token, no ephemeris)
+    envVars:
+      - key: INTERNAL_TOKEN
+        sync: false   # set manually in the Render dashboard (secret)
+      - key: PYTHON_VERSION
+        value: "3.11.9"

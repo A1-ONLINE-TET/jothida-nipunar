@@ -370,7 +370,10 @@ if __name__ == "__main__":
               "This backend must not run without it. Aborting.", file=sys.stderr)
         sys.exit(1)
 
-    port = 8080
+    # Cloud hosts (Render, Cloud Run, Railway, Fly…) inject the bind port via
+    # the PORT environment variable. Honour it first, then an explicit --port
+    # override for local runs, then fall back to 8080.
+    port = int(os.environ.get("PORT", 8080))
     if "--port" in sys.argv:
         port = int(sys.argv[sys.argv.index("--port") + 1])
 
