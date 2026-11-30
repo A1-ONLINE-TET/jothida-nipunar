@@ -6003,3 +6003,79 @@ function ayanamsaAt(key, jdUt) {
   return (AYANAMSA_SYSTEMS[key] || AYANAMSA_SYSTEMS.lahiri).calc((jdUt - 2451545.0) / 36525);
 }
 export { jdUtOf, ayanamsaAt };
+
+// ── வார / மாத கோசார முன்னறிவிப்பு (பிறப்பு-சார்ந்தது) ──
+// Pure. Walks the window day by day with getTodayTranist (the same transit engine the daily
+// screen uses) and records: each planet's rashi, house-from-Moon and gochara effect at the
+// start and end of the window; every sign change with its date; the natal-ashtakavarga bindu
+// of the sign being transited at the end; per-day Tara bala (counted from the birth star) and
+// Chandrashtama days; the running dasha/bhukti with a bhukti change date if it falls inside.
+// Structured data only — no prose. period: "week" (7 days) | "month" (30 days).
+function calcPeriodForecast(natal, period = "week", startISO = null) {
+  const { placements, lagna, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri", dobISO, time24 } = natal;
+  const days = period === "month" ? 30 : 7;
+  const moonP = placements.find(p => p.ta === "சந்திரன்");
+  const moonLong = moonP ? (moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
+  const birthMoonRashi = moonP ? moonP.rashiIdx : 0;
+  const birthNak = Math.floor(moonLong / (360 / 27)) % 27;
+  const start = startISO
+    ? new Date(startISO + "T06:00:00")
+    : (() => { const n = civilNow(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 6, 0); })();
+  const av = calcAshtakavarga(placements, lagna);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // தாரா பலம்: பிறப்பு நட்சத்திரத்திலிருந்து எண்ணிய 9-சுழற்சி — ஜென்ம, சம்பத், விபத், க்ஷேம, பிரத்யக், சாதன, நைதன, மித்ர, பரம மித்ர
+  const TARA = ["ஜென்ம", "சம்பத்", "விபத்", "க்ஷேம", "பிரத்யக்", "சாதன", "நைதன", "மித்ர", "பரம மித்ர"];
+  const TARA_GOOD = new Set([1, 3, 5, 7, 8]);
+  const TARA_BAD = new Set([2, 4, 6]);
+  const track = {}; const changes = []; const goodDays = []; const cautionDays = []; const chandrashtama = [];
+  let first = null, last = null;
+  for (let i = 0; i < days; i++) {
+    const date = new Date(start.getTime() + i * 86400000);
+    const t = getTodayTranist(lat, lon, date, ayanamsaKey);
+    const tp = t.placements;
+    const gochara = calculateGochara(birthMoonRashi, tp).results; // per-planet {houseFromMoon, effect}
+    if (i === 0) first = { date, tp, gochara };
+    last = { date, tp, gochara };
+    for (const p of tp) {
+      const prev = track[p.ta];
+      if (prev && prev.rashiIdx !== p.rashiIdx) changes.push({ ta: p.ta, date: iso(date), from: RASHIS[prev.rashiIdx], to: RASHIS[p.rashiIdx] });
+      track[p.ta] = { rashiIdx: p.rashiIdx };
+    }
+    const moon = tp.find(p => p.ta === "சந்திரன்");
+    if (moon) {
+      const tIdx = ((moon.nakIdx - birthNak + 27) % 27) % 9;
+      const day = { date: iso(date), tara: TARA[tIdx], taraIdx: tIdx, moonRashi: RASHIS[moon.rashiIdx] };
+      if (((moon.rashiIdx - birthMoonRashi + 12) % 12) === 7) { chandrashtama.push(day.date); cautionDays.push({ ...day, reason: "சந்திராஷ்டமம்" }); }
+      else if (TARA_GOOD.has(tIdx)) goodDays.push(day);
+      else if (TARA_BAD.has(tIdx)) cautionDays.push({ ...day, reason: `${TARA[tIdx]} தாரை` });
+    }
+  }
+  const planets = first.tp
+    .filter(p => CLASSICAL_7.includes(p.ta) || p.ta === "ராகு" || p.ta === "கேது")
+    .map(p => {
+      const g0 = first.gochara.find(x => x.ta === p.ta), g1 = last.gochara.find(x => x.ta === p.ta);
+      const e = last.tp.find(x => x.ta === p.ta) || p;
+      return {
+        ta: p.ta, startRashi: RASHIS[p.rashiIdx], endRashi: RASHIS[e.rashiIdx],
+        houseFromMoonStart: g0 ? g0.houseFromMoon : null, houseFromMoonEnd: g1 ? g1.houseFromMoon : null,
+        effectStart: g0 ? g0.effect : null, effectEnd: g1 ? g1.effect : null,
+        bindu: av.bav[p.ta] ? av.bav[p.ta][e.rashiIdx] : null, savEnd: av.sav[e.rashiIdx],
+        changed: changes.some(c => c.ta === p.ta),
+      };
+    });
+  let dasha = null;
+  if (dobISO) {
+    const [y, m, d] = dobISO.split("-").map(Number);
+    const [hh, mm] = String(time24 || "06:00").split(":").map(Number);
+    const dd = calculateDasha(moonLong, new Date(y, m - 1, d, Number.isFinite(hh) ? hh : 6, Number.isFinite(mm) ? mm : 0));
+    const end = new Date(start.getTime() + (days - 1) * 86400000);
+    const md = dd.dashas.find(x => start >= x.startDate && start < x.endDate) || null;
+    const ad = md ? (md.antardashas || []).find(x => start >= x.startDate && start < x.endDate) || null : null;
+    const nextAd = md ? (md.antardashas || []).find(x => x.startDate > start && x.startDate <= end) || null : null;
+    dasha = { md: md ? md.name : null, ad: ad ? ad.name : null, adEnd: ad ? iso(ad.endDate) : null,
+      adChange: nextAd ? { to: nextAd.name, date: iso(nextAd.startDate) } : null };
+  }
+  const end = new Date(start.getTime() + (days - 1) * 86400000);
+  return { period, days, start: iso(start), end: iso(end), planets, changes, goodDays, cautionDays, chandrashtama, dasha };
+}
+export { calcPeriodForecast };

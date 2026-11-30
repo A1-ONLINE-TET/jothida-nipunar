@@ -44,6 +44,7 @@ const APP_VERSION = "1.0.0";
 import {
   apiCompute, apiPredict, apiDaily, apiBacktest, apiEventTiming,
   apiNakBhava, apiPorutham, apiEngine, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
+  apiIntegrated, apiPeriodForecast,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
 } from "./api.js";
 import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser } from "./firebase.js";
@@ -727,7 +728,7 @@ const DEEP_GROUPS = [
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","kalasarpa","chevvai"] },
   { gkey: "charts", color: "#226b66", items: ["bhava","d10","divisional","shodashavarga","ashtakavarga","drishti"] },
-  { gkey: "timing", color: "#9d5f38", items: ["eventtiming","sequence","nakbhava","transitoverlay","saniguru","varshaphala"] },
+  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","saniguru","varshaphala"] },
   { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
@@ -879,6 +880,9 @@ export default function AstrologyApp() {
   // நட்சத்திர-பாவக இணைப்பு — கோசார sampling கனமானதால் (144 மாத transit கணிப்பு)
   // view தேர்ந்தெடுக்கும்போது மட்டுமே lazy ஆக கணிக்கப்படும்
   const [nakBhavaData, setNakBhavaData] = useState(null);
+  const [integratedData, setIntegratedData] = useState(null);   // ஒருங்கிணைந்த பலன் (18 பிரிவு) — on demand
+  const [periodData, setPeriodData] = useState(null);           // வார / மாத கோசாரம் — on demand
+  const [periodMode, setPeriodMode] = useState("week");
   // PDF-க்காக: user இந்த ஜாதகத்தில் எந்த "மேலும் ஆழமான" பகுதிகளை திறந்து
   // பார்த்தார் — PDF-இல் அவை மட்டுமே இணைக்கப்படும் (select செய்து பார்த்தவை மட்டும்)
   const [viewedViews, setViewedViews] = useState(() => new Set());
@@ -1322,7 +1326,7 @@ export default function AstrologyApp() {
     setGulikaData(r.gulikaData); setBtSensitivity(r.btSensitivity);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
-    setNakBhavaData(null); setViewedViews(new Set());
+    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setViewedViews(new Set());
   };
 
   const handleSubmit = async () => {
@@ -2583,7 +2587,32 @@ ${aiPart}
           } catch (e) { setNakBhavaData(null); }
         })();
       }
+      // ஒருங்கிணைந்த பலன் (18 பிரிவு) — server-side integrate.js; முதல் திறப்பில் மட்டும் கணக்கு
+      if (v === "integrated" && !integratedData && horoscope && chartMeta) {
+        setIntegratedData("loading");
+        (async () => {
+          try {
+            const geoI = chartMeta?.geo || resolveBirthGeo(formData);
+            const r = await apiIntegrated(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoI), null);
+            setIntegratedData(r);
+          } catch (e) { setIntegratedData("error"); }
+        })();
+      }
+      if (v === "periodforecast" && !periodData && horoscope && chartMeta) loadPeriodForecast(periodMode);
       window.scrollTo({ top: 0 });
+    };
+    // வார / மாத கோசாரம் — period மாற்றும்போதும் server கணக்கு (apiPeriodForecast)
+    const loadPeriodForecast = (mode) => {
+      setPeriodMode(mode);
+      if (!horoscope || !chartMeta) return;
+      setPeriodData("loading");
+      (async () => {
+        try {
+          const geoP = chartMeta?.geo || resolveBirthGeo(formData);
+          const r = await apiPeriodForecast(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoP), mode);
+          setPeriodData(r);
+        } catch (e) { setPeriodData("error"); }
+      })();
     };
     const secTitle = { fontSize: 15, fontWeight:700, color:"#1f3f68", marginBottom:10 };
     const chipBase = { fontSize: 12, fontWeight:600, padding:"4px 11px", borderRadius:999, lineHeight:1.5 };
@@ -3258,6 +3287,101 @@ ${aiPart}
                       ))}
                     </div>
                   </>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ═══ ஒருங்கிணைந்த பலன் (18 பிரிவு) — /api/integrated, Mode 2 ═══ */}
+          {advancedView==="integrated" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
+                {t("deep.v.integrated")}
+              </div>
+              {integratedData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
+              {integratedData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {integratedData && typeof integratedData==="object" && Array.isArray(integratedData.categories) && (() => {
+                const noEmoji = (s) => String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim();
+                const TONE = { good:["#eaf5ef","#cfe6da","#2e7d5b"], caution:["#fbeeed","#f0d6d3","#c0564f"], neutral:["#f8f3e6","#e9dcc0","#7d6a3f"] };
+                const toneOf = (b) => b.tone || (/2e7d5b|1b5e20|green/i.test(b.verdictColor || "") ? "good" : /c0564f|a02020|red/i.test(b.verdictColor || "") ? "caution" : "neutral");
+                const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.55 };
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                    {integratedData.dasha && integratedData.dasha.md && <div style={{fontSize:12.5,color:"#4a5365"}}>{t("int.dasha")}: {integratedData.dasha.md} · {integratedData.dasha.ad}</div>}
+                    {integratedData.categories.map((b) => {
+                      const [bg, bd, fg] = TONE[toneOf(b)] || TONE.neutral;
+                      return (
+                        <div key={b.key} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"12px 14px"}}>
+                          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                            <div style={{fontSize:14,fontWeight:700,color:"#1f3f68"}}>{b.n}. {b.label}</div>
+                            {b.kind==="life" && <span style={{fontSize:12,fontWeight:600,padding:"4px 11px",borderRadius:999,background:bg,border:`1px solid ${bd}`,color:fg,lineHeight:1.5}}>{noEmoji(b.verdict)}</span>}
+                          </div>
+                          {b.kind==="life" && (
+                            <>
+                              {b.supporting.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#2e7d5b"}}>{t("int.support")}</div>{b.supporting.slice(0,4).map((f,i)=><div key={i} style={line}>• {f.text}</div>)}</div>}
+                              {b.challenging.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#c0564f"}}>{t("int.challenge")}</div>{b.challenging.slice(0,4).map((f,i)=><div key={i} style={line}>• {f.text}</div>)}</div>}
+                              {b.conflicts.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#7d6a3f"}}>{t("int.conflict")}</div>{b.conflicts.slice(0,3).map((cf,i)=><div key={i} style={line}>• {cf.subject}: {cf.resolution}</div>)}</div>}
+                              {(b.dasha.md || b.transit.length > 0) && (
+                                <div style={{marginTop:8,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
+                                  {b.dasha.md && <div>{t("int.dasha")}: {b.dasha.md}{b.dasha.mdRelation.length ? ` (${b.dasha.mdRelation.join(", ")})` : ""} · {b.dasha.ad || "—"}{b.dasha.adRelation.length ? ` (${b.dasha.adRelation.join(", ")})` : ""}</div>}
+                                  {b.transit.length > 0 && <div>{t("int.transit")}: {b.transit.map(x=>`${x.ta} ${x.houseFromMoon} — ${x.effect}`).join(" · ")}</div>}
+                                </div>
+                              )}
+                              {b.doshas.length > 0 && <div style={{marginTop:6,fontSize:12.5,color:"#c0564f"}}>{t("int.doshas")}: {b.doshas.map(d=>`${d.name} (${d.status})`).join(", ")}</div>}
+                              {b.related.length > 0 && <div style={{marginTop:6,fontSize:12,color:"#55626f"}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
+                            </>
+                          )}
+                          {b.kind==="module" && b.data && (
+                            <div style={{marginTop:6,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
+                              {Array.isArray(b.data.yogas) && b.data.yogas.length > 0 && <div>{b.data.yogas.map(y=>y.name).join(" · ")}</div>}
+                              {b.data.chevvai && <div>{t("int.chevvai")}: {b.data.chevvai.present ? (b.data.chevvai.cancelled ? t("int.cancelled") : (b.data.chevvai.severity || t("int.present"))) : t("int.absent")}{b.data.kalaSarpa ? ` · ${t("int.kalasarpa")}: ${b.data.kalaSarpa.present ? t("int.present") : t("int.absent")}` : ""}{b.data.sadeSati ? ` · ${t("int.sadesati")}: ${b.data.sadeSati.active ? (b.data.sadeSati.phase || t("int.running")) : t("int.absent")}` : ""}</div>}
+                              {b.data.dasha && <div>{t("int.dasha")}: {b.data.dasha.md} · {b.data.dasha.ad}</div>}
+                              {b.related.length > 0 && <div style={{fontSize:12,color:"#55626f"}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ═══ வார / மாத கோசாரம் (பிறப்பு-சார்ந்தது) — /api/period-forecast ═══ */}
+          {advancedView==="periodforecast" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
+                {t("deep.v.periodforecast")}
+              </div>
+              <div style={{display:"flex",gap:8,marginBottom:12}}>
+                {[["week",t("pf.week")],["month",t("pf.month")]].map(([k,l])=>(
+                  <button key={k} type="button" onClick={()=>loadPeriodForecast(k)}
+                    style={{minHeight:36,padding:"6px 14px",borderRadius:999,border:`1px solid ${periodMode===k?"#1f3f68":"#e3e8f2"}`,background:periodMode===k?"#1f3f68":"#fff",color:periodMode===k?"#fff":"#1f3f68",fontSize:13,fontWeight:600,cursor:"pointer"}}>{l}</button>
+                ))}
+              </div>
+              {periodData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
+              {periodData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {periodData && typeof periodData==="object" && Array.isArray(periodData.planets) && (() => {
+                const EFF = { good:["#eaf5ef","#2e7d5b",t("pf.effGood")], bad:["#fbeeed","#c0564f",t("pf.effBad")], neutral:["#f8f3e6","#7d6a3f",t("pf.effNeutral")] };
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                    <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums",lineHeight:1.55}}>
+                      {periodData.start} → {periodData.end}{periodData.dasha && periodData.dasha.md ? ` · ${t("int.dasha")}: ${periodData.dasha.md} · ${periodData.dasha.ad || "—"}${periodData.dasha.adChange ? ` (${periodData.dasha.adChange.date} → ${periodData.dasha.adChange.to})` : ""}` : ""}
+                    </div>
+                    {periodData.planets.map((p) => { const [bg, fg, lbl] = EFF[p.effectEnd] || EFF.neutral; return (
+                      <div key={p.ta} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                        <div style={{fontSize:13.5,fontWeight:700,color:"#1f3f68"}}>{p.ta}</div>
+                        <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>
+                          {p.startRashi}{p.changed ? ` → ${p.endRashi}` : ""} · {p.houseFromMoonEnd}{p.bindu != null ? ` · ${p.bindu}` : ""}
+                          <span style={{display:"inline-block",marginLeft:6,padding:"2px 9px",borderRadius:999,background:bg,color:fg,fontSize:12,fontWeight:600}}>{lbl}</span>
+                        </div>
+                      </div>
+                    ); })}
+                    {periodData.changes.length > 0 && <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.55}}><b>{t("pf.changes")}:</b> {periodData.changes.map(c=>`${c.ta} ${c.date} ${c.from} → ${c.to}`).join(" · ")}</div>}
+                    {periodData.goodDays.length > 0 && <div style={{fontSize:12.5,color:"#2e7d5b",lineHeight:1.55}}><b>{t("pf.good")}:</b> {periodData.goodDays.map(d=>`${d.date} (${d.tara})`).join(" · ")}</div>}
+                    {periodData.cautionDays.length > 0 && <div style={{fontSize:12.5,color:"#c0564f",lineHeight:1.55}}><b>{t("pf.caution")}:</b> {periodData.cautionDays.map(d=>`${d.date} (${d.reason})`).join(" · ")}</div>}
+                  </div>
                 );
               })()}
             </div>

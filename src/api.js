@@ -141,6 +141,16 @@ export async function apiNakBhava(birth) {
   const { result } = await post("/api/nak-bhava", birth);
   return reviveDates(result);
 }
+// பிறப்பு-சார்ந்த வார / மாத கோசார முன்னறிவிப்பு (period: "week" | "month"; startISO optional)
+export async function apiPeriodForecast(birth, period = "week", startISO = null) {
+  const { result } = await post("/api/period-forecast", { ...birth, period, startISO });
+  return reviveDates(result);
+}
+// ஒருங்கிணைந்த பலன் — category கொடுத்தால் அந்த ஒரு பிரிவு (Mode 1), இல்லையேல் எல்லாப் பிரிவும் (Mode 2)
+export async function apiIntegrated(birth, category = null) {
+  const { result } = await post("/api/integrated", { ...birth, category });
+  return reviveDates(result);
+}
 export async function apiPorutham(bride, groom, ayanamsaKey) {
   const { result } = await post("/api/porutham", { bride, groom, ayanamsaKey });
   return reviveDates(result);

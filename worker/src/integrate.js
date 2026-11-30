@@ -1,0 +1,257 @@
+// ═══════════════════════════════════════════════════════════════════
+// ஒருங்கிணைந்த பலன் engine (server-only) — Rule-connection · Cross-analysis · Contradiction ·
+// Master integration · Report structure, built ONLY from values the existing engines already
+// computed (computeFullReport R, today's gochara, nakshatra-bhava links, event timing).
+// No new astrological rule is invented here: every factor is a classical placement fact
+// (lord in kendra/trikona vs dusthana, functional nature, unified strength, SAV, natural
+// benefic/malefic occupants, karaka strength, running dasha lord's relation, slow-planet
+// gochara from the Moon, doshas) with a ±1 weight — the same thresholds deep-analysis.js uses.
+// Every user-visible string is Tamil and factual (CLAUDE.md: no method explanations).
+// ═══════════════════════════════════════════════════════════════════
+import { CATEGORIES, LIFE_CATEGORIES, categoryByKey } from "./topics18.js";
+
+const RASHIS = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
+const RASHI_LORD = ["செவ்வாய்","சுக்கிரன்","புதன்","சந்திரன்","சூரியன்","புதன்","சுக்கிரன்","செவ்வாய்","குரு","சனி","சனி","குரு"];
+const BENEFICS = ["குரு","சுக்கிரன்","புதன்","சந்திரன்"];
+const MALEFICS = ["சூரியன்","செவ்வாய்","சனி","ராகு","கேது"];
+const KENDRA_TRIKONA = [1, 4, 5, 7, 9, 10];
+const DUSTHANA = [6, 8, 12];
+const SLOW = ["குரு", "சனி", "ராகு", "கேது"];
+const EFFECT_TA = { good: "சாதகம்", bad: "கவனம்", neutral: "நடுநிலை" };
+
+const houseOf = (p, lagna) => ((p.rashiIdx - lagna + 12) % 12) + 1;
+const houseRashiIdx = (lagna, house) => (lagna + house - 1) % 12;
+const pct = (x) => (typeof x === "number" ? Math.round(x) : null);
+
+function verdictFor(score) {
+  if (score >= 3) return { verdict: "வலுவான ஆதரவு", tone: "good" };
+  if (score >= 1) return { verdict: "நல்ல நிலை", tone: "good" };
+  if (score === 0) return { verdict: "கலப்பு", tone: "neutral" };
+  if (score >= -2) return { verdict: "கவனம் தேவை", tone: "caution" };
+  return { verdict: "சவால்கள் அதிகம்", tone: "caution" };
+}
+
+// How a planet relates to a category: lord of one of its houses, its karaka, or placed in one.
+function relationsOf(ta, cat, lagna, placements) {
+  const rel = [];
+  const lordOfHouses = cat.houses.filter((hn) => RASHI_LORD[houseRashiIdx(lagna, hn)] === ta);
+  if (lordOfHouses.length) rel.push(`${lordOfHouses.join(", ")}-ஆம் வீட்டதிபதி`);
+  if (cat.karakas.includes(ta)) rel.push("காரகன்");
+  const p = placements.find((x) => x.ta === ta);
+  if (p && cat.houses.includes(houseOf(p, lagna))) rel.push(`${houseOf(p, lagna)}-ஆம் வீட்டில்`);
+  return rel;
+}
+
+export function buildIntegratedReport(h, birth, R, ctx = {}) {
+  const { category = null, gochara = [], sadeSati = null, nakBhava = null, eventTimingFor = null } = ctx;
+  const placements = h.placements || [];
+  const lagna = h.lagna;
+  const fnat = R.functionalNature || {};
+  const unified = Array.isArray(R.unifiedStrength) ? R.unifiedStrength : [];
+  const gbal = Array.isArray(R.grahaBala) ? R.grahaBala : [];
+  const av = R.ashtakavargaData || {};
+  const keyAreas = R.keyAreas || {};
+  const dd = R.dashaData || { dashas: [] };
+  const md = (dd.dashas || []).find((x) => x.isCurrent) || null;
+  const ad = md ? (md.antardashas || []).find((x) => x.isCurrent) || null : null;
+  const uOf = (ta) => unified.find((u) => u.ta === ta) || null;
+  const gOf = (ta) => gbal.find((g) => g.ta === ta) || null;
+  const natureOf = (ta) => (fnat[ta] && fnat[ta].nature) || "சமம்";
+  const pOf = (ta) => placements.find((p) => p.ta === ta) || null;
+
+  const lifeBlock = (cat) => {
+    const supporting = [], challenging = [];
+    const add = (subject, text, weight) => (weight > 0 ? supporting : challenging).push({ subject, text, weight });
+
+    // ── வீடுகள் ──
+    const houses = cat.houses.map((hn) => {
+      const rIdx = houseRashiIdx(lagna, hn);
+      const lord = RASHI_LORD[rIdx];
+      const lp = pOf(lord);
+      const lordHouse = lp ? houseOf(lp, lagna) : null;
+      const u = uOf(lord);
+      const occupants = placements.filter((p) => p.rashiIdx === rIdx).map((p) => p.ta);
+      const sav = Array.isArray(av.sav) ? av.sav[rIdx] : null;
+      const sodhitaSav = Array.isArray(av.sodhitaSav) ? av.sodhitaSav[rIdx] : null;
+      const subject = `${hn}-ஆம் வீடு`;
+      if (lordHouse != null) {
+        if (KENDRA_TRIKONA.includes(lordHouse)) add(subject, `${hn}-ஆம் வீட்டதிபதி ${lord} ${lordHouse}-ஆம் வீட்டில் (கேந்திரம்/திரிகோணம்)`, +1);
+        else if (DUSTHANA.includes(lordHouse)) add(subject, `${hn}-ஆம் வீட்டதிபதி ${lord} ${lordHouse}-ஆம் வீட்டில் (துஷ்டானம்)`, -1);
+      }
+      const nat = natureOf(lord);
+      if (nat === "யோககாரகன்" || nat === "சுபன்") add(subject, `${hn}-ஆம் வீட்டதிபதி ${lord} — இந்த லக்னத்திற்கு ${nat}`, +1);
+      else if (nat === "பாபன்") add(subject, `${hn}-ஆம் வீட்டதிபதி ${lord} — இந்த லக்னத்திற்கு பாபன்`, -1);
+      if (u && typeof u.composite === "number") {
+        if (u.composite >= 60) add(subject, `${hn}-ஆம் வீட்டதிபதி ${lord} வலு ${pct(u.composite)}%`, +1);
+        else if (u.composite < 40) add(subject, `${hn}-ஆம் வீட்டதிபதி ${lord} வலு ${pct(u.composite)}% (குறைவு)`, -1);
+      }
+      if (lp && lp.isCombust) add(subject, `${hn}-ஆம் வீட்டதிபதி ${lord} அஸ்தங்கம்`, -1);
+      if (typeof sav === "number") {
+        if (sav >= 30) add(subject, `${hn}-ஆம் வீடு (${RASHIS[rIdx]}) சர்வாஷ்டகவர்க்கம் ${sav} பிந்து`, +1);
+        else if (sav <= 24) add(subject, `${hn}-ஆம் வீடு (${RASHIS[rIdx]}) சர்வாஷ்டகவர்க்கம் ${sav} பிந்து (குறைவு)`, -1);
+      }
+      let b = 0, m = 0;
+      for (const o of occupants) {
+        if (BENEFICS.includes(o) && b < 2) { b++; add(subject, `${hn}-ஆம் வீட்டில் சுபக்கிரகம் ${o}`, +1); }
+        else if (MALEFICS.includes(o) && m < 2) { m++; add(subject, `${hn}-ஆம் வீட்டில் பாபக்கிரகம் ${o}`, -1); }
+      }
+      return {
+        house: hn, rashi: RASHIS[rIdx], lord, lordHouse, lordNature: nat,
+        lordStrength: u ? pct(u.composite) : null, lordTier: u ? u.tier : null,
+        lordRetro: !!(lp && lp.isRetrograde), lordCombust: !!(lp && lp.isCombust),
+        occupants, sav, sodhitaSav,
+      };
+    });
+
+    // ── காரகர்கள் ──
+    const karakas = cat.karakas.map((ta) => {
+      const p = pOf(ta); const g = gOf(ta); const u = uOf(ta);
+      const hs = p ? houseOf(p, lagna) : null;
+      const subject = `காரகன் ${ta}`;
+      if (g && typeof g.score === "number") {
+        if (g.score >= 7) add(subject, `காரகன் ${ta} ${g.status || ""} (${g.score}/10)`.replace(/\s+\(/, " ("), +1);
+        else if (g.score <= 3) add(subject, `காரகன் ${ta} ${g.status || ""} (${g.score}/10) — பலவீனம்`.replace(/\s+\(/, " ("), -1);
+      }
+      if (hs != null && KENDRA_TRIKONA.includes(hs)) add(subject, `காரகன் ${ta} ${hs}-ஆம் வீட்டில் (கேந்திரம்/திரிகோணம்)`, +1);
+      else if (hs != null && DUSTHANA.includes(hs)) add(subject, `காரகன் ${ta} ${hs}-ஆம் வீட்டில் (துஷ்டானம்)`, -1);
+      if (p && p.isCombust) add(subject, `காரகன் ${ta} அஸ்தங்கம்`, -1);
+      return { ta, house: hs, rashi: p ? p.rashi : null, status: g ? g.status : null, score: g ? g.score : null,
+        nature: natureOf(ta), strength: u ? pct(u.composite) : null, retro: !!(p && p.isRetrograde), combust: !!(p && p.isCombust) };
+    });
+
+    // ── பிற engine-களின் தீர்ப்புகள் (deep-analysis) ──
+    const ka = cat.keyArea ? keyAreas[cat.keyArea] : null;
+    if (ka && Array.isArray(ka.factors)) {
+      for (const f of ka.factors) if (f && f.text && typeof f.weight === "number" && f.weight !== 0) add("ஆழ் பகுப்பாய்வு", f.text, f.weight > 0 ? 1 : -1);
+    }
+
+    // ── தசை சூழல் ──
+    const rel = (ta) => (ta ? relationsOf(ta, cat, lagna, placements) : []);
+    const mdRel = md ? rel(md.name) : [], adRel = ad ? rel(ad.name) : [];
+    if (md) {
+      if (mdRel.length) add("தசை", `நடப்பு மகா தசை ${md.name} — ${mdRel.join(", ")}`, natureOf(md.name) === "பாபன்" ? -1 : +1);
+      const mp = pOf(md.name); const mh = mp ? houseOf(mp, lagna) : null;
+      if (!mdRel.length && mh != null && DUSTHANA.includes(mh)) add("தசை", `நடப்பு மகா தசை ${md.name} ${mh}-ஆம் வீட்டில் — இப்பிரிவுக்குத் தொடர்பு குறைவு`, -1);
+    }
+    if (ad && adRel.length) add("புக்தி", `நடப்பு புக்தி ${ad.name} — ${adRel.join(", ")}`, natureOf(ad.name) === "பாபன்" ? -1 : +1);
+
+    // ── கோசாரம் (மெதுவான கிரகங்கள் மட்டும்; சந்திரனிலிருந்து) ──
+    const transit = (gochara || []).filter((g) => SLOW.includes(g.ta)).map((g) => {
+      const onCat = cat.houses.includes(houseOf(g, lagna));
+      if (g.effect === "good") add("கோசாரம்", `${g.ta} கோசாரம் சந்திரனிலிருந்து ${g.houseFromMoon}-ஆம் இடம் — சாதகம்${onCat ? " (இப்பிரிவு வீட்டில்)" : ""}`, +1);
+      else if (g.effect === "bad") add("கோசாரம்", `${g.ta} கோசாரம் சந்திரனிலிருந்து ${g.houseFromMoon}-ஆம் இடம் — கவனம்${onCat ? " (இப்பிரிவு வீட்டில்)" : ""}`, -1);
+      return { ta: g.ta, rashi: g.rashi, houseFromMoon: g.houseFromMoon, effect: EFFECT_TA[g.effect] || "நடுநிலை", onCategoryHouse: onCat };
+    });
+
+    // ── தோஷங்கள் ──
+    const doshas = [];
+    if (cat.key === "marriage" && R.chevvaiDosham && R.chevvaiDosham.present) {
+      doshas.push({ name: "செவ்வாய் தோஷம்", status: R.chevvaiDosham.cancelled ? "பங்கம் (நீங்கியது)" : (R.chevvaiDosham.severityText || "உள்ளது") });
+      if (!R.chevvaiDosham.cancelled) add("தோஷம்", `செவ்வாய் தோஷம் — ${R.chevvaiDosham.severityText || "உள்ளது"}`, -1);
+    }
+    if ((cat.key === "personal" || cat.key === "spirituality") && R.kalaSarpa && R.kalaSarpa.present) {
+      doshas.push({ name: "கால சர்ப்ப யோகம்", status: R.kalaSarpa.type || "உள்ளது" });
+      if (cat.key === "personal") add("தோஷம்", "கால சர்ப்ப யோகம் உள்ளது", -1);
+    }
+    if (cat.key === "health" && sadeSati && sadeSati.active) {
+      doshas.push({ name: "ஏழரைச் சனி", status: sadeSati.phase || "நடப்பு" });
+      add("கோசாரம்", `ஏழரைச் சனி — ${sadeSati.phase || "நடப்பு"}`, -1);
+    }
+
+    // ── நட்சத்திர-பாவக இணைப்பு (இப்பிரிவு வீடுகள்) ──
+    const nakshatraLinks = nakBhava && Array.isArray(nakBhava.houses)
+      ? nakBhava.houses.filter((hs) => cat.houses.includes(hs.houseNum)).map((hs) => ({
+          house: hs.houseNum, theme: hs.theme || hs.houseTa || null, isEmpty: !!hs.isEmpty,
+          planets: Array.isArray(hs.planets) ? hs.planets.map((p) => (typeof p === "string" ? p : p.ta)).filter(Boolean) : [],
+        }))
+      : [];
+
+    // ── முரண்பாடு + தீர்வு ──
+    const conflicts = [];
+    const subjects = new Set([...supporting, ...challenging].map((f) => f.subject));
+    for (const s of subjects) {
+      const pro = supporting.filter((f) => f.subject === s), con = challenging.filter((f) => f.subject === s);
+      if (!pro.length || !con.length) continue;
+      let resolution;
+      if (s === "தசை" || s === "புக்தி") resolution = "தசை முதன்மை — தசைக் காலத்தில் இதுவே மேலோங்கும்";
+      else if (s === "கோசாரம்") resolution = "கோசாரம் தற்காலிகம் — தசைப் பலனே முதன்மை";
+      else if (s.startsWith("காரகன் ")) {
+        const u = uOf(s.slice(7));
+        resolution = u && u.composite >= 60 ? "பலம் உயர்வு — ஆதரவு மேலோங்கும்" : u && u.composite < 40 ? "பலம் குறைவு — கவனம் மேலோங்கும்" : "கலப்பு — தசை/கோசார காலத்தில் வெளிப்படும்";
+      } else {
+        const hn = parseInt(s, 10);
+        const hb = houses.find((x) => x.house === hn);
+        resolution = hb && typeof hb.sav === "number" && hb.sav >= 30 ? "வீட்டு ஆதரவு உயர்வு — ஆதரவு மேலோங்கும்"
+          : hb && typeof hb.sav === "number" && hb.sav <= 24 ? "வீட்டு ஆதரவு குறைவு — கவனம் மேலோங்கும்"
+          : "கலப்பு — தசை/கோசார காலத்தில் வெளிப்படும்";
+      }
+      conflicts.push({ subject: s, pro: pro.map((f) => f.text), con: con.map((f) => f.text), resolution });
+    }
+
+    // ── நிகழ்வு காலம் (Mode 1 மட்டும் — ஒரு பிரிவுக்கு) ──
+    let timing = null;
+    if (cat.eventKey && typeof eventTimingFor === "function") {
+      try {
+        const et = eventTimingFor(cat.eventKey);
+        if (et && Array.isArray(et.windows)) {
+          timing = { windows: et.windows.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3)
+            .map((w) => ({ start: w.start, end: w.end, md: w.md, ad: w.ad, score: w.score })) };
+        }
+      } catch (_) { timing = null; }
+    }
+
+    const score = supporting.length - challenging.length;
+    const own = verdictFor(score);
+    const verdict = ka && ka.verdict ? ka.verdict : own.verdict;
+    const tone = ka && ka.verdictColor ? null : own.tone;
+    return {
+      key: cat.key, n: cat.n, label: cat.label, kind: "life",
+      houses, karakas, supporting, challenging, conflicts,
+      dasha: { md: md ? md.name : null, ad: ad ? ad.name : null, mdRelation: mdRel, adRelation: adRel },
+      transit, doshas, nakshatraLinks, timing,
+      related: cat.related.map((k) => ({ key: k, label: (categoryByKey(k) || {}).label || k })),
+      score, verdict, tone, verdictColor: ka && ka.verdictColor ? ka.verdictColor : null,
+      verdictSource: ka && ka.verdict ? "deep" : "integrated",
+      summary: ka && ka.summary ? ka.summary : null,
+    };
+  };
+
+  const moduleBlock = (cat) => {
+    const data = {};
+    if (cat.module === "yogas") {
+      data.yogas = [...(R.classicalYogas || []), ...(R.mahapurushaYogas || [])].map((y) => ({ name: y.name, type: y.type || "yoga" }));
+    } else if (cat.module === "doshas") {
+      data.chevvai = R.chevvaiDosham ? { present: !!R.chevvaiDosham.present, cancelled: !!R.chevvaiDosham.cancelled, severity: R.chevvaiDosham.severityText || null } : null;
+      data.kalaSarpa = R.kalaSarpa ? { present: !!R.kalaSarpa.present, type: R.kalaSarpa.type || null } : null;
+      data.sadeSati = sadeSati ? { active: !!sadeSati.active, phase: sadeSati.phase || null } : null;
+    } else if (cat.module === "advanced") {
+      data.dasha = { md: md ? md.name : null, ad: ad ? ad.name : null };
+      data.transit = (gochara || []).filter((g) => SLOW.includes(g.ta)).map((g) => ({ ta: g.ta, houseFromMoon: g.houseFromMoon, effect: EFFECT_TA[g.effect] || "நடுநிலை" }));
+      data.sav = Array.isArray(av.sav) ? av.sav : null;
+      data.divisionalCharts = 16;
+    } else if (cat.module === "predictions") {
+      data.endpoints = { daily: "/api/daily", period: "/api/period-forecast", yearly: "varshaphala" };
+    } else if (cat.module === "porutham") {
+      data.endpoint = "/api/porutham";
+    } else if (cat.module === "muhurtha") {
+      data.endpoints = { month: "/api/muhurta-month", today: "inauspiciousTimes" };
+    } else if (cat.module === "remedies") {
+      data.endpoint = "/api/remedy-plan";
+    }
+    return { key: cat.key, n: cat.n, label: cat.label, kind: "module", module: cat.module, data,
+      related: (cat.related || []).map((k) => ({ key: k, label: (categoryByKey(k) || {}).label || k })) };
+  };
+
+  if (category) {
+    const cat = categoryByKey(category);
+    if (!cat) return { mode: "single", category, error: "unknown category" };
+    return { mode: "single", category, block: cat.kind === "life" ? lifeBlock(cat) : moduleBlock(cat) };
+  }
+  return {
+    mode: "full",
+    dasha: { md: md ? md.name : null, ad: ad ? ad.name : null },
+    categories: CATEGORIES.map((cat) => (cat.kind === "life" ? lifeBlock(cat) : moduleBlock(cat))),
+  };
+}
+
+export { LIFE_CATEGORIES };

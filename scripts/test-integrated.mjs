@@ -1,0 +1,90 @@
+// ═══════════════════════════════════════════════════════════════════
+// ஒருங்கிணைந்த பலன் + வார/மாத கோசாரம் — structure, invariants, Tamil-only text (2026-12-01)
+// Runs the real worker orchestrator (worker/src/compute.js) on the in-Worker engine.
+// ═══════════════════════════════════════════════════════════════════
+import * as c from "../worker/src/compute.js";
+import { CATEGORIES, LIFE_CATEGORIES, categoryForAskTopic } from "../worker/src/topics18.js";
+import * as m from "../src/engine.js";
+
+let pass = 0, fail = 0;
+const ok = (name, cond) => { if (cond) pass++; else { fail++; console.error(`✗ ${name}`); } };
+const LATIN = /[A-Za-z]/;
+const PLANETS = ["சூரியன்","சந்திரன்","செவ்வாய்","புதன்","குரு","சுக்கிரன்","சனி","ராகு","கேது"];
+const VERDICTS = new Set(["வலுவான ஆதரவு","நல்ல நிலை","கலப்பு","கவனம் தேவை","சவால்கள் அதிகம்"]);
+
+// ── 1. category table integrity ──
+ok("18 categories", CATEGORIES.length === 18 && new Set(CATEGORIES.map((x) => x.n)).size === 18);
+ok("12 life + 6 module", LIFE_CATEGORIES.length === 12 && CATEGORIES.filter((x) => x.kind === "module").length === 6);
+for (const cat of CATEGORIES) {
+  ok(`${cat.key}: Tamil label`, typeof cat.label === "string" && cat.label.length > 0 && !LATIN.test(cat.label));
+  ok(`${cat.key}: related keys exist`, (cat.related || []).every((k) => CATEGORIES.some((x) => x.key === k)));
+  if (cat.kind === "life") {
+    ok(`${cat.key}: houses 1..12`, cat.houses.length > 0 && cat.houses.every((hn) => Number.isInteger(hn) && hn >= 1 && hn <= 12));
+    ok(`${cat.key}: karakas are planets`, cat.karakas.length > 0 && cat.karakas.every((k) => PLANETS.includes(k)));
+  }
+}
+ok("ask topic → category", categoryForAskTopic("marriage").key === "marriage" && categoryForAskTopic("wealth").key === "finance" && categoryForAskTopic("travel").key === "foreign" && categoryForAskTopic("nonsense").key === "personal");
+
+// ── 2. integrated report on a real chart (in-Worker engine) ──
+const birth = { dobISO: "1981-01-29", time24: "10:51", lat: 8.7642, lon: 78.1348, ayanamsaKey: "lahiri", nodeType: "mean", tz: "Asia/Kolkata", tzOffset: 5.5, name: "" };
+const h = c.buildHoroscope(birth, null);
+const full = c.computeIntegrated(h, birth, null);
+ok("mode full", full.mode === "full" && Array.isArray(full.categories) && full.categories.length === 18);
+ok("full: dasha context present", !!full.dasha && typeof full.dasha.md === "string");
+const texts = [];
+const walk = (v) => { if (typeof v === "string") texts.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (!["key","module","mode","kind","verdictSource","verdictColor","tone","endpoint","endpoints","yearly","daily","period","month","today","type"].includes(k)) walk(x); }); };
+for (const b of full.categories) {
+  if (b.kind === "life") {
+    ok(`${b.key}: factors are ±1 with Tamil text`, [...b.supporting, ...b.challenging].every((f) => Math.abs(f.weight) === 1 && typeof f.text === "string" && !LATIN.test(f.text)));
+    ok(`${b.key}: score = support − challenge`, b.score === b.supporting.length - b.challenging.length);
+    ok(`${b.key}: verdict`, typeof b.verdict === "string" && b.verdict.length > 0 && (b.verdictSource === "deep" || VERDICTS.has(b.verdict)));
+    ok(`${b.key}: houses mirror table`, b.houses.map((x) => x.house).join() === CATEGORIES.find((x) => x.key === b.key).houses.join());
+    ok(`${b.key}: house lords valid`, b.houses.every((x) => PLANETS.includes(x.lord) && (x.lordHouse == null || (x.lordHouse >= 1 && x.lordHouse <= 12))));
+    ok(`${b.key}: conflicts resolved`, b.conflicts.every((cf) => cf.pro.length && cf.con.length && typeof cf.resolution === "string" && !LATIN.test(cf.resolution)));
+    ok(`${b.key}: conflicts only where both sides exist`, b.conflicts.every((cf) => b.supporting.some((f) => f.subject === cf.subject) && b.challenging.some((f) => f.subject === cf.subject)));
+    ok(`${b.key}: transit = slow planets`, b.transit.every((t) => ["குரு","சனி","ராகு","கேது"].includes(t.ta) && t.houseFromMoon >= 1 && t.houseFromMoon <= 12));
+    ok(`${b.key}: timing null in full mode`, b.timing === null);
+    walk(b);
+  } else {
+    ok(`${b.key}: module block`, typeof b.module === "string" && b.data && typeof b.data === "object");
+  }
+}
+ok("full: no Latin in user-facing text", texts.every((t) => !LATIN.test(t)) || (console.error("  latin in:", texts.filter((t) => LATIN.test(t)).slice(0, 5)), false));
+ok("deep verdict reused for marriage/health/career", full.categories.filter((b) => ["marriage","health","career"].includes(b.key)).every((b) => b.verdictSource === "deep"));
+
+// Mode 1 with timing
+const one = c.computeIntegrated(h, birth, "marriage");
+ok("mode single", one.mode === "single" && one.block && one.block.key === "marriage");
+ok("single: timing windows", one.block.timing && Array.isArray(one.block.timing.windows) && one.block.timing.windows.every((w) => w.start instanceof Date && w.end instanceof Date && w.start <= w.end));
+ok("single: chevvai dosha surfaced when present", !full.categories.find((b) => b.key === "marriage").doshas.length || one.block.doshas.some((d) => d.name === "செவ்வாய் தோஷம்"));
+ok("unknown category → error", c.computeIntegrated(h, birth, "bogus").error === "unknown category");
+// consultation hook carries the block
+const cons = c.computeConsultation(h, birth, "career");
+ok("consultation.integrated for career", cons.integrated && cons.integrated.key === "career" && Array.isArray(cons.integrated.supporting));
+
+// ── 3. period forecast ──
+for (const period of ["week", "month"]) {
+  const f = c.computePeriodForecast(h, birth, period, "2026-01-05");
+  const days = period === "month" ? 30 : 7;
+  ok(`${period}: window`, f.period === period && f.days === days && f.start === "2026-01-05" && f.end === (period === "month" ? "2026-02-03" : "2026-01-11"));
+  ok(`${period}: 9 planets`, f.planets.length === 9 && f.planets.every((p) => PLANETS.includes(p.ta) && p.startRashi && p.endRashi && (p.bindu === null || (p.bindu >= 0 && p.bindu <= 8))));
+  ok(`${period}: changes consistent`, f.changes.every((ch) => { const p = f.planets.find((x) => x.ta === ch.ta); return p && p.changed && ch.date >= f.start && ch.date <= f.end; }) && f.planets.every((p) => p.changed === f.changes.some((ch) => ch.ta === p.ta)));
+  ok(`${period}: days classified inside window`, [...f.goodDays, ...f.cautionDays].every((d) => d.date >= f.start && d.date <= f.end && !LATIN.test(d.tara)));
+  ok(`${period}: chandrashtama ⊆ caution`, f.chandrashtama.every((d) => f.cautionDays.some((x) => x.date === d && x.reason === "சந்திராஷ்டமம்")));
+  ok(`${period}: dasha context`, f.dasha && typeof f.dasha.md === "string" && typeof f.dasha.ad === "string");
+  ok(`${period}: effects are Tamil-free tokens or null`, f.planets.every((p) => [null, "good", "bad", "neutral"].includes(p.effectStart) && [null, "good", "bad", "neutral"].includes(p.effectEnd)));
+}
+// a sign change the engine must agree with: recompute positions on the change date ± 1 day
+{
+  const f = c.computePeriodForecast(h, birth, "month", "2026-01-05");
+  const chk = f.changes.slice(0, 3).every((ch) => {
+    const before = new Date(ch.date + "T06:00:00"); before.setDate(before.getDate() - 1);
+    const tA = m.getTodayTranist(birth.lat, birth.lon, before, "lahiri").placements.find((p) => p.ta === ch.ta);
+    const tB = m.getTodayTranist(birth.lat, birth.lon, new Date(ch.date + "T06:00:00"), "lahiri").placements.find((p) => p.ta === ch.ta);
+    return tA.rashi === ch.from && tB.rashi === ch.to;
+  });
+  ok("month: sign-change dates agree with the transit engine", chk);
+}
+
+if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
+else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

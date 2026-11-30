@@ -15,7 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
-import { buildCalcRecord } from "./compute.js";
+import { buildCalcRecord, computePeriodForecast, computeIntegrated } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
@@ -360,6 +360,23 @@ export default {
         const birth = normalizeBirth(body);
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computeNakBhava(h, birth) });
+      }
+
+      // ── /api/period-forecast — பிறப்பு-சார்ந்த வார / மாத கோசாரம் (structured, no prose) ──
+      if (url.pathname === "/api/period-forecast") {
+        const birth = normalizeBirth(body);
+        const period = body?.period === "month" ? "month" : "week";
+        const startISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.startISO || "") ? body.startISO : null;
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { result: computePeriodForecast(h, birth, period, startISO) });
+      }
+
+      // ── /api/integrated — ஒருங்கிணைந்த பலன்: Mode 1 (ஒரு பிரிவு) / Mode 2 (எல்லாம்) ──
+      if (url.pathname === "/api/integrated") {
+        const birth = normalizeBirth(body);
+        const category = clampStr(body?.category, 20) || null;
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { result: computeIntegrated(h, birth, category) });
       }
 
       // ── /api/porutham — marriage matching (10 porutham + dasha compat) ──

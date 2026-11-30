@@ -90,7 +90,9 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
-import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS } from "../../src/engine.js";
+import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast } from "../../src/engine.js";
+import { buildIntegratedReport } from "./integrate.js";
+import { categoryForAskTopic } from "./topics18.js";
 
 export function buildHoroscope(birth, swissJson) {
   useZone(birth);
@@ -301,7 +303,51 @@ export function computeConsultation(h, birth, category) {
     // ஆழ் synthesizers — ground to max
     keyAreas: r.keyAreas, bhavaPhalam: r.bhavaPhalam,
     familyHealth: r.familyHealthData, remedies: r.remediesData,
+    // Mode 1 ஒருங்கிணைந்த பலன் — கேள்வியின் பிரிவுக்கான structured block (integrate.js)
+    integrated: (() => {
+      try {
+        const cat = categoryForAskTopic(category);
+        const { gochara, sadeSati: ss } = todayContext(h, birth);
+        return buildIntegratedReport(h, birth, r, { category: cat.key, gochara, sadeSati: ss, nakBhava: null, eventTimingFor: null }).block || null;
+      } catch (_) { return null; }
+    })(),
   };
+}
+
+// Today's gochara from the natal Moon + Sade Sati — shared context for the integrated report.
+function todayContext(h, birth) {
+  let gochara = [], sadeSati = null;
+  try {
+    const today = getTodayTranist(birth.lat, birth.lon, null, birth.ayanamsaKey);
+    const bmRaw = RASHIS.indexOf(h.moonRashi);
+    const birthMoonRashi = bmRaw >= 0 ? bmRaw : 0;
+    // calculateGochara → { results:[{...planet, houseFromMoon, effect}], isChandrashtama, ... }
+    gochara = calculateGochara(birthMoonRashi, today.placements).results || [];
+    const sat = today.placements.find((p) => p.ta === "சனி");
+    if (sat) sadeSati = calcSadeSati(birthMoonRashi, RASHIS.indexOf(sat.rashi));
+  } catch (_) { /* no transit context */ }
+  return { gochara, sadeSati };
+}
+
+// ஒருங்கிணைந்த பலன் — Mode 1 (category கொடுத்தால் அந்த ஒரு பிரிவு + நிகழ்வு காலம்) /
+// Mode 2 (எல்லா 18 பிரிவுகளும்; நிகழ்வு காலம் தவிர — செலவு). worker/src/integrate.js.
+export function computeIntegrated(h, birth, category = null) {
+  useZone(birth);
+  const r = computeFullReport(h, birth);
+  const { gochara, sadeSati } = todayContext(h, birth);
+  let nakBhava = null;
+  try { nakBhava = computeNakBhava(h, birth); } catch (_) { nakBhava = null; }
+  const eventTimingFor = category ? (evKey) => calcEventTiming(evKey, reportDeps(r, h, birth)) : null;
+  return buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor });
+}
+
+// பிறப்பு-சார்ந்த வார / மாத கோசார முன்னறிவிப்பு (engine calcPeriodForecast; structured).
+export function computePeriodForecast(h, birth, period = "week", startISO = null) {
+  useZone(birth);
+  return calcPeriodForecast(
+    { placements: h.placements, lagna: h.lagna, lat: birth.lat, lon: birth.lon, ayanamsaKey: birth.ayanamsaKey, dobISO: birth.dobISO, time24: birth.time24 },
+    period, startISO,
+  );
 }
 
 export function computeNakBhava(h, birth) {
