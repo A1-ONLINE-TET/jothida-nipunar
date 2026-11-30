@@ -112,6 +112,25 @@ for (const r of rows) {
   }
 }
 
+// 5. Ayanamsa systems: the engine's fallback formulas (AYANAMSA_SYSTEMS[k].calc) must match
+//    Swiss's SIDM_* values for every offered system — these are what kp/raman/… charts use
+//    when the Swiss backend is unreachable, and what the backend itself uses when reachable.
+//    T from JD(UT) rather than TT shifts precession by ~1e-7°, far below the tolerance.
+const AY_KEYS = ["lahiri", "kp", "raman", "fagan_bradley", "yukteshwar"];
+const AY_TOL = 0.0005; // 1.8″ — Swiss and engine share the IAU precession, so this is a tight bound
+const ayWorst = {};
+for (const r of rows) {
+  const T = (r.jdUt - 2451545.0) / 36525;
+  for (const k of AY_KEYS) {
+    const sys = m.AYANAMSA_SYSTEMS[k];
+    if (!sys || typeof r["ay_" + k] !== "number") { fail++; console.error(`✗ ayanamsa ${k}: missing in engine or fixture`); continue; }
+    const e = Math.abs(sys.calc(T) - r["ay_" + k]);
+    ayWorst[k] = Math.max(ayWorst[k] || 0, e);
+    if (e <= AY_TOL) pass++;
+    else { fail++; console.error(`✗ ayanamsa ${k} ${r.dob}: engine ${sys.calc(T).toFixed(6)}°, swiss ${r["ay_" + k]}° (Δ ${e.toFixed(6)}°)`); }
+  }
+}
+console.log("  max |ayanamsa engine − swiss| (deg): " + AY_KEYS.map((k) => `${k} ${(ayWorst[k] || 0).toFixed(5)}`).join(" · "));
 console.log(`  swiss ${swissVersion} · ${rows.length} births · knife-edge boundary cases: ${knife} · retrograde not asserted near station: ${nearStation} of ${rows.length * RETRO.length}`);
 console.log("  max |engine − swiss| (deg): " + Object.entries(worst).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(" · "));
 if (fail) { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

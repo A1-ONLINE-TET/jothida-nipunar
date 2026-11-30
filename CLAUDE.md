@@ -227,7 +227,8 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
       branch `main` → Render service `jothida-api` (https://jothida-api.onrender.com, **paid Starter** — தூங்காது), push = auto-deploy (~40s).
       Render Environment: `INTERNAL_TOKEN` (fail-closed: இல்லாவிட்டால் start ஆகாது).
     - Worker secrets: `SWISS_BACKEND_URL` = https://jothida-api.onrender.com, `INTERNAL_TOKEN` = Render-இல் உள்ள **அதே** value.
-      Lahiri அயனாம்சத்துக்கு மட்டும் Swiss (`fetchSwiss`); kp/raman in-Worker. backend அடையவில்லை / 401 → Worker தானாக in-Worker engine-க்கு
+      ஐந்து அயனாம்சமும் Swiss வழி (`fetchSwiss` → backend `ayanamsa=` → `SIDM_*`); `node=mean|true` param (API மட்டும், UI இல்லை —
+      fallback engine எப்போதும் mean). backend அடையவில்லை / 401 → Worker தானாக in-Worker engine-க்கு
       fallback — app உடையாது, ஆனால் Swiss இல்லாமல் போகும்; அதை logs-இல் மட்டுமே கண்டுபிடிக்க முடியும் (கீழே).
     - keep-warm cron `*/10 * * * *` (`[triggers]` + `scheduled()` → backend `/`): free tier-க்காகச் சேர்த்தது; paid-இல் தேவையில்லை, தீங்கும் இல்லை.
     - **சரிபார்ப்பு:** Render → Logs-இல் `"GET /api/horoscope?..." 200 -` (401 = token mismatch); `/api/compute` பதிலில் `source: "swiss"`.
@@ -263,6 +264,16 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
   J2000-இல் mean 23.857056° + IAU precession). ⚠ Drik Panchang 24″ அதிகமான மதிப்பைப் பயன்படுத்துகிறது (18.05.2025: 24.218311° vs
   நமது 24.211547°) — அதனால் மெதுவான புள்ளிகளின் ராசி மாற்ற **நேரம்** வேறுபடும் (ராகு ~3 மணி, சூரிய சங்கராந்தி ~10 நிமிடம், சந்திரன்
   ~45 விநாடி); தேதிகள் பொருந்தும். இது பிழை அல்ல; Drik-உடன் நேரத்தை ஒப்பிடும்போது நினைவில் கொள்.
+- **அயனாம்சம் (5 முறை, 2026-12-01):** `AYANAMSA_SYSTEMS` = lahiri · kp · raman · fagan_bradley · yukteshwar. Swiss Ephemeris-இன் வரையறைப்படி
+  மற்ற நான்கும் = Lahiri + நிலையான offset (1900–2100-இல் 1e-6°-க்கு மாறாது): kp −0.096852°, raman −1.446301°, fagan_bradley +0.883208°,
+  yukteshwar −1.378289°. பழைய kp (14″ குறைவு), raman (3′ அதிகம் — எல்லைக்கு அருகில் கிரகம் மாறும்) திருத்தப்பட்டன. ஐந்தும்
+  `scripts/test-swiss-cross.mjs`-இல் 303 பிறப்புகளுக்கு Swiss-உடன் ≤0.0005° என்று சோதிக்கப்படுகின்றன. Worker allow-list `AYANAMSAS`,
+  backend `AYANAMSA_MODES`, engine keys — மூன்றும் ஒன்றாக இருக்க வேண்டும்; புதிய முறை = மூன்றிலும் + generator-இல் `AY_MODES`.
+- **Swiss cross-check (`npm test`-இல்):** `scripts/gen-swiss-ref.py` (pyswisseph, seed) → `scripts/fixtures/swiss-ref.json` (303 பிறப்புகள்) →
+  `scripts/test-swiss-cross.mjs`: கிரக/லக்ன தீர்க்காம்சம், ராசி/நட்சத்திரம்/பாதம்/திதி, வக்ர நிலை, 5 அயனாம்சம். அளந்த max பிழை (2026-12-01):
+  சூரியன் 0.002, சந்திரன் 0.012 (2080+ 0.019), செவ்வாய் 0.051, புதன் 0.014, குரு 0.011, சுக்கிரன் 0.021, சனி 0.007, ராகு 0.000, லக்னம் 0.005°.
+  ⚠ Swiss-இல் sidereal = `FLG_SIDEREAL` (அல்லது `houses_ex`) — `calc_ut` (true equinox) − `get_ayanamsa_ut` (mean) என்று கழித்தால்
+  ±17″ nutation மிஞ்சும் (backend-இல் இப்படி இருந்தது; சரிசெய்யப்பட்டது). எந்த engine/backend வானியல் மாற்றத்துக்கும் இந்தச் சோதனை கட்டாயம்.
 - **ராகு/கேது:** `NODE_TYPE = "mean"` (engine.js) — திருக்கணிதப் பஞ்சாங்க மரபு; வெளியிடப்படும் பெயர்ச்சித் தேதிகளுடன் பொருந்தும்.
   `"true"` என மாற்றினால் osculating node (±1.8° வேறுபாடு, பெயர்ச்சி ~10 நாள் முன்/பின்).
 - **நேர மண்டலம்:** engine-இல் module நிலை `_tz` (default IST 5.5). Worker-இன் ஒவ்வொரு compute function-உம் தொடக்கத்தில்

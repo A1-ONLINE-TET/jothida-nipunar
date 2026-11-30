@@ -87,10 +87,28 @@ def _dms(deg):
     return f"{d}:{m:02d}:{s:02d}"
 
 
-def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
+# Ayanamsa systems offered by the app. Keys must match the Worker allow-list (AYANAMSAS in
+# worker/src/index.js) and the engine's AYANAMSA_SYSTEMS; the engine's fallback formulas are
+# cross-checked against these Swiss modes by scripts/test-swiss-cross.mjs.
+AYANAMSA_MODES = {
+    "lahiri":        (swe.SIDM_LAHIRI,        "Lahiri (Chitrapaksha)"),
+    "kp":            (swe.SIDM_KRISHNAMURTI,  "Krishnamurti"),
+    "raman":         (swe.SIDM_RAMAN,         "B.V. Raman"),
+    "fagan_bradley": (swe.SIDM_FAGAN_BRADLEY, "Fagan-Bradley"),
+    "yukteshwar":    (swe.SIDM_YUKTESHWAR,    "Sri Yukteshwar"),
+}
+NODE_TYPES = {"mean": swe.MEAN_NODE, "true": swe.TRUE_NODE}
+
+
+def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, ayanamsa="lahiri", node="mean"):
     """Compute full Vedic horoscope using Swiss Ephemeris."""
+    sid_mode, ayanamsa_label = AYANAMSA_MODES.get(ayanamsa, AYANAMSA_MODES["lahiri"])
+    node_body = NODE_TYPES.get(node, swe.MEAN_NODE)
+    # Capture the keys now: `ayanamsa` is rebound to the numeric value further down.
+    ayanamsa_key = ayanamsa if ayanamsa in AYANAMSA_MODES else "lahiri"
+    node_type = node if node in NODE_TYPES else "mean"
     swe.set_ephe_path(None)
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    swe.set_sid_mode(sid_mode)   # process-global in Swiss; the server handles one request at a time
 
     # Convert local time to UTC
     hour_decimal = hour + minute / 60.0
@@ -122,7 +140,9 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
         "success": True,
         "engine": "Swiss Ephemeris (NASA JPL DE431)",
         "ayanamsa": round(ayanamsa, 4),
-        "ayanamsa_type": "Lahiri (Chitrapaksha)",
+        "ayanamsa_type": ayanamsa_label,
+        "ayanamsa_key": ayanamsa_key,
+        "node_type": node_type,
         "input": {
             "date": f"{year}-{month:02d}-{day:02d}",
             "time": f"{hour:02d}:{minute:02d}",
@@ -178,8 +198,9 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
         })
 
     # ── Rahu & Ketu ──
-    rahu_pos = swe.calc_ut(jd, swe.MEAN_NODE, swe.FLG_SWIEPH | swe.FLG_SIDEREAL)[0]
+    rahu_pos = swe.calc_ut(jd, node_body, swe.FLG_SWIEPH | swe.FLG_SPEED | swe.FLG_SIDEREAL)[0]
     rahu_sid = rahu_pos[0] % 360
+    node_speed = rahu_pos[3] if len(rahu_pos) > 3 else -1.0   # mean node: always < 0; true node can briefly go direct
     ketu_sid = (rahu_sid + 180) % 360
 
     for name_en, name_ta, symbol, sid_long in [
@@ -194,7 +215,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
         result["planets"].append({
             "name_en": name_en, "name_ta": name_ta, "symbol": symbol,
             "ta": name_ta, "fullLong": round(sid_long, 2), "dms": _dms(sid_long),
-            "speed": -1.0,  # nodes are always retrograde
+            "speed": round(node_speed, 5),
             "longitude": round(sid_long, 2),
             "rashi": rashi,
             "rashi_ta": RASHIS_TA[rashi],
@@ -205,7 +226,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
             "nakshatra_en": NAKSHATRAS_EN[nak] if nak < 27 else "",
             "nakshatra_pada": pada,
             "house": house,
-            "is_retrograde": True  # Rahu/Ketu always retrograde
+            "is_retrograde": node_speed < 0  # mean node: always; true node: nearly always
         })
 
     # ── Moon-based summary ──
@@ -293,6 +314,10 @@ class HoroscopeHandler(BaseHTTPRequestHandler):
                 lat = float(params.get("lat", [13.0827])[0])   # Default: Chennai
                 lon = float(params.get("lon", [80.2707])[0])
                 tz = float(params.get("tz", [5.5])[0])         # Default: IST
+                ayanamsa = params.get("ayanamsa", ["lahiri"])[0]
+                node = params.get("node", ["mean"])[0]
+                if ayanamsa not in AYANAMSA_MODES: raise ValueError("unknown ayanamsa")
+                if node not in NODE_TYPES: raise ValueError("unknown node type")
 
                 # ── Bounds validation — reject nonsense before it hits the ephemeris ──
                 if not (1900 <= year <= 2100): raise ValueError("year out of range")
@@ -304,7 +329,7 @@ class HoroscopeHandler(BaseHTTPRequestHandler):
                 if not (-180.0 <= lon <= 180.0): raise ValueError("lon out of range")
                 if not (-12.0 <= tz <= 14.0): raise ValueError("tz out of range")
 
-                result = compute_horoscope(year, month, day, hour, minute, lat, lon, tz)
+                result = compute_horoscope(year, month, day, hour, minute, lat, lon, tz, ayanamsa, node)
                 self._send_json(200, result)
             except ValueError as e:
                 self._send_json(400, {"success": False, "error": str(e)})

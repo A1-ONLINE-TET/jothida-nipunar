@@ -756,20 +756,32 @@ const AYANAMSA_SYSTEMS = {
   kp: {
     name: "கிருஷ்ணமூர்த்தி பத்ததி", nameEn: "Krishnamurti Paddhati",
     desc: "KP system — popular for horary astrology",
-    // KP Ayanamsa = Lahiri - 0°06' (approximately; KP uses a precession rate of 50.2388475"/year)
-    calc: (T) => 23.756 + (T * 100 * 50.2388475 / 3600)
+    // Swiss Ephemeris SIDM_KRISHNAMURTI = Lahiri − 0.096852° (5′48.7″), same IAU precession;
+    // the offset is constant to 1e-6° from 1900 to 2100 (measured 2026-12-01). The earlier
+    // 23.756 base + 50.2388475″/yr rate was 14″ low. Verified by scripts/test-swiss-cross.mjs.
+    calc: (T) => AYANAMSA_SYSTEMS.lahiri.calc(T) - 0.096852
   },
   raman: {
     name: "பி.வி. ராமன்", nameEn: "B.V. Raman",
     desc: "Raman's Ayanamsa — ~1.4° less than Lahiri",
-    // Raman ayanamsa ≈ 22°27'37.76" (22.4605°) at J2000.0, precessing at ~50.3333"/year.
-    // Verified: this gives Raman−Lahiri ≈ −1.4° at 1981, the correct classical offset.
-    // (An earlier "(T+1)" epoch term double-counted a century of precession — removed.)
-    calc: (T) => 22.4605 + (T * 100 * 50.3333 / 3600)
+    // Swiss Ephemeris SIDM_RAMAN = Lahiri − 1.446301°, same IAU precession (constant to 1e-6°
+    // 1900–2100). The earlier 22.4605 J2000 base was 0.050° (3′) too high — enough to move a
+    // planet near a sign/nakshatra boundary. Verified by scripts/test-swiss-cross.mjs.
+    calc: (T) => AYANAMSA_SYSTEMS.lahiri.calc(T) - 1.446301
+  },
+  fagan_bradley: {
+    name: "ஃபேகன்–பிராட்லி", nameEn: "Fagan-Bradley",
+    desc: "Western sidereal standard",
+    // Swiss Ephemeris SIDM_FAGAN_BRADLEY = Lahiri + 0.883208° (constant to 1e-6°, 1900–2100).
+    calc: (T) => AYANAMSA_SYSTEMS.lahiri.calc(T) + 0.883208
+  },
+  yukteshwar: {
+    name: "ஸ்ரீ யுக்தேஸ்வர்", nameEn: "Sri Yukteshwar",
+    desc: "Yukteshwar's ayanamsa (The Holy Science)",
+    // Previously omitted as unverified; now taken from Swiss Ephemeris SIDM_YUKTESHWAR =
+    // Lahiri − 1.378289° (constant to 1e-6°, 1900–2100) and covered by the cross-check.
+    calc: (T) => AYANAMSA_SYSTEMS.lahiri.calc(T) - 1.378289
   }
-  // NOTE: Sri Yukteshwar ayanamsa intentionally omitted — its formula could not be
-  // verified against a trusted reference, and showing an unverified value would give
-  // a wrong chart. Add it back only once its J2000 base + rate are confirmed.
 };
 
 // ═══════════════════════════════════════════════════════════════════

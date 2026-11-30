@@ -45,6 +45,14 @@ BODIES = [
     ("rahuMean", swe.MEAN_NODE),
 ]
 
+# Every ayanamsa system the app offers (keys = engine AYANAMSA_SYSTEMS / backend AYANAMSA_MODES).
+# The fixture carries each system's ayanamsa value per birth so the engine's fallback formulas
+# are verified against Swiss, not just Lahiri.
+AY_MODES = {
+    "lahiri": swe.SIDM_LAHIRI, "kp": swe.SIDM_KRISHNAMURTI, "raman": swe.SIDM_RAMAN,
+    "fagan_bradley": swe.SIDM_FAGAN_BRADLEY, "yukteshwar": swe.SIDM_YUKTESHWAR,
+}
+
 swe.set_ephe_path(None)
 swe.set_sid_mode(swe.SIDM_LAHIRI)
 
@@ -64,6 +72,11 @@ def row(y, m, d, hh, mm, lat, lon):
     # Sidereal ascendant from Swiss itself (houses() alone gives the true-equinox asc).
     asc = swe.houses_ex(jd, lat, lon, b"P", swe.FLG_SIDEREAL)[1][0]
     out["lagna"] = round(asc % 360.0, 4)
+    # Ayanamsa value (mean equinox, i.e. nutation-free) under each offered system.
+    for key, mode in AY_MODES.items():
+        swe.set_sid_mode(mode)
+        out["ay_" + key] = round(swe.get_ayanamsa_ut(jd), 6)
+    swe.set_sid_mode(swe.SIDM_LAHIRI)   # positions above are Lahiri; restore for the next row
     return out
 
 

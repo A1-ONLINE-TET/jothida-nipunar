@@ -83,7 +83,8 @@ function json(env, origin, body, status = 200) {
 }
 
 // ── input validation ─────────────────────────────────────────────
-const AYANAMSAS = new Set(["lahiri", "kp", "raman"]);
+const AYANAMSAS = new Set(["lahiri", "kp", "raman", "fagan_bradley", "yukteshwar"]); // = engine AYANAMSA_SYSTEMS + backend AYANAMSA_MODES
+const NODE_TYPES = new Set(["mean", "true"]);
 function clampStr(s, n) { return typeof s === "string" ? s.slice(0, n) : ""; }
 // Offset (hours east of UTC) of an IANA zone for a LOCAL wall-clock time. The runtime's
 // time-zone database supplies daylight saving and historical changes — including India's
@@ -113,6 +114,9 @@ function normalizeBirth(b) {
   if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw new Error("bad lat");
   if (!Number.isFinite(lon) || lon < -180 || lon > 180) throw new Error("bad lon");
   const ayanamsaKey = AYANAMSAS.has(b.ayanamsaKey) ? b.ayanamsaKey : "lahiri";
+  // Rahu/Ketu node type. Default "mean" (Thirukkanitha panchangam tradition; engine NODE_TYPE).
+  // "true" is honoured only on the Swiss path; the in-Worker fallback engine is always mean.
+  const nodeType = NODE_TYPES.has(b.nodeType) ? b.nodeType : "mean";
   const gender = b.gender === "ஆண்" || b.gender === "பெண்" ? b.gender : null;
   // Birth-place civil zone: the client sends an IANA name only for births outside India.
   const tz = typeof b.tz === "string" && /^[A-Za-z_]{2,20}\/[A-Za-z_\/-]{2,30}$/.test(b.tz) ? b.tz : "Asia/Kolkata";
@@ -120,7 +124,7 @@ function normalizeBirth(b) {
   try { tzOffset = zoneOffsetHours(tz, y, m, d, th, tm); } catch { try { tzOffset = zoneOffsetHours("Asia/Kolkata", y, m, d, th, tm); } catch { tzOffset = 5.5; } }
   if (!Number.isFinite(tzOffset) || tzOffset < -12 || tzOffset > 14) tzOffset = 5.5;
   return {
-    dobISO, time24, lat, lon, ayanamsaKey, gender, tz, tzOffset,
+    dobISO, time24, lat, lon, ayanamsaKey, nodeType, gender, tz, tzOffset,
     name: clampStr(b.name, 80), dob: clampStr(b.dob, 20),
     tob: clampStr(b.tob, 8), ampm: clampStr(b.ampm, 2), pob: clampStr(b.pob, 120),
   };
@@ -128,7 +132,9 @@ function normalizeBirth(b) {
 
 // Fetch high-precision Swiss placements from the locked Python backend.
 async function fetchSwiss(env, birth) {
-  if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL || birth.ayanamsaKey !== "lahiri") return null;
+  // All five ayanamsa systems go through Swiss (the backend maps them to SIDM_* modes);
+  // the lahiri-only gate is gone since engine and backend definitions are cross-checked.
+  if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL) return null;
   try {
     const [h, mn] = birth.time24.split(":").map(Number);
     const u = new URL(env.SWISS_BACKEND_URL.replace(/\/$/, "") + "/api/horoscope");
@@ -136,7 +142,8 @@ async function fetchSwiss(env, birth) {
     // Birth-place civil offset (normalizeBirth: IANA zone → hours, incl. historical/DST),
     // so Swiss mode matches the in-Worker engine for births outside India too.
     const tz = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
-    u.search = new URLSearchParams({ year: y, month: m, day: d, hour: h, minute: mn, lat: birth.lat, lon: birth.lon, tz }).toString();
+    u.search = new URLSearchParams({ year: y, month: m, day: d, hour: h, minute: mn, lat: birth.lat, lon: birth.lon, tz,
+      ayanamsa: birth.ayanamsaKey || "lahiri", node: birth.nodeType || "mean" }).toString();
     const res = await fetch(u, { headers: { "X-Internal-Token": env.INTERNAL_TOKEN || "" } });
     if (!res.ok) return null;
     return await res.json();
