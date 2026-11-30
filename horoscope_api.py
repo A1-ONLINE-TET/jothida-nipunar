@@ -19,6 +19,10 @@ import json
 import sys
 import os
 import hmac
+# Containers (Render) give Python a non-TTY stdout, which is block-buffered: the
+# startup banner and the [API] request lines never reached the dashboard logs.
+# Line-buffer stdout so every print() shows up immediately.
+sys.stdout.reconfigure(line_buffering=True)
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 from urllib.request import Request, urlopen
@@ -254,6 +258,15 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5):
 
 
 class HoroscopeHandler(BaseHTTPRequestHandler):
+    def do_HEAD(self):
+        # Render's health probe sends HEAD; without this the base class answered 501.
+        # Liveness route only — reveals nothing and needs no token.
+        parsed = urlparse(self.path)
+        self.send_response(200 if parsed.path in ("/", "") else 404)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+
     def do_GET(self):
         parsed = urlparse(self.path)
         # Unauthenticated health check only — reveals nothing sensitive.
@@ -359,7 +372,9 @@ class HoroscopeHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def log_message(self, format, *args):
-        print(f"[API] {args[0]}")
+        # Full access-log line incl. status, e.g. "GET /api/horoscope?... HTTP/1.1" 200 -
+        # (the old args[0]-only form hid the status, so 200 vs 401 was indistinguishable).
+        print(f"[API] {format % args}")
 
 
 if __name__ == "__main__":
@@ -370,7 +385,10 @@ if __name__ == "__main__":
               "This backend must not run without it. Aborting.", file=sys.stderr)
         sys.exit(1)
 
-    port = 8080
+    # Cloud hosts (Render, Cloud Run, Railway, Fly…) inject the bind port via
+    # the PORT environment variable. Honour it first, then an explicit --port
+    # override for local runs, then fall back to 8080.
+    port = int(os.environ.get("PORT", 8080))
     if "--port" in sys.argv:
         port = int(sys.argv[sys.argv.index("--port") + 1])
 
