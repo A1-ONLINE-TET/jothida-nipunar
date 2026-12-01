@@ -2420,6 +2420,15 @@ export default function AstrologyApp() {
       await loadPdfImage();
       const h = horoscope;
       const fmtD = (d) => d ? d.toLocaleDateString("ta-IN") : "";
+      // முழு வாழ்க்கைப் பலன் (/api/integrated Mode 2) — PDF-க்குத் தேவை; இன்னும் ஏற்றப்படவில்லை எனில் இப்போது ஏற்று
+      let lifeData = integratedData && typeof integratedData === "object" && Array.isArray(integratedData.categories) ? integratedData : null;
+      if (!lifeData && chartMeta) {
+        try {
+          const geoI = chartMeta?.geo || resolveBirthGeo(formData);
+          lifeData = await apiIntegrated(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoI), null);
+          if (lifeData && Array.isArray(lifeData.categories)) setIntegratedData(lifeData); else lifeData = null;
+        } catch (_) { lifeData = null; }
+      }
       // ── ஓலை-style section builder ──
       // cls = நிற வகுப்பு: ஒவ்வொரு பகுதிக்கும் தனி நிறம் — PDF-இல் பகுதிகள்
       // நன்கு தெரியும்படி பிரிந்து, நல்ல இடைவெளியுடன் அமையும்
@@ -2508,7 +2517,33 @@ export default function AstrologyApp() {
       // 12. Deep analysis (திருமணம்/ஆரோக்கியம்/தொழில்)
       const kaPart = keyAreas ? sec("🔮","முக்கிய வாழ்க்கைப் பகுதி பகுப்பாய்வு",
         ["marriage","health","career","children","wealth","education","property","business","foreign","spirituality"].map(k=>{ const a=keyAreas[k]; if(!a) return "";
-          return `<div class="olabox"><b>${a.icon} ${a.area}</b> — <span style="font-weight:700">${stripEmoji(a.verdict)}</span><div style="font-size:9.5px;margin-top:2px">${a.summary||""}</div>${(a.factors||[]).slice(0,6).map(f=>`<div style="font-size:9px;color:${(f.weight||0)>0?"#1b5e20":"#8a4a00"}">• ${plainFactor(f.text)}</div>`).join("")}</div>`; }).join(""), "cCrimson") : "";
+          return `<div class="olabox"><b>${a.area}</b> — <span style="font-weight:700">${stripEmoji(a.verdict)}</span><div style="font-size:9.5px;margin-top:2px">${a.summary||""}</div>${(a.factors||[]).slice(0,6).map(f=>`<div style="font-size:9px;color:${(f.weight||0)>0?"#1b5e20":"#8a4a00"}">• ${plainFactor(f.text)}</div>`).join("")}</div>`; }).join(""), "cCrimson") : "";
+
+      // 12அ. முழு வாழ்க்கைப் பலன் — சுருக்கம் + ஒவ்வொரு பிரிவின் சாதக / கவனக் காலம் (Mode 2 overview + timing)
+      const lifePart = (() => {
+        if (!lifeData || !lifeData.overview) return "";
+        const ov = lifeData.overview;
+        const fmtMY = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year:"numeric", month:"short" }) : "");
+        const rng = (w) => `${fmtMY(w.start)} — ${fmtMY(w.end)}`;
+        const names = (xs) => xs.map((x) => escapeHtml(x.label)).join(" · ");
+        const top = `<div class="olabox">`
+          + (lifeData.dasha && lifeData.dasha.md ? `<div><b>நடப்பு தசை:</b> ${lifeData.dasha.md} · ${lifeData.dasha.ad || "—"}</div>` : "")
+          + (ov.strong.length ? `<div style="color:#1b5e20"><b>வலுவான பகுதிகள்:</b> ${names(ov.strong)}</div>` : "")
+          + (ov.care.length ? `<div style="color:#8a1c1c"><b>கவனம் தேவை:</b> ${names(ov.care)}</div>` : "")
+          + (ov.activates.length ? `<div><b>நடப்பு தசை தூண்டும் பகுதிகள்:</b> ${names(ov.activates)}</div>` : "")
+          + (ov.doshas.length ? `<div style="color:#8a1c1c"><b>தோஷம்:</b> ${ov.doshas.map((d) => `${d.name} (${d.status})`).join(", ")}</div>` : "")
+          + `</div>`;
+        const upcoming = ov.upcoming.length ? `<div class="olabox"><b>வரும் முக்கிய காலங்கள்</b>${ov.upcoming.slice(0, 10).map((u) =>
+          `<div style="font-size:9.5px;color:${u.mood === "caution" ? "#8a1c1c" : "#1b5e20"}">${rng(u)} — ${escapeHtml(u.label)} (${u.md}–${u.ad})</div>`).join("")}</div>` : "";
+        const areas = lifeData.categories.filter((b) => b.kind === "life").map((b) => {
+          const tl = b.timing ? (b.timing.windows.length
+            ? b.timing.windows.slice().sort((x, y) => x.start - y.start).map((w) => `<div style="font-size:9px;color:${b.timing.mood === "caution" ? "#8a1c1c" : "#1b5e20"}">${b.timing.mood === "caution" ? "கவனக் காலம்" : "சாதக காலம்"}: ${rng(w)} · ${w.md}–${w.ad}${w.sub ? ` · நுண்-காலம் ${w.sub.name} ${rng(w.sub)}` : ""}</div>`).join("")
+            : `<div style="font-size:9px;color:#7b1c1c">அடுத்த 12 ஆண்டில் வலுவான தூண்டல் இல்லை</div>`) : "";
+          const cf = (b.conflicts || []).slice(0, 2).map((c) => `<div style="font-size:9px;color:#7b1c1c">${escapeHtml(c.subject)}: ${escapeHtml(c.resolution)}</div>`).join("");
+          return `<div class="olabox"><b>${b.n}. ${escapeHtml(b.label)}</b> — <span style="font-weight:700">${escapeHtml(stripEmoji(b.verdict))}</span>${tl}${cf}</div>`;
+        }).join("");
+        return sec("", "முழு வாழ்க்கைப் பலன் — சுருக்கம் & காலம்", top + upcoming + areas, "cCrimson");
+      })();
 
       // 13. குடும்பம் & உடல்நலம்
       const fhPart = familyHealthData ? sec("👨‍👩‍👧","குடும்பம் & உடல்நல குறியீடுகள்",
@@ -2620,6 +2655,7 @@ ${sec("🪐","நிராயண ஸ்புடங்கள்",`<table class="
 ${pRows}</tbody></table>`)}
 ${dashaPart}
 ${kaPart}
+${lifePart}
 ${fhPart}
 ${(() => {
   // ── கூடுதல் ஆழ்பகுதிகள் — app-இல் select செய்து பார்த்தவை மட்டும் ──
