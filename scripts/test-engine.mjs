@@ -479,5 +479,26 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("houses: placidus above 66° latitude falls back to sripati", JSON.stringify(m.calcHouseCusps("placidus", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, 70)) === JSON.stringify(m.calcHouseCusps("sripati", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, 70)));
 }
 
+// ── கோசார அட்டவணை (2026-12-01) ──
+{
+  const natal = m.generateHoroscope("1981-01-29", "10:51", 8.7642, 78.1348, true, "lahiri", 5.5);
+  const tt = m.calcTransitTable(2026, 12, 13.0827, 80.2707, "lahiri", natal, 5.5);
+  ok("transit table: 31 days × 9 planets", tt.daysIn === 31 && tt.days.length === 31 && tt.days.every((d) => d.planets.length === 9));
+  ok("transit table: changes sorted, from ≠ to", tt.changes.every((c, i) => c.from !== c.to && (i === 0 || `${c.dateISO} ${c.time}` >= `${tt.changes[i - 1].dateISO} ${tt.changes[i - 1].time}`)));
+  const sunR = tt.changes.filter((c) => c.ta === "சூரியன்" && c.kind === "rashi");
+  ok("transit table: Sun enters தனுசு once, on 16 Dec 2026", sunR.length === 1 && sunR[0].to === "தனுசு" && sunR[0].dateISO === "2026-12-16");
+  const moonR = tt.changes.filter((c) => c.ta === "சந்திரன்" && c.kind === "rashi").length;
+  ok("transit table: Moon changes sign 12–14 times a month", moonR >= 12 && moonR <= 14);
+  ok("transit table: each ingress lies between the two daily snapshots that straddle it", tt.changes.every((c) => {
+    const key = c.kind === "rashi" ? "rashi" : "nakshatra"; const pl = (x) => x.planets.find((p) => p.ta === c.ta)[key];
+    const ms = new Date(`${c.dateISO}T${c.time}:00`).getTime(); const snap = (d) => new Date(2026, 11, d, 6, 0, 0).getTime();
+    for (let i = 0; i < tt.days.length; i++) { const nextVal = i + 1 < tt.days.length ? pl(tt.days[i + 1]) : null; if (pl(tt.days[i]) === c.from && (nextVal === c.to || nextVal === null)) { if (ms >= snap(i + 1) && ms < snap(i + 2)) return true; } }
+    return false; }));
+  ok("transit table: houses from the natal Moon and lagna", tt.days[0].planets.every((p) => p.houseFromMoon >= 1 && p.houseFromMoon <= 12 && p.houseFromLagna >= 1 && p.houseFromLagna <= 12));
+  const full15 = m.generateHoroscope("2026-12-15", "06:00", 13.0827, 80.2707, false, "lahiri", 5.5);
+  ok("transit table: retrograde flags agree with the full engine on the 15th", ["செவ்வாய்", "புதன்", "குரு", "சுக்கிரன்", "சனி"].every((ta) => tt.days[14].planets.find((p) => p.ta === ta).retro === full15.placements.find((p) => p.ta === ta).isRetrograde));
+  ok("transit table: Tamil-only", tt.changes.every((c) => !/[A-Za-z]/.test(c.ta + c.from + c.to)));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

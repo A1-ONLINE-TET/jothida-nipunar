@@ -44,7 +44,7 @@ const APP_VERSION = "1.0.0";
 import {
   apiCompute, apiPredict, apiDaily, apiBacktest, apiEventTiming,
   apiNakBhava, apiPorutham, apiEngine, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
-  apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph, apiRectify,
+  apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph, apiRectify, apiTransitTable, apiCompare,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
 } from "./api.js";
 import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser } from "./firebase.js";
@@ -729,8 +729,8 @@ const DEEP_GROUPS = [
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","kalasarpa","chevvai"] },
   { gkey: "charts", color: "#226b66", items: ["timesens","rectify","bhava","d10","divisional","shodashavarga","ashtakavarga","drishti","relgraph"] },
-  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","saniguru","varshaphala","sudarshana"] },
-  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","upagrahas"] },
+  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","transittable","saniguru","varshaphala","sudarshana"] },
+  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","upagrahas","compare"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
 
@@ -891,6 +891,40 @@ export default function AstrologyApp() {
   const rectKeyOf = () => `${formData.name}|${formData.dob}`;
   const [rtEvents, setRtEvents] = useState(() => { try { const all = JSON.parse(localStorage.getItem(RECT_KEY) || "{}"); const a = all[`${formData.name}|${formData.dob}`]; return Array.isArray(a) && a.length ? a : [{ type: "marriage", dateStr: "" }]; } catch (e) { return [{ type: "marriage", dateStr: "" }]; } });
   const [rtRange, setRtRange] = useState(60);
+  // கோசார அட்டவணை (மாதம்) + ஜாதக ஒப்பீடு — on demand
+  const [ttData, setTtData] = useState(null);
+  const [ttYM, setTtYM] = useState(() => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1 }; });
+  const [ttMoon, setTtMoon] = useState(false);
+  const [cmpOther, setCmpOther] = useState("");
+  const [cmpData, setCmpData] = useState(null);
+  const loadTransitTable = (ym) => {
+    setTtYM(ym);
+    if (!horoscope || !chartMeta) return;
+    setTtData("loading");
+    (async () => {
+      try {
+        const geoTT = chartMeta?.geo || resolveBirthGeo(formData);
+        setTtData(await apiTransitTable(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoTT), ym.y, ym.m));
+      } catch (e) { setTtData("error"); }
+    })();
+  };
+  // சேமித்த ஜாதகத்தின் விவரம் → சேவையகப் பிறப்புப் பதிவு (12h + காலை/மாலை → 24h; விருப்ப வினாடி)
+  const birthOfProfile = (p) => {
+    let h24 = 6, min24 = 0;
+    if (p.tob) { const [hh, mm] = String(p.tob).split(":").map(Number); h24 = Number.isFinite(hh) ? hh : 6; min24 = Number.isFinite(mm) ? mm : 0; if (p.ampm === "PM" && h24 < 12) h24 += 12; if (p.ampm === "AM" && h24 === 12) h24 = 0; }
+    const sec = Number(p.sec); const secStr = p.sec !== "" && p.sec != null && Number.isInteger(sec) && sec >= 0 && sec <= 59 ? `:${String(sec).padStart(2, "0")}` : "";
+    const geo = resolveBirthGeo(p);
+    return { dobISO: parseDDMMYYYY(p.dob), time24: `${String(h24).padStart(2, "0")}:${String(min24).padStart(2, "0")}${secStr}`, lat: geo.lat, lon: geo.lon, ayanamsaKey, gender: p.gender || null, tz: p.pobTz || undefined, name: p.name, dob: p.dob, tob: p.tob || "", ampm: p.ampm || "", pob: p.pob || "" };
+  };
+  const runCompare = async () => {
+    const other = profiles.find((p) => String(p.id) === String(cmpOther));
+    if (!other || !horoscope || !chartMeta || !isValidDDMMYYYY(other.dob)) return;
+    setCmpData("loading");
+    try {
+      const geoC = chartMeta?.geo || resolveBirthGeo(formData);
+      setCmpData(await apiCompare(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoC), birthOfProfile(other)));
+    } catch (e) { setCmpData("error"); }
+  };
   const [rtResult, setRtResult] = useState(null);             // null | "loading" | "error" | result
   const pendingApplyRef = useRef(false);
   const persistRtEvents = (list) => { try { const all = JSON.parse(localStorage.getItem(RECT_KEY) || "{}"); all[rectKeyOf()] = list; localStorage.setItem(RECT_KEY, JSON.stringify(all)); } catch (e) { /* skip */ } };
@@ -1371,7 +1405,7 @@ export default function AstrologyApp() {
     setHouseSystems(r.houseSystems || null); setUpagrahas(r.upagrahas || null); setSudarshana(r.sudarshana || null);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
-    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setTimeSensData(null); setRelGraphData(null); setViewedViews(new Set());
+    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setTimeSensData(null); setRelGraphData(null); setTtData(null); setCmpData(null); setViewedViews(new Set());
   };
 
   const handleSubmit = async () => {
@@ -2644,6 +2678,7 @@ ${aiPart}
         })();
       }
       if (v === "periodforecast" && !periodData && horoscope && chartMeta) loadPeriodForecast(periodMode);
+      if (v === "transittable" && !ttData && horoscope && chartMeta) loadTransitTable(ttYM);
       // பிறப்பு நேர உறுதி — server engine scan (±180 நிமிடம்)
       if (v === "timesens" && !timeSensData && horoscope && chartMeta) {
         setTimeSensData("loading");
@@ -3570,6 +3605,113 @@ ${aiPart}
                         </div>
                       </>
                     )}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ═══ கோசார அட்டவணை — மாதம் வாரியான கிரக நிலை + ராசி/நட்சத்திர மாற்றங்கள் (/api/transit-table) ═══ */}
+          {advancedView==="transittable" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
+                {t("deep.v.transittable")}
+              </div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,marginBottom:12}}>
+                <button type="button" aria-label={t("tt.prev")} onClick={()=>loadTransitTable(ttYM.m===1?{y:ttYM.y-1,m:12}:{y:ttYM.y,m:ttYM.m-1})} style={{minHeight:38,minWidth:38,borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",color:"#1f3f68",cursor:"pointer",display:"grid",placeItems:"center"}}><ChevronLeft size={18}/></button>
+                <div style={{fontSize:14,fontWeight:700,color:"#1f3f68"}}>{new Date(ttYM.y, ttYM.m-1, 1).toLocaleDateString(DATE_LOCALE[getLang()] || "ta-IN", { month:"long", year:"numeric" })}</div>
+                <button type="button" aria-label={t("tt.next")} onClick={()=>loadTransitTable(ttYM.m===12?{y:ttYM.y+1,m:1}:{y:ttYM.y,m:ttYM.m+1})} style={{minHeight:38,minWidth:38,borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",color:"#1f3f68",cursor:"pointer",display:"grid",placeItems:"center"}}><ChevronRight size={18}/></button>
+              </div>
+              {ttData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
+              {ttData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {ttData && typeof ttData==="object" && Array.isArray(ttData.days) && (() => {
+                const cols = [1, 8, 15, 22, ttData.daysIn].filter((d, i, a) => a.indexOf(d) === i);
+                const dayOf = (d) => ttData.days[d-1];
+                const fmt = (p) => `${tRashi(p.rashi)} ${Math.floor(p.deg)}°${p.retro && p.ta !== "ராகு" && p.ta !== "கேது" ? "℞" : ""}`;
+                const changes = ttData.changes.filter((c) => ttMoon || c.ta !== "சந்திரன்");
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                    <div className="jn-xscroll" style={{overflowX:"auto"}}>
+                      <table style={{borderCollapse:"collapse",fontSize:12.5,minWidth:520}}>
+                        <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("tt.planet")}</th>{cols.map((d)=><th key={d} style={{padding:"4px 6px",fontVariantNumeric:"tabular-nums"}}>{d}</th>)}<th style={{padding:"4px 6px"}}>{t("tt.houseFromMoon")}</th></tr></thead>
+                        <tbody>
+                          {ttData.days[0].planets.map((_, k) => (
+                            <tr key={k} style={{borderTop:"1px solid #eef1f6"}}>
+                              <td style={{padding:"5px 6px",fontWeight:700,color:"#1f3f68"}}>{tPlanet(ttData.days[0].planets[k].ta)}</td>
+                              {cols.map((d)=><td key={d} style={{padding:"5px 6px",color:"#27303f",whiteSpace:"nowrap"}}>{fmt(dayOf(d).planets[k])}</td>)}
+                              <td style={{padding:"5px 6px",color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{dayOf(15).planets[k].houseFromMoon ?? "—"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                      <div style={{fontSize:12.5,fontWeight:700,color:"#9d5f38"}}>{t("tt.changes")}</div>
+                      <button type="button" onClick={()=>setTtMoon(v=>!v)} style={{minHeight:36,padding:"6px 12px",borderRadius:999,border:`1px solid ${ttMoon?"#1f3f68":"#e3e8f2"}`,background:ttMoon?"#1f3f68":"#fff",color:ttMoon?"#fff":"#1f3f68",fontSize:12.5,fontWeight:600,cursor:"pointer"}}>{t("tt.includeMoon")}</button>
+                    </div>
+                    {changes.length === 0 && <div style={{fontSize:12.5,color:"#55626f"}}>{t("tt.noChanges")}</div>}
+                    {changes.map((c, i) => (
+                      <div key={i} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                        <div style={{fontSize:13,fontWeight:700,color:"#1f3f68"}}>{tPlanet(c.ta)} <span style={{fontWeight:500,color:"#55626f"}}>· {c.kind==="rashi"?t("tt.rashiChange"):t("tt.nakChange")}</span></div>
+                        <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{c.dateISO.split("-").reverse().join(".")} {c.time} · {c.kind==="rashi"?tRashi(c.from):tNak(c.from)} → {c.kind==="rashi"?tRashi(c.to):tNak(c.to)}{c.retro ? " ℞" : ""}</div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ═══ ஜாதக ஒப்பீடு — சேமித்த வேறு ஜாதகத்துடன் (/api/compare) ═══ */}
+          {advancedView==="compare" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6f4c92",lineHeight:1.4}}>
+                {t("deep.v.compare")}
+              </div>
+              {(() => {
+                const others = profiles.filter((p) => !(p.name === formData.name && p.dob === formData.dob && p.tob === formData.tob) && isValidDDMMYYYY(p.dob));
+                if (!others.length) return <div style={{fontSize:13,color:"#55626f"}}>{t("cp.none")}</div>;
+                return (
+                  <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginBottom:12}}>
+                    <select value={cmpOther} onChange={(e)=>{ setCmpOther(e.target.value); setCmpData(null); }} style={{minHeight:40,flex:"1 1 200px",padding:"8px 10px",borderRadius:10,border:"1px solid #e3e8f2",background:"#fff",fontSize:13,color:"#27303f"}}>
+                      <option value="">{t("cp.pick")}</option>
+                      {others.map((p) => <option key={p.id} value={String(p.id)}>{p.name} · {p.dob}</option>)}
+                    </select>
+                    <button type="button" onClick={runCompare} disabled={!cmpOther || cmpData==="loading"} style={{minHeight:40,padding:"6px 16px",borderRadius:999,border:"1px solid #1f3f68",background:"#1f3f68",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:cmpOther?1:0.5}}>{t("cp.compute")}</button>
+                  </div>
+                );
+              })()}
+              {cmpData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
+              {cmpData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {cmpData && typeof cmpData==="object" && cmpData.a && (() => {
+                const A = cmpData.a, B = cmpData.b;
+                const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.6 };
+                const head = (x) => `${x.name || "—"} · ${tRashi(x.lagna)} ${t("result.lagna")} · ${tRashi(x.moonRashi)} · ${tNak(x.nakshatra)} ${x.pada}`;
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                    <div style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                      <div style={line}><b>{t("cp.a")}:</b> {head(A)}{A.dasha.md ? ` · ${t("int.dasha")}: ${tPlanet(A.dasha.md)} / ${tPlanet(A.dasha.ad || "")}` : ""}</div>
+                      <div style={line}><b>{t("cp.b")}:</b> {head(B)}{B.dasha.md ? ` · ${t("int.dasha")}: ${tPlanet(B.dasha.md)} / ${tPlanet(B.dasha.ad || "")}` : ""}</div>
+                      <div style={line}>{t("cp.moonDist")}: <b>{cmpData.moonDistance}</b> · {t("cp.lagnaDist")}: <b>{cmpData.lagnaDistance}</b></div>
+                    </div>
+                    <div className="jn-xscroll" style={{overflowX:"auto"}}>
+                      <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5,minWidth:460}}>
+                        <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("tt.planet")}</th><th style={{padding:"4px 6px"}}>{t("cp.a")}</th><th style={{padding:"4px 6px"}}>{t("cp.b")}</th><th style={{padding:"4px 6px"}}>{t("cp.bInA")}</th><th style={{padding:"4px 6px"}}>{t("cp.aInB")}</th></tr></thead>
+                        <tbody>
+                          {A.planets.map((pa, k) => { const pb = B.planets[k]; return (
+                            <tr key={pa.ta} style={{borderTop:"1px solid #eef1f6"}}>
+                              <td style={{padding:"5px 6px",fontWeight:700,color:"#1f3f68"}}>{tPlanet(pa.ta)}</td>
+                              <td style={{padding:"5px 6px",color:"#27303f"}}>{tRashi(pa.rashi)} ({pa.house})</td>
+                              <td style={{padding:"5px 6px",color:"#27303f"}}>{tRashi(pb.rashi)} ({pb.house})</td>
+                              <td style={{padding:"5px 6px",color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{cmpData.overlay.bInA[k].house}</td>
+                              <td style={{padding:"5px 6px",color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{cmpData.overlay.aInB[k].house}</td>
+                            </tr>
+                          ); })}
+                        </tbody>
+                      </table>
+                    </div>
+                    {cmpData.conjunctions.length > 0 && <div style={line}><b>{t("cp.conj")}:</b> {cmpData.conjunctions.map((c) => `${tPlanet(c.a)}–${tPlanet(c.b)} (${tRashi(c.rashi)})`).join(" · ")}</div>}
+                    {cmpData.oppositions.length > 0 && <div style={line}><b>{t("cp.opp")}:</b> {cmpData.oppositions.map((c) => `${tPlanet(c.a)}–${tPlanet(c.b)}`).join(" · ")}</div>}
                   </div>
                 );
               })()}

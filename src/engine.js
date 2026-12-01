@@ -6764,3 +6764,51 @@ function calcParasaraCharaDasha(placements, lagnaIdx, birthDate, opts = {}) {
   return { system: "பராசர சர தசை", seed: { key: seed.key, ta: seed.ta, rashi: RASHIS[seed.idx], lord: seed.lord }, direction: forward ? "நேர் வரிசை" : "மாறு வரிசை", dashas };
 }
 export { calcParasaraCharaDasha };
+
+// ═══════════════════════════════════════════════════════════════════
+// கோசார அட்டவணை (TRANSIT TABLE) — 2026-12-01. One civil month at 06:00 local (the same reference time
+// the calendar/transit screens use): every planet's sidereal position per day, house from the natal Moon
+// and lagna when a natal chart is given, retrograde from the day-to-day motion, and every rashi /
+// nakshatra ingress bisected to the minute. Pure data for the "ஆழம்" table; no text.
+// ═══════════════════════════════════════════════════════════════════
+function calcTransitTable(year, month, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri", natal = null, tzOffset = undefined) {
+  const tz = Number.isFinite(tzOffset) ? tzOffset : _tz;
+  const daysIn = new Date(year, month, 0).getDate();
+  const p2 = (n) => String(n).padStart(2, "0");
+  const at = (ms) => { const d = new Date(ms); return generateHoroscope(`${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, lat, lon, true, ayanamsaKey, tz); };
+  const lng = (p) => p.rashiIdx * 30 + p.degExact;
+  const natalMoon = natal && natal.placements ? natal.placements.find((p) => p.ta === "சந்திரன்") : null;
+  const moonR = natalMoon ? natalMoon.rashiIdx : null, lagnaR = natal && typeof natal.lagna === "number" ? natal.lagna : null;
+  const snaps = [];
+  for (let d = 1; d <= daysIn + 1; d++) snaps.push({ ms: new Date(year, month - 1, d, 6, 0, 0).getTime(), h: at(new Date(year, month - 1, d, 6, 0, 0).getTime()) });
+  const days = [];
+  for (let i = 0; i < daysIn; i++) {
+    const h = snaps[i].h, hn = snaps[i + 1].h;
+    days.push({ day: i + 1, dateISO: `${year}-${p2(month)}-${p2(i + 1)}`, planets: h.placements.map((p, k) => {
+      let dv = lng(hn.placements[k]) - lng(p); if (dv > 180) dv -= 360; if (dv < -180) dv += 360;
+      return { ta: p.ta, rashiIdx: p.rashiIdx, rashi: p.rashi, deg: Math.round(p.degExact * 100) / 100, nakshatra: p.nakshatraTa, pada: p.pada,
+        retro: p.ta === "ராகு" || p.ta === "கேது" ? true : p.ta === "சூரியன்" || p.ta === "சந்திரன்" ? false : dv < 0,
+        houseFromMoon: moonR != null ? ((p.rashiIdx - moonR + 12) % 12) + 1 : null, houseFromLagna: lagnaR != null ? ((p.rashiIdx - lagnaR + 12) % 12) + 1 : null };
+    }) });
+  }
+  // ingresses: compare consecutive snapshots, bisect the crossing to the minute
+  const changes = [];
+  for (let i = 0; i < daysIn; i++) {
+    const a = snaps[i], b = snaps[i + 1];
+    a.h.placements.forEach((pa, k) => {
+      const pb = b.h.placements[k];
+      for (const kind of ["rashi", "nakshatra"]) {
+        const va = kind === "rashi" ? pa.rashiIdx : pa.nakIdx, vb = kind === "rashi" ? pb.rashiIdx : pb.nakIdx;
+        if (va === vb) continue;
+        let lo = a.ms, hi = b.ms;
+        while (hi - lo > 60000) { const mid = Math.round((lo + hi) / 2); const pm = at(mid).placements[k]; const vm = kind === "rashi" ? pm.rashiIdx : pm.nakIdx; if (vm === va) lo = mid; else hi = mid; }
+        const t = new Date(hi);
+        changes.push({ ta: pa.ta, kind, from: kind === "rashi" ? RASHIS[va] : NAKSHATRAS[va], to: kind === "rashi" ? RASHIS[vb] : NAKSHATRAS[vb],
+          dateISO: `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`, time: `${p2(t.getHours())}:${p2(t.getMinutes())}`, ms: hi, retro: pa.ta !== "சூரியன்" && pa.ta !== "சந்திரன்" && ((vb - va + (kind === "rashi" ? 12 : 27)) % (kind === "rashi" ? 12 : 27)) !== 1 });
+      }
+    });
+  }
+  changes.sort((x, y) => x.ms - y.ms);
+  return { year, month, daysIn, days, changes: changes.map(({ ms, ...c }) => c) };
+}
+export { calcTransitTable };

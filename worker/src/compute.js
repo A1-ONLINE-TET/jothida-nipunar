@@ -91,7 +91,7 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
-import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan, calcBirthTimeRectification, calcHouseCusps, calcBhavaHouses, calcUpagrahas, calcSudarshanaChakra, calcParasaraCharaDasha } from "../../src/engine.js";
+import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan, calcBirthTimeRectification, calcHouseCusps, calcBhavaHouses, calcUpagrahas, calcSudarshanaChakra, calcParasaraCharaDasha, calcTransitTable } from "../../src/engine.js";
 import { subLordOf } from "../../src/precision.js";
 import { buildIntegratedReport } from "./integrate.js";
 import { buildRelationshipGraph } from "./relgraph.js";
@@ -381,6 +381,42 @@ export function computeRelGraph(h, birth) {
 export function computeRectification(birth, events, rangeMin = 60) {
   useZone(birth);
   return calcBirthTimeRectification(birth.dobISO, birth.time24, birth.lat, birth.lon, birth.ayanamsaKey, birth.tzOffset, events, { rangeMin });
+}
+
+// கோசார அட்டவணை — ஒரு மாதம், நாள் வாரியான கிரக நிலை + ராசி/நட்சத்திர மாற்ற நேரங்கள் (பிறப்பு சந்திரன்/லக்னத்திலிருந்து வீடு)
+export function computeTransitTable(h, birth, year, month) {
+  useZone(birth);
+  return calcTransitTable(year, month, birth.lat, birth.lon, birth.ayanamsaKey, h, birth.tzOffset);
+}
+
+// ஜாதக ஒப்பீடு — இரு ஜாதகங்களின் சுருக்கம் + ஒன்றின் கிரகங்கள் மற்றதின் வீடுகளில் + ஒரே/எதிர் ராசி இணைப்புகள் + நடப்பு தசை
+export function computeCompare(hA, birthA, hB, birthB) {
+  const summary = (h, birth) => {
+    useZone(birth);
+    const dd = computeDasha(h, birth);
+    const md = (dd.dashas || []).find((x) => x.isCurrent) || null;
+    const ad = md ? (md.antardashas || []).find((x) => x.isCurrent) || null : null;
+    const moon = h.placements.find((p) => p.ta === "சந்திரன்");
+    return { name: birth.name || "", dobISO: birth.dobISO, time24: birth.time24, lagna: h.lagnaName, lagnaIdx: h.lagna, lagnaDeg: h.lagnaFullLong,
+      moonRashi: moon.rashi, moonRashiIdx: moon.rashiIdx, nakshatra: moon.nakshatraTa, pada: moon.pada, sunRashi: h.sunSign,
+      planets: h.placements.map((p) => ({ ta: p.ta, rashi: p.rashi, rashiIdx: p.rashiIdx, deg: Math.round((p.degExact ?? 0) * 100) / 100, house: ((p.rashiIdx - h.lagna + 12) % 12) + 1, retro: !!p.isRetrograde, nakshatra: p.nakshatraTa, pada: p.pada })),
+      dasha: { md: md ? md.name : null, mdEnd: md ? md.endDate : null, ad: ad ? ad.name : null, adEnd: ad ? ad.endDate : null } };
+  };
+  const A = summary(hA, birthA), B = summary(hB, birthB);
+  const houseIn = (rashiIdx, lagnaIdx) => ((rashiIdx - lagnaIdx + 12) % 12) + 1;
+  const overlay = {
+    bInA: B.planets.map((p) => ({ ta: p.ta, rashi: p.rashi, house: houseIn(p.rashiIdx, A.lagnaIdx) })),
+    aInB: A.planets.map((p) => ({ ta: p.ta, rashi: p.rashi, house: houseIn(p.rashiIdx, B.lagnaIdx) })),
+  };
+  const conjunctions = [], oppositions = [];
+  for (const pa of A.planets) for (const pb of B.planets) {
+    const d = (pb.rashiIdx - pa.rashiIdx + 12) % 12;
+    if (d === 0) conjunctions.push({ a: pa.ta, b: pb.ta, rashi: pa.rashi });
+    else if (d === 6) oppositions.push({ a: pa.ta, b: pb.ta, rashiA: pa.rashi, rashiB: pb.rashi });
+  }
+  return { a: A, b: B, overlay, conjunctions, oppositions,
+    moonDistance: houseIn(B.moonRashiIdx, A.moonRashiIdx), lagnaDistance: houseIn(B.lagnaIdx, A.lagnaIdx),
+    sameMoonSign: A.moonRashiIdx === B.moonRashiIdx, sameLagna: A.lagnaIdx === B.lagnaIdx };
 }
 
 // பிறப்பு நேர உறுதி — engine scan (±180 நிமிடம்; முடிவு மட்டும்: எந்தக் காரணி, எத்தனை நிமிடம், எதுவாக மாறும்).

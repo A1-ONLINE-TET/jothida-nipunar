@@ -15,7 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
-import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification } from "./compute.js";
+import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification, computeTransitTable, computeCompare } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
@@ -377,6 +377,22 @@ export default {
         const birth = normalizeBirth(body);
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computeRelGraph(h, birth) });
+      }
+
+      // ── /api/transit-table — ஒரு மாதத்தின் கோசார அட்டவணை (பிறப்பு சூழலுடன்) ──
+      if (url.pathname === "/api/transit-table") {
+        const birth = normalizeBirth(body);
+        const year = Number(body?.year), month = Number(body?.month);
+        if (!Number.isInteger(year) || year < 1900 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) return json(env, origin, { error: "bad year/month" }, 400);
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { result: computeTransitTable(h, birth, year, month) });
+      }
+
+      // ── /api/compare — இரு ஜாதக ஒப்பீடு (a, b = பிறப்பு விவரங்கள்) ──
+      if (url.pathname === "/api/compare") {
+        const a = normalizeBirth(body?.a), b = normalizeBirth(body?.b);
+        const [sa, sb] = await Promise.all([fetchSwiss(env, a), fetchSwiss(env, b)]);
+        return json(env, origin, { result: computeCompare(buildHoroscope(a, sa), a, buildHoroscope(b, sb), b) });
       }
 
       // ── /api/rectify — பிறப்பு நேரத் திருத்தம்: நடந்த நிகழ்வுகள் (≤8) → ±rangeMin நிமிட candidate scan ──

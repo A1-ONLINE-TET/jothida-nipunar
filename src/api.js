@@ -166,6 +166,16 @@ export async function apiRectify(birth, events, rangeMin = 60) {
   const { result } = await post("/api/rectify", { ...birth, events, rangeMin });
   return result;
 }
+// கோசார அட்டவணை — ஒரு மாதம் (year, month 1–12), பிறப்பு சூழலுடன்
+export async function apiTransitTable(birth, year, month) {
+  const { result } = await post("/api/transit-table", { ...birth, year, month });
+  return result;
+}
+// ஜாதக ஒப்பீடு — இரு பிறப்பு விவரங்கள்
+export async function apiCompare(a, b) {
+  const { result } = await post("/api/compare", { a, b });
+  return reviveDates(result);
+}
 export async function apiPorutham(bride, groom, ayanamsaKey) {
   const { result } = await post("/api/porutham", { bride, groom, ayanamsaKey });
   return reviveDates(result);

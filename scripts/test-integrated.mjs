@@ -147,5 +147,19 @@ for (const period of ["week", "month"]) {
   ok("alt-dashas: parachara 12 rasi dashas with seed + direction", ad.parachara && ad.parachara.dashas.length === 12 && ["lagna", "moon", "sun"].includes(ad.parachara.seed.key) && !LATIN.test(ad.parachara.system + ad.parachara.direction));
 }
 
+// ── 8. ஜோதிடர் கருவிகள்: கோசார அட்டவணை + ஜாதக ஒப்பீடு ──
+{
+  const tt = c.computeTransitTable(h, birth, 2026, 12);
+  ok("transit-table: worker result", tt.daysIn === 31 && tt.days.length === 31 && tt.changes.length > 20);
+  const birthB = { ...birth, dobISO: "1985-06-15", time24: "04:20", lat: 13.0827, lon: 80.2707, name: "" };
+  const hB = c.buildHoroscope(birthB, null);
+  const cmp = c.computeCompare(h, birth, hB, birthB);
+  ok("compare: two summaries with 9 planets and dasha", cmp.a.planets.length === 9 && cmp.b.planets.length === 9 && typeof cmp.a.dasha.md === "string" && typeof cmp.b.dasha.md === "string");
+  ok("compare: overlays 9/9 with houses 1–12", cmp.overlay.bInA.length === 9 && cmp.overlay.aInB.length === 9 && [...cmp.overlay.bInA, ...cmp.overlay.aInB].every((x) => x.house >= 1 && x.house <= 12));
+  ok("compare: overlay houses computed from the other lagna", cmp.overlay.bInA.every((x, k) => x.house === ((cmp.b.planets[k].rashiIdx - cmp.a.lagnaIdx + 12) % 12) + 1));
+  ok("compare: conjunction = same rashi, opposition = 7th", cmp.conjunctions.every((x) => cmp.a.planets.find((p) => p.ta === x.a).rashi === cmp.b.planets.find((p) => p.ta === x.b).rashi) && cmp.oppositions.every((x) => (cmp.b.planets.find((p) => p.ta === x.b).rashiIdx - cmp.a.planets.find((p) => p.ta === x.a).rashiIdx + 12) % 12 === 6));
+  ok("compare: moon/lagna distances 1–12 and consistent", cmp.moonDistance >= 1 && cmp.moonDistance <= 12 && cmp.lagnaDistance >= 1 && cmp.lagnaDistance <= 12 && cmp.sameMoonSign === (cmp.moonDistance === 1));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

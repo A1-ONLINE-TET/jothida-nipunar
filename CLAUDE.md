@@ -202,6 +202,12 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   (பிறப்புக்கு முன்/எதிர்காலம்/அறியாத வகை/தேதி தவறு). **பரிந்துரை மட்டும்** — "கொடுத்த நேரம் பொருந்துகிறது" / "மாற்று நேரம் பரிந்துரை". "ஆழம்" → "பிறப்பு நேரத் திருத்தம்":
   நிகழ்வு வரிசைகள் (சாதனத்தில் `jn_rectify_events`, ஜாதகம் வாரியாக), "{time} நேரத்தைப் பயன்படுத்து" → படிவ நேரம் மாற்றி (`applyRectifiedTime`, `pendingApplyRef` +
   useEffect) ஜாதகம் மீண்டும் கணக்கு. நிகழ்வுத் தேதிகள் சேவையகத்தில் சேமிக்கப்படுவதில்லை. ⚠ Scan in-Worker engine-இல் (Swiss அல்ல — ≤0.05° வேறுபாடு பொருட்படாது).
+- `/api/transit-table` (2026-12-01) — **கோசார அட்டவணை** (`calcTransitTable`, engine.js): ஒரு மாதம், ஒவ்வொரு நாள் 06:00-க்கு 9 கிரக நிலை (ராசி/பாகை/நட்சத்திரம்/பாதம்/
+  வக்ரம் = நாள்-நாள் வேறுபாடு), பிறப்பு சந்திரன்/லக்னத்திலிருந்து வீடு, ராசி/நட்சத்திர மாற்றங்கள் நிமிடத்துக்கு bisect. "ஆழம்" → timing → "கோசார அட்டவணை" (மாத நகர்த்தல்; சந்திரன் மாற்றங்கள்
+  toggle). பிறப்பு விவரம் தேவை (சூழலுக்கு) — பொதுச் சேவை அல்ல.
+- `/api/compare` (2026-12-01) — **ஜாதக ஒப்பீடு** (`computeCompare`, compute.js): இரு பிறப்பு {a, b} → இருவரின் சுருக்கம் (லக்னம், சந்திரன், நட்சத்திரம், 9 கிரகம் + வீடு, நடப்பு தசை/புக்தி),
+  ஒருவரின் கிரகங்கள் மற்றவரின் வீடுகளில் (இரு திசையும்), ஒரே ராசி / எதிர் ராசி இணைப்புகள், சந்திர/லக்ன இடைவெளி. திருமணப் பொருத்தம் தனியே (`/api/porutham`). "ஆழம்" → special →
+  "ஜாதக ஒப்பீடு" (சேமித்த வேறு ஜாதகம் `profiles`-இலிருந்து; `birthOfProfile` 12h→24h + வினாடி). தீர்ப்பு உரை இல்லை — அமைப்பு மட்டும்.
 - **வீட்டு முறைகள் (2026-12-01):** `calcHouseCusps(system, asc, mc, armc, obliquity, lat)` — whole · equal · **sripati** (Porphyry trisection; cusps = பாவ மத்யம்,
   சந்தி = நடுப்புள்ளி — chalit) · **placidus** (KP; classical semi-arc iteration; RA→longitude tropical ஆதலால் அயனாம்சம் கழிக்கப்படும்; |lat| ≥ 66° → sripati fallback).
   `calcBhavaHouses(placements, cusps, "madhya"|"cusp")`. `generateHoroscope` இப்போது `mcFullLong`, `armc`, `obliquity` தரும்; backend-உம் `mc/armc/obliquity`
@@ -311,9 +317,9 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 ## 🧪 Commands
 - `npm install` — dependencies (root: client; `worker/`: wrangler)
 - `npm run build` — client build (deploy முன் இதை pass செய்ய வேண்டும்)
-- `npm test` (2026-12-01 நிலை) — 59 precision + **227 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
+- `npm test` (2026-12-01 நிலை) — 59 precision + **235 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
   + 1080 ephemeris (astronomy-engine ref) + **27876 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt/அட்ச ரேகை/வேகம்/MC/ஸ்ரீபதி-பிளாசிடஸ் cusps)
-  + **228 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5424 மொழி.
+  + **234 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5578 மொழி.
   engine.js / worker compute / festivals / vratham / safety / i18n எதை மாற்றினாலும் இதை ஓட்டு; green இல்லாமல் push இல்லை.
 - `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). fixture-இல் ஒவ்வொரு உடலுக்கும் `<key>Speed`, `<key>Lat` (2026-12-01). வானியல்/அயனாம்ச
   மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.
