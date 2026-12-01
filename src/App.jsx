@@ -2862,7 +2862,7 @@ ${aiPart}
       if (b.module === "muhurtha") return d.good && d.good.length ? `${t("int.goodDays")}: ${d.good.slice(0,3).map(g=>fmtDay(g.date)).join(", ")}` : t("int.noGoodDay");
       if (b.module === "yogas") return d.yogas && d.yogas.length ? d.yogas.filter(y=>y.type!=="dosha").map(y=>y.name).slice(0,3).join(" · ") || t("int.noYoga") : t("int.noYoga");
       if (b.module === "doshas") return d.chevvai ? `${t("int.chevvai")}: ${d.chevvai.present ? (d.chevvai.cancelled ? t("int.cancelled") : (d.chevvai.severity || t("int.present"))) : t("int.absent")}${d.kalaSarpa ? ` · ${t("int.kalasarpa")}: ${d.kalaSarpa.present ? t("int.present") : t("int.absent")}` : ""}${d.sadeSati ? ` · ${t("int.sadesati")}: ${d.sadeSati.active ? (d.sadeSati.phase || t("int.running")) : t("int.absent")}` : ""}` : "";
-      if (b.module === "predictions") return (d.today||[]).filter(x=>["குரு","சனி","ராகு","கேது"].includes(x.ta)).map(x=>`${x.ta} ${x.houseFromMoon} — ${x.effect}`).join(" · ");
+      if (b.module === "predictions") { const m = d.month || {}; const parts = []; if (m.goodDays && m.goodDays.length) parts.push(`${t("int.goodDays")}: ${m.goodDays.slice(0,3).map(g=>fmtDay(g.date)).join(", ")}`); if (m.changes && m.changes.length) parts.push(`${t("int.signChanges")}: ${m.changes.slice(0,2).map(c=>`${c.ta} ${fmtDay(c.date)}`).join(" · ")}`); return parts.join(" · "); }
       if (b.module === "porutham") return d.profile ? `${d.profile.nakshatra} · ${d.profile.rashi} · ${t("int.ganam")}: ${d.profile.ganam} · ${t("int.nadi")}: ${d.profile.nadi}` : "";
       if (b.module === "advanced") return d.dasha && d.dasha.md ? `${t("int.dasha")}: ${d.dasha.md.name} (${fmtMYta(d.dasha.md.end)} ${t("int.till")}) · ${d.dasha.ad ? d.dasha.ad.name : "—"}` : "";
       return "";
@@ -2897,8 +2897,6 @@ ${aiPart}
             <OpenBtn onClick={()=>{ setResultTab("deep"); pickAdvancedView("chevvai"); window.scrollTo({top:0}); }} />
           </>)}
           {b.module==="predictions" && (<>
-            {sub(t("int.todayT"))}
-            <div style={line}>{(d.today||[]).map(x=>`${x.ta} ${x.houseFromMoon} — ${x.effect}`).join(" · ")}</div>
             {d.month && <>{sub(t("int.month"))}
               {d.month.changes.length > 0 && <div style={line}>{t("int.signChanges")}: {d.month.changes.map(c=>`${c.ta} ${fmtDay(c.date)} ${c.from}→${c.to}`).join(" · ")}</div>}
               {d.month.goodDays.length > 0 && <div style={{...line,color:"#2e7d5b"}}>{t("int.goodDays")}: {d.month.goodDays.map(g=>`${fmtDay(g.date)} (${g.tara})`).join(" · ")}</div>}
@@ -2908,6 +2906,7 @@ ${aiPart}
             </>}
             {d.year && <>{sub(`${t("int.year")} ${d.year.year}`)}<div style={line}>{t("int.varshaLagna")}: {d.year.varshaLagna || "—"}{d.year.pravesh ? ` · ${fmtMYta(d.year.pravesh)}` : ""}</div>
               <div style={line}>{d.year.placements.map(p=>`${p.ta} ${p.house}`).join(" · ")}</div></>}
+            <div style={{...line,color:"#55626f"}}>{t("int.todayInDaily")}</div>
             <OpenBtn onClick={()=>handleNav("daily")} />
           </>)}
           {b.module==="porutham" && (<>

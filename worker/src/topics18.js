@@ -28,7 +28,7 @@ export const CATEGORIES = [
   { key: "spirituality", n: 13, kind: "life", label: "ஆன்மீகம் / பரிகாரம்",           houses: [9, 12, 5],   karakas: ["குரு", "கேது", "சனி"],            related: ["doshas", "personal"],          askTopic: "spirituality", eventKey: null,     keyArea: "spirituality",       bhavaArea: null, module: "remedies" },
   { key: "yogas",      n: 14, kind: "module", label: "யோகங்கள்",                      module: "yogas",        related: ["advanced"] },
   { key: "doshas",     n: 15, kind: "module", label: "தோஷங்கள் / கிரக நிலை",          module: "doshas",       related: ["marriage", "health", "spirituality"] },
-  { key: "predictions", n: 16, kind: "module", label: "தினம் / வாரம் / மாதம் / ஆண்டு பலன்", module: "predictions", related: ["advanced"] },
+  { key: "predictions", n: 16, kind: "module", label: "இந்த மாதம் / இந்த ஆண்டு பலன்", module: "predictions", related: ["advanced"] },
   { key: "compatibility", n: 17, kind: "module", label: "திருமணப் பொருத்தம்",          module: "porutham",     related: ["marriage"] },
   { key: "advanced",   n: 18, kind: "module", label: "தசை · கோசாரம் · வர்க்கம் · அஷ்டகவர்க்கம்", module: "advanced", related: ["predictions"] },
 ];

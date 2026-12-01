@@ -1,12 +1,12 @@
 // ═══════════════════════════════════════════════════════════════════
-// 18 தேவைகள் — முகப்பு ஓடுகள், பலன்கள் அட்டை பொத்தான், தேவைப் பலன் திரை (2026-12-01).
+// 17 தேவைகள் (தின/மாத/ஆண்டு பலன் ஓடு நீக்கம் 2026-12-01 — தினப்பலன் ஒரே இடத்தில்: கீழ்ப்பட்டை + முகப்பு "இன்று" அட்டையின் பொத்தான்) — முகப்பு ஓடுகள், பலன்கள் அட்டை பொத்தான், தேவைப் பலன் திரை (2026-12-01).
 // இங்கே காட்சித் தரவு மட்டும் (பெயர் key, படம், எங்கே திறக்கும், சேவையகத்துக்கு அனுப்பும் கேள்வி).
 // கணக்கு எதுவும் இல்லை — பலன் சேவையகத்தில் (`/api/ask-ai`: computeConsultation → எல்லா engine
 // மதிப்புகளும் → மொழிநடை). `q` = அந்தத் தேவையின் தலைப்புச் சொல் கொண்ட தமிழ்க் கேள்வி — ask.js அதை
 // சரியான பிரிவுக்கு வகைப்படுத்தும் (scripts/test-integrated.mjs சோதிக்கிறது).
 // ═══════════════════════════════════════════════════════════════════
 import { Heart, Briefcase, HeartPulse, Coins, GraduationCap, Baby, Users, Home, Store, Plane, User, Sparkles,
-  CalendarClock, Star, ShieldAlert, CalendarDays, HeartHandshake, Orbit } from "lucide-react";
+  CalendarClock, Star, ShieldAlert, HeartHandshake, Orbit } from "lucide-react";
 
 // kind "life" = ஜாதகப் பலன் (அரட்டைத் திரையில் தானாகப் பதில்); kind "tool" = அந்தக் கருவி/பக்கம்
 export const NEEDS = [
@@ -25,7 +25,6 @@ export const NEEDS = [
   { key: "muhurtham",    kind: "tool", icon: CalendarClock, theme: "green",  go: "calendar" },
   { key: "yogas",        kind: "life", icon: Star,          theme: "yellow", persona: "general",   q: "என் ஜாதகத்தில் என்ன யோகம் உள்ளது?" },
   { key: "doshas",       kind: "life", icon: ShieldAlert,   theme: "rose",   persona: "general",   q: "என் ஜாதகத்தில் தோஷம் உள்ளதா?" },
-  { key: "predictions",  kind: "tool", icon: CalendarDays,  theme: "blue",   go: "daily" },
   { key: "compatibility",kind: "tool", icon: HeartHandshake,theme: "peach",  go: "porutham" },
   { key: "advanced",     kind: "tool", icon: Orbit,         theme: "purple", go: "dasha" },
 ];
