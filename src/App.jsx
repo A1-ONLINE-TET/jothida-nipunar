@@ -759,6 +759,23 @@ const AREA_STYLE = {
 // "ஆழம்" tab — 29 பகுப்பாய்வுகள், வகை வாரியாக (key = advancedView). தலைப்புகள் i18n வழியே:
 //   குழு → t(`deep.grp.${gkey}`), பகுப்பாய்வு → t(`deep.v.${key}`).
 const RASHIS_UI = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
+// ஒவ்வொரு கருவிப் பக்கத்தின் கீழே "தொடர்புடையவை" (2–3) — அதே கேள்வியின் அடுத்த படி (2026-12-01)
+const RELATED_TOOLS = {
+  integrated: ["eventtiming","yogas","chevvai"], eventtiming: ["periodforecast","backtest","transitoverlay"], periodforecast: ["transittable","saniguru","eventtiming"],
+  transitoverlay: ["transittable","periodforecast","nakbhava"], transittable: ["transitoverlay","periodforecast"], saniguru: ["transitoverlay","periodforecast","varshaphala"],
+  varshaphala: ["sudarshana","saniguru","periodforecast"], sudarshana: ["varshaphala","transitoverlay"], nakbhava: ["transitoverlay","eventtiming","drishti"],
+  sequence: ["eventtiming","backtest"], backtest: ["eventtiming","rectify","sequence"],
+  yogas: ["chevvai","kalasarpa","grahabala"], chevvai: ["kalasarpa","yogas","navamsastrength"], kalasarpa: ["chevvai","yogas"],
+  timesens: ["rectify","bhava","divisional"], rectify: ["timesens","backtest","eventtiming"],
+  grahabala: ["unified","shadbala","funcnature"], unified: ["grahabala","shadbala","avasthas"], shadbala: ["unified","bhavabala","grahabala"],
+  navamsastrength: ["divisional","grahabala","chevvai"], avasthas: ["planetcontext","unified"], bhavabala: ["shadbala","ashtakavarga","bhava"],
+  funcnature: ["grahabala","planetcontext","yogas"], planetcontext: ["drishti","avasthas","funcnature"], drishti: ["planetcontext","relgraph","nakbhava"],
+  relgraph: ["drishti","nakbhava","eventtiming"],
+  bhava: ["divisional","timesens","bhavabala"], divisional: ["shodashavarga","d10","navamsastrength"], d10: ["divisional","shodashavarga","eventtiming"],
+  shodashavarga: ["divisional","d10","ashtakavarga"], ashtakavarga: ["bhavabala","transitoverlay","shodashavarga"], upagrahas: ["bhava","divisional"],
+  jaimini: ["compare","divisional"], prashna: ["muhurtha","rahukalam"], compare: ["jaimini","divisional"],
+  rahukalam: ["muhurtha","prashna"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
+};
 // பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
 const DEEP_GROUPS = [
   { gkey: "full", color: "#9d5f38", items: ["integrated"] },
@@ -5423,6 +5440,15 @@ ${aiPart}
             </div>
           )}
 
+          {/* தொடர்புடைய கருவிகள் — ஒவ்வொரு கருவிப் பக்கத்தின் கீழே (RELATED_TOOLS) */}
+          {advancedView && RELATED_TOOLS[advancedView] && (
+            <div data-related-tools style={{marginBottom:12}}>
+              <div style={{fontSize:13,fontWeight:700,color:"#55626f",margin:"4px 2px 0"}}>{t("int.related")}</div>
+              {RELATED_TOOLS[advancedView].map((k)=>(
+                <LinkRow key={k} dataKey={`rel-${k}`} title={t(`deep.v.${k}`)} desc={t(`deep.d.${k}`)} onClick={()=>{ pickAdvancedView(k); window.scrollTo({top:0}); }} />
+              ))}
+            </div>
+          )}
           </>)}
 
           {/* ═══ தசா ═══ */}

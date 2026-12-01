@@ -152,7 +152,8 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
     அட்டைகள் (`renderModuleCard`: முதல் வரி `moduleLead`, மீதி "மேலும்") → `data-print-view` → கருவிகள் › முழுப் பலன் (`advancedView==="integrated"` = அதே renderer-கள் எல்லாம் விரிந்து; `int.fullSub`).
     மடக்கு/விரி சொல் எல்லா இடத்திலும் `common.more` / `common.less` (`MoreToggle` RESULT-இல், `MoreBtn` மற்ற திரைகளில்); பொது வரிசை இணைப்பு `LinkRow` (தலைப்பு + விளக்கம் + ›).
   - **கருவிகள்** = 38 கருவிகள் 8 கேள்விக் குழு (`DEEP_GROUPS`: full · timing · yogadosha · birthtime · strength · charts · special · dayremedy); ஒவ்வொரு வரியிலும் `deep.v.<key>` + ஒரு வரி விளக்கம்
-    `deep.d.<key>` (கருவிப் பக்கத்தின் "← கருவிகள்" பட்டைக்குக் கீழும் அதே வரி). புதிய கருவி = `DEEP_GROUPS` + `deep.v` + `deep.d` மூன்று மொழியிலும்.
+    `deep.d.<key>` (கருவிப் பக்கத்தின் "← கருவிகள்" பட்டைக்குக் கீழும் அதே வரி). ஒவ்வொரு கருவிப் பக்கத்தின் கீழே "தொடர்புடையவை" 2–3 LinkRow (`RELATED_TOOLS`, `data-related-tools`).
+    புதிய கருவி = `DEEP_GROUPS` + `deep.v` + `deep.d` மூன்று மொழியிலும் + `RELATED_TOOLS`-இல் ஒரு வரிசை.
   - **தசை**: 6 முறை சில்லுகள் `jn-xscroll` + `dasha.sysHint`; கீழே LinkRow → eventtiming, periodforecast. **கட்டம்**: எச்சரிக்கை இருந்தால் LinkRow → timesens; அதிர்ஷ்ட அட்டை முதல் வரிசை மட்டும் (மீதி "மேலும்");
     கீழே LinkRow → divisional, bhava.
   - **தினப்பலன்** 8 அட்டை (`data-daily-card`): தேதி (ஒட்டும்) → இன்றைய நிலை (முடிவு, இப்போது ஹோரை, நல்ல/தவிர்க்க நேரம்) → இன்று செய்ய வேண்டியவை (ராசி நியமம் "மேலும்") → AI தினப்பலன் →
