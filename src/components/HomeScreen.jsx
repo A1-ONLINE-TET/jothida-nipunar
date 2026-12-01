@@ -8,6 +8,7 @@ import "./home.css";
 import BottomNav from "./BottomNav.jsx";
 import { kizhamai } from "./tools-data.js";
 import { useLang } from "../i18n/index.js";
+import { NEEDS } from "./needs.js";
 
 // "12 ராசி பலன்" ஓட்டின் சின்னம்: 12 பிரிவுச் சக்கரம், நடுவில் சூரியன் (lucide-இல் இல்லாததால் இங்கே).
 function ZodiacIcon(props) {
@@ -121,17 +122,18 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
           </button>
         )}
 
-        {/* இன்றைய பஞ்சாங்கம் — தகவல் அட்டை; முழு நாட்காட்டிக்கு ஒரே நுழைவு */}
+        {/* இன்று — சுருக்கமான அட்டை (2026-12-01): தேதி, விசேஷம், இப்போது, திதி · நட்சத்திரம், நல்ல நேரம் ஒரு வரி;
+            முழுப் பஞ்சாங்கம் → நாட்காட்டி, என் தினப்பலன் → தினப்பலன் (நாட்காட்டி · பஞ்சாங்கம் · தினப்பலன் ஒரே இடத்தில்) */}
         {today && (
-          <button className="today-card" data-home-today onClick={() => handle("calendar")}>
-            <div className="today-head">
+          <div className="today-card today-compact" data-home-today>
+            <button className="today-head" data-home-today-head onClick={() => handle("calendar")}>
               <span className="today-icon"><CalendarDays size={25} strokeWidth={1.9} /></span>
               <span className="today-date">
                 <b>{t("home.today.title")}</b>
                 <small>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}</small>
               </span>
               <span className="today-more" aria-hidden="true"><small>{t("home.calendar")}</small><ChevronRight size={16} strokeWidth={2.4} /></span>
-            </div>
+            </button>
             {/* இன்றைய விசேஷம் + வரும் நாட்கள் (பட்டியல் கிடைத்திருந்தால் மட்டும்) */}
             {special && (special.today.length > 0 || special.upcoming.length > 0) && (
               <div className="today-special" data-home-special>
@@ -151,48 +153,41 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
               </div>
             )}
 
-            {/* பஞ்சாங்கம்: திதி, நட்சத்திரம், யோகம், கரணம் */}
-            <div className="today-grid">
-              <div className="today-cell">
-                <Moon size={20} strokeWidth={1.8} />
-                <span><small>{t("pan.tithi")}{paksha ? ` · ${paksha}` : ""}</small><b>{tTithi(today.tithi)}</b>{today.dp ? <i>{today.dp.tithiUntil}{today.dp.tithiNext ? ` · ${t("pan.then", { x: tTithi(today.dp.tithiNext) })}` : ""}</i> : null}</span>
-              </div>
-              <div className="today-cell">
-                <Star size={20} strokeWidth={1.8} />
-                <span><small>{t("pan.nakshatra")}</small><b>{tNak(today.nakshatra)}</b>{today.dp ? <i>{today.dp.nakUntil}{today.dp.nakNext ? ` · ${t("pan.then", { x: tNak(today.dp.nakNext) })}` : ""}</i> : null}</span>
-              </div>
-              {today.yogam ? <div className="today-cell"><Sparkles size={20} strokeWidth={1.8} /><span><small>{t("pan.yogam")}</small><b>{tYogam(today.yogam)}</b></span></div> : null}
-              {today.karanam ? <div className="today-cell"><DayNightIcon width={20} height={20} /><span><small>{t("pan.karanam")}</small><b>{tKaranam(today.karanam)}</b></span></div> : null}
+            {/* திதி · நட்சத்திரம் + நல்ல நேரம் · ராகு காலம் — ஒவ்வொன்றும் ஒரு வரி */}
+            <div className="today-lines">
+              <div><Moon size={16} strokeWidth={1.8} /><span><b>{tTithi(today.tithi)}</b>{paksha ? ` · ${paksha}` : ""} · <b>{tNak(today.nakshatra)}</b></span></div>
+              {today.gowri && <div className="good"><CircleCheck size={16} strokeWidth={2} /><span>{t("pan.goodTime")}: <b>{goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai])}</b></span></div>}
+              <div className="bad"><Ban size={16} strokeWidth={2} /><span>{t("pan.rahu")}: <b>{spaced(today.rahuKalam)}</b>{today.yamagandam ? <> · {t("pan.yama")}: <b>{spaced(today.yamagandam)}</b></> : null}</span></div>
             </div>
-
-            {/* நல்ல நேரம் (பச்சை) */}
-            {today.gowri && (
-              <div className="today-block good" data-home-good>
-                <div className="today-block-title"><CircleCheck size={16} strokeWidth={2} />{t("pan.goodTime")}</div>
-                <div className="today-times"><small>{t("pan.day")}</small><b>{goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai])}</b></div>
-                <div className="today-times"><small>{t("pan.night")}</small><b>{goodSpans(today.gowri.night)}</b></div>
-              </div>
-            )}
-
-            {/* தவிர்க்க வேண்டிய நேரம் (சிவப்பு) */}
-            <div className="today-block bad" data-home-avoid>
-              <div className="today-block-title"><Ban size={16} strokeWidth={2} />{t("pan.avoidTime")}</div>
-              <div className="today-three">
-                <span><small>{t("pan.rahu")}</small><b>{spaced(today.rahuKalam)}</b></span>
-                {today.yamagandam ? <span><small>{t("pan.yama")}</small><b>{spaced(today.yamagandam)}</b></span> : null}
-                {today.kuligai ? <span><small>{t("pan.kuligai")}</small><b>{spaced(today.kuligai)}</b></span> : null}
-              </div>
+            <div className="today-actions">
+              <button data-home-full-panchang onClick={() => handle("calendar")}><CalendarDays size={16} strokeWidth={2} />{t("home.today.full")}</button>
+              <button data-home-daily onClick={() => handle("daily")}><Sunrise size={16} strokeWidth={2} />{t("home.today.daily")}</button>
             </div>
-
-            {/* சூலம், சந்திராஷ்டமம், உதயம் – அஸ்தமனம் */}
-            <div className="today-foot">
-              {today.soolam ? <span><Compass size={16} strokeWidth={1.8} /><small>{t("pan.soolam")}</small><b>{tDir(today.soolam)}</b></span> : null}
-              {today.chandrashtama ? <span><Clock size={16} strokeWidth={1.8} /><small>{t("pan.chandrashtama")}</small><b>{tRashi(today.chandrashtama)}</b></span> : null}
-              <span><Sunrise size={16} strokeWidth={1.8} /><small>{t("pan.sunriseSunset")}</small><b>{today.sunrise} – {today.sunset}</b></span>
-            </div>
-          </button>
+          </div>
         )}
 
+        {/* உங்கள் தேவைகள் — 18 ஓடுகள் + முழு வாழ்க்கைப் பலன் (ஒவ்வொன்றும் ஜாதகத்தின் அந்தப் பகுதிக்கு ஒரே தட்டு) */}
+        <section className="needs-section" aria-label={t("home.needs.title")}>
+          <div className="home-section-title"><b>{t("home.needs.title")}</b><small>{t("home.needs.sub")}</small></div>
+          <button className="need-card need-full" data-home-need="full" onClick={() => handle("fullreading")}>
+            <span className="need-icon"><Sparkles size={22} strokeWidth={1.9} /></span>
+            <span className="need-copy"><b>{t("need.full")}</b><small>{t("need.fullSub")}</small></span>
+            <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+          <div className="needs-grid">
+            {NEEDS.map((n) => {
+              const Icon = n.icon;
+              return (
+                <button className={`need-card ${n.theme}`} key={n.key} data-home-need={n.key} onClick={() => handle(`need:${n.key}`)}>
+                  <span className="need-icon"><Icon size={22} strokeWidth={1.9} /></span>
+                  <span className="need-title">{t(`need.${n.key}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="home-section-title"><b>{t("home.services.title")}</b></div>
         <section className="services-grid" aria-label={t("home.servicesAria")}>
           {services.map((service) => {
             const Icon = service.icon;

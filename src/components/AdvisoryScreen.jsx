@@ -5,7 +5,8 @@ import BottomNav from "./BottomNav.jsx";
 import { PERSONAS, localizePersona } from "./personas.js";
 import { useLang } from "../i18n/index.js";
 
-// ஆலோசனை — ஒவ்வொரு தேவைக்கும் ஓர் AI உதவியாளர் (படம், பெயர், துறை). தட்டினால் அந்த உதவியாளருடன்
+// ஆலோசனை — ஒவ்வொரு தேவைக்கும் ஓர் உதவியாளர் (படம், பெயர், துறை); "AI" குறி திரையில் இல்லை (உரிமையாளர் 2026-12-01) —
+// அறிவிப்பு ஒரு வரி (`adv.aiNotice`) மட்டும். தட்டினால் அந்த உதவியாளருடன்
 // அரட்டை திறக்கும்; worker/src/ask.js அந்தத் தலைப்பின் வீடுகள், காரகன், தசையை வைத்துப் பதிலளிக்கும்.
 export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) {
   const { t, lang } = useLang();
@@ -50,7 +51,6 @@ export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) 
               <span className="persona-pic" style={{ background: p.tint }}>
                 <img src={p.image} alt="" loading="lazy" width="96" height="96" />
                 <span className="persona-topic" style={{ color: p.color }}><Icon size={15} strokeWidth={2} /></span>
-                <span className="persona-ai">AI</span>
               </span>
               <span className="persona-name">{p.name}</span>
               <span className="persona-role">{p.role}</span>

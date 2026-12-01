@@ -164,6 +164,25 @@ for (const period of ["week", "month"]) {
   ok("chat route: property timing topic", c.computeConsultation(h, birth, "property").eventTiming !== null);
 }
 
+// ── 4a2. 18 தேவைகள் (src/components/needs.js): ஒவ்வொரு தேவையின் கேள்வியும் அதன் engine பிரிவுக்கே வகைப்பட வேண்டும் ──
+{
+  const { classifyQuestion, isFullReadingQuestion } = await import("../worker/src/ask.js");
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/components/needs.js", import.meta.url), "utf8");
+  const rows = [...src.matchAll(/key: "([a-z]+)",\s+kind: "life"[^\n]*?q: "([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  const expect = { marriage: "marriage", career: "career", health: "health", wealth: "wealth", education: "education", children: "children", family: "family",
+    property: "property", business: "business", foreign: "travel", self: "general", spirituality: "spirituality", yogas: "yogas", doshas: "doshas" };
+  ok("needs: 14 life needs with a question", rows.length === 14 && rows.every(([k]) => k in expect));
+  for (const [k, q] of rows) {
+    const cat = classifyQuestion(q, "");
+    ok(`need ${k}: "${q}" → ${expect[k]}`, cat === expect[k] && !isFullReadingQuestion(q) && !LATIN.test(q));
+    const d = c.computeConsultation(h, birth, cat);
+    const a = await buildAskAnswerNeed(h, d, q, cat);
+    ok(`need ${k}: full engine answer`, typeof a === "string" && a.length > 120 && !LATIN.test(a));
+  }
+}
+async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = await import("../worker/src/ask.js"); return buildAskAnswer(hh, d.dashaData, q, { ...d, category: cat, name: "" }).answer; }
+
 // ── 4b. முழு வாழ்க்கைப் பலன் கேள்வி (ask.js isFullReadingQuestion → Mode 2 overview → ஒரே பதில்) ──
 {
   const { buildAskAnswer, isFullReadingQuestion } = await import("../worker/src/ask.js");

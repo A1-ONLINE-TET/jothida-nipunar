@@ -17,6 +17,7 @@ const AdvisoryScreen = lazy(() => import("./components/AdvisoryScreen"));
 const ChatScreen = lazy(() => import("./components/ChatScreen"));
 import { personaFor, PERSONA_FOR_AREA, localizePersona } from "./components/personas.js";
 import BottomNav from "./components/BottomNav.jsx";
+import { NEED_BY_KEY } from "./components/needs.js";
 import { kizhamai } from "./components/tools-data.js";
 import { tamilCivilDate, dayPanchang } from "./components/panchang-lite.js";
 const RemedyTab = lazy(() => import("./components/RemedyTab.jsx"));
@@ -798,7 +799,8 @@ export default function AstrologyApp() {
   // சேமித்த ஜாதகங்கள் — lazy initializer: localStorage read ஒருமுறை மட்டும்
   const [profiles, setProfiles] = useState(loadProfiles);
   const [chatInitialQ, setChatInitialQ] = useState(""); // ஆலோசனை தலைப்பிலிருந்து chat-க்கு auto கேள்வி
-  const [chatPersona, setChatPersona] = useState("general"); // அரட்டையில் உள்ள AI உதவியாளர் (personas.js key)
+  const [chatPersona, setChatPersona] = useState("general"); // அரட்டையில் உள்ள உதவியாளர் (personas.js key)
+  const [chatNeed, setChatNeed] = useState(""); // தேவைப் பலன் முறை — needs.js key (""= சாதாரண அரட்டை)
   const [chatFrom, setChatFrom] = useState("advisory");      // அரட்டை எங்கிருந்து திறந்தது — "பின்" அங்கேயே திரும்பும்
   const [toolFrom, setToolFrom] = useState("home");          // நவகிரக/பொருத்தம் எங்கிருந்து திறந்தது — "பின்" அங்கேயே திரும்பும் (பரிகாரம் அல்லது முகப்பு)
 
@@ -1468,7 +1470,7 @@ export default function AstrologyApp() {
         const geo = chartMeta?.geo || resolveBirthGeo(formData);
         const birth = buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geo);
         setPrediction(await apiPredict(birth) || "பலன் கிடைக்கவில்லை.");
-      } catch (e) { setPrediction("AI பலன் பெற இணைய இணைப்பு தேவை."); }
+      } catch (e) { setPrediction("விரிவான பலன் பெற இணைய இணைப்பு தேவை."); }
       setPredictionLoading(false);
       return;
     }
@@ -1661,6 +1663,7 @@ export default function AstrologyApp() {
   const handleNav = (key) => {
     switch (key) {
       case "home":        goTo(SCREEN.HOME); break;
+      case "fullreading": openResultView("palan"); break;
       case "advisory":
       case "consult":     goTo(SCREEN.ADVISORY); break;
       case "daily":       openDailyAuto(); break;
@@ -1683,8 +1686,25 @@ export default function AstrologyApp() {
       case "festivals":   goTo(SCREEN.FESTIVALS); break;
       case "navagraha":   setToolFrom("home"); goTo(SCREEN.NAVAGRAHA); break;
       case "remedy":      openResultView("remedy"); break;
-      default: break;
+      default:            if (String(key).startsWith("need:")) openNeed(key.slice(5), "home"); break;
     }
+  };
+  // தேவைப் பலன் (18 தேவைகள்; needs.js): life → ஜாதகம் தயாரான பின் அரட்டைத் திரையில் அந்தத் தேவையின் முழுப் பலன் தானாக;
+  // tool → அந்தப் பக்கம். ஜாதகம் இல்லை/வேறு நபர் → முதலில் கணக்கு (openResultView போலவே); விவரம் இல்லை → FORM.
+  const openNeed = async (key, from = "home") => {
+    const n = NEED_BY_KEY[key]; if (!n) return;
+    if (n.kind === "tool") { if (n.go === "calendar" || n.go === "porutham" || n.go === "daily") handleNav(n.go); else openResultView(n.go); return; }
+    const go = () => { setChatPersona(n.persona); setChatNeed(key); setChatFrom(from); setChatInitialQ(n.q); goTo(SCREEN.CHAT); };
+    if (chartIsCurrent()) { go(); return; }
+    if (!formData.dob || !formData.name || !isValidDDMMYYYY(formData.dob)) { if (profiles[0]) loadProfile(profiles[0]); else { goTo(SCREEN.FORM); return; } }
+    goTo(SCREEN.LOADING);
+    try {
+      const { dobISO, finalTime, geoT } = birthFromForm();
+      const { report, source } = await apiCompute(buildBirth(dobISO, finalTime, geoT));
+      setApiSource(source === "swiss" ? "api" : "local");
+      applyReport(report);
+      go();
+    } catch (e) { goTo(SCREEN.FORM); }
   };
 
   // பாதுகாப்பு வலை: ஜாதகம்/தினப்பலன் தரவு இல்லாமல் அந்தப் பக்கத்துக்கு வந்துவிட்டால்
@@ -1714,7 +1734,7 @@ export default function AstrologyApp() {
     // உதவியாளரைத் தட்டினால் அவருடன் அரட்டை. பிறப்பு விவரம் இல்லையெனில் முதலில் FORM.
     const pickPersona = (key) => {
       const ready = formData.name && formData.dob;
-      const go = () => { setChatPersona(key); setChatFrom("advisory"); setChatInitialQ(""); goTo(SCREEN.CHAT); };
+      const go = () => { setChatPersona(key); setChatNeed(""); setChatFrom("advisory"); setChatInitialQ(""); goTo(SCREEN.CHAT); };
       if (ready) go();
       else if (profiles[0]) { loadProfile(profiles[0]); go(); }
       else goTo(SCREEN.FORM);
@@ -1745,11 +1765,11 @@ export default function AstrologyApp() {
       if (!PAYMENTS_ENABLED) return clean(await apiAskDeep(birth, question, "", persona.key));
       return payThenAskPremium({ birth, question, name: formData.name, amountPaise: 4900 });
     };
-    return <ChatScreen key={persona.key} persona={persona} ask={askAstrologer} askAI={askAstrologerAI} askPremium={askPremiumAstrologer} personName={formData.name || ""}
-      initialQuestion={chatInitialQ}
+    return <ChatScreen key={`${persona.key}:${chatNeed}`} persona={persona} ask={askAstrologer} askAI={askAstrologerAI} askPremium={askPremiumAstrologer} personName={formData.name || ""}
+      initialQuestion={chatInitialQ} needTitle={chatNeed ? t(`need.${chatNeed}`) : ""}
       onReport={(r) => sendReport({ ...r, kind: "answer", app: APP_VERSION })}
       premiumLabel={PAYMENTS_ENABLED ? t("chat.premiumLabelPaid") : t("chat.premiumLabel")}
-      onBack={()=>{ setChatInitialQ(""); goTo(chatFrom === "result" && chartIsCurrent() ? SCREEN.RESULT : SCREEN.ADVISORY); }} />;
+      onBack={()=>{ setChatInitialQ(""); setChatNeed(""); goTo(chatFrom === "home" ? SCREEN.HOME : chatFrom === "result" && chartIsCurrent() ? SCREEN.RESULT : SCREEN.ADVISORY); }} />;
   }
 
   // ═══════ SPLASH ═══════
@@ -2359,7 +2379,7 @@ export default function AstrologyApp() {
           </div>
         )}
         {[
-          {name:"மாதாந்திர",price:"₹149",period:"/மாதம்",features:["வரம்பற்ற ஜாதகங்கள்","AI பலன்கள்","தினப்பலன்"],popular:false},
+          {name:"மாதாந்திர",price:"₹149",period:"/மாதம்",features:["வரம்பற்ற ஜாதகங்கள்","விரிவான பலன்கள்","தினப்பலன்"],popular:false},
           {name:"ஆண்டு",price:"₹999",period:"/ஆண்டு",features:["எல்லா மாதாந்திர அம்சங்கள்","பரிகாரங்கள்","முன்னுரிமை ஆதரவு","திருமணப் பொருத்தம்"],popular:true}
         ].map((plan,i)=>(
           <div key={i} style={{...card,marginBottom:16,border:plan.popular?"1.5px solid #c7a56850":card.border,position:"relative"}}>
@@ -2532,7 +2552,7 @@ export default function AstrologyApp() {
         `</tbody></table>`, "cGold") : "";
 
       // 15. AI கணிப்பு
-      const aiPart = prediction ? sec("🤖","AI ஜோதிட பலன்", `<p style="font-size:11px;line-height:2;white-space:pre-wrap">${escapeHtml(prediction)}</p>`, "cPurple") : "";
+      const aiPart = prediction ? sec("🤖","விரிவான ஜோதிட பலன்", `<p style="font-size:11px;line-height:2;white-space:pre-wrap">${escapeHtml(prediction)}</p>`, "cPurple") : "";
 
       // 16. ஒருங்கிணைந்த கிரக பலம் — view-இல் பார்த்திருந்தால்
       const unifiedPart = unifiedStrength ? sec("🧩","ஒருங்கிணைந்த கிரக பலம்",
@@ -3084,13 +3104,13 @@ ${aiPart}
                 {(()=>{
                   const ps = localizePersona(personaFor(PERSONA_FOR_AREA[area.key]), lang);
                   return (
-                    <button data-area-ask={ps.key} onClick={()=>{ setChatPersona(ps.key); setChatFrom("result"); setChatInitialQ(""); goTo(SCREEN.CHAT); }}
+                    <button data-area-ask={ps.key} onClick={()=>openNeed(area.key, "result")}
                       style={{display:"flex",alignItems:"center",gap:10,width:"100%",marginTop:10,padding:"9px 10px",minHeight:56,textAlign:"left",cursor:"pointer",
                         background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,fontFamily:"inherit"}}>
                       <img src={ps.image} alt="" width="38" height="38" loading="lazy" style={{width:38,height:38,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                       <span style={{flex:1,minWidth:0}}>
-                        <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{ps.name} · AI</span>
-                        <span style={{display:"block",fontSize: 12,color:"#55626f",lineHeight:1.5}}>{t("palan.askMore")}</span>
+                        <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t("need.readingBtn")}</span>
+                        <span style={{display:"block",fontSize: 12,color:"#55626f",lineHeight:1.5}}>{t("need.readingSub")}</span>
                       </span>
                       <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
                     </button>
@@ -3146,6 +3166,18 @@ ${aiPart}
                     <div style={{fontSize: 11.5,color:"#55626f"}}>இவை பாரம்பரியக் குறியீடுகள் மட்டுமே — சரியான எண்ணிக்கை/பாலினம் அல்ல; மருத்துவப் பரிசோதனைக்கு மாற்று அல்ல.</div>
                   </div>
                 )}
+                {(()=>{ const ps = localizePersona(personaFor(PERSONA_FOR_AREA.family), lang); return (
+                  <button data-area-ask="family" onClick={()=>openNeed("family", "result")}
+                    style={{display:"flex",alignItems:"center",gap:10,width:"100%",marginTop:10,padding:"9px 10px",minHeight:56,textAlign:"left",cursor:"pointer",
+                      background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,fontFamily:"inherit"}}>
+                    <img src={ps.image} alt="" width="38" height="38" loading="lazy" style={{width:38,height:38,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
+                    <span style={{flex:1,minWidth:0}}>
+                      <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t("need.readingBtn")}</span>
+                      <span style={{display:"block",fontSize: 12,color:"#55626f",lineHeight:1.5}}>{t("need.readingSub")}</span>
+                    </span>
+                    <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
+                  </button>
+                ); })()}
               </div>
             );
     };

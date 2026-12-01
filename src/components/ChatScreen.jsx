@@ -46,10 +46,13 @@ function asText(v, fallback) {
 // persona = src/components/personas.js-இன் ஓர் உதவியாளர் (பெயர், படம், அறிமுகம், மாதிரிக் கேள்விகள்).
 // அதன் key தொடக்கத் தலைப்பாகச் சேவையகத்துக்குச் செல்கிறது — தெளிவான தலைப்பு இல்லாத கேள்வி
 // ("எப்போது?") அந்த உதவியாளரின் துறையிலேயே பதிலளிக்கப்படும்.
-export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, persona: personaRaw, personName, initialQuestion = "", premiumLabel = "ஆழமான AI பதில்" }) {
+// needTitle (2026-12-01): "தேவைப் பலன்" முறை — தலைப்பு = தேவையின் பெயர்; முதல் கேள்வி தானாக அனுப்பப்பட்டு
+// (கேள்வி பயனருக்குக் காட்டப்படாது) முழுக் கணக்கின் பலன் மொழிநடையில் வரும்; பின் தொடர் கேள்வி கேட்கலாம்.
+// பதில் எப்போதும் மொழிநடை (askAI); அது கிடைக்காவிட்டால் கணக்கின் பதில் (ask). இயக்கு/அணை தேர்வு இல்லை.
+export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, persona: personaRaw, personName, initialQuestion = "", premiumLabel = "விரிவான பதில்", needTitle = "" }) {
   const { t, lang } = useLang();
   const persona = localizePersona(personaRaw, lang);
-  const [aiMode, setAiMode] = useState(false); // AI இயல்பு மொழி ON/OFF
+  const needMode = !!needTitle;
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -74,14 +77,16 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
     const question = (q ?? input).trim();
     if (!question || busy) return;
     setInput("");
-    setMessages((m) => [...m, { role: "user", text: question, done: true }]);
+    const hidden = needMode && q === initialQuestion; // தேவைப் பலன் — தானாக அனுப்பிய கேள்வி திரையில் வராது
+    setMessages((m) => [...m, { role: "user", text: question, done: true, hidden }]);
     setBusy(true);
     try {
-      const useAI = !!(aiMode && askAI);
-      const fn = useAI ? askAI : ask;
-      const { answer, category, ai } = await fn(question, lastTopicRef.current);
+      let res = null;
+      if (askAI) { try { res = await askAI(question, lastTopicRef.current); } catch (_) { res = null; } }
+      if (!res || !asText(res.answer, "")) res = await ask(question, lastTopicRef.current);
+      const { answer, category, ai } = res;
       if (category && category !== "general") lastTopicRef.current = category;
-      setMessages((m) => [...m, { role: "astro", q: question, mode: useAI && ai ? "ai" : "engine", text: asText(answer, t("chat.noAnswer")), done: false }]);
+      setMessages((m) => [...m, { role: "astro", q: question, mode: ai ? "ai" : "engine", text: asText(answer, t("chat.noAnswer")), done: false }]);
     } catch (e) {
       setMessages((m) => [...m, { role: "astro", error: true, text: t("chat.serverErr"), done: true }]);
     } finally {
@@ -118,41 +123,29 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
         <div className="chat-astro">
           <img className="chat-ava-img" src={persona.image} alt="" width="42" height="42" />
           <div style={{ minWidth: 0 }}>
-            <div className="chat-ttl">{persona.name}</div>
-            <div className="chat-sub">{t("adv.aiAssistant")}</div>
+            <div className="chat-ttl">{needMode ? needTitle : persona.name}</div>
+            <div className="chat-sub">{needMode ? persona.name : persona.role}</div>
           </div>
         </div>
-        {askAI && (
-          <button
-            onClick={() => setAiMode((v) => !v)}
-            title={t("chat.aiToggleTitle")}
-            style={{
-              marginLeft: "auto", cursor: "pointer", fontSize: 12, fontWeight: 700, minHeight: 36,
-              padding: "0 14px", borderRadius: 999, fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0,
-              border: aiMode ? "1px solid #1f3f68" : "1px solid #e3e8f2",
-              background: aiMode ? "#1f3f68" : "#ffffff", color: aiMode ? "#ffffff" : "#4a5365",
-            }}
-          >
-            AI: {aiMode ? t("chat.aiOn") : t("chat.aiOff")}
-          </button>
-        )}
       </header>
-
-      <div className="chat-notice" data-ai-notice>
-        {t("chat.aiNotice")}
-      </div>
 
       <div className="chat-scroll" ref={scrollRef}>
         <div className="chat-hero" data-persona-hero={persona.key}>
           <img src={persona.image} alt="" width="104" height="104" />
-          <div className="chat-hero-name">{persona.name}</div>
-          <div className="chat-hero-role">{persona.role}</div>
-          <p className="chat-hero-intro">
-            {t("chat.intro", { name: personName ? " " + personName : "", persona: persona.name })}{persona.intro}
-          </p>
-          <p className="chat-hero-intro" data-what-you-get style={{ marginTop: 4 }}>{t("chat.whatYouGet")}</p>
+          <div className="chat-hero-name">{needMode ? needTitle : persona.name}</div>
+          <div className="chat-hero-role">{needMode ? persona.name : persona.role}</div>
+          {needMode ? (
+            <p className="chat-hero-intro" data-need-line>{t("need.heroLine", { need: needTitle })}</p>
+          ) : (
+            <>
+              <p className="chat-hero-intro">
+                {t("chat.intro", { name: personName ? " " + personName : "", persona: persona.name })}{persona.intro}
+              </p>
+              <p className="chat-hero-intro" data-what-you-get style={{ marginTop: 4 }}>{t("chat.whatYouGet")}</p>
+            </>
+          )}
         </div>
-        {messages.map((m, i) => (
+        {messages.map((m, i) => m.hidden ? null : (
           <div key={i} className={`chat-row ${m.role}`}>
             {m.role === "astro" && <img className="chat-row-ava" src={persona.image} alt="" width="28" height="28" />}
             <div className={`chat-bubble ${m.role} ${m.premium ? "premium" : ""}`}>
@@ -174,13 +167,21 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
             </div>
           </div>
         )}
-        {messages.length === 0 && !busy && (
+        {messages.length === 0 && !busy && !needMode && (
           <div className="chat-suggest" data-suggestions>
             {persona.suggestions.map((s) => (
               <button key={s} onClick={() => send(s)}>{s}</button>
             ))}
           </div>
         )}
+        {needMode && messages.length > 0 && !busy && (
+          <div className="chat-hero-intro" style={{ textAlign: "center", marginTop: 4 }}>{t("need.askMore")}</div>
+        )}
+      </div>
+
+      {/* அறிவிப்பு — ஒரு வரி, கீழே (Play Store: தானியங்கி உதவியாளர் என்று தெரிய வேண்டும்) */}
+      <div className="chat-notice" data-ai-notice style={{ borderTop: "1px solid #e9dcc0", borderBottom: "none", fontSize: 11.5, padding: "6px 14px" }}>
+        {t("chat.aiNotice")}
       </div>
 
       {askPremium && (
