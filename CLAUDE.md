@@ -372,6 +372,11 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
 - **Working branch:** `claude/gifted-bell-30bulb`  ← Pages + Worker இதிலிருந்து auto-deploy
   - ⚠️ Pages **Production branch** = `claude/gifted-bell-30bulb` (Cloudflare → jothida-nipunar → Settings → Branch control). இதை மாற்றினால் push production-க்கு போகாது, preview மட்டுமே.
 - **Website (Cloudflare Pages):** project **`jothida-nipunar`** → https://jothida-nipunar.pages.dev
+  - **சொந்த domain (2026-12-01): `sathyaastro.com` + `www.sathyaastro.com`** (Hostinger-இல் வாங்கியது; registrar + DNS = Hostinger — Cloudflare zone இல்லை). DNS: `www` CNAME → `jothida-nipunar.pages.dev`,
+    `@` ALIAS → `jothida-nipunar.pages.dev` (Hostinger CNAME-ஐ apex-இல் ALIAS ஆக வைக்கிறது; `@`-இல் A record இருந்தால் ALIAS ஏற்காது — நீக்கப்பட்டது), SPF `v=spf1 -all` + DMARC reject + null MX அப்படியே
+    (மின்னஞ்சல் இல்லை). Pages custom domains இரண்டும் API வழி சேர்க்கப்பட்டன (`/accounts/{id}/pages/projects/jothida-nipunar/domains`). Hostinger API: `developers.hostinger.com/api/dns/v1/zones/sathyaastro.com`
+    (token hPanel → Account → API). Android TWA `hostName = www.sathyaastro.com`; `assetlinks.json` அதே கோப்பு — Pages எல்லா domain-இலும் தரும். `ALLOWED_ORIGINS`-இல் இரண்டும் + pages.dev.
+    ⚠ Firebase Console → Authentication → Settings → Authorized domains-இல் `sathyaastro.com`, `www.sathyaastro.com` சேர்க்க வேண்டும் (Google இணைப்பு popup-க்கு; பெயரில்லா உள்நுழைவுக்குத் தேவையில்லை) — உரிமையாளர் செய்ய வேண்டியது.
   - Build: command `npm run build`, output `dist`
   - Env vars (Production): `VITE_API_URL`, `VITE_FIREBASE_API_KEY`,
     `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`

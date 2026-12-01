@@ -168,13 +168,13 @@ git push origin claude/gifted-bell-30bulb
 ```
 
 push செய்த ~2 நிமிடத்தில் Cloudflare தானாகவே:
-1. **Pages** (website) rebuild + deploy → https://jothida-nipunar.pages.dev
+1. **Pages** (website) rebuild + deploy → https://www.sathyaastro.com
 2. **Worker** (API) rebuild + deploy
 
 ### ⚙️ Cloudflare அமைப்பு (ஏற்கனவே செய்தது)
 | பகுதி | Project பெயர் | URL | Branch |
 |------|------|------|------|
-| Website (Pages) | **`jothida-nipunar`** | jothida-nipunar.pages.dev | `claude/gifted-bell-30bulb` ✅ |
+| Website (Pages) | **`jothida-nipunar`** | www.sathyaastro.com | `claude/gifted-bell-30bulb` ✅ |
 | API (Worker) | **`jothidarjothi`** | jothidarjothi.1982chandramathan.workers.dev | `claude/gifted-bell-30bulb` |
 
 - Pages build: command `npm run build`, output `dist`

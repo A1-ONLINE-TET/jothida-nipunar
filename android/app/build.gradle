@@ -7,7 +7,7 @@ plugins {
 // from the new domain.
 def twa = [
     applicationId: 'com.topperastro.jothidam',
-    hostName     : 'jothida-nipunar.pages.dev',
+    hostName     : 'www.sathyaastro.com',
     launchPath   : '/',
 ]
 

@@ -1,6 +1,6 @@
 # ஜோதிட நிபுணர் — Android app (Trusted Web Activity)
 
-A thin Android wrapper that opens the live web app <https://jothida-nipunar.pages.dev>
+A thin Android wrapper that opens the live web app <https://www.sathyaastro.com>
 full-screen in the user's browser engine (Chrome), for publishing on Google Play.
 It contains no astrology logic and no web content; updating the website updates the app.
 
@@ -57,7 +57,7 @@ are signed with this upload key.
 
 The app runs full-screen only when the website vouches for it. That file is
 `public/.well-known/assetlinks.json` in this repository, served at
-<https://jothida-nipunar.pages.dev/.well-known/assetlinks.json>. It must list the
+<https://www.sathyaastro.com/.well-known/assetlinks.json>. It must list the
 SHA-256 fingerprint of every certificate the installed app can be signed with.
 
 1. It already lists the **upload key**, which covers APKs built here and installed directly.

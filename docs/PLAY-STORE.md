@@ -14,9 +14,9 @@
 |---|---|
 | Android app (Trusted Web Activity) திட்டம் | `android/` — package `com.topperastro.jothidam`, பதிப்பு 1.0.0 (versionCode 1), targetSdk 36, minSdk 24 |
 | app ↔ இணையதளச் சரிபார்ப்பு | `public/.well-known/assetlinks.json` |
-| தனியுரிமைக் கொள்கை | `https://jothida-nipunar.pages.dev/privacy.html` |
-| பயன்பாட்டு விதிமுறைகள் | `https://jothida-nipunar.pages.dev/terms.html` |
-| கணக்கு / தரவு நீக்கப் பக்கம் | `https://jothida-nipunar.pages.dev/delete-data.html` (app-இல்: கணக்கு → என் தரவை நீக்கு) |
+| தனியுரிமைக் கொள்கை | `https://www.sathyaastro.com/privacy.html` |
+| பயன்பாட்டு விதிமுறைகள் | `https://www.sathyaastro.com/terms.html` |
+| கணக்கு / தரவு நீக்கப் பக்கம் | `https://www.sathyaastro.com/delete-data.html` (app-இல்: கணக்கு → என் தரவை நீக்கு) |
 | AI அறிவிப்பு | ஆலோசனைப் பக்கம், அரட்டையின் மேல் பட்டை, AI பலன் உரைகளின் கீழ் |
 | AI பதிலுக்கான புகார் வசதி | ஒவ்வொரு அரட்டைப் பதிலின் கீழும் "புகார் செய்"; AI பலன் உரைகளின் கீழும் |
 | தீங்கான பதில் தடுப்பு + சோதனை ஆவணம் | `worker/src/safety.js`, `node scripts/test-safety.mjs` (92 சோதனைகள்) |
@@ -38,7 +38,7 @@
    என்ற புலத்தில் சேமிக்கப்படும்; இழப்பு இல்லை.)
 2. **Authentication → Sign-in method:** *Google* வழங்குநர் இயக்கத்தில் உள்ளதா பாருங்கள் (சோதனையில் Google உள்நுழைவுச்
    சாளரம் திறந்தது; ஏற்கனவே இயக்கத்தில் இருப்பதாகத் தெரிகிறது).
-3. **Authentication → Settings → Authorized domains:** `jothida-nipunar.pages.dev` சேர்க்கவும் (சொந்த domain இருந்தால்
+3. **Authentication → Settings → Authorized domains:** `www.sathyaastro.com` சேர்க்கவும் (சொந்த domain இருந்தால்
    அதையும்). இவை இரண்டும் முடிந்ததும் app-இன் கணக்குப் பக்கத்தில் "Google கணக்குடன் இணை" தானாகத் தோன்றும்;
    மறு வெளியீடு தேவையில்லை.
 4. புகார்களைப் படிக்க: Firestore → `reports` தொகுப்பு (`kind` = `answer` அல்லது `feedback`).
@@ -117,7 +117,7 @@ AI ஜோதிட உதவியாளர்
 
 | படிவம் | பதில் |
 |---|---|
-| Privacy policy | `https://jothida-nipunar.pages.dev/privacy.html` |
+| Privacy policy | `https://www.sathyaastro.com/privacy.html` |
 | Ads | **No** — விளம்பரம் இல்லை |
 | App access | அணுகல் குறியீடு நீக்கப்பட்டிருந்தால்: *All functionality is available without special access* |
 | Content rating (IARC) | வகை: *Utility / Reference*. வன்முறை, பாலியல், சூதாட்டம், போதை, பயனர்களிடையே தொடர்பு — அனைத்துக்கும் **No** |
@@ -127,7 +127,7 @@ AI ஜோதிட உதவியாளர்
 | Financial features | None |
 | Government app | No |
 | Data safety | பகுதி 5 |
-| Account deletion URL | `https://jothida-nipunar.pages.dev/delete-data.html` |
+| Account deletion URL | `https://www.sathyaastro.com/delete-data.html` |
 
 ---
 

@@ -40,7 +40,7 @@ git push -u origin main
 ### Step 3: Custom Domain (Optional)
 
 - **Pages** → **Custom domains** → **Set up**
-- `jothidanipunar.com` அல்லது subdomain add செய்யுங்கள்
+- `sathyaastro.com` (www உட்பட) — 2026-12-01 இணைக்கப்பட்டது
 - Cloudflare DNS automatically configure ஆகும்
 
 ---
