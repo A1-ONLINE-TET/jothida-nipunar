@@ -409,7 +409,7 @@ export default {
   "acct.allFree": "All features of this app are currently free.",
   "acct.moreFeatures": "Extra features",
   "acct.allFreeShort": "All features are currently free",
-  "acct.footer": "Jothida Nipunar · TOPPER ASTRO · version {v}",
+  "acct.footer": "Jothida Nipunar · SATHYA ASTRO · version {v}",
   "acct.premiumSoon": "All features are currently free. Paid plans will start soon.",
   "prem.title": "Premium plan",
   "prem.sub": "Get the full astrology experience",

@@ -6,7 +6,7 @@ plugins {
 // custom domain, change hostName, rebuild, and serve /.well-known/assetlinks.json
 // from the new domain.
 def twa = [
-    applicationId: 'com.topperastro.jothidam',
+    applicationId: 'com.sathyaastro.jothidam',
     hostName     : 'www.sathyaastro.com',
     launchPath   : '/',
 ]

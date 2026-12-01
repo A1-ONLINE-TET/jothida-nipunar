@@ -1,4 +1,4 @@
-# Google Play வெளியீட்டு வழிகாட்டி — ஜோதிட நிபுணர் (TOPPER ASTRO)
+# Google Play வெளியீட்டு வழிகாட்டி — ஜோதிட நிபுணர் (SATHYA ASTRO)
 
 இந்தக் கோப்பு app-ஐ Play Store-இல் வெளியிடத் தேவையான அனைத்தையும் ஒரே இடத்தில் தருகிறது:
 ஏற்கனவே தயாரானவை, உரிமையாளர் செய்ய வேண்டிய படிகள், Play Console-இல் நிரப்ப வேண்டிய பதில்கள்.
@@ -12,7 +12,7 @@
 
 | தேவை | எங்கே |
 |---|---|
-| Android app (Trusted Web Activity) திட்டம் | `android/` — package `com.topperastro.jothidam`, பதிப்பு 1.0.0 (versionCode 1), targetSdk 36, minSdk 24 |
+| Android app (Trusted Web Activity) திட்டம் | `android/` — package `com.sathyaastro.jothidam`, பதிப்பு 1.0.0 (versionCode 1), targetSdk 36, minSdk 24 |
 | app ↔ இணையதளச் சரிபார்ப்பு | `public/.well-known/assetlinks.json` |
 | தனியுரிமைக் கொள்கை | `https://www.sathyaastro.com/privacy.html` |
 | பயன்பாட்டு விதிமுறைகள் | `https://www.sathyaastro.com/terms.html` |

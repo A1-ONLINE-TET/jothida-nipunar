@@ -409,7 +409,7 @@ export default {
   "acct.allFree": "इस ऐप की सभी सुविधाएँ अभी नि:शुल्क हैं।",
   "acct.moreFeatures": "अतिरिक्त सुविधाएँ",
   "acct.allFreeShort": "सभी सुविधाएँ अभी नि:शुल्क हैं",
-  "acct.footer": "ज्योतिष निपुणर · TOPPER ASTRO · संस्करण {v}",
+  "acct.footer": "ज्योतिष निपुणर · SATHYA ASTRO · संस्करण {v}",
   "acct.premiumSoon": "सभी सुविधाएँ अभी नि:शुल्क हैं। सशुल्क योजनाएँ जल्द शुरू होंगी।",
   "prem.title": "प्रीमियम योजना",
   "prem.sub": "संपूर्ण ज्योतिष अनुभव पाएँ",

@@ -4,7 +4,7 @@ A thin Android wrapper that opens the live web app <https://www.sathyaastro.com>
 full-screen in the user's browser engine (Chrome), for publishing on Google Play.
 It contains no astrology logic and no web content; updating the website updates the app.
 
-- Package: `com.topperastro.jothidam`, version 1.0.0 (versionCode 1)
+- Package: `com.sathyaastro.jothidam`, version 1.0.0 (versionCode 1)
 - Built on `com.google.androidbrowserhelper:androidbrowserhelper` 2.7.4
 - minSdk 24 (required by the library), targetSdk / compileSdk 36
 - Falls back to a Custom Tab when no TWA-capable browser is installed

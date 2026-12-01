@@ -32,7 +32,7 @@ function buildTranslatePrompt(texts, lang) {
 Translate each numbered Tamil line below into natural, fluent ${name}. Rules:
 - Keep the astrological meaning exact. Do not add, drop, soften or invent anything.
 - Use standard ${name} astrology terms (planets, signs, nakshatras, dashas). Write numbers and dates as-is.
-- Keep it in ${name} script only; do not leave Tamil words (except the brand "TOPPER ASTRO").
+- Keep it in ${name} script only; do not leave Tamil words (except the brand "SATHYA ASTRO").
 - Preserve any leading symbol/emoji and overall tone.
 Return ONLY a JSON array of ${texts.length} strings, in the same order, nothing else.
 

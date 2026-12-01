@@ -26,7 +26,7 @@ export async function payThenAskPremium({ birth, question, name, amountPaise = 4
       order_id: order.orderId,
       amount: order.amount,
       currency: "INR",
-      name: "TOPPER ASTRO",
+      name: "SATHYA ASTRO",
       description: "ஜோதிட ஆலோசனை — ஆழமான பதில்",
       prefill: { name: name || "" },
       theme: { color: "#5b43c4" },

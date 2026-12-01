@@ -2,15 +2,13 @@ import { useState, useEffect, useRef, useCallback, useMemo, lazy } from "react";
 // PDF தலைப்புப் படம் (61 KB base64) — PDF உருவாக்கும்போது மட்டும் ஏற்றப்படும்.
 let MURUGAN_IMG = "";
 const loadPdfImage = () => MURUGAN_IMG ? Promise.resolve() : import("./murugan-b64.js").then((m) => { MURUGAN_IMG = m.MURUGAN_IMG; }).catch(() => {});
-// TOPPER ASTRO logo — splash 3-layer composite (background removed, separate
+// SATHYA ASTRO logo — splash 3-layer composite (background removed, separate
 // layers in public/logo/): zodiac ring + compass counter-rotate behind the
-// fixed TOPPER text. Public assets → referenced by URL, not import.
+// fixed brand text. Public assets → referenced by URL, not import.
 const zodiacRingImg = "/logo/zodiac-ring.webp";
 const compassImg = "/logo/compass.webp";
-const topperTextImg = "/logo/topper-text.webp";
 const logoFullImg = "/logo/logo-full.webp"; // static composite — welcome/header
 const newZodiacWheelImg = "/logo/new-zodiac-wheel.webp";
-const newTopperLogoImg = "/logo/new-topper-logo.webp";
 import HomeScreen from "./components/HomeScreen";
 // முகப்பு உடனே தேவை; மற்ற திரைகள் திறக்கும்போது ஏற்றப்படும் (முதல் திறப்பு வேகமாக).
 const AdvisoryScreen = lazy(() => import("./components/AdvisoryScreen"));
@@ -1828,9 +1826,9 @@ export default function AstrologyApp() {
       <div style={base}>
         <div style={{...container, paddingTop:36, paddingBottom:40, textAlign:"center",
           display:"flex", flexDirection:"column", alignItems:"center"}}>
-          {/* logo/brand — TOPPER ASTRO full logo */}
+          {/* logo/brand — SATHYA ASTRO full logo */}
           <div style={{position:"relative", marginTop:12, marginBottom:18}}>
-            <img src={logoFullImg} alt="TOPPER ASTRO — ஜோதிட நிபுணர்" style={{position:"relative", width:220, maxWidth:"72vw",
+            <img src={logoFullImg} alt="SATHYA ASTRO — ஜோதிட நிபுணர்" style={{position:"relative", width:220, maxWidth:"72vw",
               height:"auto", objectFit:"contain", filter:"drop-shadow(0 8px 26px rgba(170,140,85,0.32))"}}/>
           </div>
           <h1 className="jn-serif" style={{fontSize:30, fontWeight:700, margin:"0 0 6px", letterSpacing:1,
@@ -1883,8 +1881,8 @@ export default function AstrologyApp() {
         style={{display:"flex", flexDirection:"column", alignItems:"center",
           animation:"splashIn 1.0s ease-out"}}>
 
-        {/* புதிய சின்னம் (முகப்பின் தலைப்புப் படத்திலுள்ள அதே "Topper Astro") — விளிம்புகள் மெல்லக் கரையும் */}
-        <img src="/logo/topper-astro.webp" alt="TOPPER ASTRO" width="780" height="254"
+        {/* புதிய சின்னம் (முகப்பின் தலைப்புப் படத்திலுள்ள அதே "Sathya Astro") — விளிம்புகள் மெல்லக் கரையும் */}
+        <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254"
           style={{width:"min(94vw,430px)", height:"auto", objectFit:"contain", WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, transparent 100%)", maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, transparent 100%)"}}/>
       </div>
 
@@ -1906,8 +1904,8 @@ export default function AstrologyApp() {
         @keyframes splashIn{from{opacity:0;transform:scale(0.93) translateY(18px);}to{opacity:1;transform:scale(1) translateY(0);}}
         @keyframes jnSpinCW{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
         .jn-spin-cw{animation:jnSpinCW 55s linear infinite;transform-origin:50% 50%;}
-        @keyframes jnTopperSlide{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
-        .jn-topper-slide{animation:jnTopperSlide 1.4s ease-out;}
+        @keyframes jnBrandSlide{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+        .jn-brand-slide{animation:jnBrandSlide 1.4s ease-out;}
         @keyframes jnFlashBurst{0%{opacity:0;}18%{opacity:1;}60%{opacity:0.6;}100%{opacity:0.15;}}
         .jn-flash-burst{animation:jnFlashBurst 2.2s ease-out forwards;}
         @keyframes jnLoadBar{0%{transform:translateX(-120%);}100%{transform:translateX(360%);}}
@@ -2614,9 +2612,9 @@ table.pt tr.alt td{background:#f5f7fb}
 @media print{body{padding:0;background:#fff}.page{box-shadow:none;max-width:100%}.no-print{display:none!important}.sec{page-break-inside:avoid}}
 .btn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#f58a45,#e8641a);color:#ffffff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil',sans-serif;box-shadow:0 6px 16px rgba(232,100,26,0.28)}
 </style></head><body><div class="page">
-<div class="hdr"><img src="${location.origin}/logo/topper-astro.webp" alt=""/>
+<div class="hdr"><img src="${location.origin}/logo/sathya-astro.webp" alt=""/>
 <h1>முழு ஜாதகம்</h1><div class="nm">${escapeHtml(formData.name)}</div>
-<div class="sub">ஜோதிட நிபுணர் · TOPPER ASTRO</div></div>
+<div class="sub">ஜோதிட நிபுணர் · SATHYA ASTRO</div></div>
 <div class="body">
 ${sec("📋","பிறப்பு & பஞ்சாங்க விவரம்",`<table class="info-tbl">
 <tr><td>பெயர்</td><td>: ${escapeHtml(formData.name)}</td></tr>
@@ -2655,7 +2653,7 @@ ${(() => {
 })()}
 ${aiPart}
 </div>
-<div class="ftr">ஜோதிட நிபுணர் · TOPPER ASTRO<br>${(AYANAMSA_SYSTEMS[ayanamsaKey]||AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம் • உருவாக்கம்: ${new Date().toLocaleDateString("ta-IN")}</div>
+<div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO<br>${(AYANAMSA_SYSTEMS[ayanamsaKey]||AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம் • உருவாக்கம்: ${new Date().toLocaleDateString("ta-IN")}</div>
 </div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[☠⚠⚖⚡⛓🌗🎁🎯🏠🐍👁👑👧👨👩👫👶💁💍💒💼💪📅📋📐📿🔗🔢🔥🔮🔴🕉🙏🛕🛡🤖🧩🩺🪐🏥]\uFE0F?\s?/gu, "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, "");
       try {
         const blob = new Blob([html],{type:'text/html;charset=utf-8'});

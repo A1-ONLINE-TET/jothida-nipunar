@@ -106,7 +106,7 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
   return (
     <main className="app-shell home-v2">
       <header className="home-banner">
-        <img src="/logo/home-banner.webp" alt="TOPPER ASTRO" width="1038" height="362" fetchpriority="high" decoding="async" />
+        <img src="/logo/home-banner.webp" alt="SATHYA ASTRO" width="1038" height="362" fetchpriority="high" decoding="async" />
       </header>
 
       <div className="home-body">

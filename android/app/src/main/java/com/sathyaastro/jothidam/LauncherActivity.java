@@ -1,4 +1,4 @@
-package com.topperastro.jothidam;
+package com.sathyaastro.jothidam;
 
 import android.content.pm.ActivityInfo;
 import android.os.Build;
