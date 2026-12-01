@@ -49,6 +49,7 @@ Browser (thin client, src/)  ──Firebase idToken──▶  Cloudflare Worker 
 | `src/api.js` | server bridge | endpoint சேர்க்கும்போது |
 | `src/engine.js` | proprietary engine (server-only) | logic மாற்றும்போது (client-ல் import ❌) |
 | `src/precision.js`, `bhava-phalam.js`, `deep-analysis.js`, `constants.js` | engine helpers (pure) | logic மாற்றம் |
+| `src/life-areas.js` | **9 வாழ்க்கைப் பிரிவு விதி engine-கள்** (குழந்தை, கல்வி, செல்வம், சொத்து, வெளிநாடு, வணிகம், குடும்பம், சுயம், ஆன்மீகம்) — `deep-analysis.js`-இன் திருமணம்/ஆரோக்கியம்/தொழில் போன்ற அமைப்பு; ஒவ்வொரு காரணியும் பராசர ஹோரை verse (code comment-இல்) அல்லது engine கண்டறிந்த யோகம். `analyzeKeyLifeAreas` 12 பிரிவுகளைத் தரும் (`keyAreas`) → பலன்கள் tab, ஒருங்கிணைந்த பலன், AI அரட்டை. ctx: vargas (D2/D4/D7/D9/D10/D12/D20/D24 + varga லக்னம்), ஆரூட பதங்கள், சர காரகர்கள், யோகங்கள், தசை | ⚠ விதி மாற்றினால் `node scripts/test-life-areas.mjs`; காரணி உரை "<காரணம்> — <பலன்>" வடிவில் (பலன்கள் tab கோட்டுக்குப் பின் உள்ளதை மட்டும் காட்டும்) |
 | `worker/src/*` | Cloudflare Worker (index, compute, prompt, auth, claude) | server logic/endpoints |
 | `worker/src/relgraph.js` | கிரக உறவு வரைபடம் (`buildRelationshipGraph`): nodes = கிரகம்/வீடு/நட்சத்திரம்/தசை/கோசாரம், edges = ஆதிபத்யம்·இருப்பு·பார்வை·வீட்டுப் பார்வை·சேர்க்கை·பரிவர்த்தனை·நட்சத்திர அதிபதி·ஸ்தான அதிபதி·தசை·கோசாரம் — engine மதிப்புகளின் இணைப்பு மட்டும், புதிய விதி இல்லை. `/api/rel-graph`; `/api/integrated` Mode 2-இல் `graph` | ⚠ server-only; மாற்றினால் `node scripts/test-integrated.mjs` |
 | `worker/src/remedy.js` | பரிகாரத் திட்ட விதிகள் (வேர்க் காரணம் → தேவை/தேவையில்லை, பலப்படுத்து/சாந்தி, ரத்தினத் தீர்ப்பு) | ⚠ server-only; விதி மாற்றினால் பல ஜாதகங்களில் வெளியீட்டைப் பார் |
@@ -208,6 +209,14 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
 - `/api/compare` (2026-12-01) — **ஜாதக ஒப்பீடு** (`computeCompare`, compute.js): இரு பிறப்பு {a, b} → இருவரின் சுருக்கம் (லக்னம், சந்திரன், நட்சத்திரம், 9 கிரகம் + வீடு, நடப்பு தசை/புக்தி),
   ஒருவரின் கிரகங்கள் மற்றவரின் வீடுகளில் (இரு திசையும்), ஒரே ராசி / எதிர் ராசி இணைப்புகள், சந்திர/லக்ன இடைவெளி. திருமணப் பொருத்தம் தனியே (`/api/porutham`). "ஆழம்" → special →
   "ஜாதக ஒப்பீடு" (சேமித்த வேறு ஜாதகம் `profiles`-இலிருந்து; `birthOfProfile` 12h→24h + வினாடி). தீர்ப்பு உரை இல்லை — அமைப்பு மட்டும்.
+- **12 வாழ்க்கைப் பிரிவு engine-கள் (2026-12-01):** `keyAreas` = marriage · health · career (deep-analysis.js) + children · education · wealth · property · foreign · business ·
+  family · self · spirituality (`src/life-areas.js`). ஆதாரங்கள் (Santhanam BPHS உரை படித்து, verse code comment-இல்): குழந்தை அத். 16 + சப்தாம்சம்; கல்வி அத். 7, 12.5, சரஸ்வதி/புத-ஆதித்ய
+  யோகம், சதுர்விம்சாம்சம்; செல்வம் அத். 13, 22, 41.16, 42 (தரித்திர யோகம்), 7.13 ஹோரை; சொத்து அத். 15, சதுர்த்தாம்சம்; வெளிநாடு அத். 23.11–12 (+ 9/12 இணைப்பு; verdict = வாய்ப்பு அளவு);
+  வணிகம் 7/10/11 அதிபதிகள், புதன், அமாத்யகாரகன், தசாம்சம்; குடும்பம் அத். 15.6–7, 20.3–11, 13.13, 14.1–3, துவாதசாம்சம்; சுயம் அத். 12.1–7, 33.9–11 காரகாம்சம், ஆரூட லக்னம்; ஆன்மீகம் அத். 23.10,
+  79.2, 20.1–2, 33.8, விம்சாம்சம். score = Σ காரணி எடை (±1/±2); verdict ≥3/≥1/≥−1 — மூன்று பிரிவுகளில் (வெளிநாடு, வணிகம், ஆன்மீகம்) குறைந்த score = "தீமை" அல்ல, அதனால் சிவப்பு இல்லை.
+  `topics18.js` ஒவ்வொரு வாழ்க்கைப் பிரிவுக்கும் `keyArea` → ஒருங்கிணைந்த பலனின் verdict இப்போது 12-க்கும் deep. பலன்கள் tab `LIFE_AREAS` (bhava-phalam.js) +5 அட்டை (குழந்தை, சொத்து,
+  வணிகம், வெளிநாடு, ஆன்மீகம்; குடும்பம் ஒருங்கிணைந்த பலனில் மட்டும்); `AREA_STYLE`/`PERSONA_FOR_AREA` விரிவு. அரட்டை: `computeConsultation` keyAreas-இல் `travel`→foreign, `general`→self.
+  சோதனை `scripts/test-life-areas.mjs` (5 ஜாதகம் × 9 பிரிவு invariants + விதித் தூண்டல்கள்: 16.1, 13.4, 42.2, 79.2, 15.4, 23.11–12, 12.1).
 - **வீட்டு முறைகள் (2026-12-01):** `calcHouseCusps(system, asc, mc, armc, obliquity, lat)` — whole · equal · **sripati** (Porphyry trisection; cusps = பாவ மத்யம்,
   சந்தி = நடுப்புள்ளி — chalit) · **placidus** (KP; classical semi-arc iteration; RA→longitude tropical ஆதலால் அயனாம்சம் கழிக்கப்படும்; |lat| ≥ 66° → sripati fallback).
   `calcBhavaHouses(placements, cusps, "madhya"|"cusp")`. `generateHoroscope` இப்போது `mcFullLong`, `armc`, `obliquity` தரும்; backend-உம் `mc/armc/obliquity`
@@ -329,7 +338,7 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 - `npm run build` — client build (deploy முன் இதை pass செய்ய வேண்டும்)
 - `npm test` (2026-12-01 நிலை) — 59 precision + **259 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
   + 1080 ephemeris (astronomy-engine ref) + **27876 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt/அட்ச ரேகை/வேகம்/MC/ஸ்ரீபதி-பிளாசிடஸ் cusps)
-  + **235 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5599 மொழி.
+  + **235 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம் உட்பட) + **388 life-area** (`test-life-areas.mjs`) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5599 மொழி.
   engine.js / worker compute / festivals / vratham / safety / i18n எதை மாற்றினாலும் இதை ஓட்டு; green இல்லாமல் push இல்லை.
 - `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). fixture-இல் ஒவ்வொரு உடலுக்கும் `<key>Speed`, `<key>Lat` (2026-12-01). வானியல்/அயனாம்ச
   மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.

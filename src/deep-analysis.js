@@ -1,3 +1,4 @@
+import { analyzeExtendedAreas } from "./life-areas.js";
 // ═══════════════════════════════════════════════════════════════════
 // ஆழமான வாழ்க்கை பகுப்பாய்வு (DEEP LIFE-AREA ANALYSIS)
 // The 3 areas people consult astrologers for: MARRIAGE, HEALTH, CAREER.
@@ -783,10 +784,13 @@ function addBalanceNote(area) {
 
 export function analyzeKeyLifeAreas(horoscope, grahaBala, chevvaiDosham, navamsaStrength, dashaData, ctx) {
   if (!horoscope || !horoscope.placements) return null;
+  // The nine remaining life areas (life-areas.js) take the same ctx plus vargas/arudha/karakas/yogas/dashaData.
+  const extended = analyzeExtendedAreas(horoscope, grahaBala, { ...(ctx || {}), dashaData });
   return {
     marriage: addBalanceNote(analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStrength, ctx)),
     health: addBalanceNote(analyzeHealth(horoscope, grahaBala, ctx)),
     career: addBalanceNote(analyzeCareer(horoscope, grahaBala, dashaData, ctx)),
+    ...extended,
   };
 }
 

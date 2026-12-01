@@ -261,7 +261,18 @@ export function computeFullReport(h, birth) {
   // ── 7. verdict engines ──
   const ctx = { ashtakavarga: ashtakavargaR, bhavaBala: bhavaBalaR, unified: unifiedR, marakaBadhaka: marakaBadhakaR, functionalNat: functionalNatR };
   R.bhavaPhalam = calcBhavaPhalam(h, grahaBalaR, chevvaiR, dashaR, classicalYogasR, ctx);
-  R.keyAreas = analyzeKeyLifeAreas(h, grahaBalaR, chevvaiR, navStrengthR, dashaR, { sav: ashtakavargaR.sav, shadBala: shadBalaR, functionalNat: functionalNatR, gender: gender || null });
+  // varga positions of the lagna degree with the engine's own divisional rules (so D-chart houses are consistent)
+  const lagnaPseudo = { ta: "லக்னம்", rashiIdx: lagnaIdx, degExact: lagnaFullDeg % 30, rashi: RASHIS[lagnaIdx] };
+  const vargaLagna = {
+    d7: calcD7Saptamsa([lagnaPseudo])[0].d7Rashi, d24: calcD24Siddhamsa([lagnaPseudo])[0].d24Rashi, d2: calcD2Hora([lagnaPseudo])[0].d2Rashi,
+    d4: calcD4Chaturthamsa([lagnaPseudo])[0].d4Rashi, d20: calcD20Vimsamsa([lagnaPseudo])[0].d20Rashi, d12: calcD12Dwadasamsa([lagnaPseudo])[0].d12Rashi,
+    d9: calculateNavamsa([lagnaPseudo])[0].navRashiIdx, d10: calcD10Dasamsa([lagnaPseudo])[0].d10Rashi,
+  };
+  R.keyAreas = analyzeKeyLifeAreas(h, grahaBalaR, chevvaiR, navStrengthR, dashaR, {
+    sav: ashtakavargaR.sav, shadBala: shadBalaR, functionalNat: functionalNatR, gender: gender || null,
+    vargas: { d7: R.d7Data, d24: R.d24Data, d2: R.d2Data, d4: R.d4Data, d20: R.d20Data, d12: R.d12Data, d9: R.navamsaData, d10: R.d10Data },
+    vargaLagna, arudha: R.arudhaPadasData, karakas: h.charaKarakas || null, yogas: [...(classicalYogasR || []), ...(R.mahapurushaYogas || [])], now: civilNow(),
+  });
   R.familyHealthData = analyzeFamilyHealthIndications(h, grahaBalaR);
   R.planetContext = calcPlanetContext(placements, lagnaIdx, functionalNatR, unifiedR);
   R.sequenceLinks = calcSequenceLinkages(placements, lagnaIdx, functionalNatR, dashaR);
@@ -326,7 +337,7 @@ export function computeConsultation(h, birth, category) {
     chevvai: r.chevvaiDosham, kalaSarpa: r.kalaSarpa,
     classicalYogas: r.classicalYogas, mahapurusha: r.mahapurushaYogas,
     // ஆழ் synthesizers — ground to max
-    keyAreas: r.keyAreas, bhavaPhalam: r.bhavaPhalam,
+    keyAreas: r.keyAreas ? { ...r.keyAreas, travel: r.keyAreas.foreign || null, general: r.keyAreas.self || null } : null, bhavaPhalam: r.bhavaPhalam,
     familyHealth: r.familyHealthData, remedies: r.remediesData,
     // Mode 1 ஒருங்கிணைந்த பலன் — கேள்வியின் பிரிவுக்கான structured block (integrate.js)
     integrated: (() => {

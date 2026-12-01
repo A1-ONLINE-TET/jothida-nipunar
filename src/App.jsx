@@ -27,7 +27,7 @@ const NameLettersScreen = toolScreen("NameLettersScreen");
 const FestivalsScreen = toolScreen("FestivalsScreen");
 const NavagrahaScreen = toolScreen("NavagrahaScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
-import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck } from "lucide-react";
+import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane } from "lucide-react";
 import { apiAsk, apiAskAI, apiAskDeep } from "./api.js";
 import { payThenAskPremium } from "./components/razorpay.js";
 
@@ -721,6 +721,12 @@ const AREA_STYLE = {
   health:    { icon: HeartPulse,    color: "#2e8b84", tint: "#e9f5f4", short: "ஆரோக்கியம்" },
   marriage:  { icon: Heart,         color: "#b86084", tint: "#faeef3", short: "திருமணம்" },
   career:    { icon: Briefcase,     color: "#6b9150", tint: "#f0f6ea", short: "தொழில்" },
+  children:  { icon: Baby,          color: "#b5683a", tint: "#faf0e8", short: "குழந்தை" },
+  property:  { icon: Home,          color: "#2e8b84", tint: "#e9f5f4", short: "சொத்து" },
+  business:  { icon: Store,         color: "#c07a4a", tint: "#faf0e8", short: "வணிகம்" },
+  foreign:   { icon: Plane,         color: "#5565b8", tint: "#eef1fb", short: "வெளிநாடு" },
+  spirituality: { icon: Sparkles,   color: "#7d6a3f", tint: "#f8f3e6", short: "ஆன்மீகம்" },
+  family:    { icon: Users,         color: "#8a62b0", tint: "#f4eefa", short: "குடும்பம்" },
 };
 // "ஆழம்" tab — 29 பகுப்பாய்வுகள், வகை வாரியாக (key = advancedView). தலைப்புகள் i18n வழியே:
 //   குழு → t(`deep.grp.${gkey}`), பகுப்பாய்வு → t(`deep.v.${key}`).
@@ -2501,7 +2507,7 @@ export default function AstrologyApp() {
 
       // 12. Deep analysis (திருமணம்/ஆரோக்கியம்/தொழில்)
       const kaPart = keyAreas ? sec("🔮","முக்கிய வாழ்க்கைப் பகுதி பகுப்பாய்வு",
-        ["marriage","health","career"].map(k=>{ const a=keyAreas[k]; if(!a) return "";
+        ["marriage","health","career","children","wealth","education","property","business","foreign","spirituality"].map(k=>{ const a=keyAreas[k]; if(!a) return "";
           return `<div class="olabox"><b>${a.icon} ${a.area}</b> — <span style="font-weight:700">${stripEmoji(a.verdict)}</span><div style="font-size:9.5px;margin-top:2px">${a.summary||""}</div>${(a.factors||[]).slice(0,6).map(f=>`<div style="font-size:9px;color:${(f.weight||0)>0?"#1b5e20":"#8a4a00"}">• ${plainFactor(f.text)}</div>`).join("")}</div>`; }).join(""), "cCrimson") : "";
 
       // 13. குடும்பம் & உடல்நலம்
@@ -2826,7 +2832,7 @@ ${aiPart}
               <button data-share onClick={()=>shareOut(`${formData.name} — ஜாதகச் சுருக்கம்`, [
                 `${formData.name} — ஜாதகச் சுருக்கம்`,
                 `லக்னம்: ${horoscope.lagnaName} · ராசி: ${horoscope.moonRashi} · நட்சத்திரம்: ${horoscope.nakshatra}`,
-                ...(keyAreas ? ["marriage","career","health"].filter(k=>keyAreas[k]).map(k=>`${AREA_STYLE[k].short}: ${stripEmoji(keyAreas[k].verdict)}`) : []),
+                ...(keyAreas ? ["marriage","career","health","children","wealth","education","property","business","foreign","spirituality"].filter(k=>keyAreas[k] && AREA_STYLE[k]).map(k=>`${AREA_STYLE[k].short}: ${stripEmoji(keyAreas[k].verdict)}`) : []),
                 bhavaPhalam?.dashaContext ? `நடப்பு தசை: ${bhavaPhalam.dashaContext.mahaLord}${bhavaPhalam.dashaContext.antarLord ? " / " + bhavaPhalam.dashaContext.antarLord + " புக்தி" : ""}` : "",
                 "— ஜோதிட நிபுணர்",
               ].filter(Boolean).join("\n"))} style={{...btnOutline,display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize: 13.5,padding:"13px 0"}}>

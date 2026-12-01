@@ -160,4 +160,9 @@ export const LIFE_AREAS = [
   { key:"health",    ta:"ஆரோக்கியம் & ஆயுள்",           houses:[6,8],   icon:"🏥" },
   { key:"marriage",  ta:"திருமணம் & வாழ்க்கைத் துணை",   houses:[7],     icon:"💍" },
   { key:"career",    ta:"தொழில் & ஜீவனம்",              houses:[10],    icon:"💼" },
+  { key:"children",  ta:"குழந்தை & சந்ததி",              houses:[5],     icon:"👶" },
+  { key:"property",  ta:"சொத்து, வீடு & வாகனம்",         houses:[4,11],  icon:"🏠" },
+  { key:"business",  ta:"வணிகம் & சுயதொழில்",           houses:[7,11],  icon:"🏪" },
+  { key:"foreign",   ta:"வெளிநாடு & பயணம்",              houses:[12,9],  icon:"✈️" },
+  { key:"spirituality", ta:"ஆன்மீகம் & தர்மம்",          houses:[9,12],  icon:"🕉" },
 ];

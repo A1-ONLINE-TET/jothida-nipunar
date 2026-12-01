@@ -100,4 +100,5 @@ export function localizePersona(p, lang) {
 }
 
 // ஜாதகம் → பலன்கள் tab-இன் வாழ்க்கைப் பகுதி (bhava-phalam area key) → அதற்குரிய உதவியாளர்
-export const PERSONA_FOR_AREA = { self: "general", wealth: "wealth", education: "education", health: "health", marriage: "marriage", career: "career" };
+export const PERSONA_FOR_AREA = { self: "general", wealth: "wealth", education: "education", health: "health", marriage: "marriage", career: "career",
+  children: "children", property: "wealth", business: "career", foreign: "travel", spirituality: "general", family: "general" };
