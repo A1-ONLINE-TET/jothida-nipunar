@@ -2870,17 +2870,15 @@ ${aiPart}
     const renderModuleBody = (b) => {
       const d = b.data; if (!d) return null;
       const sub = (txt) => <div style={{fontSize:12,fontWeight:700,color:"#1e2a3b",marginTop:8}}>{txt}</div>;
-      const tz = (x) => to24h(String(x||""));
       const line = igLine;
       return (
         <div style={{marginTop:2,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
           {b.module==="muhurtha" && (<>
-            {d.today && <>{sub(t("int.todayT"))}<div style={line}>{d.today.verdict || ""}{d.today.subaNeram && d.today.subaNeram.length ? ` · ${t("int.subaNeram")}: ${d.today.subaNeram.map(tz).join(", ")}` : ""}</div>
-              <div style={line}>{t("pan.rahu")} {d.today.rahuKalam ? `${tz(d.today.rahuKalam.start)}–${tz(d.today.rahuKalam.end)}` : "—"} · {t("pan.yama")} {d.today.yamaGandam ? `${tz(d.today.yamaGandam.start)}–${tz(d.today.yamaGandam.end)}` : "—"} · {t("pan.kuligai")} {d.today.gulikai ? `${tz(d.today.gulikai.start)}–${tz(d.today.gulikai.end)}` : "—"}</div></>}
             {sub(t("int.goodDays"))}
             {d.good.length === 0 && <div style={line}>{t("int.noGoodDay")}</div>}
             {d.good.map((g,i)=><div key={i} style={line}>• <span style={{fontVariantNumeric:"tabular-nums"}}>{fmtDay(g.date)}</span> {g.vaaram} · {g.tithi} · {g.nakshatra}{g.tara ? ` · ${g.tara}` : ""} — {g.verdict}</div>)}
             {d.avoid.length > 0 && <>{sub(t("int.avoidDays"))}<div style={{...line,color:"#c0564f"}}>{d.avoid.map((a)=>`${fmtDay(a.date)} (${a.reason})`).join(" · ")}</div></>}
+            <div style={{...line,color:"#55626f"}}>{t("int.todayInDaily")}</div>
             <OpenBtn onClick={()=>handleNav("calendar")} />
           </>)}
           {b.module==="yogas" && (<>
