@@ -6812,3 +6812,107 @@ function calcTransitTable(year, month, lat = 13.0827, lon = 80.2707, ayanamsaKey
   return { year, month, daysIn, days, changes: changes.map(({ ms, ...c }) => c) };
 }
 export { calcTransitTable };
+
+// ═══════════════════════════════════════════════════════════════════
+// நாராயண தசை (NARAYANA DASA — Jaimini "Padakrama" rasi dasa as taught by Sanjay Rath) — 2026-12-01
+// Rules were NOT taken from memory: they were fitted to and verified against the seven worked tables in
+// Rath's "Crux of Vedic Astrology — Timing of Events" (archive.org text: charts 11, 16, 47, 71, 72, 73, 79;
+// 40 of 42 year cells, every sequence, and the Capricorn/Sagittarius/Pisces antardasa examples). See
+// scripts/test-engine.mjs for the goldens and CLAUDE.md for the two unexplained cells.
+//   • Start: the stronger of Lagna and the 7th — more planets; tie → more of {Jupiter, Mercury, the sign's lord}
+//     conjoining or giving rasi drishti; tie → lord exalted/own; tie → lord more advanced; tie → Lagna.
+//   • Direction: zodiacal if the 9th from the starting sign is odd-footed (Ar Ta Ge Li Sc Sg), else reverse.
+//   • Progression from the start: movable → consecutive; fixed → every 6th (offsets 1,6,11,4,9,2,7,12,5,10,3,8 /
+//     reverse 1,8,3,10,5,12,7,2,9,4,11,6); dual → trines then the next group (forward 1,5,9,10,2,6,7,11,3,4,8,12 /
+//     reverse 1,9,5,4,12,8,7,3,11,10,6,2 — the reverse order is read off chart 72 and the Sagittarius antardasas).
+//   • Years: count from the sign to its lord — zodiacal for odd-footed signs, reverse for even-footed — minus 1;
+//     lord in the sign → 12; lord exalted +1, debilitated −1 (chart 71). Sc/Aq: one co-lord in the sign → the
+//     other; both inside → 12; else the one conjoining more planets, then the more advanced one.
+//   • Second cycle (after 12 dasas): 12 − years. A 0-year dasa is kept with zero length.
+//   • Antardasas: 12 equal parts, starting from the sign occupied by the dasa sign's (chosen) lord — the dasa sign
+//     itself when the lord is there — progressing by that start sign's class and direction (same rules).
+// ═══════════════════════════════════════════════════════════════════
+const ND_FIX_F = [1,6,11,4,9,2,7,12,5,10,3,8], ND_FIX_R = [1,8,3,10,5,12,7,2,9,4,11,6];
+const ND_DUAL_F = [1,5,9,10,2,6,7,11,3,4,8,12], ND_DUAL_R = [1,9,5,4,12,8,7,3,11,10,6,2];
+function ndSequence(start) {
+  const fwd = ODD_FOOTED.has((start + 8) % 12);
+  const cls = start % 3;
+  const offs = cls === 0 ? Array.from({ length: 12 }, (_, i) => (fwd ? i : (12 - i) % 12) + 1) : cls === 1 ? (fwd ? ND_FIX_F : ND_FIX_R) : (fwd ? ND_DUAL_F : ND_DUAL_R);
+  return { seq: offs.map((o) => (start + o - 1) % 12), forward: fwd };
+}
+function ndRasiDrishti(a, b) { // Jaimini sign aspect
+  const ca = a % 3, cb = b % 3;
+  if (ca === 2 && cb === 2) return a !== b;
+  if (ca === 0 && cb === 1) return b !== (a + 1) % 12;
+  if (ca === 1 && cb === 0) return a !== (b + 1) % 12;
+  return false;
+}
+function calculateNarayanaDasha(placements, lagnaIdx, birthDate) {
+  const P = placements.map((p) => ({ ta: p.ta, r: p.rashiIdx, deg: typeof p.degExact === "number" ? p.degExact : 0 }));
+  const find = (ta) => P.find((x) => x.ta === ta);
+  const inSign = (s) => P.filter((p) => p.r === s);
+  const dign = (p) => !!(p && (EXALT_RASHI[p.ta] === p.r || (OWN_RASHI[p.ta] || []).includes(p.r)));
+  // chosen lord of a sign (Sc/Aq co-lords) and its years
+  const lordFor = (s) => {
+    const base = find(RASHI_LORD_NAME[s]);
+    const co = s === 7 ? find("கேது") : s === 10 ? find("ராகு") : null;
+    if (!co || !base) return base;
+    if (base.r === s && co.r === s) return base;
+    if (base.r === s) return co;
+    if (co.r === s) return base;
+    const conj = (x) => P.filter((y) => y.ta !== x.ta && y.r === x.r).length;
+    if (conj(base) !== conj(co)) return conj(base) > conj(co) ? base : co;
+    return base.deg >= co.deg ? base : co;
+  };
+  const yearsOf = (s) => {
+    const l = lordFor(s); if (!l) return 0;
+    if (l.r === s) return 12;
+    const cnt = ODD_FOOTED.has(s) ? ((l.r - s + 12) % 12) + 1 : ((s - l.r + 12) % 12) + 1;
+    let y = cnt - 1;
+    if (EXALT_RASHI[l.ta] === l.r) y += 1;
+    if (DEBIL_RASHI[l.ta] === l.r) y -= 1;
+    return Math.max(0, Math.min(12, y));
+  };
+  // start: stronger of lagna / 7th
+  const seventh = (lagnaIdx + 6) % 12;
+  const strength = (s) => {
+    const lord = RASHI_LORD_NAME[s], lp = find(lord);
+    const helpers = ["குரு", "புதன்", lord].filter((t, i, a) => a.indexOf(t) === i)
+      .filter((t) => { const p = find(t); return p && (p.r === s || ndRasiDrishti(p.r, s)); }).length;
+    return [inSign(s).length, helpers, dign(lp) ? 1 : 0, lp ? lp.deg : 0];
+  };
+  const sL = strength(lagnaIdx), s7 = strength(seventh);
+  let start = lagnaIdx, reasonKey = "lagna";
+  for (let i = 0; i < sL.length; i++) { if (sL[i] !== s7[i]) { if (s7[i] > sL[i]) { start = seventh; reasonKey = "seventh"; } break; } }
+  const { seq, forward } = ndSequence(start);
+  const YEAR_MS = 365.25 * 86400000;
+  const now = civilNow();
+  const dashas = [];
+  let cur = new Date(birthDate);
+  for (let cycle = 0; cycle < 2 && dashas.length < 24; cycle++) {
+    for (const r of seq) {
+      const y0 = yearsOf(r);
+      const yrs = cycle === 0 ? y0 : 12 - y0;
+      const lord = lordFor(r);
+      const startDt = new Date(cur), endDt = new Date(cur.getTime() + yrs * YEAR_MS);
+      // antardasas: from the sign of the chosen lord (the dasa sign itself when the lord is there)
+      const aStart = lord ? lord.r : r;
+      const { seq: aSeq } = ndSequence(aStart);
+      const aLen = yrs * YEAR_MS / 12;
+      const antardashas = yrs > 0 ? aSeq.map((ar, k) => { const s = new Date(startDt.getTime() + k * aLen), e = new Date(startDt.getTime() + (k + 1) * aLen);
+        return { name: RASHIS[ar], rashiIdx: ar, startDate: s, endDate: e, isCurrent: now >= s && now < e }; }) : [];
+      dashas.push({ name: RASHIS[r], rashiIdx: r, planet: lord ? lord.ta : RASHI_LORD_NAME[r], years: yrs, cycle: cycle + 1,
+        startDate: startDt, endDate: endDt, isCurrent: now >= startDt && now < endDt, antardashas });
+      cur = endDt;
+      if (cur.getTime() - birthDate.getTime() > 120 * YEAR_MS) break;
+    }
+    if (cur.getTime() - birthDate.getTime() > 120 * YEAR_MS) break;
+  }
+  return {
+    system: "நாராயண தசை", systemEn: "Narayana dasa",
+    start: { key: reasonKey, ta: reasonKey === "lagna" ? "லக்னம்" : "ஏழாம் வீடு", rashi: RASHIS[start], rashiIdx: start },
+    direction: forward ? "நேர் வரிசை" : "மாறு வரிசை", sequence: seq.map((r) => RASHIS[r]),
+    dashas,
+  };
+}
+export { calculateNarayanaDasha };

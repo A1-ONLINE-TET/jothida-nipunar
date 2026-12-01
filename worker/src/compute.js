@@ -26,6 +26,7 @@ import {
   calcDashaSandhi, calcNakshatraBhavaLinks, calcBacktest, calcEventTiming,
   calculate10Porutham, calcDailyLuckyNumbers, GRAHA_FRIENDSHIP,
   calculateYoginiDasha, calculateAshtottariDasha, calculateKalachakraDasha, checkPanchaka, SANI_TRANSIT_EFFECTS,
+  calculateNarayanaDasha,
   getNakshatraLord,
   GURU_TRANSIT_EFFECTS, HOUSE_THEMES, PLANET_REMEDIES, DAY_REMEDIES,
   setEngineTimezone, civilNow,
@@ -576,7 +577,15 @@ export function computeAltDashas(h, birth) {
     parachara = { system: pc.system, seed: pc.seed, direction: pc.direction,
       dashas: pc.dashas.map((d) => ({ name: d.rashi, planet: d.lord, rashiIdx: d.rashiIdx, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent, antardashas: [] })) };
   } catch (_) { parachara = null; }
-  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari: slim(calculateAshtottariDasha(moonLong, birthDate)), kalachakra, parachara };
+  // நாராயண தசை (Rath) — ராசி தசை; அந்தர தசைகளுடன்
+  let narayana = null;
+  try {
+    const nd = calculateNarayanaDasha(h.placements, h.lagna, birthDate);
+    narayana = { system: nd.system, start: nd.start, direction: nd.direction,
+      dashas: nd.dashas.map((d) => ({ name: d.name, planet: d.planet, rashiIdx: d.rashiIdx, years: d.years, cycle: d.cycle, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent,
+        antardashas: d.antardashas.map((x) => ({ name: x.name, rashiIdx: x.rashiIdx, startDate: x.startDate, endDate: x.endDate, isCurrent: !!x.isCurrent })) })) };
+  } catch (_) { narayana = null; }
+  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari: slim(calculateAshtottariDasha(moonLong, birthDate)), kalachakra, parachara, narayana };
 }
 
 // ═══════════════════════════════════════════════════════════════════

@@ -5280,7 +5280,7 @@ ${aiPart}
 
           {/* தசை முறை — விம்சோத்தரி / யோகினி / அஷ்டோத்தரி */}
           <div style={{display:"flex",gap:6,marginBottom:10}}>
-            {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")],["kalachakra",t("dasha.sys.kalachakra")],["parachara",t("dasha.sys.parachara")]].map(([k,l])=>(
+            {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")],["kalachakra",t("dasha.sys.kalachakra")],["parachara",t("dasha.sys.parachara")],["narayana",t("dasha.sys.narayana")]].map(([k,l])=>(
               <button key={k} data-dasha-system={k} onClick={()=>{
                 setDashaSystem(k);
                 if (k !== "vim" && (!altDashas || altDashas === "error")) {
@@ -5294,7 +5294,12 @@ ${aiPart}
           </div>
           {dashaSystem!=="vim" && (
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
-              <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : t("dasha.ashtottariTitle")}</div>
+              <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : dashaSystem==="narayana" ? t("dasha.narayanaTitle") : t("dasha.ashtottariTitle")}</div>
+              {dashaSystem==="narayana" && altDashas && typeof altDashas==="object" && altDashas.narayana && (
+                <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
+                  {t("dasha.pc.seed")}: {altDashas.narayana.start.ta} — {tRashi(altDashas.narayana.start.rashi)} · {t("dasha.pc.direction")}: {altDashas.narayana.direction}
+                </div>
+              )}
               {dashaSystem==="parachara" && altDashas && typeof altDashas==="object" && altDashas.parachara && (
                 <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
                   {t("dasha.pc.seed")}: {altDashas.parachara.seed.ta} — {tRashi(altDashas.parachara.seed.rashi)} ({tPlanet(altDashas.parachara.seed.lord)}) · {t("dasha.pc.direction")}: {altDashas.parachara.direction}
@@ -5323,7 +5328,15 @@ ${aiPart}
                   </div>
                   <span style={{fontSize: 12,color:"#4a5365",flexShrink:0}}>{t("dasha.years",{n:d.years})}</span>
                 </div>
-              ))}
+              )).flatMap((row, i) => {
+                const d = (altDashas[dashaSystem]?.dashas||[])[i];
+                if (!(dashaSystem==="narayana" && d && d.isCurrent && Array.isArray(d.antardashas) && d.antardashas.length)) return [row];
+                return [row, (
+                  <div key={`ad-${i}`} style={{padding:"4px 8px 10px 8px",background:"#f1f4fa",borderRadius:"0 0 8px 8px",fontSize:12,color:"#4a5365",lineHeight:1.7}}>
+                    <b>{t("dasha.antarTitle")}:</b> {d.antardashas.map((a) => `${tRashi(a.name)} ${fmtDateTa(a.startDate)}${a.isCurrent ? ` (${t("dasha.currentBadge")})` : ""}`).join(" · ")}
+                  </div>
+                )];
+              })}
             </div>
           )}
 

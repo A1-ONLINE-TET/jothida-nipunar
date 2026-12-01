@@ -500,5 +500,40 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("transit table: Tamil-only", tt.changes.every((c) => !/[A-Za-z]/.test(c.ta + c.from + c.to)));
 }
 
+// ── நாராயண தசை (Rath) — goldens from the worked tables in "Crux of Vedic Astrology — Timing of Events" (2026-12-01) ──
+{
+  const RN = ["Ari","Tau","Gem","Can","Leo","Vir","Lib","Sco","Sgr","Cap","Aqu","Pis"];
+  const run = (dob, tob, lat, lon) => { const h = m.generateHoroscope(dob, tob, lat, lon, false, "lahiri", 5.5); const [y, mo, d] = dob.split("-").map(Number); const [hh, mm] = tob.split(":").map(Number);
+    return m.calculateNarayanaDasha(h.placements, h.lagna, new Date(y, mo - 1, d, hh, mm)); };
+  // [name, birth, expected start key, direction, [sign,years]... ] — '*' marks the two cells the book gives differently (Nehru Leo 10, chart 79 Sco 3); see CLAUDE.md
+  const G = [
+    ["ch.11 Nehru", ["1889-11-14", "23:21", 25.467, 81.867], "lagna", "மாறு வரிசை", [["Can",12],["Gem",4],["Tau",5],["Ari",5],["Pis",3],["Aqu",8],["Cap",5],["Sgr",12],["Sco",1],["Lib",12],["Vir",11],["Leo","*"]]],
+    ["ch.16", ["1934-11-12", "18:14", 20.483, 85.867], "lagna", "மாறு வரிசை", [["Tau",5],["Sgr",10],["Can",6],["Aqu",1],["Vir",11],["Ari",4],["Sco",9],["Gem",4],["Cap",12]]],
+    ["ch.71", ["1976-07-22", "14:27", 29.467, 77.683], "seventh", "மாறு வரிசை", [["Tau",2],["Sgr",5],["Can",3],["Aqu",7],["Vir",2]]],
+    ["ch.72", ["1951-05-27", "21:02", 9.93, 78.12], "seventh", "மாறு வரிசை", [["Gem",10],["Aqu",5],["Lib",8],["Vir",5],["Tau",1],["Cap",4]]],
+    ["ch.73", ["1964-07-27", "13:30", 18.967, 72.833], "seventh", "நேர் வரிசை", [["Ari",2],["Tau",1],["Gem",2],["Can",5],["Leo",1]]],
+    ["ch.79", ["1960-11-23", "21:15", 28.667, 77.217], "seventh", "மாறு வரிசை", [["Cap",1],["Sgr",12],["Sco","*"],["Lib",2],["Vir",11],["Leo",9],["Can",6]]],
+  ];
+  for (const [name, b, startKey, dir, rows] of G) {
+    const nd = run(...b);
+    eq(`narayana ${name}: start`, `${nd.start.key}/${nd.direction}`, `${startKey}/${dir}`);
+    eq(`narayana ${name}: sequence`, nd.dashas.slice(0, rows.length).map((d) => RN[d.rashiIdx]).join(","), rows.map((r) => r[0]).join(","));
+    eq(`narayana ${name}: years`, nd.dashas.slice(0, rows.length).map((d, i) => (rows[i][1] === "*" ? "*" : d.years)).join(","), rows.map((r) => r[1]).join(","));
+  }
+  // antardasa goldens (Nehru): Capricorn dasa — antardasas start from Leo (Saturn's sign), every 6th forward; Cancer antardasa Oct 1929 – Mar 1930
+  const nehru = run("1889-11-14", "23:21", 25.467, 81.867);
+  const cap = nehru.dashas.find((d) => RN[d.rashiIdx] === "Cap");
+  eq("narayana antardasa: Capricorn order from Leo, every 6th", cap.antardashas.slice(0, 9).map((a) => RN[a.rashiIdx]).join(","), "Leo,Cap,Gem,Sco,Ari,Vir,Aqu,Can,Sgr");
+  const can = cap.antardashas.find((a) => RN[a.rashiIdx] === "Can");
+  ok("narayana antardasa: Capricorn–Cancer runs Oct 1929 → Mar 1930", can.startDate.getFullYear() === 1929 && can.startDate.getMonth() === 9 && can.endDate.getFullYear() === 1930 && can.endDate.getMonth() === 2);
+  // Sagittarius dasa (Jupiter in Sagittarius → antardasas from the dasa sign, dual reverse): Scorpio in Nov 1935–36, Cancer Nov 1936–37 (book: "1936 Sagittarius–Scorpio, 1937 Sagittarius–Cancer")
+  const sgr = nehru.dashas.find((d) => RN[d.rashiIdx] === "Sgr");
+  eq("narayana antardasa: Sagittarius dual-reverse order", sgr.antardashas.slice(0, 6).map((a) => RN[a.rashiIdx]).join(","), "Sgr,Leo,Ari,Pis,Sco,Can");
+  ok("narayana antardasa: 12 equal parts", sgr.antardashas.length === 12 && Math.abs((sgr.antardashas[1].startDate - sgr.antardashas[0].startDate) - (sgr.endDate - sgr.startDate) / 12) < 1000);
+  // structure
+  ok("narayana: dashas chain, second cycle = 12 − years", nehru.dashas.every((d, i) => i === 0 || +d.startDate === +nehru.dashas[i - 1].endDate) && nehru.dashas.filter((d) => d.cycle === 2).every((d) => d.years === 12 - nehru.dashas.find((x) => x.cycle === 1 && x.rashiIdx === d.rashiIdx).years));
+  ok("narayana: Tamil-only", !/[A-Za-z]/.test(nehru.system + nehru.direction + nehru.start.ta + nehru.sequence.join("")));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

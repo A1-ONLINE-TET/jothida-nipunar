@@ -145,6 +145,7 @@ for (const period of ["week", "month"]) {
   ok("report: sudarshana rings and current year/month", r.sudarshana && r.sudarshana.rings.length === 3 && r.sudarshana.year.rings.length === 3 && r.sudarshana.month.house >= 1 && r.sudarshana.month.house <= 12);
   const ad = c.computeAltDashas(h, birth);
   ok("alt-dashas: parachara 12 rasi dashas with seed + direction", ad.parachara && ad.parachara.dashas.length === 12 && ["lagna", "moon", "sun"].includes(ad.parachara.seed.key) && !LATIN.test(ad.parachara.system + ad.parachara.direction));
+  ok("alt-dashas: narayana with antardashas", ad.narayana && ad.narayana.dashas.length >= 12 && ad.narayana.dashas.filter((d) => d.years > 0).every((d) => d.antardashas.length === 12) && ["lagna", "seventh"].includes(ad.narayana.start.key) && !LATIN.test(ad.narayana.system + ad.narayana.direction + ad.narayana.start.ta));
 }
 
 // ── 8. ஜோதிடர் கருவிகள்: கோசார அட்டவணை + ஜாதக ஒப்பீடு ──
