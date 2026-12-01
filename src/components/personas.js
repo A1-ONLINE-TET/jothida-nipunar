@@ -17,10 +17,10 @@ for (const path in files) IMAGES[path.split("/").pop().replace(/\.[^.]+$/, "")] 
 export const PERSONAS = [
   { key: "general", name: "ஜோதிட குரு", role: "பொது ஆலோசனை, சொந்தக் கேள்வி", icon: Sparkles, color: "#7d6a3f", tint: "#f8f3e6",
     intro: "உங்கள் ஜாதகம் பற்றிய எந்தக் கேள்வியையும் கேளுங்கள்.",
-    suggestions: ["என் வாழ்க்கை பொதுவாக எப்படி இருக்கும்?", "நடப்பு தசை என்ன தரும்?", "எதில் கவனம் தேவை?"],
+    suggestions: ["என் முழு வாழ்க்கைப் பலன் என்ன?", "நடப்பு தசை என்ன தரும்?", "எதில் கவனம் தேவை?"],
     en: { name: "Astrology Guru", role: "General guidance, your own question",
       intro: "Ask any question about your horoscope.",
-      suggestions: ["How will my life be in general?", "What will the current dasha bring?", "What needs attention?"] },
+      suggestions: ["My full life reading?", "What will the current dasha bring?", "What needs attention?"] },
     hi: { name: "ज्योतिष गुरु", role: "सामान्य मार्गदर्शन, आपका अपना प्रश्न",
       intro: "अपनी कुंडली के बारे में कोई भी प्रश्न पूछें।",
       suggestions: ["मेरा जीवन सामान्यतः कैसा रहेगा?", "वर्तमान दशा क्या देगी?", "किस पर ध्यान चाहिए?"] } },

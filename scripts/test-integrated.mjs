@@ -123,6 +123,25 @@ for (const period of ["week", "month"]) {
   ok("chat: section omitted when no integrated block", !noIg.includes("◆ ஆதரவு / கவனம்"));
 }
 
+// ── 4b. முழு வாழ்க்கைப் பலன் கேள்வி (ask.js isFullReadingQuestion → Mode 2 overview → ஒரே பதில்) ──
+{
+  const { buildAskAnswer, isFullReadingQuestion } = await import("../worker/src/ask.js");
+  ok("full: Tamil question", isFullReadingQuestion("என் முழு வாழ்க்கைப் பலன் என்ன?") && isFullReadingQuestion("என் வாழ்க்கை பொதுவாக எப்படி இருக்கும்?"));
+  ok("full: English question", isFullReadingQuestion("My full life reading?") && isFullReadingQuestion("How will my life be in general?"));
+  ok("full: topic word wins", !isFullReadingQuestion("முழு திருமண பலன்") && !isFullReadingQuestion("திருமணம் எப்போது?") && !isFullReadingQuestion("எப்போது?"));
+  const gen = c.computeConsultation(h, birth, "general", { full: true });
+  ok("full: consultation carries overview", gen.fullReading && Array.isArray(gen.fullReading.reading) && gen.fullReading.reading.length === 12);
+  ok("full: not computed unless asked", c.computeConsultation(h, birth, "general").fullReading === null);
+  const fa = buildAskAnswer(h, gen.dashaData, "என் முழு வாழ்க்கைப் பலன் என்ன?", { ...gen, category: "general", name: "" });
+  ok("full: label", fa.label === "முழு வாழ்க்கைப் பலன்");
+  ok("full: sections", ["◆ வலுவான பகுதிகள்", "◆ கவனம் தேவை", "◆ நடப்பு தசை", "◆ பிரிவு வாரியாக"].every((x) => fa.answer.includes(x)));
+  ok("full: 12 area lines", (fa.answer.split("◆ பிரிவு வாரியாக")[1].split("◆")[0].match(/^• /gm) || []).length === 12);
+  ok("full: no Latin", !LATIN.test(fa.answer));
+  ok("full: upcoming periods dated", /\d{4} – [^\n]+\d{4}/.test(fa.answer.split("◆ வரும் முக்கிய காலங்கள்")[1] || ""));
+  const notFull = buildAskAnswer(h, gen.dashaData, "என் முழு வாழ்க்கைப் பலன் என்ன?", { ...gen, fullReading: null, category: "general", name: "" });
+  ok("full: falls back to the general answer without overview", notFull.label !== "முழு வாழ்க்கைப் பலன்" && !notFull.answer.includes("◆ பிரிவு வாரியாக"));
+}
+
 // ── 5. கிரக உறவு வரைபடம் (relgraph.js) + பிறப்பு நேர உறுதி + காலசக்கர பாத எல்லை (2026-12-01) ──
 {
   const g = c.computeRelGraph(h, birth);

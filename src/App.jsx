@@ -714,6 +714,9 @@ const to24h = (str) => String(str ?? "").replace(/(\d{1,2}):(\d{2})\s*(AM|PM)/gi
 const chipSm = { fontSize: 11.5, fontWeight: 700, padding: "3px 9px", borderRadius: 999, lineHeight: 1.5, flexShrink: 0 };
 
 // வாழ்க்கைப் பகுதி → icon + நிறம் (பலன்கள் / சுருக்கம் இரண்டிலும் ஒன்றே)
+// பலன்கள் tab பிரிவு key → ஒருங்கிணைந்த பலன் (topics18) பிரிவு key (மற்றவை ஒன்றே)
+const AREA_TO_CAT = { self: "personal", wealth: "finance" };
+const fmtMYta = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year: "numeric", month: "short" }) : "");
 const AREA_STYLE = {
   self:      { icon: UserRound,     color: "#5565b8", tint: "#eef1fb", short: "குணநலன்" },
   wealth:    { icon: Coins,         color: "#c07a4a", tint: "#faf0e8", short: "தனம்" },
@@ -1684,6 +1687,19 @@ export default function AstrologyApp() {
   };
 
   // Home, கீழ்ப்பட்டை, Advisory — எல்லாவற்றுக்கும் பொதுவான navigation handler
+  // ஒருங்கிணைந்த பலன் (Mode 2) — "ஆழம்" பக்கத்துக்கும் பலன்கள் tab-இன் "எப்போது" வரிக்கும் ஒரே தரவு; ஒரு முறை மட்டும் ஏற்று
+  const ensureIntegrated = () => {
+    if (integratedData || !horoscope || !chartMeta) return;
+    setIntegratedData("loading");
+    (async () => {
+      try {
+        const geoI = chartMeta?.geo || resolveBirthGeo(formData);
+        const r = await apiIntegrated(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoI), null);
+        setIntegratedData(r);
+      } catch (e) { setIntegratedData("error"); }
+    })();
+  };
+  useEffect(() => { if (screen === SCREEN.RESULT && resultTab === "palan") ensureIntegrated(); }, [screen, resultTab, horoscope, chartMeta]); // eslint-disable-line react-hooks/exhaustive-deps
   const handleNav = (key) => {
     switch (key) {
       case "home":        goTo(SCREEN.HOME); break;
@@ -2709,16 +2725,7 @@ ${aiPart}
         })();
       }
       // ஒருங்கிணைந்த பலன் (18 பிரிவு) — server-side integrate.js; முதல் திறப்பில் மட்டும் கணக்கு
-      if (v === "integrated" && !integratedData && horoscope && chartMeta) {
-        setIntegratedData("loading");
-        (async () => {
-          try {
-            const geoI = chartMeta?.geo || resolveBirthGeo(formData);
-            const r = await apiIntegrated(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoI), null);
-            setIntegratedData(r);
-          } catch (e) { setIntegratedData("error"); }
-        })();
-      }
+      if (v === "integrated") ensureIntegrated();
       if (v === "periodforecast" && !periodData && horoscope && chartMeta) loadPeriodForecast(periodMode);
       if (v === "transittable" && !ttData && horoscope && chartMeta) loadTransitTable(ttYM);
       // பிறப்பு நேர உறுதி — server engine scan (±180 நிமிடம்)
@@ -3121,6 +3128,20 @@ ${aiPart}
                   )}
                   <div style={{fontSize: 13,color:"#4a5365",lineHeight:1.7,whiteSpace:"pre-line",marginBottom:10}}>{pr(taText(String(ka.summary||"").split(" (குறிப்பு:")[0]))}</div>
                   {topFactors.map(factorRow)}
+                  {/* எப்போது — ஒருங்கிணைந்த பலனின் (Mode 2) இந்தப் பிரிவின் அடுத்த சாதக / கவனக் காலம் */}
+                  {(() => {
+                    const ig = integratedData && typeof integratedData === "object" && Array.isArray(integratedData.categories)
+                      ? integratedData.categories.find((b) => b.key === (AREA_TO_CAT[area.key] || area.key)) : null;
+                    if (!ig || !ig.timing) return null;
+                    const caution = ig.timing.mood === "caution";
+                    const w = ig.timing.next;
+                    return (
+                      <div data-area-timing style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:caution?"#fbeeed":"#eaf5ef",border:`1px solid ${caution?"#f0d6d3":"#cfe6da"}`,fontSize:13,lineHeight:1.6,color:"#2e3b4e"}}>
+                        <b style={{color:caution?"#c0564f":"#2e7d5b"}}>{caution ? t("int.timingCaution") : t("int.timing")}:</b>{" "}
+                        {w ? <span style={{fontVariantNumeric:"tabular-nums"}}>{fmtMYta(w.start)} — {fmtMYta(w.end)} · {w.md}–{w.ad}</span> : t("int.noTiming")}
+                      </div>
+                    );
+                  })()}
                 </>) : (
                   area.houseReadings.map((hr, hi) => (
                     <div key={hi} style={{marginBottom:8}}>

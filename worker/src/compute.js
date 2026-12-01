@@ -318,9 +318,19 @@ const CAT_TO_EVENT = {
 
 // ஆலோசனை chat-க்கான ஆழ்பொருள் bundle — ஒரு முறை முழு report கணக்கிட்டு,
 // topic-க்கான நிகழ்வு windows + தோஷம்/யோகம்/ஏழரைச் சனி சேர்த்துத் தரும்.
-export function computeConsultation(h, birth, category) {
+export function computeConsultation(h, birth, category, { full = false } = {}) {
   useZone(birth);
   const r = computeFullReport(h, birth);
+  // முழு வாழ்க்கைப் பலன் கேள்வி (ask.js isFullReadingQuestion) → Mode 2 overview (நிகழ்வு காலத்துடன்; ≈ 260 ms)
+  let fullReading = null;
+  if (full) {
+    try {
+      const deps = reportDeps(r, h, birth); const cache = new Map();
+      const { gochara, sadeSati: ss } = todayContext(h, birth);
+      const etFor = (k) => { if (!cache.has(k)) cache.set(k, calcEventTiming(k, deps)); return cache.get(k); };
+      fullReading = buildIntegratedReport(h, birth, r, { category: null, gochara, sadeSati: ss, nakBhava: null, eventTimingFor: etFor }).overview || null;
+    } catch (_) { fullReading = null; }
+  }
   const evKey = CAT_TO_EVENT[category] || null;
   let eventTiming = null;
   if (evKey) { try { eventTiming = calcEventTiming(evKey, reportDeps(r, h, birth)); } catch (_) { /* skip */ } }
@@ -333,7 +343,7 @@ export function computeConsultation(h, birth, category) {
     if (sat) sadeSati = calcSadeSati(birthMoonRashi, RASHIS.indexOf(sat.rashi));
   } catch (_) { /* skip */ }
   return {
-    dashaData: r.dashaData, eventTiming, sadeSati,
+    dashaData: r.dashaData, eventTiming, sadeSati, fullReading,
     chevvai: r.chevvaiDosham, kalaSarpa: r.kalaSarpa,
     classicalYogas: r.classicalYogas, mahapurusha: r.mahapurushaYogas,
     // ஆழ் synthesizers — ground to max

@@ -185,7 +185,11 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   (அதிபதி, நிலை, செயல்முறைத் தன்மை, இணைப்புப் பலம் %, SAV/சோதித்த SAV, குடியிருப்போர்), காரகர், ஆதரவு/எதிர் காரணிகள் (±1 — deep-analysis-இன் அதே
   வரம்புகள்), முரண்பாடு + தீர்வு (தசை முதன்மை / பலம் / வீட்டு ஆதரவு), தசை-புக்தி தொடர்பு, மெதுவான கிரகக் கோசாரம், தோஷம், நட்சத்திர-பாவக இணைப்பு, verdict
   (marriage/health/career → `analyzeKeyLifeAreas`-இன் verdict அப்படியே; மற்றவை score-இலிருந்து). **புதிய ஜோதிட விதி இல்லை** — இருக்கும் engine
-  மதிப்புகளின் இணைப்பு. `computeConsultation(...).integrated` = கேள்வியின் பிரிவுக்கான block (ask.js இன்னும் உரையில் பயன்படுத்தவில்லை — Mode 1 hook).
+  மதிப்புகளின் இணைப்பு. `computeConsultation(...).integrated` = கேள்வியின் பிரிவுக்கான block → ask.js "◆ ஆதரவு / கவனம்" பகுதி. **முழு வாழ்க்கைப் பலன் கேள்வி (2026-12-01):** ask.js `isFullReadingQuestion`
+  (தலைப்புச் சொல் இல்லாமல் "முழு / ஒட்டுமொத்த / வாழ்க்கை பொதுவாக / full reading / in general" …) → index.js `category = "general"`, `computeConsultation(..., {full:true})` → `fullReading` = Mode 2 `overview`
+  → `buildAskAnswer` ஒரே பதில் (வலுவான / கவனம் தேவை / நடப்பு தசை / வரும் காலங்கள் / 12 பிரிவு ஒரு வரி + அடுத்த காலம் / தோஷம்). பொது உதவியாளரின் முதல் மாதிரிக் கேள்வி இதுவே.
+  **பலன்கள் tab (2026-12-01):** tab திறந்ததும் `ensureIntegrated()` (App.jsx, "ஆழம்" பக்கத்துடன் பகிரப்படும் ஒரே ஏற்றம்) → ஒவ்வொரு அட்டையிலும் `data-area-timing` பெட்டி
+  (அடுத்த சாதக / கவனக் காலம்; `AREA_TO_CAT` self→personal, wealth→finance).
   "ஆழம்" → "ஒருங்கிணைந்த பலன்" (on demand, `apiIntegrated`). சோதனை `scripts/test-integrated.mjs` (structure, invariants, Latin-free text).
 - `/api/period-forecast` (2026-12-01) — பிறப்பு-சார்ந்த வார (7 நாள்) / மாத (30 நாள்) கோசாரம் (`calcPeriodForecast`, engine.js): ஒவ்வொரு கிரகத்தின்
   ராசி, சந்திரனிலிருந்து இடம், கோசாரப் பலன் (தொடக்கம்/முடிவு), ராசி மாற்றத் தேதிகள், transit ராசியின் BAV பிந்து, தாரா பலம் (பிறப்பு நட்சத்திரத்திலிருந்து 9-சுழற்சி)
@@ -341,7 +345,7 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 - `npm run build` — client build (deploy முன் இதை pass செய்ய வேண்டும்)
 - `npm test` (2026-12-01 நிலை) — 59 precision + **259 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
   + 1080 ephemeris (astronomy-engine ref) + **27876 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt/அட்ச ரேகை/வேகம்/MC/ஸ்ரீபதி-பிளாசிடஸ் cusps)
-  + **294 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம், Mode 2 காலம் + overview உட்பட) + **388 life-area** (`test-life-areas.mjs`) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5599 மொழி.
+  + **305 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம், Mode 2 காலம் + overview, முழுப் பலன் அரட்டை உட்பட) + **388 life-area** (`test-life-areas.mjs`) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5599 மொழி.
   engine.js / worker compute / festivals / vratham / safety / i18n எதை மாற்றினாலும் இதை ஓட்டு; green இல்லாமல் push இல்லை.
 - `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). fixture-இல் ஒவ்வொரு உடலுக்கும் `<key>Speed`, `<key>Lat` (2026-12-01). வானியல்/அயனாம்ச
   மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.

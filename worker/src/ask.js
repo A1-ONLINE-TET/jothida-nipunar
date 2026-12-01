@@ -79,6 +79,14 @@ function detectIntent(q) {
 // ("எப்போது சரியாகும்?", "எப்படி?", "இன்னும் சொல்லுங்க", "அது பற்றி...")
 // index.js இதை வைத்து நிகழ்வு-காலக்கணிப்பு topic-ஐ தேர்வு செய்யும்.
 export const topicLabel = (cat) => (TOPICS[cat] || TOPICS.general).label;
+// "என் முழு வாழ்க்கைப் பலன்" போன்ற கேள்வி — தனித் தலைப்புச் சொல் இல்லாமல் முழுப் பலனைக் கேட்பது
+// (index.js இதற்கு Mode 2 overview-ஐ (integrate.js) கணக்கிட்டு `fullReading` ஆகத் தரும்).
+const FULL_KEYS = ["முழு", "ஒட்டுமொத்த", "முழுமையான", "மொத்தமாக", "எல்லா பிரிவு", "எல்லாப் பிரிவு", "வாழ்க்கை பொதுவாக", "வாழ்க்கைப் பலன்", "வாழ்க்கை பலன்", "ஜாதகப் பலன்", "ஜாதக பலன்",
+  "in general", "whole life", "full reading", "complete reading", "overall", "entire life", "life reading", "muzhu", "mothamaa", "ottumotha", "muzhumaiyana"];
+export function isFullReadingQuestion(q) {
+  const s = (q || "").toLowerCase();
+  return classify(q) === "general" && FULL_KEYS.some((k) => s.includes(k));
+}
 // Returns the category key (a string) — not an object.
 export function classifyQuestion(q, lastTopic = "") {
   const cat = classify(q);
@@ -118,6 +126,7 @@ function currentLords(dashaData) {
   return { md: md.name, ad: ad?.name || null, mdEnd: md.endDate };
 }
 
+const stripMarks = (s) => String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim();
 function pick(arr, seed) { return arr[Math.abs(seed) % arr.length]; }
 function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
 
@@ -200,6 +209,32 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
       foc.push("பரிகாரம் முழு மனதுடன் செய்தால் பலன் உண்டு.");
       return { category: cat, label: topic.label, answer: foc.join("\n\n") };
     }
+  }
+
+  // ── முழு வாழ்க்கைப் பலன் — Mode 2 overview (integrate.js) இருந்தால் அதுவே பதில்: வலுவான / கவனம் தேவை பிரிவுகள்,
+  //    நடப்பு தசை தூண்டும் பிரிவுகள், வரும் காலங்கள், 12 பிரிவுக்கு ஒரு வரி, தோஷம். புதிய விதி இல்லை; விளக்க வரிகள் இல்லை. ──
+  const fr = extras.fullReading;
+  if (fr && Array.isArray(fr.reading) && fr.reading.length) {
+    lines.push(`${greet}உங்கள் லக்னம் ${h.lagnaName}, சந்திர ராசி ${h.moonRashi}, நட்சத்திரம் ${h.nakshatra}. முழு வாழ்க்கைப் பலன்:`);
+    const names = (xs) => (xs || []).map((x) => x.label).join(" · ");
+    sec("◆ வலுவான பகுதிகள்", [names(fr.strong)]);
+    sec("◆ கவனம் தேவை", [names(fr.care)]);
+    const dl = [];
+    if (md) dl.push(`தற்போது ${md}${ad ? `-${ad}` : ""} தசை நடைபெறுகிறது.`);
+    if (fr.activates && fr.activates.length) dl.push(`இந்த தசை தூண்டும் பகுதிகள்: ${names(fr.activates)}.`);
+    sec("◆ நடப்பு தசை", dl);
+    const now = civilNow();
+    const up = (fr.upcoming || []).filter((u) => new Date(u.end) > now).slice(0, 6)
+      .map((u) => `• ${fmtMonthYear(u.start)} – ${fmtMonthYear(u.end)}: ${u.label} (${u.md}${u.ad ? `/${u.ad}` : ""})${u.mood === "caution" ? " — கவனம்" : ""}`);
+    sec("◆ வரும் முக்கிய காலங்கள்", up);
+    const rl = fr.reading.map((r) => {
+      const nx = r.next ? ` — ${r.mood === "caution" ? "கவனக் காலம்" : "சாதக காலம்"} ${fmtMonthYear(r.next.start)} – ${fmtMonthYear(r.next.end)}` : "";
+      return `• ${r.label}: ${cleanTxt(stripMarks(r.verdict))}${nx}`;
+    });
+    sec("◆ பிரிவு வாரியாக", rl);
+    if (fr.doshas && fr.doshas.length) sec("◆ தோஷம்", fr.doshas.map((d) => `• ${d.name} (${d.status})`));
+    lines.push("ஒவ்வொரு பிரிவின் காரணிகள், முரண்பாடுகள், நுண்-காலங்கள்: ஜாதகம் → ஆழம் → ஒருங்கிணைந்த பலன். எந்தப் பிரிவு பற்றியும் தனியே கேளுங்கள்.");
+    return { category: cat, label: "முழு வாழ்க்கைப் பலன்", answer: lines.join("\n\n") };
   }
 
   // ── தொடக்கம் — ஜோதிடர் வரவேற்பு ──

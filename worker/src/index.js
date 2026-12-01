@@ -20,7 +20,7 @@ import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
-import { classifyQuestion, buildAskAnswer, topicLabel } from "./ask.js";
+import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
 import { createOrder, verifyPayment } from "./pay.js";
 import { buildGeminiAstrologerPrompt, isPersona } from "./gemini.js";
 import { callClaude } from "./claude.js";
@@ -187,14 +187,16 @@ async function answerQuestion(env, birth, question, lastTopic, mode, personaRaw 
   const h = buildHoroscope(birth, swiss);
   h._name = birth.name;
   const dashaData = computeDasha(h, birth);
-  const category = classifyQuestion(question, lastTopic || (persona !== "general" ? persona : ""));
-  const label = topicLabel(category);
+  // "முழு வாழ்க்கைப் பலன்" கேள்வி (தலைப்புச் சொல் இல்லாமல்) → எந்த உதவியாளரிடம் கேட்டாலும் பொதுப் பிரிவு + Mode 2 overview
+  const full = isFullReadingQuestion(question);
+  const category = full ? "general" : classifyQuestion(question, lastTopic || (persona !== "general" ? persona : ""));
+  const label = full ? "முழு வாழ்க்கைப் பலன்" : topicLabel(category);
   // ஆழ்ந்த கணிப்புகள் (பலன்கள் பக்கத்தின் அதே தீர்ப்பு, நிகழ்வுக் காலம், தோஷம், யோகம், ஏழரைச் சனி) — பதிலின் அடிப்படை.
   // கணக்கு தவறினால் அடிப்படை அடுக்குடன் (வீடு, அதிபதி, காரகன், தசை) பதில் தொடரும்.
   let deep = {};
-  try { deep = computeConsultation(h, birth, category) || {}; } catch (_) { deep = {}; }
+  try { deep = computeConsultation(h, birth, category, { full }) || {}; } catch (_) { deep = {}; }
   // கேள்வியில் தனித் தலைப்புச் சொல் இல்லை ("எப்போது?", "பரிகாரம் என்ன?") = முந்தைய தலைப்பின் தொடர் கேள்வி → குவிந்த பதில்.
-  const followUp = category !== "general" && classifyQuestion(question, "") === "general";
+  const followUp = !full && category !== "general" && classifyQuestion(question, "") === "general";
   const engineFindings = buildAskAnswer(h, deep.dashaData || dashaData, question, { ...deep, category, name: birth.name, followUp }).answer;
   let answer = engineFindings, ai = false;
   if (mode !== "engine") {
