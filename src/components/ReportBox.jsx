@@ -50,12 +50,12 @@ export function ReportLink({ onReport, label = "தவறான பதிலா?
   return <button type="button" className="chat-report-link" data-report-open onClick={() => setState("open")}><Flag size={13} /> {label}</button>;
 }
 
-// AI எழுதிய பலன் உரையின் கீழ்: "AI உருவாக்கியது" குறிப்பு + புகார் இணைப்பு.
-export function AiTextFooter({ onReport }) {
+// AI எழுதிய பலன் உரையின் கீழ்: "AI உருவாக்கியது" குறிப்பு மட்டும் (Play Store). ஒவ்வொரு பதிலின் கீழும் இருந்த
+// "தவறாக உள்ளதா? புகார் செய்" இணைப்பு உரிமையாளர் கோரிக்கையால் (2026-12-01) நீக்கப்பட்டது — புகார்/கருத்து கணக்குப் பக்கத்தில் மட்டும்.
+export function AiTextFooter() {
   return (
     <div data-ai-footer style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid #e3e8f2" }}>
       <div style={{ fontSize: 12, lineHeight: 1.55, color: "#55626f" }}>இந்த உரை AI உருவாக்கியது; வழிகாட்டலுக்கு மட்டும்.</div>
-      <ReportLink onReport={onReport} label="தவறாக உள்ளதா? புகார் செய்" />
     </div>
   );
 }

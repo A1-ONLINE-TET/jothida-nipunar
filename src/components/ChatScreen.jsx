@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Send } from "lucide-react";
 import "./chat.css";
-import { ReportLink } from "./ReportBox.jsx";
 import { localizePersona } from "./personas.js";
 import { useLang } from "../i18n/index.js";
 
@@ -148,9 +147,6 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
               {m.role === "astro" && !m.done
                 ? <TypingText text={m.text} onDone={() => markDone(i)} />
                 : <span style={{ whiteSpace: "pre-wrap" }}>{m.text}</span>}
-              {m.role === "astro" && m.done && !m.error && onReport && (
-                <ReportLink onReport={(reason, comment) => onReport({ question: m.q || "", answer: m.text, reason, comment, mode: `${m.mode || "engine"}:${persona.key}` })} />
-              )}
             </div>
           </div>
         ))}
