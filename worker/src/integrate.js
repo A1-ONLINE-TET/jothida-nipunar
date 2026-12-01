@@ -65,7 +65,13 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
 
   const lifeBlock = (cat) => {
     const supporting = [], challenging = [];
-    const add = (subject, text, weight) => (weight > 0 ? supporting : challenging).push({ subject, text, weight });
+    const PLANETS9 = ["சூரியன்","சந்திரன்","செவ்வாய்","புதன்","குரு","சுக்கிரன்","சனி","ராகு","கேது"];
+    const sigOf = (text) => { const pl = PLANETS9.filter((n) => text.includes(n)).sort().join(","); const hm = String(text).match(/(\d{1,2})\s*-?ஆம்/); return pl ? `${pl}|${hm ? hm[1] : ""}` : null; };
+    const seenSig = new Set();
+    // 2026-12-01 audit: ஒரே கிரகம் + ஒரே வீடு பற்றிய காரணி ஒரே திசையில் (ஆதரவு/எதிர்) இரண்டாம் முறை வந்தால் சேர்க்காதே (deep-analysis + வீட்டுச் சுழற்சி இரட்டிப்பு)
+    const add = (subject, text, weight) => { const sig = sigOf(text); const key = sig ? `${weight > 0 ? "+" : "-"}${sig}` : null;
+      if (key && sig.split("|")[1]) { if (seenSig.has(key)) return; seenSig.add(key); }
+      (weight > 0 ? supporting : challenging).push({ subject, text, weight }); };
 
     // ── வீடுகள் ──
     const houses = cat.houses.map((hn) => {

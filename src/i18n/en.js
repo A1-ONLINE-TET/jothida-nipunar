@@ -193,6 +193,8 @@ export default {
   "dasha.sys.yogini": "Yogini",
   "dasha.sys.ashtottari": "Ashtottari",
   "dasha.yoginiTitle": "Yogini dasha (36-year cycle)",
+  "dasha.ashtottariFits": "Rahu is in a kendra/trikona from the Lagna lord — this dasha applies to your chart.",
+  "dasha.ashtottariNoFit": "Rahu is not in a kendra/trikona from the Lagna lord — this dasha does not apply to your chart; follow Vimshottari.",
   "dasha.ashtottariTitle": "Ashtottari dasha (108-year cycle)",
   "dasha.sys.kalachakra": "Kalachakra",
   "dasha.kalachakraTitle": "Kalachakra dasha (rasi dasha)",

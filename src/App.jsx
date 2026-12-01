@@ -5508,6 +5508,11 @@ ${aiPart}
           {dashaSystem!=="vim" && (
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : dashaSystem==="narayana" ? t("dasha.narayanaTitle") : t("dasha.ashtottariTitle")}</div>
+              {dashaSystem==="ashtottari" && altDashas && typeof altDashas==="object" && altDashas.ashtottari && typeof altDashas.ashtottari.applicable === "boolean" && (
+                <div data-ashtottari-note style={{fontSize:12.5,color:altDashas.ashtottari.applicable?"#2e7d5b":"#7d6a3f",lineHeight:1.6,marginBottom:8}}>
+                  {altDashas.ashtottari.applicable ? t("dasha.ashtottariFits") : t("dasha.ashtottariNoFit")}
+                </div>
+              )}
               {dashaSystem==="narayana" && altDashas && typeof altDashas==="object" && altDashas.narayana && (
                 <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
                   {t("dasha.pc.seed")}: {altDashas.narayana.start.ta} — {tRashi(altDashas.narayana.start.rashi)} · {t("dasha.pc.direction")}: {altDashas.narayana.direction}

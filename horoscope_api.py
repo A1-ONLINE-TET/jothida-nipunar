@@ -189,7 +189,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
         result["planets"].append({
             "name_en": en, "name_ta": ta, "symbol": symbol,
             # Frontend-parser (parseBackendResponse) compatibility fields:
-            "ta": ta, "fullLong": round(sid_long, 2), "dms": _dms(sid_long),
+            "ta": ta, "fullLong": round(sid_long, 2), "fullLongExact": round(sid_long, 6), "dms": _dms(sid_long),
             "speed": round(speed, 5),
             "longitude": round(sid_long, 2),
             "rashi": rashi,

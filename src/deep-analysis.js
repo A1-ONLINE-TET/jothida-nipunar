@@ -142,6 +142,7 @@ export function analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStre
   const karakaCheck = (name, label, primary) => {
     const kp = find(name);
     if (!kp) return;
+    if (name === h7LordName) return; // 2026-12-01 audit: 7-ஆம் அதிபதியே காரகன் எனில் F1-இல் ஏற்கனவே கணக்கு — இரட்டிப்பு வேண்டாம்
     const kHouse = ((kp.rashiIdx - lagnaIdx + 12) % 12) + 1;
     const kStr = strengthLevel(name, grahaBala);
     const w = primary ? 1.5 : 1;
@@ -232,7 +233,7 @@ export function analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStre
     if (rahu && ketu) {
       const rH = ((rahu.rashiIdx - lagnaIdx + 12) % 12) + 1;
       const axis = [rH, ((ketu.rashiIdx - lagnaIdx + 12) % 12) + 1].sort((a,b)=>a-b).join("-");
-      if (axis === "1-7") {
+      if (axis === "1-7" && !maleficsIn7.some(p => p.ta === "ராகு" || p.ta === "கேது")) { // 2026-12-01 audit: F3-இல் ஏற்கனவே 7-இல் ராகு/கேது கணக்கு எனில் தவிர்
         score -= 1;
         factors.push({ text: "ராகு-கேது அச்சு 1-7 (லக்ன-களத்திர அச்சில்) — திருமணத் தாமதம்/புரிதலின்மை சாத்தியம்; பரிகாரம் உதவும்", weight: -1 });
         chips.push({ label: "⚠ ராகு-கேது 1-7 அச்சு", tone: "bad" });
@@ -428,7 +429,7 @@ export function analyzeHealth(horoscope, grahaBala, ctx) {
 
   // FACTOR 5: Moon (mind/vitality) condition
   const moon = find("சந்திரன்");
-  if (moon) {
+  if (moon && lagnaLordName !== "சந்திரன்") { // 2026-12-01 audit: கடக லக்னத்தில் F1 ஏற்கனவே சந்திரனைக் கணக்கிட்டது
     const moonHouse = ((moon.rashiIdx - lagnaIdx + 12) % 12) + 1;
     const moonStr = strengthLevel("சந்திரன்", grahaBala);
     if (DUSTHANA.includes(moonHouse) || moonStr.level === "weak") {
@@ -451,7 +452,7 @@ export function analyzeHealth(horoscope, grahaBala, ctx) {
   // FACTOR 8: சூரியன் — ஆரோக்கிய/உயிர்ச்சக்தி காரகன் (நோய் எதிர்ப்பு, எலும்பு,
   // இதயம்). பாதிப்பு → அடிக்கடி காய்ச்சல்/சோர்வு (classical).
   const sunP = find("சூரியன்");
-  if (sunP) {
+  if (sunP && lagnaLordName !== "சூரியன்") { // 2026-12-01 audit: சிம்ம லக்னத்தில் F1 ஏற்கனவே சூரியனைக் கணக்கிட்டது
     const sunHouse = ((sunP.rashiIdx - lagnaIdx + 12) % 12) + 1;
     const sunStr = strengthLevel("சூரியன்", grahaBala);
     if (DUSTHANA.includes(sunHouse) || sunStr.level === "weak") {
@@ -476,7 +477,7 @@ export function analyzeHealth(horoscope, grahaBala, ctx) {
   let chronicLink = false;
   if (h8LordP) {
     const h8LordHouse = ((h8LordP.rashiIdx - lagnaIdx + 12) % 12) + 1;
-    const lagnaLordIn8 = lagnaLord && ((lagnaLord.rashiIdx - lagnaIdx + 12) % 12) + 1 === 8;
+    const lagnaLordIn8 = false; // 2026-12-01 audit: லக்னாதிபதி 8-இல் → F1-இல் ஏற்கனவே −2; இங்கே மீண்டும் கணக்கிடாதே
     if (h8LordHouse === 1 || lagnaLordIn8 || planetAspectsHouse(h8LordP, lagnaIdx, 1)) {
       chronicLink = true;
       score -= 1;

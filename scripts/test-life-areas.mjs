@@ -94,5 +94,28 @@ const strongAll = PLANETS.map((ta) => ({ ta, score: 6, status: "—" }));
 }
 ok("analyzeExtendedAreas returns all nine keys", KEYS.every((k) => Object.keys(la.analyzeExtendedAreas(mkChart({}), strongAll, {})).includes(k)));
 
+// ── 2026-12-01 engine audit: no double counting / own-sign not an affliction ──
+{ // Aries lagna, Sun (5L) in Leo (own 5th): no "பாபர் சூரியன்" penalty for the house's own lord
+  const ch = la.analyzeChildren(mkChart({ "சூரியன்": 4 }), strongAll, {});
+  ok("children: own lord in own house is not a malefic occupant", !ch.factors.some((f) => f.text.includes("பாபர்") && f.text.includes("சூரியன்") && f.weight < 0));
+}
+{ // Aries lagna, Mars (lagna lord) in Scorpio (own sign, 8th): not penalised as dusthana placement
+  const sf = la.analyzeSelf(mkChart({ "செவ்வாய்": 7 }), strongAll, {});
+  ok("self: own-sign lord in 8th gets no dusthana penalty", !sf.factors.some((f) => f.text.includes("8-ஆம் வீட்டில் — ") && f.weight < 0));
+}
+{ // Cancer lagna, Venus (4L) in Libra (own 4th): single placement must not reach the top band alone
+  const chart = mkChart({ "சுக்கிரன்": 6 }); chart.lagna = 3;
+  const pr = la.analyzeProperty(chart, strongAll, {});
+  ok("property: one own-sign lord does not give score ≥ 7 by itself", pr.score < 7);
+}
+{ // Aries lagna, Saturn (10L) in Virgo (6th): the "service" line is not scored twice
+  const bz = la.analyzeBusiness(mkChart({ "சனி": 5 }), strongAll, {});
+  ok("business: 10L in 6th counted once", bz.factors.filter((f) => f.text.includes("10-ஆம்") && f.text.includes("6-ஆம்") && f.weight < 0).length === 1);
+}
+{ // Aries lagna, Jupiter in Taurus (2nd): counted once in wealth
+  const wl = la.analyzeWealth(mkChart({ "குரு": 1 }), strongAll, {});
+  ok("wealth: Jupiter in 2nd counted once", wl.factors.filter((f) => f.text.includes("குரு") && f.text.includes("2-ஆம்") && f.weight > 0).length === 1);
+}
+
 console.log(fail === 0 ? `✓ ALL ${pass} LIFE-AREA CHECKS PASSED` : `${fail} FAILED, ${pass} passed`);
 process.exit(fail ? 1 : 0);

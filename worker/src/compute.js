@@ -33,7 +33,7 @@ import {
 } from "../../src/engine.js";
 import { tamilDatesForMonth } from "./festivals.js";
 import { computeRemedyPlan } from "./remedy.js";
-import { poruthamProfile } from "../../src/engine.js";
+import { poruthamProfile, calcSunriseSunset, RASHI_LORD_NAME } from "../../src/engine.js";
 
 // Every entry point sets the engine's civil zone first: the birth place's zone for
 // birth-based work (birth.tzOffset — IST unless the person was born abroad or in the
@@ -47,7 +47,7 @@ export function computeDasha(h, birth) {
   const [dY, dM, dD] = birth.dobISO.split("-").map(Number);
   const [dH, dMin, dSec] = (birth.time24 || "06:00").split(":").map(Number);
   const moonP = h.placements.find((p) => p.ta === "சந்திரன்");
-  const moonLong = moonP ? (moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
+  const moonLong = moonP ? (typeof moonP.fullLongExact === "number" ? moonP.fullLongExact : moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
   return calculateDasha(moonLong, new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0, Number.isFinite(dSec) ? dSec : 0));
 }
 
@@ -64,6 +64,15 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
   const gochara = calculateGochara(birthMoonRashi, today.placements);
   const remedy = getPersonalizedRemedy(birthMoonRashi, today.dateObj.getDay(), gochara.isChandrashtama, today.tithi);
   const muhurtham = calcMuhurtham(today.dateObj, lat, lon);
+  // 2026-12-01 audit: நாளின் திதி/நட்சத்திரம்/யோகம்/கரணம் = உதய காலத்தில் (பஞ்சாங்க மரபு; முகப்பு/நாட்காட்டி `dayPanchang`-உடன் ஒத்திசைவு).
+  // கோசாரம் (today.placements) மட்டும் இப்போதைய நேரத்தில்.
+  const sunriseP = (() => { try {
+    const sr = calcSunriseSunset(today.dateObj, lat, lon, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5).sunrise;
+    const d = today.dateObj; const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const hs = generateHoroscope(iso, `${String(sr.h).padStart(2,"0")}:${String(sr.m).padStart(2,"0")}`, lat, lon, true, ayanamsaKey);
+    return { tithi: hs.tithi, paksham: hs.paksham, nakshatra: hs.nakshatra, yogam: hs.yogam, karanam: hs.karanam };
+  } catch (_) { return null; } })();
+  if (sunriseP) { today.tithi = sunriseP.tithi; today.paksham = sunriseP.paksham; today.nakshatra = sunriseP.nakshatra; today.yogam = sunriseP.yogam; today.karanam = sunriseP.karanam; }
 
   const saturnToday = today.placements.find((p) => p.ta === "சனி");
   const jupiterToday = today.placements.find((p) => p.ta === "குரு");
@@ -154,7 +163,7 @@ export function computeFullReport(h, birth) {
   const transitH = generateHoroscope(todayISO, `${now.getHours()}:${now.getMinutes()}`, lat, lon, false, ayanamsaKey);
 
   const moonP = placements.find((p) => p.ta === "சந்திரன்");
-  const moonLong = moonP ? (moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
+  const moonLong = moonP ? (typeof moonP.fullLongExact === "number" ? moonP.fullLongExact : moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
 
   const R = { chartMeta: { dobISO, finalTime, geo, ayanamsaKey, name, dob }, horoscope: h };
 
@@ -213,7 +222,7 @@ export function computeFullReport(h, birth) {
   // ── 2. multi-metric strength engines ──
   const grahaBalaR = calcGrahaBala(placements);
   R.grahaBala = grahaBalaR;
-  const shadBalaR = calcShadbala(placements, lagnaIdx, dobISO, finalTime, lat, lon);
+  const shadBalaR = calcShadbala(placements, lagnaIdx, dobISO, finalTime, lat, lon, ayanamsaKey);
   R.shadBala = shadBalaR;
   const vimshopakaR = placements.filter((p) => CLASSICAL_7.includes(p.ta)).map((p) => ({ ta: p.ta, symbol: p.symbol, ...calcVimshopakaBala(p, lagnaIdx, placements) }));
   R.vimshopakaData = vimshopakaR;
@@ -604,7 +613,8 @@ export function computeRasiPalan(rashiIdx, targetDateISO, lat = 13.0827, lon = 8
   const guruPeyarchi = jup ? calcGuruPeyarchi(rashiIdx, RASHIS.indexOf(jup.rashi)) : null;
   const saniHouse = sat ? ((satRashi - rashiIdx + 12) % 12) + 1 : null;
   const saniTransit = saniHouse ? { houseFromMoon: saniHouse, rashi: sat.rashi, ...(SANI_TRANSIT_EFFECTS[saniHouse] || {}) } : null;
-  const pk = todayNakIdx >= 0 ? checkPanchaka(todayNakIdx, weekday) : null;
+  const _moonT = today.placements.find((p) => p.ta === "சந்திரன்");
+  const pk = todayNakIdx >= 0 ? checkPanchaka(todayNakIdx, weekday, _moonT ? (_moonT.fullLongExact ?? _moonT.fullLong) : null) : null;
   return deepSoften({
     rashi: RASHIS[rashiIdx],
     date: { dateStr: today.dateStr, dayName: today.dayName, dateObj: today.dateObj },
@@ -635,7 +645,8 @@ export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, b
     const h = generateHoroscope(iso, "06:00", lat, lon, true);
     const moonRashiIdx = RASHIS.indexOf(h.moonRashi);
     const tara = birthNakIdx != null && m.nakIdx >= 0 ? calcTaraBala(birthNakIdx, m.nakIdx) : null;
-    const pk = m.nakIdx >= 0 ? checkPanchaka(m.nakIdx, dt.getDay()) : null;
+    const _mT = h.placements.find((p) => p.ta === "சந்திரன்");
+    const pk = m.nakIdx >= 0 ? checkPanchaka(m.nakIdx, dt.getDay(), _mT ? (_mT.fullLongExact ?? _mT.fullLong) : null) : null;
     out.push({
       d, score: m.score, verdict: m.verdict, vaaram: m.vaaram, tithiName: m.tithiName, tithiIdx: m.tithiIdx,
       paksham: m.tithiIdx <= 15 ? "வளர்பிறை" : "தேய்பிறை",
@@ -656,7 +667,7 @@ export function computeAltDashas(h, birth) {
   const [dY, dM, dD] = birth.dobISO.split("-").map(Number);
   const [dH, dMin, dSec] = (birth.time24 || "06:00").split(":").map(Number);
   const moonP = h.placements.find((p) => p.ta === "சந்திரன்");
-  const moonLong = moonP ? (moonP.fullLong ?? moonP.rashiIdx * 30 + (moonP.degExact ?? moonP.degree ?? 0)) : 0;
+  const moonLong = moonP ? (moonP.fullLongExact ?? moonP.fullLong ?? moonP.rashiIdx * 30 + (moonP.degExact ?? moonP.degree ?? 0)) : 0;
   const birthDate = new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0, Number.isFinite(dSec) ? dSec : 0);
   const slim = (r) => r && r.dashas ? { system: r.system, dashas: r.dashas.map((d) => ({ name: d.name, planet: d.planet || d.name, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent })) } : null;
   // காலசக்கரம்: ராசி தசை — dashas + deha/jiva/paramayus/gati, antardashas slimmed the same way
@@ -689,7 +700,14 @@ export function computeAltDashas(h, birth) {
       dashas: nd.dashas.map((d) => ({ name: d.name, planet: d.planet, rashiIdx: d.rashiIdx, years: d.years, cycle: d.cycle, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent,
         antardashas: d.antardashas.map((x) => ({ name: x.name, rashiIdx: x.rashiIdx, startDate: x.startDate, endDate: x.endDate, isCurrent: !!x.isCurrent })) })) };
   } catch (_) { narayana = null; }
-  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari: slim(calculateAshtottariDasha(moonLong, birthDate)), kalachakra, parachara, narayana };
+  // அஷ்டோத்தரி பொருந்துமா (BPHS 47.1–2): ராகு லக்னாதிபதியிலிருந்து கேந்திரம்/திரிகோணத்தில், லக்னத்தில் அல்ல — 2026-12-01 audit
+  const ashtottariApplicable = (() => { try {
+    const rahu = h.placements.find((p) => p.ta === "ராகு"); const ll = h.placements.find((p) => p.ta === RASHI_LORD_NAME[h.lagna]); if (!rahu || !ll) return null;
+    const fromLord = ((rahu.rashiIdx - ll.rashiIdx + 12) % 12) + 1; const fromLagna = ((rahu.rashiIdx - h.lagna + 12) % 12) + 1;
+    return [1, 4, 7, 10, 5, 9].includes(fromLord) && fromLagna !== 1;
+  } catch (_) { return null; } })();
+  const ashtottari = { ...slim(calculateAshtottariDasha(moonLong, birthDate)), applicable: ashtottariApplicable };
+  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari, kalachakra, parachara, narayana };
 }
 
 // ═══════════════════════════════════════════════════════════════════

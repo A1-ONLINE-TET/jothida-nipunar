@@ -67,7 +67,8 @@ function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலன�
     const lordTa = lordOfHouse(h), lp = find(lordTa); if (!lp) return null;
     const lh = houseOf(lp);
     const own = (OWN[lordTa] || []).includes(lp.rashiIdx) || lh === h;
-    if (DUSTHANA.includes(lh) && lh !== h) add(`${label} அதிபதி ${lordTa} ${lh}-ஆம் வீட்டில் — ${A.in} தடை / தாமதம்`, -wBad);
+    const ownSign = (OWN[lordTa] || []).includes(lp.rashiIdx);
+    if (DUSTHANA.includes(lh) && lh !== h && !ownSign) add(`${label} அதிபதி ${lordTa} ${lh}-ஆம் வீட்டில் — ${A.in} தடை / தாமதம்`, -wBad); // 2026-12-01 audit: ஆட்சி வீடு துஷ்டானம் எனில் தண்டனை இல்லை (remedy.js-உடன் ஒத்திசைவு)
     else if (own || KENDRA.includes(lh) || TRIKONA.includes(lh)) add(`${label} அதிபதி ${lordTa} ${lh}-ஆம் வீட்டில்${own ? " (ஆட்சி)" : ""} — ${A.to} ஆதரவு`, +wGood);
     else add(`${label} அதிபதி ${lordTa} ${lh}-ஆம் வீட்டில் — ${A.n} நடுத்தரம்`, 0);
     const st = strength(lordTa);
@@ -77,7 +78,8 @@ function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலன�
   };
   const occupantsFactor = (h, label, maxMal = 2) => {
     const occ = occupants(h);
-    const ben = occ.filter((p) => BENEFICS.includes(p.ta)), mal = occ.filter((p) => MALEFICS.includes(p.ta));
+    const ownLord = lordOfHouse(h);
+    const ben = occ.filter((p) => BENEFICS.includes(p.ta)), mal = occ.filter((p) => MALEFICS.includes(p.ta) && p.ta !== ownLord); // 2026-12-01 audit: சொந்த வீட்டில் அதிபதி பாபனல்ல
     if (ben.length) add(`${label} வீட்டில் சுபர் ${ben.map((p) => p.ta).join(", ")} — ${A.to} ஆதரவு`, +1);
     if (mal.length) add(`${label} வீட்டில் பாபர் ${mal.map((p) => p.ta).join(", ")} — ${A.in} கவனம்`, -Math.min(maxMal, mal.length));
     return occ;
@@ -185,7 +187,7 @@ export function analyzeWealth(horoscope, grahaBala, ctx = {}) {
     if (KENDRA.includes(l2.lh) && jv.some((p) => E.conj(p, l11.lp) || E.aspectsHouse(p, l11.lh))) E.add("11-ஆம் அதிபதிக்கு குரு/சுக்கிரன் தொடர்பு — செல்வம்", +1);
     if (l2.lh === 11 && l11.lh !== 2) E.add("2-ஆம் அதிபதி 11-இல் — திருமணத்துக்குப் பின் செல்வ வளர்ச்சி", +1);  // 22.9 (one side)
   }
-  const jup = E.find("குரு"); if (jup && E.houseOf(jup) === 2) E.add("குரு 2-ஆம் வீட்டில் — செல்வம்", +1);     // 13.3
+  // 13.3 (குரு 2-இல்) — occupantsFactor(2) ஏற்கனவே சுபர் +1 தருகிறது; இரட்டிப்பு நீக்கம் (2026-12-01 audit)
   // 41.16: 9th and 5th lords (and planets with them) bestow wealth
   const l9 = E.find(E.lordOfHouse(9)); if (l9) { const st = E.strength(l9.ta); if (st.level === "strong" && !DUSTHANA.includes(E.houseOf(l9))) E.add(`9-ஆம் அதிபதி ${l9.ta} பலம் — அதிர்ஷ்டச் செல்வம்`, +1); }
   if (E.yogaNames.has("தன யோகம்")) { E.add("தன யோகம் — செல்வ யோகம் உறுதி", +2); E.chip("தன யோகம்", "good"); }
@@ -225,7 +227,7 @@ export function analyzeProperty(horoscope, grahaBala, ctx = {}) {
   const l4 = E.lordPlacement(4, "4-ஆம்");                                           // 15.2 pattern
   const occ4 = E.occupants(4), lagnaLord = E.find(E.lordOfHouse(1));
   const benAsp4 = E.aspectors(4).filter((p) => BENEFICS.includes(p.ta));
-  if ((l4 && l4.lh === 4) || (lagnaLord && occ4.includes(lagnaLord))) { if (benAsp4.length || occ4.some((p) => BENEFICS.includes(p.ta))) E.add("4-ஆம் வீட்டில் அதிபதி/லக்னாதிபதி + சுப பார்வை — வீட்டு வசதி முழுமை", +2); else E.add("4-ஆம் வீட்டில் அதிபதி/லக்னாதிபதி — வீட்டு வசதி", +1); } // 15.2
+  if ((l4 && l4.lh === 4) || (lagnaLord && occ4.includes(lagnaLord))) { if (benAsp4.length || occ4.some((p) => BENEFICS.includes(p.ta) && p.ta !== (l4 && l4.lordTa) && p !== lagnaLord)) E.add("4-ஆம் வீட்டில் அதிபதி/லக்னாதிபதி + சுப பார்வை — வீட்டு வசதி முழுமை", +2); else E.add("4-ஆம் வீட்டில் அதிபதி/லக்னாதிபதி — வீட்டு வசதி", +1); } // 15.2
   const l10 = E.find(E.lordOfHouse(10));
   if (l4 && l10 && E.conj(l4.lp, l10) && (KENDRA.includes(l4.lh) || TRIKONA.includes(l4.lh))) { E.add("4-ஆம், 10-ஆம் அதிபதிகள் கேந்திர/திரிகோணத்தில் சேர்க்கை — அழகிய மாளிகை", +2); E.chip("மாளிகை யோகம்", "good"); } // 15.4
   E.occupantsFactor(4, "4-ஆம்");
@@ -301,7 +303,7 @@ export function analyzeBusiness(horoscope, grahaBala, ctx = {}) {
   E.karakaStrength("செவ்வாய்", "முயற்சி காரகன் செவ்வாய்", 1);
   E.karakaStrength("சுக்கிரன்", "போக காரகன் சுக்கிரன்", 1);
   if (l10 && [7, 11, 2].includes(l10.lh)) E.add(`10-ஆம் அதிபதி ${l10.lh}-ஆம் வீட்டில் — சுயதொழில் / கூட்டு வணிகம் சாதகம்`, +1);
-  if (l10 && l10.lh === 6) E.add("10-ஆம் அதிபதி 6-இல் — சேவை / வேலை சாய்வு", -1);
+  if (l10 && l10.lh === 6) E.chip("சேவை / வேலை சாய்வு", "info"); // 2026-12-01 audit: lordPlacement ஏற்கனவே −1; இங்கே குறி மட்டும்
   const sat = E.find("சனி"), sun = E.find("சூரியன்");
   if (sat && (E.houseOf(sat) === 10 || E.houseOf(sat) === 6) && E.strength("சனி").level === "strong") { E.add("பலமான சனி 10/6-இல் — நிலையான வேலை சாய்வு", -1); E.chip("வேலை சாய்வு", "info"); }
   if (sun && E.houseOf(sun) === 10 && E.strength("சூரியன்").level === "strong") E.chip("அதிகாரப் பதவி சாய்வு", "info");
@@ -375,7 +377,7 @@ export function analyzeSelf(horoscope, grahaBala, ctx = {}) {
   const ll = E.find(E.lordOfHouse(1)), occ1 = E.occupants(1), moon = E.find("சந்திரன்");
   // BPHS 12.1–2
   if (ll) { const h = E.houseOf(ll); const dg = E.dignity(ll); const st = E.strength(ll.ta);
-    if (DUSTHANA.includes(h)) E.add(`லக்னாதிபதி ${ll.ta} ${h}-ஆம் வீட்டில் — உடல் / மன உறுதியில் கவனம்`, -2);
+    if (DUSTHANA.includes(h) && dg !== "ஆட்சி" && dg !== "உச்சம்") E.add(`லக்னாதிபதி ${ll.ta} ${h}-ஆம் வீட்டில் — உடல் / மன உறுதியில் கவனம்`, -2); // 2026-12-01 audit: ஆட்சி/உச்ச வீடு எனில் துஷ்டானத் தண்டனை இல்லை
     else if (KENDRA.includes(h) || TRIKONA.includes(h)) E.add(`லக்னாதிபதி ${ll.ta} ${h}-ஆம் வீட்டில் — உடல், ஆளுமை வலு`, +2);
     if (dg === "நீசம்" || ll.isCombust || st.level === "weak") E.add(`லக்னாதிபதி ${ll.ta} ${dg === "நீசம்" ? "நீசம்" : ll.isCombust ? "அஸ்தங்கம்" : "பலவீனம்"} — தன்னம்பிக்கைக்கு முயற்சி`, -1);
     else if (dg === "உச்சம்" || dg === "ஆட்சி" || st.level === "strong") E.add(`லக்னாதிபதி ${ll.ta} ${dg || "பலம்"} — ஆளுமைக்கு வலு`, +1);

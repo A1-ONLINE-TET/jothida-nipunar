@@ -193,6 +193,8 @@ export default {
   "dasha.sys.yogini": "योगिनी",
   "dasha.sys.ashtottari": "अष्टोत्तरी",
   "dasha.yoginiTitle": "योगिनी दशा (36 वर्ष चक्र)",
+  "dasha.ashtottariFits": "राहु लग्नेश से केंद्र/त्रिकोण में है — यह दशा आपकी कुंडली पर लागू होती है।",
+  "dasha.ashtottariNoFit": "राहु लग्नेश से केंद्र/त्रिकोण में नहीं है — यह दशा आपकी कुंडली पर लागू नहीं होती; विंशोत्तरी का पालन करें।",
   "dasha.ashtottariTitle": "अष्टोत्तरी दशा (108 वर्ष चक्र)",
   "dasha.sys.kalachakra": "कालचक्र",
   "dasha.kalachakraTitle": "कालचक्र दशा (राशि दशा)",

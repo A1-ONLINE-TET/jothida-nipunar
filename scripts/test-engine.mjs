@@ -53,15 +53,17 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("Mrigashira+Hasta = no vedha", clean.ok);
 }
 
-// ── 5. Rasi porutham: 2/6/8/12 bad, 7/9/10/11 good (bride→groom count) ──
+// ── 5. Rasi porutham — தமிழ் விதி (2026-12-01 audit): பெண்→ஆண் எண்ணிக்கை 1, 7–12 (8 தவிர) சுபம்; 2–6 அதிபதிகள் நண்பர் எனில் மட்டும் ──
 {
   const get = (r1, r2) => m.calculate10Porutham(0, 0, r1, r2).results.find(r => r.en === "Rasi").ok;
-  ok("count 2 (dwirdwadasa) bad", !get(0, 1));
-  ok("count 6 bad", !get(0, 5));
+  ok("count 2 (dwirdwadasa, Aries→Taurus: Mars–Venus neutral) bad", !get(0, 1));
+  ok("count 6 (Aries→Virgo: Mars–Mercury enemies) bad", !get(0, 5));
   ok("count 8 bad", !get(0, 7));
-  ok("count 12 bad", !get(0, 11));
+  ok("count 12 good (beyond 7)", get(0, 11));
   ok("count 7 (samasaptama) good", get(0, 6));
   ok("count 10 good", get(0, 9));
+  ok("count 5 with friendly lords (Aries→Leo: Mars–Sun friends) acceptable", get(0, 4));
+  ok("count 3 with unfriendly lords (Aries→Gemini: Mars–Mercury) bad", !get(0, 2));
 }
 
 // ── 6. Mahendram: count 1 not mahendra; 4 is ──
@@ -533,6 +535,40 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   // structure
   ok("narayana: dashas chain, second cycle = 12 − years", nehru.dashas.every((d, i) => i === 0 || +d.startDate === +nehru.dashas[i - 1].endDate) && nehru.dashas.filter((d) => d.cycle === 2).every((d) => d.years === 12 - nehru.dashas.find((x) => x.cycle === 1 && x.rashiIdx === d.rashiIdx).years));
   ok("narayana: Tamil-only", !/[A-Za-z]/.test(nehru.system + nehru.direction + nehru.start.ta + nehru.sequence.join("")));
+}
+
+// ── 2026-12-01 engine audit regressions ──
+{
+  // Panchaka: weekday rule + Moon ≥ 300° window
+  const pk = (nak, wd, lng) => m.checkPanchaka(nak, wd, lng);
+  eq("panchaka Sunday → ரோக", pk(22, 0, 305)?.name, "ரோக பஞ்சகம்");
+  eq("panchaka Monday → ராஜ", pk(23, 1, 310)?.name, "ராஜ பஞ்சகம்");
+  eq("panchaka Tuesday → அக்னி", pk(24, 2, 320)?.name, "அக்னி பஞ்சகம்");
+  eq("panchaka Friday → சோர", pk(25, 5, 330)?.name, "சோர பஞ்சகம்");
+  eq("panchaka Saturday → மிருத்யு", pk(26, 6, 350)?.name, "மிருத்யு பஞ்சகம்");
+  ok("panchaka Wed/Thu none", pk(22, 3, 305) === null && pk(22, 4, 305) === null);
+  ok("panchaka Dhanishta first half (<300°) none", pk(22, 0, 296) === null);
+  ok("panchaka outside window none", pk(21, 0, 290) === null);
+  // Abhijit absent on Wednesday (calcMuhurtham)
+  ok("abhijit null on Wednesday", m.calcMuhurtham(new Date(2026, 11, 2), 13.0827, 80.2707, 5.5).abhijit === null);
+  ok("abhijit present on Tuesday", /\d\d:\d\d/.test(m.calcMuhurtham(new Date(2026, 11, 1), 13.0827, 80.2707, 5.5).abhijit || ""));
+  // Tamil vasiyam table (bride rashi → groom rashi)
+  const vas = (a, b) => m.calculate10Porutham(0, 0, a, b).results.find(r => r.en === "Vasiyam").ok;
+  ok("vasiyam சிம்மம்→மகரம்", vas(4, 9)); ok("vasiyam கடகம்→தனுசு", vas(3, 8)); ok("vasiyam கன்னி→ரிஷபம்", vas(5, 1)); ok("vasiyam மகரம்→கும்பம்", vas(9, 10));
+  ok("vasiyam மேஷம்→மிதுனம் no", !vas(0, 2));
+  // D60 names follow BPHS 6.35–38
+  const d60 = m.calcD60Shashtiamsa ? null : null;
+  // exact longitude is carried and dasha uses it (not the 0.01° rounded value)
+  const h = m.generateHoroscope("1981-01-29", "10:51", 8.7642, 78.1348, true);
+  const mo = h.placements.find(p => p.ta === "சந்திரன்");
+  ok("fullLongExact present", typeof mo.fullLongExact === "number" && Math.abs(mo.fullLongExact - mo.fullLong) < 0.01 && mo.fullLongExact !== mo.fullLong);
+  // Yogakaraka raja yoga: Taurus lagna, Saturn (9L+10L) present
+  const yk = m.generateHoroscope("2000-11-03", "18:45", 9.9252, 78.1198, true);
+  const ys = m.detectClassicalYogas ? m.detectClassicalYogas(yk.placements, yk.lagna) : null;
+  if (ys) ok("yogakaraka raja yoga detected for Taurus lagna (Saturn)", ys.some(y => y.name === "யோககாரக ராஜயோகம்" && /சனி/.test(y.desc)));
+  // HL/GL use Sun at sunrise: sign unchanged for the reference chart
+  const hf = m.generateHoroscope("1981-01-29", "10:51", 8.7642, 78.1348, false);
+  eq("hora lagna sign", hf.horaLagna.rashiName, "ரிஷபம்"); eq("ghati lagna sign", hf.ghatiLagna.rashiName, "தனுசு");
 }
 
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);

@@ -164,7 +164,7 @@ function parseBackendResponse(data) {
     if (!ap) return { ...p, rashi:RASHIS[0], rashiEn:RASHI_EN[0], degree:0, degExact:0, house:1, dms:"0:00:00", fullLong:0, nakshatraTa:NAKSHATRAS[0], nakIdx:0, pada:1, rashiIdx:0, isRetrograde:false, isCombust:false, isMoolaTri:false };
     return {
       ...p, rashi:RASHIS[ap.rashi], rashiEn:RASHI_EN[ap.rashi], rashiIdx:ap.rashi,
-      degree:Math.floor(ap.degree), degExact:ap.degree, dms:ap.dms, fullLong:ap.fullLong,
+      degree:Math.floor(ap.degree), degExact:ap.degree, dms:ap.dms, fullLong:ap.fullLong, fullLongExact: (typeof ap.fullLongExact === "number" ? ap.fullLongExact : ap.fullLong),
       house:ap.house, nakshatraTa:ap.nakshatra_ta, nakIdx:NAKSHATRAS.indexOf(ap.nakshatra_ta),
       // Backend omits per-planet nakshatra_pada — derive it from the sidereal
       // longitude (each pada = 3°20' = 360/108) so chart labels always have it.
@@ -437,7 +437,7 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     const latDeg = p.ta === "சந்திரன்" ? moonLatDeg : YUDDHA_PLANET_KEY[p.ta] ? calcEclipticLatitude(p.ta, T) : 0;
     return {
       ...p, rashi: RASHIS[rashi], rashiEn: RASHI_EN[rashi], rashiIdx: rashi,
-      degree, degExact: degInSign, dms: toDMS(lng), fullLong: Math.round(lng*100)/100,
+      degree, degExact: degInSign, dms: toDMS(lng), fullLong: Math.round(lng*100)/100, fullLongExact: lng,
       house, nakshatraTa: NAKSHATRAS[nak], nakIdx: nak, pada,
       lat: Math.round(latDeg * 1e4) / 1e4, speed: null, isStationary: false, motion: null,
       isRetrograde: false, isCombust: false, isMoolaTri: false // enriched below
@@ -521,8 +521,10 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     const birthMin = birthH * 60 + birthM + birthS / 60;
     const { sunrise: sr } = calcSunriseSunset(new Date(year, month-1, day), lat, lon, tzHours);
     const srMin = sr.decimal * 60;
-    horaLagna = calcHoraLagna(sunLong, birthMin, srMin);
-    ghatiLagna = calcGhatiLagna(sunLong, birthMin, srMin);
+    // BPHS 33: ஹோரை/காடி லக்னம் = உதய சூரியனிலிருந்து (பிறப்பு சூரியன் அல்ல — 2026-12-01 audit; ≤1° வேறுபாடு)
+    const sunAtRise = sunLong - (birthMin - srMin) / 1440 * 0.9856;
+    horaLagna = calcHoraLagna(sunAtRise, birthMin, srMin);
+    ghatiLagna = calcGhatiLagna(sunAtRise, birthMin, srMin);
     arudhaLagna = calcArudhaLagna(lagna, placements);
     upapadaLagna = calcUpapadaLagna(lagna, placements);
     charaKarakas = calcCharaKarakas(placements);
@@ -1207,8 +1209,22 @@ function calcCharaDasha(lagnaRashiIdx, placements, birthDateObj) {
   const isOdd = (idx) => idx % 2 === 0;               // Aries(0)=1st=odd
   const lordSign = (name) => { const p = placements.find(x => x.ta === name); return p ? p.rashiIdx : null; };
   function signYears(signIdx) {
-    const lord = RASHI_LORD_NAME[signIdx];
-    const lp = lordSign(lord);
+    let lord = RASHI_LORD_NAME[signIdx];
+    let lp = lordSign(lord);
+    // 2026-12-01 audit — K.N. ராவ் விதி: விருச்சிகம் (செவ்வாய்/கேது), கும்பம் (சனி/ராகு): இருவரும் ராசியில் → 12;
+    // ஒருவர் ராசியில் → மற்றவர் வரை எண்ணு; இல்லையேல் அதிக கிரகச் சேர்க்கை உள்ளவர் (சமம் → முதன்மை அதிபதி)
+    if (signIdx === 7 || signIdx === 10) {
+      const co = signIdx === 7 ? "கேது" : "ராகு"; const cp = lordSign(co);
+      const inSign = (x) => x === signIdx;
+      if (lp != null && cp != null) {
+        if (inSign(lp) && inSign(cp)) return 12;
+        if (inSign(lp)) { lord = co; lp = cp; }
+        else if (!inSign(cp)) {
+          const nConj = (r) => placements.filter((q) => q.rashiIdx === r).length;
+          if (nConj(cp) > nConj(lp)) { lord = co; lp = cp; }
+        }
+      }
+    }
     if (lp == null) return 1;
     const count = isOdd(signIdx) ? (((lp - signIdx + 12) % 12) + 1) : (((signIdx - lp + 12) % 12) + 1);
     let years = count - 1;
@@ -1438,9 +1454,9 @@ function calcDoubleTransit(birthMoonRashi, lagnaRashiIdx, jupiterRashi, saturnRa
 // ═══════════════════════════════════════════════════════════════════
 // [startGhati, endGhati] from the start of the nakshatra (1 ghati = 24 minutes)
 const TYAJYA_GHATIS = [
-  [50,54],[20,24],[32,36],[40,44],[14,18],[22,26],[30,34],[20,24],[32,36], // Ashwini-Ashlesha
-  [30,34],[20,24],[18,22],[22,26],[14,18],[10,14],[14,18],[10,14],[22,26], // Magha-Jyeshta
-  [20,24],[24,28],[20,24],[10,14],[10,14],[18,22],[16,20],[12,16],[24,28], // Moola-Revati
+  [50,54],[24,28],[30,34],[40,44],[14,18],[21,25],[30,34],[20,24],[32,36], // Ashwini-Ashlesha (2026-12-01 audit: பரணி 24, கார்த்திகை 30, திருவாதிரை 21 — Drik/Muhurta Chintamani)
+  [30,34],[20,24],[18,22],[21,25],[20,24],[10,14],[14,18],[10,14],[22,26], // Magha-Jyeshta (அஸ்தம் 21, சித்திரை 20 confirmed; சுவாதி/கேட்டை unverified)
+  [20,24],[24,28],[20,24],[10,14],[10,14],[18,22],[16,20],[12,16],[30,34], // Moola-Revati (ரேவதி 30 confirmed; மூலம் second window 56 not modelled)
 ];
 function calcTyajyaKalam(nakIdx, nakStartTime, nakDurationMin) {
   if (nakIdx < 0 || nakIdx >= 27) return null;
@@ -1465,11 +1481,15 @@ const PANCHAKA_TYPES = [
   { name:"சோர பஞ்சகம்", avoid:"திருட்டு ஆபத்து — பயணம் தவிர்க்கவும்" },
   { name:"ரோக பஞ்சகம்", avoid:"நோய் ஆபத்து — ஆரோக்கியம் கவனிக்கவும்" },
 ];
-function checkPanchaka(todayNakIdx, todayWeekday) {
+// 2026-12-01 audit fix: popular panchaka rule — Moon from Dhanishta 2nd half (≥300°, Kumbha) to Revati end;
+// type by WEEKDAY only (Sun ரோக, Mon ராஜ, Tue அக்னி, Wed/Thu none, Fri சோர, Sat மிருத்யு).
+// (Earlier (nakIdx+weekday)%5 gave a different type for the same weekday — not any classical rule.)
+const PANCHAKA_BY_WEEKDAY = { 0: 4, 1: 2, 2: 1, 5: 3, 6: 0 }; // → PANCHAKA_TYPES index
+function checkPanchaka(todayNakIdx, todayWeekday, moonLong = null) {
   if (!PANCHAKA_NAKSHATRAS.includes(todayNakIdx)) return null;
-  // Panchaka type = (nakshatra_number + weekday + tithi_number + lagna_number + birth_star) mod 5
-  // Simplified: just nakshatra + weekday mod 5 (most common usage)
-  const typeIdx = (todayNakIdx + todayWeekday) % 5;
+  if (typeof moonLong === "number" && moonLong < 300) return null; // அவிட்டம் முதல் பாதி (மகரம்) — பஞ்சகம் இல்லை
+  const typeIdx = PANCHAKA_BY_WEEKDAY[todayWeekday];
+  if (typeIdx == null) return null; // புதன் / வியாழன் — பஞ்சக தோஷம் இல்லை
   return { active: true, ...PANCHAKA_TYPES[typeIdx], nakshatra: NAKSHATRAS[todayNakIdx] };
 }
 
@@ -1536,7 +1556,8 @@ function calcVimshopakaBala(p, lagnaIdx, placements) {
   const d30Rules = isOddD30 ? D30_ODD_RULERS : D30_EVEN_RULERS;
   const d30Ruler = d30Rules.find(([from, to]) => p.degExact >= from && p.degExact < to);
   const d30Lord = d30Ruler ? d30Ruler[2] : "செவ்வாய்";
-  const d30 = MOOLA_TRIKONA[d30Lord] ? MOOLA_TRIKONA[d30Lord].rashi : OWN_RASHI[d30Lord]?.[0] ?? 0;
+  // 2026-12-01 audit: calcD30Trimsamsa-இன் அதே விதி (ஒற்றை ராசி → அதிபதியின் ஒற்றை ராசி, இரட்டை → இரட்டை); முன்பு மூலத்திரிகோண ராசி (19/35 இடங்களில் வேறுபட்டது)
+  const d30 = isOddD30 ? D30_ODD_SIGN[d30Lord] : D30_EVEN_SIGN[d30Lord];
 
   const vargas = [d1, d2, d3, d9, d12, d30];
 
@@ -1725,8 +1746,13 @@ function calculate10Porutham(nak1, nak2, rashi1, rashi2) {
   // Classical Tamil rule: 2/12 (துவிர்த்துவாதசம்), 6/8 (சஷ்டாஷ்டகம்) தோஷம்;
   // 1(same), 3, 4, 5, 7(சமசப்தமம்), 9, 10, 11 சுபம்.
   // (பழைய பட்டியல் 2-ஐ சுபமாகவும் 9/10/11-ஐ அசுபமாகவும் தலைகீழாகக் கொண்டிருந்தது.)
+  // 2026-12-01 audit: தமிழ் விதி — பெண் ராசியிலிருந்து ஆண் ராசி 1 அல்லது 7-க்கு மேல் (7,9,10,11,12) சுபம்;
+  // 2–6 (ராசி அதிபதிகள் நண்பர்கள் எனில் மத்திமம் = ஏற்கலாம்), 8 அசுபம். (வட இந்திய 2/12, 6/8 பட்டியல் முன்பு இருந்தது.)
   const rDiff = ((rashi2 - rashi1 + 12) % 12) + 1;
-  const rashiOk = [1,3,4,5,7,9,10,11].includes(rDiff);
+  const _lA = RASHI_LORD_NAME[rashi1], _lB = RASHI_LORD_NAME[rashi2];
+  const _lordsFriendly = _lA === _lB || ((GRAHA_FRIENDSHIP[_lA]?.friends.includes(_lB) || GRAHA_FRIENDSHIP[_lB]?.friends.includes(_lA))
+    && !GRAHA_FRIENDSHIP[_lA]?.enemies.includes(_lB) && !GRAHA_FRIENDSHIP[_lB]?.enemies.includes(_lA));
+  const rashiOk = [1,7,9,10,11,12].includes(rDiff) || ([2,3,4,5,6].includes(rDiff) && _lordsFriendly);
   results.push({ name:"ராசி", en:"Rasi", ok:rashiOk, score:rashiOk?1:0, max:1,
     desc:rashiOk?"ராசி பொருத்தம் உள்ளது, செல்வம் சேரும்":"ராசி பொருத்தம் சரியில்லை" });
   if(rashiOk) totalScore++;
@@ -1763,7 +1789,10 @@ function calculate10Porutham(nak1, nak2, rashi1, rashi2) {
   // Mesha→Simha,Vrischika | Rishabha→Karka,Tula | Mithuna→Kanya | Karka→Vrischika,Dhanus
   // Simha→Tula | Kanya→Mithuna,Meena | Tula→Makara | Vrischika→Karka
   // Dhanus→Meena | Makara→Mesha,Kumbha | Kumbha→Mesha | Meena→Makara
-  const vasiyaPairs = {0:[4,7],1:[3,6],2:[5],3:[7,8],4:[6],5:[2,11],6:[9],7:[3],8:[11],9:[0,10],10:[0],11:[9]};
+  // 2026-12-01 audit: தமிழ் வசிய அட்டவணை (பாம்பு பஞ்சாங்கம் / தமிழ் பொருத்த நூல்கள்): மேஷம்→சிம்மம்,விருச்சிகம்; ரிஷபம்→கடகம்,துலாம்;
+  // மிதுனம்→கன்னி; கடகம்→விருச்சிகம்,தனுசு; சிம்மம்→மகரம்; கன்னி→ரிஷபம்,மீனம்; துலாம்→கன்னி,மகரம்; விருச்சிகம்→கடகம்,கன்னி;
+  // தனுசு→மீனம்; மகரம்→கும்பம்; கும்பம்→மீனம்; மீனம்→மகரம். (முன்பு பராசர/வட இந்திய பட்டியல் — 5 வரிசை வேறுபட்டது.)
+  const vasiyaPairs = {0:[4,7],1:[3,6],2:[5],3:[7,8],4:[9],5:[1,11],6:[5,9],7:[3,5],8:[11],9:[10],10:[11],11:[9]};
   const vasiyamOk = (vasiyaPairs[rashi1]||[]).includes(rashi2) || (vasiyaPairs[rashi2]||[]).includes(rashi1) || rashi1===rashi2;
   results.push({ name:"வசியம்", en:"Vasiyam", ok:vasiyamOk, score:vasiyamOk?1:0, max:1,
     desc:vasiyamOk?"ஒருவர் மீது ஒருவர் ஈர்ப்பு உண்டு":"வசிய பொருத்தம் குறைவு" });
@@ -1985,7 +2014,8 @@ function calcMuhurtham(date, lat=13.0827, lon=80.2707, tzOffset=_tz) {
   const noonMin = (sunrise.decimal + sunset.decimal)/2 * 60;
   const abhijitHalfMin = dayLenMin / 30;
   const fmt2 = (m) => { let h=Math.floor(m/60)%24, mn=Math.round(m%60); if(mn===60){h=(h+1)%24;mn=0;} return `${String(h).padStart(2,'0')}:${String(mn).padStart(2,'0')}`; };
-  const abhijit = `${fmt2(noonMin-abhijitHalfMin)} — ${fmt2(noonMin+abhijitHalfMin)}`;
+  // புதன்கிழமை அபிஜித் முகூர்த்தம் இல்லை (பாரம்பரிய விதி; calcMuhurtha-வுடன் ஒத்திசைவு — 2026-12-01 audit)
+  const abhijit = day === 3 ? null : `${fmt2(noonMin-abhijitHalfMin)} — ${fmt2(noonMin+abhijitHalfMin)}`;
 
   return {
     sunrise: sunrise.label, sunset: sunset.label,
@@ -2346,6 +2376,16 @@ function detectClassicalYogas(placements, lagnaRashiIdx) {
     });
   });
 
+  // 5அ. யோககாரக ராஜயோகம் — ஒரே கிரகம் கேந்திரத்தையும் திரிகோணத்தையும் ஆளுதல் (BPHS 34 — 2026-12-01 audit)
+  kendraLords.filter(l => trikonaLords.includes(l) && l !== RASHI_LORD_NAME[lagnaRashiIdx]).forEach(l => {
+    const p = find(l); if (!p) return;
+    const key = `yk-${l}`; if (rajaYogaFound.has(key)) return; rajaYogaFound.add(key);
+    const hs = ((p.rashiIdx - lagnaRashiIdx + 12) % 12) + 1;
+    const strongPlace = KENDRA_HOUSES.includes(hs) || TRIKONA_HOUSES.includes(hs);
+    yogas.push({ name:"யோககாரக ராஜயோகம்", nameEn:"Yogakaraka Raja Yoga", type:"yoga", icon:"👑",
+      desc:`${l} கேந்திரம், திரிகோணம் இரண்டையும் ஆள்கிறார்${strongPlace ? ` — ${hs}ஆம் வீட்டில்` : ""} — அதிகாரம், உயர்வு தரும் யோகம்` });
+  });
+
   // 6. தன யோகம் — 2,11 lords conjunction
   const lord2 = getHouseLord(lagnaRashiIdx, 2), lord11 = getHouseLord(lagnaRashiIdx, 11);
   if (lord2 !== lord11) {
@@ -2394,7 +2434,8 @@ function detectClassicalYogas(placements, lagnaRashiIdx) {
       const exLordP = find(lordOfExaltSign);
       if (exLordP) {
         const hFromLagna = ((exLordP.rashiIdx - lagnaRashiIdx + 12) % 12) + 1;
-        if (KENDRA_HOUSES.includes(hFromLagna)) {
+        const hFromMoon2 = moon ? ((exLordP.rashiIdx - moon.rashiIdx + 12) % 12) + 1 : 0;
+        if (KENDRA_HOUSES.includes(hFromLagna) || KENDRA_HOUSES.includes(hFromMoon2)) {
           cancelled = true; reason = `${lordOfExaltSign} (உச்ச ராசி நாதன்) கேந்திரத்தில்`;
         }
       }
@@ -2406,7 +2447,8 @@ function detectClassicalYogas(placements, lagnaRashiIdx) {
         const pEx = find(planetExaltedHere);
         if (pEx) {
           const hFromLagna = ((pEx.rashiIdx - lagnaRashiIdx + 12) % 12) + 1;
-          if (KENDRA_HOUSES.includes(hFromLagna)) {
+          const hFromMoon3 = moon ? ((pEx.rashiIdx - moon.rashiIdx + 12) % 12) + 1 : 0;
+          if (KENDRA_HOUSES.includes(hFromLagna) || KENDRA_HOUSES.includes(hFromMoon3)) {
             cancelled = true; reason = `${planetExaltedHere} (இங்கு உச்சம்) கேந்திரத்தில்`;
           }
         }
@@ -2988,7 +3030,7 @@ function calcSaptavargajaBala(p, lagnaIdx, placements) {
   // Bala-வில் தனியே வருகிறது) — உச்ச ராசியிலும் ஆட்சி-உறவின்படியே score.
   // மூலத்திரிகோணம்: D1-இல் மட்டும் degree-வீச்சுடன்; உப-வர்கங்களில் MT ராசி =
   // சொந்த ராசி (30) என்றே கணக்கு.
-  const VARGA_SCORES = { moolaTrikona: 45, own: 30, greatFriend: 22.5, friend: 15, neutral: 7.5, enemy: 3.75, greatEnemy: 1.875 };
+  const VARGA_SCORES = { moolaTrikona: 45, own: 30, greatFriend: 20, friend: 15, neutral: 10, enemy: 4, greatEnemy: 2 }; // BPHS 27.2–4 (Santhanam) — 2026-12-01 audit: முன்பு 22.5/7.5/3.75/1.875 (பாதி-பாதி scale)
 
   let totalSaptavargaja = 0;
   vargas.forEach((vRashi, vi) => {
@@ -3011,24 +3053,24 @@ function calcSaptavargajaBala(p, lagnaIdx, placements) {
 // D60 ஷஷ்டியாம்சம் (SHASHTIAMSA) — கர்ம பிரிவு சக்கரம்
 // ஒவ்வொரு ராசியும் 60 பாகங்கள் (0.5° ஒவ்வொன்றும்)
 // ═══════════════════════════════════════════════════════════════════
-const D60_NAMES = [
-  "கோரம்","ராக்ஷசம்","தேவம்","குபேரம்","யக்ஷம்","கிந்நரம்","பிரேதம்","சர்ப்பம்",
-  "இந்திரம்","பிரம்மம்","வாயுவம்","தேஜஸ்","கௌரவம்","மாயம்","பூஷணம்","விஷ்ணுவம்",
-  "மித்திரம்","மாயா","கார்யம்","நாகம்","அம்ருதம்","சந்த்ரம்","மிருதுவம்","கோமேதகம்",
-  "மந்திரம்","மந்திரா","அம்சம்","மிருகம்","நிர்மலம்","சுபம்","அசுபம்","அதிசாரம்",
-  "சூரம்","தேவகண்டம்","காலம்","சர்ப்பா","இந்துவம்","உமம்","அமலம்","பூர்ணசந்த்ரம்",
-  "விஷதக்கினி","குலநாசம்","வம்சக்ஷயம்","உத்பாதம்","காலா","சௌம்யம்","கோமேதம்","ரோகம்",
-  "பயம்","வஜ்ரம்","துக்கம்","யமகண்டம்","தேவிகா","நிர்மதம்","சுமதி","கிருஷ்ணம்",
-  "சௌந்தர்யம்","கௌலம்","சுத்தம்","அம்ருதா"
+const D60_NAMES = [ // BPHS அத். 6 v.35–38 (2026-12-01 audit: முன்பு #7-இலிருந்து வேறு பட்டியல் இருந்தது)
+  "கோரம்","ராக்ஷசம்","தேவம்","குபேரம்","யக்ஷம்","கின்னரம்","பிரஷ்டம்","குலக்னம்",
+  "கரளம்","வஹ்னி","மாயா","புரீஷகம்","அபாம்பதி","மருத்வான்","காலம்","சர்ப்பம்",
+  "அம்ருதம்","இந்து","மிருது","கோமளம்","ஹேரம்பம்","பிரம்மம்","விஷ்ணு","மஹேஸ்வரம்",
+  "தேவம்","ஆர்த்ரம்","கலிநாசம்","க்ஷிதீஸ்வரம்","கமலாகரம்","குளிகம்","மிருத்யு","காலம்",
+  "தாவாக்னி","கோரம்","யமம்","கண்டகம்","சுதா","அம்ருதம்","பூர்ணசந்திரம்","விஷதக்தம்",
+  "குலநாசம்","வம்சக்ஷயம்","உத்பாதம்","காலம்","சௌம்யம்","கோமளம்","சீதளம்","கராளதம்ஷ்ட்ரம்",
+  "சந்திரமுகி","பிரவீணம்","காலபாவகம்","தண்டாயுதம்","நிர்மலம்","சௌம்யம்","க்ரூரம்","அதிசீதளம்",
+  "அம்ருதம்","பயோதி","பிரமணம்","சந்திரரேகை"
 ];
 const D60_NATURE = [
   "தீய","தீய","நல்ல","நல்ல","நல்ல","நல்ல","தீய","தீய",
-  "நல்ல","நல்ல","நல்ல","நல்ல","நல்ல","தீய","நல்ல","நல்ல",
-  "நல்ல","தீய","நல்ல","தீய","நல்ல","நல்ல","நல்ல","நல்ல",
-  "நல்ல","நல்ல","நல்ல","நடுநிலை","நல்ல","நல்ல","தீய","தீய",
-  "நல்ல","தீய","தீய","தீய","நல்ல","நல்ல","நல்ல","நல்ல",
-  "தீய","தீய","தீய","தீய","தீய","நல்ல","நல்ல","தீய",
-  "தீய","நல்ல","தீய","தீய","நல்ல","நல்ல","நல்ல","நல்ல",
+  "தீய","தீய","தீய","தீய","நல்ல","நல்ல","தீய","தீய",
+  "நல்ல","நல்ல","நல்ல","நல்ல","நல்ல","நல்ல","நல்ல","நல்ல",
+  "நல்ல","நல்ல","நல்ல","நல்ல","நல்ல","தீய","தீய","தீய",
+  "தீய","தீய","தீய","தீய","நல்ல","நல்ல","நல்ல","தீய",
+  "தீய","தீய","தீய","தீய","நல்ல","நல்ல","நல்ல","தீய",
+  "நல்ல","நல்ல","தீய","தீய","நல்ல","நல்ல","தீய","நல்ல",
   "நல்ல","நல்ல","நல்ல","நல்ல"
 ];
 
@@ -3496,11 +3538,11 @@ function calcAvasthas(placements) {
     // 2. தீப்தாதி — கௌரவ நிலை + அஸ்தங்கம் + யுத்தம்
     const dig = signDignity(p);
     let deeptadi, deeptadiDesc;
-    if (p.isCombust) { deeptadi = "விகல"; deeptadiDesc = "அஸ்தங்கம் — பலன் வெளிப்பட தடை"; }
+    if (p.isCombust) { deeptadi = "கோப"; deeptadiDesc = "அஸ்தங்கம் — பலன் வெளிப்பட தடை"; }
     else if (dig === "உச்சம்") { deeptadi = "தீப்த"; deeptadiDesc = "ஒளிர்நிலை — உயர்ந்த சுபபலன்"; }
     else if (dig === "சொந்தம்") { deeptadi = "ஸ்வஸ்த"; deeptadiDesc = "தன்னிலை — நிறைவான பலன்"; }
-    else if (dig === "நட்பு") { deeptadi = "முதித"; deeptadiDesc = "மகிழ்நிலை — நல்ல பலன்"; }
-    else if (dig === "சமம்") { deeptadi = "சாந்த"; deeptadiDesc = "அமைதி நிலை — மிதமான பலன்"; }
+    else if (dig === "நட்பு") { deeptadi = "சாந்த"; deeptadiDesc = "நட்பு வீடு — நல்ல பலன்"; }
+    else if (dig === "சமம்") { deeptadi = "தீன"; deeptadiDesc = "சம வீடு — மிதமான பலன்"; }
     else if (dig === "பகை") { deeptadi = "துக்கித"; deeptadiDesc = "துயர்நிலை — பலன் சிரமத்துடன்"; }
     else { deeptadi = "கல"; deeptadiDesc = "நீசம் — பலன் மிகக் குறைவு / எதிர்விளைவு"; }
     // 3. ஜாக்ரதாதி — விழிப்பு நிலை BPHS 45.5
@@ -4134,7 +4176,7 @@ function calcGulikaPosition(dobISO, tob, lat, lon, ayanamsaKey = "lahiri") {
       gBase = new Date(gBase.getFullYear(), gBase.getMonth(), gBase.getDate() + 1);
     }
     const gDob = `${gBase.getFullYear()}-${String(gBase.getMonth()+1).padStart(2,'0')}-${String(gBase.getDate()).padStart(2,'0')}`;
-    const gh = Math.floor(segStart), gm = Math.round((segStart - gh) * 60);
+    let gh = Math.floor(segStart), gm = Math.round((segStart - gh) * 60); if (gm === 60) { gh = (gh + 1) % 24; gm = 0; }
     const gulikaChart = generateHoroscope(gDob, `${gh}:${gm}`, lat, lon, true, ayanamsaKey);
     const fullLong = gulikaChart.lagnaFullLong != null ? gulikaChart.lagnaFullLong : gulikaChart.lagna * 30;
     const nakIdx = Math.floor(fullLong / (360/27)) % 27;
@@ -4543,8 +4585,10 @@ function calcEventTiming(topicKey, deps) {
       if (adW > 0) reasons.push(`புக்திநாதன் ${ad.name}: ${weights[ad.name].why.join(", ")}`);
       if (mdW > 0 && adW > 0) { score += 1; reasons.push("தசை+புக்தி இரண்டும் தொடர்புடையவை — வலுவான தூண்டல்"); }
       if (score <= 0.5) return;
+      const wStart = ad.startDate < now ? now : ad.startDate, wEnd = ad.endDate > horizon ? horizon : ad.endDate;
+      if (wEnd - wStart < 30 * 86400000) return; // 2026-12-01 audit: horizon-இல் வெட்டுப்பட்ட ஒரு மாதத்துக்குக் குறைவான துண்டு — தவிர்
       windows.push({
-        start: ad.startDate < now ? now : ad.startDate, end: ad.endDate > horizon ? horizon : ad.endDate,
+        start: wStart, end: wEnd,
         md: md.name, ad: ad.name, score, reasons,
         adObj: ad // பிரத்யந்தர drill-down-க்கு (return-க்கு முன் நீக்கப்படும்)
       });
@@ -5137,7 +5181,7 @@ function calcActualDailyMotion(dobISO, tob, lat, lon) {
   return motions;
 }
 
-function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon) {
+function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon, ayanamsaKey = "lahiri") {
   const drishti = calcGrahaDrishti(placements);
 
   // Birth date/time breakdown, needed for the Kala Bala sub-components below
@@ -5159,7 +5203,7 @@ function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon) {
   // (relative to the equinoxes), not the sidereal zodiac — using nirayana longitude
   // directly would give a systematically wrong Kranti.
   const T_ayana = (birthDateObj - new Date(2000,0,1)) / 86400000 / 36525;
-  const ayanamsaAtBirth = AYANAMSA_SYSTEMS.lahiri.calc(T_ayana);
+  const ayanamsaAtBirth = (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).calc(T_ayana); // 2026-12-01 audit: ஜாதகத்தின் அயனாம்சம் (முன்பு எப்போதும் லாஹிரி)
   const eps = 23.4393 - 0.01300 * T_ayana;
   const epsRad = eps * Math.PI/180;
   function krantiOf(fullLong) {
@@ -6742,7 +6786,7 @@ function calcParasaraCharaDasha(placements, lagnaIdx, birthDate, opts = {}) {
     const { lord } = lordOf(ref.idx); const l = find(lord);
     const dist = l ? ((l.r - ref.idx + 12) % 12) + 1 : 0;
     return { ...ref, lord, lordRashi: l ? l.r : null,
-      k: [weak(l) ? 0 : 1, dignity(l) ? 1 : 0, l ? conj(l) : 0, [1, 5, 9].includes(dist) ? 1 : 0, [1, 4, 7, 10].includes(dist) ? 1 : 0, l ? l.deg : 0] };
+      k: [weak(l) ? 0 : 1, dignity(l) ? 1 : 0, l ? conj(l) : 0, [1, 5, 9].includes(dist) ? 1 : 0, [4, 7, 10].includes(dist) ? 1 : 0, l ? l.deg : 0] }; // (d) கேந்திரம் = 4/7/10 (ராசியே 1 = திரிகோணத்தில் மட்டும் — PVR உதாரணம் 2; 2026-12-01 audit)
   });
   const cmp = (a, b) => { for (let i = 0; i < a.k.length; i++) if (a.k[i] !== b.k[i]) return b.k[i] - a.k[i]; return 0; };
   const best = scored.slice().sort((a, b) => cmp(a, b) || refs.indexOf(refs.find((r) => r.key === a.key)) - refs.indexOf(refs.find((r) => r.key === b.key)))[0];
