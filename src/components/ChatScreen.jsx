@@ -150,6 +150,7 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
           <p className="chat-hero-intro">
             {t("chat.intro", { name: personName ? " " + personName : "", persona: persona.name })}{persona.intro}
           </p>
+          <p className="chat-hero-intro" data-what-you-get style={{ marginTop: 4 }}>{t("chat.whatYouGet")}</p>
         </div>
         {messages.map((m, i) => (
           <div key={i} className={`chat-row ${m.role}`}>

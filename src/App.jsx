@@ -6261,10 +6261,12 @@ ${aiPart}
           <div style={{textAlign:"center",marginBottom:14}}>
             <div style={{fontSize: 20,fontWeight:700,color:"#1f3f68"}}>{t("cal.title")}</div>
             <div style={{fontSize:12.5,color:"#55626f",marginTop:2}}>{t("cal.monthLabel",{a:tMonth(TAMIL_MONTHS[tamilMonthPrevIdx]),b:tMonth(TAMIL_MONTHS[tamilMonthIdx])})}</div>
+            <div style={{fontSize:12.5,color:"#55626f",marginTop:4,lineHeight:1.5}}>{t("cal.pageSub")}</div>
           </div>
 
-          {/* Month Navigator */}
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12,padding:"6px 8px",
+          {/* Month Navigator — ஒட்டும் பட்டை */}
+          <div style={{position:"sticky",top:0,zIndex:5,background:"#ffffff",margin:"0 -4px 12px",padding:"4px 4px 0"}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 8px",
             background:"#e9f5f4",borderRadius:14,border:"1px solid #cfe6e3"}}>
             <button aria-label={t("cal.prevMonth")} onClick={()=>{ if(calMonth===0){setCalMonth(11);setCalYear(y=>y-1);} else setCalMonth(m=>m-1); setCalSelected(1); }}
               style={{width:40,height:40,display:"grid",placeItems:"center",background:"#ffffff",border:"1px solid #cfe6e3",borderRadius:12,color:"#226b66",cursor:"pointer"}}><ChevronLeft size={20}/></button>
@@ -6273,6 +6275,7 @@ ${aiPart}
             </div>
             <button aria-label={t("cal.nextMonth")} onClick={()=>{ if(calMonth===11){setCalMonth(0);setCalYear(y=>y+1);} else setCalMonth(m=>m+1); setCalSelected(1); }}
               style={{width:40,height:40,display:"grid",placeItems:"center",background:"#ffffff",border:"1px solid #cfe6e3",borderRadius:12,color:"#226b66",cursor:"pointer"}}><ChevronRight size={20}/></button>
+          </div>
           </div>
 
           {/* Calendar Grid — தேதி + குறிப் புள்ளிகள் மட்டும்; விவரம் கீழே தேர்ந்தெடுத்த நாள் அட்டையில் */}

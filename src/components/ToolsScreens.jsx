@@ -386,7 +386,7 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
             <button data-mode="vratham" style={seg(mode === "vratham")} onClick={() => setMode("vratham")}>{t("fest.vrathams")}</button>
           </div>
         )}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={{ position: "sticky", top: 0, zIndex: 5, background: "#ffffff", margin: "0 -4px 12px", padding: "4px 4px 6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <button data-year-prev aria-label={t("fest.prevYear")} style={yearBtn} onClick={() => setYear((y) => y - 1)}><ChevronLeft size={20} /></button>
           <div data-year style={{ fontSize: 20, fontWeight: 800, color: "#1f3f68" }}>{year}</div>
           <button data-year-next aria-label={t("fest.nextYear")} style={yearBtn} onClick={() => setYear((y) => y + 1)}><ChevronRight size={20} /></button>
