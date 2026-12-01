@@ -147,9 +147,20 @@ async function fetchSwiss(env, birth) {
     u.search = new URLSearchParams({ year: y, month: m, day: d, hour: h, minute: mn, second: Number.isFinite(sc) ? sc : 0, lat: birth.lat, lon: birth.lon, tz,
       ayanamsa: birth.ayanamsaKey || "lahiri", node: birth.nodeType || "mean" }).toString();
     const res = await fetch(u, { headers: { "X-Internal-Token": env.INTERNAL_TOKEN || "" } });
-    if (!res.ok) return null;
+    if (!res.ok) { await alertSwissDown(env, `HTTP ${res.status}`); return null; }
     return await res.json();
-  } catch (_) { return null; }
+  } catch (e) { await alertSwissDown(env, String(e && e.message || e).slice(0, 80)); return null; }
+}
+// Swiss backend விழுந்தால் (401 = token mismatch, 5xx, network) உரிமையாளருக்கு WhatsApp எச்சரிக்கை — isolate-க்கு மணிக்கு ஒரு முறை.
+// app உடையாது (in-Worker engine fallback), ஆனால் Swiss இல்லாமல் போனது logs-இல் மட்டுமே தெரிந்தது (CLAUDE.md) — இப்போது அறிவிப்பும்.
+let _swissAlertAt = 0;
+async function alertSwissDown(env, reason) {
+  try {
+    const now = Date.now();
+    if (now - _swissAlertAt < 3600_000) return;
+    _swissAlertAt = now;
+    await notifyOwner(env, { kind: "alert", comment: `Swiss backend இல்லை — in-Worker engine-க்கு fallback. காரணம்: ${reason}` });
+  } catch (_) {}
 }
 
 // AI உரை — பாதுகாப்பு விதிகளை மீறினால் ஒருமுறை மீண்டும் கேட்கும்; மீண்டும் மீறினால் பிழை.

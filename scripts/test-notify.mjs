@@ -26,6 +26,7 @@ ok(calls[0].endsWith("&apikey=123456"), "api key trimmed");
 ok(buildNotifyText({ kind: "feedback", comment: "அ".repeat(2000) }).length < 680, "comment clipped to 600");
 ok(buildNotifyText({ kind: "feedback", comment: "" }).endsWith("(உரை இல்லை)"), "empty comment placeholder");
 ok(buildNotifyText({ kind: "feedback", comment: 42, reason: {} }).split("\n").length === 2, "non-string fields ignored");
+ok(buildNotifyText({ kind: "alert", comment: "Swiss backend இல்லை" }).startsWith("ஜோதிட நிபுணர் — புதிய சேவை எச்சரிக்கை"), "alert kind label");
 
 // சேவை தோல்வி → false, பிழை எறியப்படாது
 globalThis.fetch = async () => { throw new Error("network"); };

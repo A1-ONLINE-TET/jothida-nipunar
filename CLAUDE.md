@@ -112,6 +112,9 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   அட்டை = வெள்ளை, radius 12, மெல்லிய நிழல் (`card`); முதன்மைப் பொத்தான் = காவி gradient (`btnGold`), துணை = வெள்ளை + காவி விளிம்பு (`btnOutline`); துணைப் பக்கங்களின் "பின்" =
   ஒட்டும் காவிப் பட்டை (`BackLink`); ஜாதக tabs = அடிக்கோடு பாணி (3px காவி); கீழ்ப்பட்டையின் நடப்பு tab காவி. tokens `index.html` `--jn-*`. பழைய navy/தங்கம் (`#1d2a5a`, `#c9a84c`) மீண்டும் சேர்க்காதே.
   நிலை நிறங்கள் (கீழே — நல்லது/கவனம்/நடுநிலை/பொது) **மாறவில்லை**; அவற்றைக் காவியாக மாற்றாதே.
+- **PDF (2026-12-01):** `downloadPDF` (App.jsx) — செயலியின் அதே காவித் தோற்றம் (வெள்ளைப் பக்கம், காவி தலைப்புப் பட்டை + `/logo/topper-astro.webp`, வெளிர் காவி பகுதித் தலைப்புகள்,
+  நிலை நிறங்கள் `#2e7d5b/#c0564f`), emoji/கிரகக் குறியீடு/℞ இல்லை (இறுதியில் unicode emoji வரம்பு stripped), `monospace` இல்லை, முரண்பாடு/நோய் நாட்டம்/சூத்திர வரிகள் இல்லை, காரணி வரிகள் dedupe.
+  பழைய ஓலை/முருகன் படம் நீக்கப்பட்டது — மீண்டும் சேர்க்காதே.
 - "கருவிகள்" (பழைய "ஆழம்") பகுதியின் பாணி (38 பக்கங்களுக்கும் ஒன்றே): தலைப்பு = 15px bold `#1e2a3b` + இடப்பக்கம் 3px accent கோடு;
   அட்டை padding 16; உள் பெட்டி radius 12; நிலை நிறங்கள் — நல்லது `#eaf5ef/#cfe6da/#2e7d5b`, கவனம் `#fbeeed/#f0d6d3/#c0564f`,
   நடுநிலை `#f8f3e6/#e9dcc0/#7d6a3f`, பொது `#f5f7fb/#e3e8f2`. புதிய நிறம் சேர்க்காதே.
@@ -354,7 +357,7 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
 - **API (Cloudflare Worker):** `jothidarjothi` → https://jothidarjothi.1982chandramathan.workers.dev
   - Root directory `worker`, deploy command `npx wrangler deploy`
   - Runtime var `FIREBASE_PROJECT_ID = jothidar-d1c8c` (in `worker/wrangler.toml`)
-  - AI provider: `AI_PROVIDER` var (`gemini` அல்லது `claude`) — தற்போது **gemini**.
+  - AI provider: `AI_PROVIDER` var (`gemini` அல்லது `claude`) — தற்போது **gemini** (`wrangler.toml`-இல் 2026-12-01 சரிசெய்யப்பட்டது; key இல்லாத வழங்குநர் எனில் மற்றதற்கு fallback).
     - Gemini: `GEMINI_API_KEY` secret (set ✅). Model var `GEMINI_MODEL` (default `gemini-flash-latest`).
     - Claude (alt): `ANTHROPIC_API_KEY` secret. key இல்லாவிட்டால் தானாக மற்றதற்கு fallback.
   - Premium ₹49 ஆழமான பதில்: `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` secrets (optional — இல்லாவிட்டால் /api/order 503).
@@ -371,6 +374,8 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
       fallback — app உடையாது, ஆனால் Swiss இல்லாமல் போகும்; அதை logs-இல் மட்டுமே கண்டுபிடிக்க முடியும் (கீழே).
     - keep-warm cron `*/10 * * * *` (`[triggers]` + `scheduled()` → backend `/`): free tier-க்காகச் சேர்த்தது; paid-இல் தேவையில்லை, தீங்கும் இல்லை.
     - **சரிபார்ப்பு:** Render → Logs-இல் `"GET /api/horoscope?..." 200 -` (401 = token mismatch); `/api/compute` பதிலில் `source: "swiss"`.
+    - **எச்சரிக்கை (2026-12-01):** `fetchSwiss` தோல்வி (HTTP பிழை / network) → `alertSwissDown` → உரிமையாளரின் WhatsApp-க்கு (`notifyOwner`, kind `alert`) isolate-க்கு
+      மணிக்கு ஒரு முறை. `WHATSAPP_PHONE` + `CALLMEBOT_APIKEY` இல்லாவிட்டால் அனுப்பப்படாது (பிழையும் இல்லை).
     - **கணக்குப் பதிவு (`calc`, 2026-12-01):** `/api/compute` பதிலில் `report`-உடன் `calc` (`buildCalcRecord`, compute.js) — source, positions
       {engine, Swiss version, ephemeris}, ayanamsa {key, பெயர், பிறப்பு நேர மதிப்பு, Swiss மதிப்பு}, node, house system, time {dob, time, IANA zone,
       offset, **jdUt**}, place, lagnaDeg, verification. **Developer-facing மட்டும்** — திரையில் prose-ஆகக் காட்டாதே (CLAUDE.md "விளக்கம் வேண்டாம்"
@@ -382,7 +387,7 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   - CORS allow-list `ALLOWED_ORIGINS` in `worker/wrangler.toml` — புதிய domain சேர்த்தால் இங்கே சேர்.
   - Access gate: **இப்போது அணைக்கப்பட்டுள்ளது** (பொது வெளியீடு, உரிமையாளர் கோரிக்கை 2026-11) — `worker/wrangler.toml` `ACCESS_GATE = "off"` +
     `src/main.jsx` `ACCESS_GATE_ON = false`. Cloudflare-இல் `ACCESS_CODE` / `VITE_REQUIRE_ACCESS` இருந்தாலும் கேட்கப்படாது. மீண்டும் மூட
-    இரண்டையும் மாற்று. KV (`RL`) அமைக்கப்படாததால் rate limit நினைவக அளவில் மட்டும் (`ratelimit.js` `memLimit`) — AI செலவைக் கட்டுப்படுத்த KV சேர்.
+    இரண்டையும் மாற்று. KV (`RL`) அமைக்கப்படாததால் rate limit நினைவக அளவில் மட்டும் (`ratelimit.js` `memLimit`) — AI செலவைக் கட்டுப்படுத்த KV சேர். **உரிமையாளர் செய்ய வேண்டியது (நிரலில் செய்ய முடியாது):** Cloudflare → Storage & Databases → KV → Create (பெயர் `RL`) → id-ஐ `worker/wrangler.toml`-இன் `[[kv_namespaces]]` (comment-இல் உள்ளது) இல் ஒட்டி push. அதன் பின் `rateLimit` தானாக KV-ஐப் பயன்படுத்தும்; நிரல் மாற்றம் வேண்டாம்.
     வரம்புகள் (`index.js`): பொது 600/பயனர்/மணி, 3000/IP/மணி, AI 40/பயனர்/மணி. ⚠ IP வரம்பைக் குறைக்காதே — கைபேசி இணையத்தில் பலர் ஒரே IP
     (CGNAT); 2026-11-இல் 120/IP என்று வைத்தபோது சோதனையிலேயே எல்லா அழைப்புகளும் 429 ஆயின.
 - **Firebase:** project `jothidar-d1c8c` — Auth (Anonymous auto sign-in), Firestore (default-deny rules).
@@ -401,6 +406,10 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 - `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). fixture-இல் ஒவ்வொரு உடலுக்கும் `<key>Speed`, `<key>Lat` (2026-12-01). வானியல்/அயனாம்ச
   மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.
 - Worker bundle check: `cd worker && npx wrangler deploy --dry-run`
+- `npm run test:ui` (2026-12-01) — `scripts/ui-smoke.mjs`: `dist/`-ஐ `vite preview`-இல் ஏற்றி Playwright-இல் முகப்பு → தினப்பலன் → ஜாதகம் 6 பகுதி → 11 கருவி → ஆலோசனை/அரட்டை → கணக்கு → நாட்காட்டி
+  நடந்து, `undefined/NaN` உரை, page/console பிழை இல்லை என்று சோதிக்கும். `/api/**` சேவையகத்துக்குப் போகாது — `worker/src` நிரலே உள்ளூரில் (Swiss இல்லாமல்). முன் `npm run build`.
+  Playwright: இந்த container-இல் `/opt/node-tools`; CI-இல் `npm i --no-save playwright` + `npx playwright install chromium`.
+- **CI (`.github/workflows/ci.yml`, 2026-12-01):** ஒவ்வொரு push/PR-க்கும் `npm test` → build → leak grep (0) → Worker dry-run → UI smoke. சிவப்பு எனில் push செய்த மாற்றத்தைச் சரிசெய் (Cloudflare deploy CI-ஐப் பார்க்காது — அது தனியே).
 
 ## 🔭 Engine துல்லியம் & நேரம் (2026-11 audit)
 - **கிரக நிலை:** `generateHoroscope` — சூரியன் (Meeus + `SUN_FIX` கிரக/சந்திர perturbation தொடர்: பிழை ≤2″), சந்திரன் (Meeus 59-term),

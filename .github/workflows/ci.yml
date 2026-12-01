@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Engine, integration, festival, safety, i18n tests
+        run: npm test
+      - name: Client build
+        run: npm run build
+      - name: Proprietary engine must not reach the browser bundle
+        run: test "$(grep -c 'புனர்ப்பு' dist/assets/index-*.js | awk -F: '{s+=$NF} END {print s+0}')" = "0"
+      - name: Worker bundle dry-run
+        run: cd worker && npm ci && npx wrangler deploy --dry-run
+      - name: UI smoke (Playwright)
+        run: |
+          npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node scripts/ui-smoke.mjs

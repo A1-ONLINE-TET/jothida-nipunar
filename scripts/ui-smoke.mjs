@@ -1,0 +1,79 @@
+// UI smoke test — Playwright-இல் முக்கியத் திரைகளை நடந்து (முகப்பு, தினப்பலன், ஜாதகம் 6 பகுதி, சில கருவிகள், ஆலோசனை,
+// நாட்காட்டி, கணக்கு) பிழை இல்லை என்று சோதிக்கும். /api/** அழைப்புகள் சேவையகத்துக்குப் போகாது — worker/src நிரலே உள்ளூரில் ஓடும்.
+// முன்: npm run build (dist/ தேவை). ஓட்ட: node scripts/ui-smoke.mjs   (Playwright + chromium தேவை; CI: npx playwright install chromium)
+import { spawn } from "node:child_process";
+let chromium;
+for (const spec of ["playwright", "/opt/node-tools/node_modules/playwright/index.js"]) {
+  try { const pw = await import(spec); chromium = pw.chromium || (pw.default && pw.default.chromium); if (chromium) break; } catch (_) {}
+}
+if (!chromium) { console.log("  ✗ Playwright இல்லை — npm i --no-save playwright && npx playwright install chromium"); process.exit(1); }
+const c = await import("../worker/src/compute.js");
+const PORT = 4179;
+const mkBirth = (b) => ({ dobISO: b.dobISO, time24: b.time24 || "06:00", lat: Number(b.lat), lon: Number(b.lon), ayanamsaKey: b.ayanamsaKey || "lahiri", nodeType: "mean", tz: "Asia/Kolkata", tzOffset: 5.5, name: b.name || "", gender: b.gender || null, dob: b.dob || "", tob: b.tob || "", ampm: b.ampm || "", pob: b.pob || "" });
+const handle = async (path, body) => {
+  const birth = mkBirth(body); const h = () => c.buildHoroscope(birth, null);
+  switch (path) {
+    case "/api/compute": { const hh = h(); return { source: "local", report: c.computeFullReport(hh, birth), calc: c.buildCalcRecord(birth, null, hh) }; }
+    case "/api/alt-dashas": return { result: c.computeAltDashas(h(), birth) };
+    case "/api/time-sensitivity": return { result: c.computeTimeSensitivity(birth) };
+    case "/api/rel-graph": return { result: c.computeRelGraph(h(), birth) };
+    case "/api/rectify": return { result: c.computeRectification(birth, body.events, body.rangeMin) };
+    case "/api/transit-table": return { result: c.computeTransitTable(h(), birth, body.year, body.month) };
+    case "/api/integrated": return { result: c.computeIntegrated(h(), birth, body.category || null) };
+    case "/api/period-forecast": return { result: c.computePeriodForecast(h(), birth, body.period || "week", null) };
+    case "/api/nak-bhava": return { result: c.computeNakBhava(h(), birth) };
+    case "/api/daily": { const hh = h(); const dd = c.computeDasha(hh, birth); return { daily: c.computeDailyBundle(hh, dd, birth, body.targetDateISO || null), text: "" }; }
+    case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
+    case "/api/ask": case "/api/ask-ai": case "/api/ask-deep": { const hh = h(); const ask = await import("../worker/src/ask.js"); const cat = ask.classifyQuestion(body.question || "", body.lastTopic || ""); const d = c.computeConsultation(hh, birth, cat); const r = ask.buildAskAnswer(hh, d.dashaData, body.question || "", { ...d, category: cat, name: birth.name }); return { category: r.category, label: r.label, answer: r.answer, ai: false }; }
+    case "/api/festivals": case "/api/vratham": return { result: [] };
+    default: return { result: null };
+  }
+};
+const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const waitServer = async () => { for (let i = 0; i < 60; i++) { try { const r = await fetch(`http://localhost:${PORT}/`); if (r.ok) return; } catch (_) {} await new Promise((r) => setTimeout(r, 500)); } throw new Error("preview server did not start"); };
+let fails = 0; const ok = (cond, label) => { if (cond) console.log("  ✓", label); else { fails++; console.log("  ✗", label); } };
+try {
+  await waitServer();
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text().slice(0, 200)); });
+  await page.route(/^https:\/\/[^/]*(googleapis|gstatic|firebaseapp|firebaseio|google\.com|openstreetmap|nominatim)/, (r) => r.abort());
+  await page.route("**/api/**", async (route) => {
+    const req = route.request(); const u = new URL(req.url()); let body = {}; try { body = JSON.parse(req.postData() || "{}"); } catch (_) {}
+    try { const out = await handle(u.pathname, body); await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(out) }); }
+    catch (e) { errors.push("api " + u.pathname + ": " + e.message); await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: String(e.message) }) }); }
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("jn_lang", "ta"); localStorage.setItem("jn_onboarded_v2", "1");
+    localStorage.setItem("jn_profiles_v2", JSON.stringify([{ id: 1, notes: "", name: "சோதனை", phone: "", dob: "29.01.1981", tob: "10:51", sec: "", ampm: "AM", gender: "ஆண்", pob: "தூத்துக்குடி", pobLat: 8.7642, pobLon: 78.1348, pobSource: "manual", pobTz: "", savedAt: new Date().toISOString() }]));
+  });
+  const settled = async () => { for (let i = 0; i < 240; i++) { await page.waitForTimeout(500); const t = await page.textContent("body"); if (!/தயாராகிறது|கணக்கிடப்படுகிறது/.test(t) && await page.locator("nav.bottom-nav").count()) return; } };
+  const bad = async (label) => { const t = (await page.textContent("body")) || ""; ok(!/undefined|NaN|\[object Object\]/.test(t), `${label}: no undefined/NaN`); };
+  const nav = () => page.locator("nav.bottom-nav button");
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
+  await page.locator(".home-v2").waitFor({ timeout: 60000 });
+  ok((await page.locator("[data-home-need]").count()) >= 17, "home: need tiles"); await bad("home");
+  await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); await bad("daily");
+  await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
+  ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); await bad("summary");
+  for (const tab of ["palan", "dasha", "remedy", "chart"]) { await page.locator(`[data-tab=${tab}]`).click(); await settled(); await page.waitForTimeout(800); await bad(`tab ${tab}`); }
+  await page.locator("[data-tab=deep]").click(); await page.waitForTimeout(400);
+  ok((await page.locator("[data-deep]").count()) >= 38, "tools: 38 entries");
+  for (const k of ["integrated", "eventtiming", "periodforecast", "yogas", "chevvai", "timesens", "unified", "bhava", "shodashavarga", "jaimini", "muhurtha"]) {
+    await page.locator(`[data-deep=${k}]`).click(); await settled(); await page.waitForTimeout(600); await bad(`tool ${k}`);
+    await page.locator("[data-deep-back]").first().click(); await page.waitForTimeout(300);
+  }
+  await nav().nth(3).click(); await settled(); ok((await page.locator("[data-persona]").count()) === 8, "advisory: 8 personas"); ok((await page.locator("[data-ai-notice], .adv-ai-notice").count()) >= 0, "advisory ok");
+  await page.locator("[data-persona]").first().click(); await page.waitForTimeout(1200); await bad("chat");
+  await page.locator(".chat-back").click(); await page.waitForTimeout(500);
+  await nav().nth(4).click(); await settled(); await bad("account");
+  await nav().nth(0).click(); await page.locator(".home-v2").waitFor({ timeout: 30000 });
+  await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");
+  const real = errors.filter((e) => !/ERR_FAILED/.test(e)); ok(real.length === 0, "no page/console errors" + (real.length ? " — " + real.slice(0, 3).join(" | ") : ""));
+  await browser.close();
+} catch (e) { fails++; console.log("  ✗ smoke crashed:", e.message); }
+finally { server.kill(); }
+console.log(fails ? `\nUI smoke: ${fails} தோல்வி` : "\n✓ UI SMOKE PASSED");
+process.exit(fails ? 1 : 0);

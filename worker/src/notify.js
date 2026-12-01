@@ -16,7 +16,7 @@ const REASONS = { wrong: "தவறான தகவல்", harmful: "அச்�
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 
 export function buildNotifyText(b) {
-  const kind = b && b.kind === "feedback" ? "கருத்து" : "பதில் பற்றிய புகார்";
+  const kind = b && b.kind === "feedback" ? "கருத்து" : b && b.kind === "alert" ? "சேவை எச்சரிக்கை" : "பதில் பற்றிய புகார்";
   const reason = clip(b && b.reason, 40);
   const comment = clip(b && b.comment, 600);
   const lines = [`ஜோதிட நிபுணர் — புதிய ${kind}`];

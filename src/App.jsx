@@ -2437,7 +2437,7 @@ export default function AstrologyApp() {
       // 1. நிராயண ஸ்புடங்கள்
       const pRows = h.placements.map((p,i)=>{
         const lord = getNakshatraLord(p.nakIdx);
-        const flags = `${p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" ? ' <span style="color:#c00;font-size:9px">℞</span>' : ""}${p.isCombust ? ' <span style="color:#fff;background:#b85c00;font-size:7px;padding:0 2px;border-radius:2px;font-weight:700">அஸ்</span>' : ""}`;
+        const flags = `${p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" ? ' <span style="color:#c0564f;font-size:9px">வ</span>' : ""}${p.isCombust ? ' <span style="color:#fff;background:#b85c00;font-size:7px;padding:0 2px;border-radius:2px;font-weight:700">அஸ்</span>' : ""}`;
         return `<tr${i%2?' class="alt"':''}><td>${p.ta}${flags}</td><td class="mono">${p.dms||p.fullLong}</td><td>${p.rashi}</td><td>${p.nakshatraTa||""} - ${p.pada||""}</td><td style="color:#7b1c1c">${lord.name}</td></tr>`;
       }).join("");
 
@@ -2467,17 +2467,17 @@ export default function AstrologyApp() {
       const savPart = (ashtakavargaData && ashtakavargaData.sav) ? sec("🔢","சர்வாஷ்டகவர்க்கம்",
         `<table class="pt"><thead><tr>${RASHIS.map(r=>`<th style="font-size:8.5px;padding:4px 3px">${r}</th>`).join("")}</tr></thead><tbody><tr>` +
         ashtakavargaData.sav.map(v=>`<td style="text-align:center;font-weight:700;color:${v>=30?"#1b5e20":v<=25?"#a02020":"#333"}">${v}</td>`).join("") +
-        `</tr></tbody></table><div class="olainote">30+ பரல் = வலுவான ராசி • 25- = பலவீனம் • மொத்தம் 337</div>`, "cOrange") : "";
+        `</tr></tbody></table><div class="olainote">30+ பரல் = வலுவான ராசி • 25- = பலவீனம்</div>`, "cOrange") : "";
 
       // 6. அவஸ்தைகள்
       const avPart = avasthasData ? sec("🌗","கிரக அவஸ்தைகள்",
         `<table class="pt"><thead><tr><th>கிரகம்</th><th>பாலாதி</th><th>தீப்தாதி</th><th>ஜாக்ரதாதி</th></tr></thead><tbody>` +
-        avasthasData.map((a,i)=>`<tr${i%2?' class="alt"':''}><td>${a.ta} <span style="font-size:8px;color:#888">${a.rashi} ${a.degree}°</span></td><td>${a.baladi.name} (~${a.baladi.pct}%)</td><td>${a.deeptadi} — <span style="font-size:9px">${a.deeptadiDesc}</span></td><td>${a.jagradadi}</td></tr>`).join("") +
+        avasthasData.map((a,i)=>`<tr${i%2?' class="alt"':''}><td>${a.ta} <span style="font-size:8px;color:#888">${a.rashi} ${a.degree}°</span></td><td>${a.baladi.name}</td><td>${a.deeptadi} — <span style="font-size:9px">${a.deeptadiDesc}</span></td><td>${a.jagradadi}</td></tr>`).join("") +
         `</tbody></table>`, "cSlate") : "";
 
       // 7. கிரக சூழல்
       const pcPart = planetContext ? sec("🔗","கிரக சூழல் — மற்ற கிரகங்களால் பலன் மாற்றம்",
-        planetContext.map(pc=>`<div class="olabox"><b>${pc.symbol} ${pc.ta}</b> — ${pc.rashi}, ${pc.house}ஆம் வீடு (${pc.nakshatraTa||""}${pc.pada?`-${pc.pada}`:""}) <span style="float:right;font-weight:700;color:${pc.net>=2?"#1b5e20":pc.net<=-2?"#a02020":"#6b5a13"}">${pc.verdict}</span><div style="font-size:9px;line-height:1.7;margin-top:2px">${pc.chain.map(c=>`<span style="color:${c.score>0?"#1b5e20":c.score<0?"#8a4a00":"#555"}">• ${c.k}: ${c.text}</span>`).join("<br>")}</div></div>`).join(""), "cRose") : "";
+        planetContext.map(pc=>`<div class="olabox"><b>${pc.ta}</b> — ${pc.rashi}, ${pc.house}ஆம் வீடு (${pc.nakshatraTa||""}${pc.pada?` ${pc.pada}ஆம் பாதம்`:""}) <span style="float:right;font-weight:700;color:${pc.net>=2?"#1b5e20":pc.net<=-2?"#a02020":"#6b5a13"}">${pc.verdict}</span><div style="font-size:9px;line-height:1.7;margin-top:2px">${pc.chain.map(c=>`<span style="color:${c.score>0?"#1b5e20":c.score<0?"#8a4a00":"#555"}">• ${c.k}: ${c.text}</span>`).join("<br>")}</div></div>`).join(""), "cRose") : "";
 
       // 8. பாவ பலம்
       const bbPart = bhavaBalaData ? sec("🏠","பாவ பலம் — வீட்டு வலிமை",
@@ -2496,12 +2496,12 @@ export default function AstrologyApp() {
       const now = new Date();
       const dashaRows = dashaData ? dashaData.dashas.map((d,i)=>{
         const cur = now >= d.startDate && now < d.endDate;
-        return `<tr${cur?' style="background:#e8dcb0;font-weight:700"':(i%2?' class="alt"':'')}><td>${d.name}${cur?' <span style="font-size:9px;color:#1b5e20">(நடப்பு)</span>':""}</td><td style="text-align:center">${d.years} ஆண்டு</td><td>${fmtD(d.startDate)}</td><td>${fmtD(d.endDate)}</td></tr>`;
+        return `<tr${cur?' style="background:#fff2e8;font-weight:700"':(i%2?' class="alt"':'')}><td>${d.name}${cur?' <span style="font-size:9px;color:#1b5e20">(நடப்பு)</span>':""}</td><td style="text-align:center">${d.years} ஆண்டு</td><td>${fmtD(d.startDate)}</td><td>${fmtD(d.endDate)}</td></tr>`;
       }).join("") : "";
       const curMD = dashaData?.dashas.find(d=>now>=d.startDate&&now<d.endDate);
       const bhuktiRows = curMD?.antardashas ? curMD.antardashas.map((a,i)=>{
         const cur = now >= a.startDate && now < a.endDate;
-        return `<tr${cur?' style="background:#e8dcb0;font-weight:700"':(i%2?' class="alt"':'')}><td>${curMD.name} / ${a.name}${cur?' <span style="font-size:9px;color:#1b5e20">(நடப்பு)</span>':""}</td><td>${fmtD(a.startDate)}</td><td>${fmtD(a.endDate)}</td></tr>`;
+        return `<tr${cur?' style="background:#fff2e8;font-weight:700"':(i%2?' class="alt"':'')}><td>${curMD.name} / ${a.name}${cur?' <span style="font-size:9px;color:#1b5e20">(நடப்பு)</span>':""}</td><td>${fmtD(a.startDate)}</td><td>${fmtD(a.endDate)}</td></tr>`;
       }).join("") : "";
       const dashaPart = dashaData ? sec("📅","விம்சோத்தரி தசா",
         `<div class="olainote">பிறப்பு நட்சத்திரம்: <b>${dashaData.birthNakshatra}</b> • நாதன்: <b>${dashaData.birthLord.name}</b></div>` +
@@ -2510,12 +2510,12 @@ export default function AstrologyApp() {
 
       // 11. வரிசை-நிபந்தனை
       const seqPart = (sequenceLinks && sequenceLinks.length) ? sec("⛓","வரிசை-நிபந்தனை பலன்கள் — எது எதற்குப் பின்",
-        sequenceLinks.map(lk=>`<div class="olabox"><b>${lk.icon} ${lk.afterTa}</b> <span style="font-size:8.5px;color:#7b1c1c">[${lk.strengthTa}]</span><div style="font-size:10px">${lk.text}</div><div style="font-size:9px;color:#7b1c1c">📐 ${lk.how}${lk.dashaNote?` — <span style="color:#1b5e20">${lk.dashaNote}</span>`:""}</div></div>`).join(""), "cBrown") : "";
+        sequenceLinks.map(lk=>`<div class="olabox"><b>${lk.afterTa}</b> <span style="font-size:8.5px;color:#7b1c1c">[${lk.strengthTa}]</span><div style="font-size:10px">${lk.text}</div><div style="font-size:9px;color:#7b1c1c">📐 ${lk.how}${lk.dashaNote?` — <span style="color:#1b5e20">${lk.dashaNote}</span>`:""}</div></div>`).join(""), "cBrown") : "";
 
       // 12. Deep analysis (திருமணம்/ஆரோக்கியம்/தொழில்)
       const kaPart = keyAreas ? sec("🔮","முக்கிய வாழ்க்கைப் பகுதி பகுப்பாய்வு",
         ["marriage","health","career","children","wealth","education","property","business","foreign","spirituality"].map(k=>{ const a=keyAreas[k]; if(!a) return "";
-          return `<div class="olabox"><b>${a.area}</b> — <span style="font-weight:700">${stripEmoji(a.verdict)}</span><div style="font-size:9.5px;margin-top:2px">${a.summary||""}</div>${(a.factors||[]).slice(0,6).map(f=>`<div style="font-size:9px;color:${(f.weight||0)>0?"#1b5e20":"#8a4a00"}">• ${plainFactor(f.text)}</div>`).join("")}</div>`; }).join(""), "cCrimson") : "";
+          return `<div class="olabox"><b>${a.area}</b> — <span style="font-weight:700">${stripEmoji(a.verdict)}</span><div style="font-size:9.5px;margin-top:2px">${a.summary||""}</div>${[...new Set((a.factors||[]).map(f=>`${(f.weight||0)>0?"+":"-"}${plainFactor(f.text)}`))].slice(0,6).map(k=>`<div style="font-size:9px;color:${k[0]==="+"?"#2e7d5b":"#c0564f"}">• ${k.slice(1)}</div>`).join("")}</div>`; }).join(""), "cCrimson") : "";
 
       // 12அ. முழு வாழ்க்கைப் பலன் — சுருக்கம் + ஒவ்வொரு பிரிவின் சாதக / கவனக் காலம் (Mode 2 overview + timing)
       const lifePart = (() => {
@@ -2537,8 +2537,7 @@ export default function AstrologyApp() {
           const tl = b.timing ? (b.timing.windows.length
             ? b.timing.windows.slice().sort((x, y) => x.start - y.start).map((w) => `<div style="font-size:9px;color:${b.timing.mood === "caution" ? "#8a1c1c" : "#1b5e20"}">${b.timing.mood === "caution" ? "கவனக் காலம்" : "சாதக காலம்"}: ${rng(w)} · ${w.md}–${w.ad}${w.sub ? ` · நுண்-காலம் ${w.sub.name} ${rng(w.sub)}` : ""}</div>`).join("")
             : `<div style="font-size:9px;color:#7b1c1c">அடுத்த 12 ஆண்டில் வலுவான தூண்டல் இல்லை</div>`) : "";
-          const cf = (b.conflicts || []).slice(0, 2).map((c) => `<div style="font-size:9px;color:#7b1c1c">${escapeHtml(c.subject)}: ${escapeHtml(c.resolution)}</div>`).join("");
-          return `<div class="olabox"><b>${b.n}. ${escapeHtml(b.label)}</b> — <span style="font-weight:700">${escapeHtml(stripEmoji(b.verdict))}</span>${tl}${cf}</div>`;
+          return `<div class="olabox"><b>${b.n}. ${escapeHtml(b.label)}</b> — <span style="font-weight:700">${escapeHtml(stripEmoji(b.verdict))}</span>${tl}</div>`;
         }).join("");
         return sec("", "முழு வாழ்க்கைப் பலன் — சுருக்கம் & காலம்", top + upcoming + areas, "cCrimson");
       })();
@@ -2547,7 +2546,7 @@ export default function AstrologyApp() {
       const fhPart = familyHealthData ? sec("👨‍👩‍👧","குடும்பம் & உடல்நல குறியீடுகள்",
         `<div class="olabox"><b>👫 சகோதரர்கள்:</b> ${familyHealthData.siblings.lean}</div>` +
         `<div class="olabox"><b>👶 குழந்தைகள்:</b> ${familyHealthData.children.restriction?"⚠ சந்ததியில் தடை/குறைவு சாத்தியம்":"சுமூக குறியீடு"}<div style="font-size:9px">${familyHealthData.children.detail}</div></div>` +
-        (familyHealthData.healthTendencies.length?`<div class="olabox"><b>🩺 நோய் நாட்டம்:</b>${familyHealthData.healthTendencies.map(t=>`<div style="font-size:9.5px">• ${t.planet} பலவீனம் → ${t.area}</div>`).join("")}</div>`:""), "cTeal") : "";
+        "", "cTeal") : "";
 
       // 14. பரிகாரம்
       const remPart = (remediesData && remediesData.length) ? sec("💎","பரிகாரங்கள்",
@@ -2561,7 +2560,7 @@ export default function AstrologyApp() {
       // 16. ஒருங்கிணைந்த கிரக பலம் — view-இல் பார்த்திருந்தால்
       const unifiedPart = unifiedStrength ? sec("🧩","ஒருங்கிணைந்த கிரக பலம்",
         `<table class="pt"><thead><tr><th>கிரகம்</th><th>மதிப்பு</th><th>நிலை</th><th>ஆதாரங்கள்</th><th>குறிப்புகள்</th></tr></thead><tbody>` +
-        unifiedStrength.map((u,i)=>`<tr${i%2?' class="alt"':''}><td>${u.symbol} ${u.ta}<div style="font-size:8px;color:#888">${u.rashi}, ${u.house}ஆம் வீடு</div></td><td style="font-weight:700;color:${u.tierColor}">${u.composite}/100</td><td style="font-weight:700;color:${u.tierColor}">${u.tier}</td><td style="font-size:8.5px">${u.reasons.join("<br>")}</td><td style="font-size:8.5px;color:#8a4a00">${u.flags.join(", ")}</td></tr>`).join("") +
+        unifiedStrength.map((u,i)=>`<tr${i%2?' class="alt"':''}><td>${u.ta}<div style="font-size:8px;color:#888">${u.rashi}, ${u.house}ஆம் வீடு</div></td><td style="font-weight:700;color:${u.tierColor}">${u.composite}/100</td><td style="font-weight:700;color:${u.tierColor}">${u.tier}</td><td style="font-size:8.5px">${u.reasons.join("<br>")}</td><td style="font-size:8.5px;color:#8a4a00">${u.flags.join(", ")}</td></tr>`).join("") +
         `</tbody></table>`, "cTeal") : "";
 
       // 17. நட்சத்திர-பாவக இணைப்பு — view-இல் பார்த்திருந்தால் (4 உட்பிரிவுகளும் நிறம் பிரிந்து)
@@ -2572,7 +2571,7 @@ export default function AstrologyApp() {
           hs.occupants.map(oc=>{
             const vColor = oc.verdict.startsWith("சுபம்") ? "#1b5e20" : oc.verdict.startsWith("அசுபம்") ? "#a02020" : "#8a6d00";
             return `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #c9b585">
-              <b>${oc.symbol} ${oc.ta}</b>${oc.star?` — ${oc.star.nak}${oc.star.pada?`-${oc.star.pada}`:""} (அதிபதி: ${oc.star.starLord})`:""} <span style="float:right;font-weight:700;color:${vColor}">${oc.verdict}</span>
+              <b>${oc.ta}</b>${oc.star?` — ${oc.star.nak}${oc.star.pada?` ${oc.star.pada}ஆம் பாதம்`:""}`:""} <span style="float:right;font-weight:700;color:${vColor}">${oc.verdict}</span>
               ${oc.star?`<div style="background:#eef0fa;border:1px solid #c5cae9;border-radius:4px;padding:4px 8px;margin:4px 0;font-size:9.5px;line-height:1.7">🔗 <b>பாவகத் தொடர்பு:</b> ${oc.star.text}${oc.linkPower&&oc.linkPower.star!=null?`<br>⚡ <b>செயல்திறன்:</b> ${oc.ta} ${oc.linkPower.self??"—"}/100 • நட்சத்திராதிபதி ${oc.star.starLord} ${oc.linkPower.star}/100`:""}${oc.kp?`<br>🎯 ${oc.kp.text}`:""}${oc.bhavaPos?`<br>🏠 ${oc.bhavaPos.text}`:""}</div>`:""}
               ${oc.aspects.length?`<div style="background:#fdf6e6;border:1px solid #e8d5a0;border-radius:4px;padding:4px 8px;margin:4px 0;font-size:9.5px;line-height:1.7"><b>👁 பார்வைகள் (ஸ்புட திருஷ்டி அளவுடன்):</b> ${oc.aspects.map(a=>`<span style="color:${a.tone==="சுபம்"?"#1b5e20":a.tone==="அசுபம்"?"#a02020":"#8a6d00"}">${a.from} (${a.nature}${a.isSpecial?", சிறப்பு":""}${a.virupa!=null?` • ${a.virupa}/60 ${a.grade}`:""}) — ${a.text}</span>`).join("<br>")}</div>`:`<div style="font-size:9px;color:#888;margin:3px 0">👁 பார்வை இல்லை — தன் இயல்பிலேயே பலன்</div>`}
               ${(oc.jupWindows.length||oc.satWindows.length)?`<div style="background:#edf5ea;border:1px solid #c5dcc0;border-radius:4px;padding:4px 8px;margin:4px 0;font-size:9.5px;line-height:1.7"><b style="color:#33691e">📅 கோசார பலன் காலங்கள் (நாள்-அளவு):</b><br>${[...oc.jupWindows.map(w=>({...w,sym:"♃",col:"#1b5e20"})),...oc.satWindows.map(w=>({...w,sym:"♄",col:"#7a5200"}))].map(w=>`<span style="color:${w.col}">${w.sym} <b>${w.label}</b> — ${w.text}</span>${w.dasha?`<br><span style="font-size:8.5px">⏳ தசை-இணைவு [${w.dasha.conf}]: ${w.dasha.text}</span>`:""}${w.vedha?`<br><span style="font-size:8.5px;color:${w.vedha.vedha?"#a02020":"#33691e"}">🛡 ${w.vedha.text}</span>`:""}${w.bav?`<br><span style="font-size:8.5px;color:#5a4a20">🔢 ${w.bav.text}</span>`:""}${w.triggers&&w.triggers.length?`<br><span style="font-size:8.5px;color:#7b1c1c;font-weight:700">⚡ தூண்டல் நாட்கள்: ${w.triggers.map(tg=>`${tg.planet==="சூரியன்"?"☉":"♂"} ${tg.label}`).join(" • ")} (±1-2 நாள்)</span>`:""}`).join("<br>")}</div>`:""}
@@ -2589,53 +2588,35 @@ export default function AstrologyApp() {
       const html = `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${escapeHtml(formData.name)} — முழு ஜாதகம்</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
 <style>*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Noto Sans Tamil',sans-serif;background:#e8dcc0;color:#3a2a10;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-/* ── ஓலைச்சுவடி (palm-leaf) page ── */
-.page{max-width:760px;margin:0 auto;background:linear-gradient(180deg,#f6ecce 0%,#f0e3ba 50%,#eaddb0 100%);border:3px double #8b5a2b;border-radius:8px;overflow:hidden;box-shadow:0 6px 30px #0003}
-.ola-edge{height:10px;background:repeating-linear-gradient(90deg,#8b5a2b 0 6px,#b8894a 6px 12px,#8b5a2b 12px 18px)}
-.hdr{background:linear-gradient(180deg,#7b1c1c,#5d1414);text-align:center;padding:18px 20px 14px;border-bottom:3px solid #d4a853}
-.hdr h1{font-size:22px;color:#f6ecce;font-family:'Noto Serif Tamil',serif;letter-spacing:1px}
-.hdr .nm{font-size:17px;color:#f0c75e;font-weight:700;margin-top:3px}
-.hdr .sub{font-size:9px;color:#f0c75e99;letter-spacing:3px;margin-top:4px}
+body{font-family:'Noto Sans Tamil',sans-serif;background:#f5f6f8;color:#1e2a3b;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:760px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.hdr{background:linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e);text-align:center;padding:20px 20px 16px;color:#ffffff}
+.hdr img{width:64px;height:64px;object-fit:contain;border-radius:50%;background:#ffffff;padding:4px;margin-bottom:8px}
+.hdr h1{font-size:20px;font-family:'Noto Serif Tamil',serif;letter-spacing:0.5px}
+.hdr .nm{font-size:17px;font-weight:700;margin-top:4px}
+.hdr .sub{font-size:11px;opacity:0.9;margin-top:4px}
 .body{padding:18px 22px}
-/* ── பகுதி — ஒவ்வொன்றுக்கும் தனி நிறம் (--sc தலைப்பு, --sc2 அலங்காரம், --tint பின்னணி),
-     நல்ல இடைவெளி (28px) — பகுதிகள் நன்கு பிரிந்து தெரியும் ── */
-.sec{margin-bottom:28px;page-break-inside:avoid;border:1.5px solid var(--sc,#7b1c1c);border-radius:8px;overflow:hidden;background:var(--tint,#fdf6e6)}
-.sec-hd{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--sc,#7b1c1c),var(--sc2,#9a3020));color:#fffdf2;font-family:'Noto Serif Tamil',serif;font-size:13px;font-weight:700;padding:7px 12px;border-left:6px solid var(--sc2,#d4a853)}
+.sec{margin-bottom:22px;page-break-inside:avoid;border:1px solid #e3e8f2;border-radius:12px;overflow:hidden;background:#ffffff}
+.sec-hd{display:flex;align-items:center;gap:8px;background:#fff2e8;color:#1e2a3b;border-left:4px solid #e8641a;font-family:'Noto Serif Tamil',serif;font-size:13.5px;font-weight:700;padding:8px 12px}
 .sec-in{padding:10px 12px}
-.cMaroon{--sc:#7b1c1c;--sc2:#a8552a;--tint:#fdf6e6}
-.cBrown{--sc:#5d4020;--sc2:#a8763a;--tint:#f8f1e2}
-.cBlue{--sc:#1e4f7a;--sc2:#4a86b8;--tint:#eef4fa}
-.cGreen{--sc:#1b5e20;--sc2:#5a9e50;--tint:#eef6ec}
-.cPurple{--sc:#5e2a7e;--sc2:#9068b0;--tint:#f5effa}
-.cOrange{--sc:#b35900;--sc2:#dd9040;--tint:#fdf2e4}
-.cTeal{--sc:#00695c;--sc2:#3a9a8c;--tint:#e8f4f2}
-.cRose{--sc:#8e2444;--sc2:#c06080;--tint:#faeef2}
-.cIndigo{--sc:#303f9f;--sc2:#6a78c8;--tint:#eef0fa}
-.cOlive{--sc:#5e5e10;--sc2:#9a9a48;--tint:#f6f6e6}
-.cCrimson{--sc:#8b1030;--sc2:#c05068;--tint:#fbeef0}
-.cSlate{--sc:#37474f;--sc2:#708790;--tint:#eff3f4}
-.cGold{--sc:#8a6d00;--sc2:#c0a030;--tint:#faf5e0}
-.sec-lace{margin-left:auto;color:#d4a853;font-size:9px;letter-spacing:4px}
 .info-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-.info-tbl td{padding:4px 8px;border-bottom:1px dashed #c9b585}.info-tbl td:first-child{color:#7b1c1c;font-weight:700;width:38%}
-table.pt{width:100%;border-collapse:collapse;font-size:10px;border:1.5px solid #8b5a2b;background:#faf3dc}
-table.pt th{background:#7b1c1c;color:#f6ecce;padding:5px 6px;text-align:left;font-size:9.5px}
-table.pt td{padding:4px 6px;border-bottom:1px solid #dcc99a}
-table.pt tr.alt td{background:#f3e9c8}
-.mono{font-family:monospace}
-.olabox{background:#faf3dc;border:1px solid #d9c48c;border-left:4px solid #b8894a;border-radius:4px;padding:6px 10px;margin-bottom:6px;font-size:10.5px;page-break-inside:avoid}
-.olainote{background:#f3e9c8;border:1px dashed #b8894a;border-radius:4px;padding:5px 10px;margin:6px 0;font-size:9.5px;color:#5a4520}
+.info-tbl td{padding:5px 8px;border-bottom:1px solid #eef1f6}.info-tbl td:first-child{color:#55626f;font-weight:600;width:38%}
+table.pt{width:100%;border-collapse:collapse;font-size:10px;border:1px solid #e3e8f2;background:#ffffff}
+table.pt th{background:#fff2e8;color:#1e2a3b;padding:5px 6px;text-align:left;font-size:9.5px;border-bottom:1px solid #ffd6bc}
+table.pt td{padding:4px 6px;border-bottom:1px solid #eef1f6}
+table.pt tr.alt td{background:#f5f7fb}
+.mono{font-variant-numeric:tabular-nums}
+.olabox{background:#f5f7fb;border:1px solid #e3e8f2;border-left:3px solid #e8641a;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:10.5px;page-break-inside:avoid}
+.olainote{background:#fff2e8;border:1px solid #ffd6bc;border-radius:8px;padding:5px 10px;margin:6px 0;font-size:9.5px;color:#4a5365}
 .charts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.charts>div{flex:1;min-width:280px;max-width:340px;background:#fffdf2;border:2px solid #8b5a2b;border-radius:6px;padding:6px}
-.ftr{background:#5d1414;color:#f0c75e;text-align:center;padding:12px;font-size:9px;line-height:1.8;border-top:3px solid #d4a853}
-@media print{body{padding:0;background:#fff}.page{border:none;box-shadow:none;max-width:100%}.no-print{display:none!important}.sec{page-break-inside:avoid}}
-.btn{position:fixed;bottom:20px;right:20px;background:#7b1c1c;color:#f6ecce;border:2px solid #d4a853;border-radius:30px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil',sans-serif;box-shadow:0 4px 16px #0004}
+.charts>div{flex:1;min-width:280px;max-width:340px;background:#ffffff;border:1px solid #e3e8f2;border-radius:8px;padding:6px}
+.ftr{background:#f5f7fb;color:#55626f;text-align:center;padding:12px;font-size:9.5px;line-height:1.8;border-top:1px solid #e3e8f2}
+@media print{body{padding:0;background:#fff}.page{box-shadow:none;max-width:100%}.no-print{display:none!important}.sec{page-break-inside:avoid}}
+.btn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#f58a45,#e8641a);color:#ffffff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil',sans-serif;box-shadow:0 6px 16px rgba(232,100,26,0.28)}
 </style></head><body><div class="page">
-<div class="ola-edge"></div>
-<div class="hdr"><img src="${MURUGAN_IMG}" alt="முருகன்" style="width:70px;height:70px;object-fit:contain;border-radius:50%;border:2px solid #d4a853;margin-bottom:6px;"/>
-<h1>ஸ்ரீ ஜாதக ஓலை</h1><div class="nm">${escapeHtml(formData.name)}</div>
-<div class="sub">முழு ஜாதகம் • தமிழ் ஜோதிடம்</div></div>
+<div class="hdr"><img src="${location.origin}/logo/topper-astro.webp" alt=""/>
+<h1>முழு ஜாதகம்</h1><div class="nm">${escapeHtml(formData.name)}</div>
+<div class="sub">ஜோதிட நிபுணர் · TOPPER ASTRO</div></div>
 <div class="body">
 ${sec("📋","பிறப்பு & பஞ்சாங்க விவரம்",`<table class="info-tbl">
 <tr><td>பெயர்</td><td>: ${escapeHtml(formData.name)}</td></tr>
@@ -2649,7 +2630,7 @@ ${tamilDate?`<tr><td>தமிழ் தேதி (சௌரம்)</td><td>: ${
 </table>${sensNote}`)}
 ${sec("🕉","ராசி • நவாம்ச சக்கரங்கள்",`<div class="charts"><div>${rashiSVG}</div>${navSVG?`<div>${navSVG}</div>`:""}</div>`,"cBrown")}
 ${sec("🪐","நிராயண ஸ்புடங்கள்",`<table class="pt"><thead><tr><th>கிரகம்</th><th>தீர்காம்சம்</th><th>ராசி</th><th>நட்சத்திரம்-பாதம்</th><th>நட்சத்திராதிபதி</th></tr></thead><tbody>
-<tr style="background:#e8dcb0;font-weight:700"><td>லக்னம்</td><td class="mono">${h.lagnaDMS||""}</td><td>${h.lagnaName}</td><td>${h.lagnaNakshatra||""} - ${h.lagnaPada||""}</td><td></td></tr>
+<tr style="background:#fff2e8;font-weight:700"><td>லக்னம்</td><td class="mono">${h.lagnaDMS||""}</td><td>${h.lagnaName}</td><td>${h.lagnaNakshatra||""} - ${h.lagnaPada||""}</td><td></td></tr>
 ${pRows}</tbody></table>`)}
 ${dashaPart}
 ${kaPart}
@@ -2674,9 +2655,8 @@ ${(() => {
 })()}
 ${aiPart}
 </div>
-<div class="ftr">🕉 ஜோதிட நிபுணர் — முழு ஜாதக ஓலை<br>${(AYANAMSA_SYSTEMS[ayanamsaKey]||AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம் • உருவாக்கம்: ${new Date().toLocaleDateString("ta-IN")}</div>
-<div class="ola-edge"></div>
-</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[☠⚠⚖⚡⛓🌗🎁🎯🏠🐍👁👑👧👨👩👫👶💁💍💒💼💪📅📋📐📿🔗🔢🔥🔮🔴🕉🙏🛕🛡🤖🧩🩺🪐🏥]\uFE0F?\s?/gu, "");
+<div class="ftr">ஜோதிட நிபுணர் · TOPPER ASTRO<br>${(AYANAMSA_SYSTEMS[ayanamsaKey]||AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம் • உருவாக்கம்: ${new Date().toLocaleDateString("ta-IN")}</div>
+</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[☠⚠⚖⚡⛓🌗🎁🎯🏠🐍👁👑👧👨👩👫👶💁💍💒💼💪📅📋📐📿🔗🔢🔥🔮🔴🕉🙏🛕🛡🤖🧩🩺🪐🏥]\uFE0F?\s?/gu, "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, "");
       try {
         const blob = new Blob([html],{type:'text/html;charset=utf-8'});
         const url = URL.createObjectURL(blob);
