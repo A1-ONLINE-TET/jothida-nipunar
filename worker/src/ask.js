@@ -23,10 +23,24 @@ const TOPICS = {
   children:  { houses:[5],    karaka:"குரு",      label:"குழந்தை / சந்ததி" },
   travel:    { houses:[12,3], karaka:"சந்திரன்",  label:"பயணம் / வெளிநாடு" },
   general:   { houses:[1],    karaka:"சந்திரன்",  label:"பொது வாழ்க்கை" },
+  // 2026-12-01 — 18 தேவைகளில் அரட்டைக்கு இல்லாதிருந்த ஆறு: ஒவ்வொன்றும் அதன் சொந்த engine-இலிருந்து (keyAreas / யோகம் / தோஷம்)
+  property:  { houses:[4,11], karaka:"செவ்வாய்",  label:"சொத்து / வீடு / வாகனம்" },
+  business:  { houses:[7,10,11], karaka:"புதன்",   label:"வணிகம் / சுயதொழில்" },
+  family:    { houses:[2,4],  karaka:"சந்திரன்",  label:"குடும்பம் / பெற்றோர்" },
+  spirituality: { houses:[9,12], karaka:"குரு",    label:"ஆன்மீகம் / தர்மம்" },
+  yogas:     { houses:[1],    karaka:"குரு",      label:"யோகங்கள்" },
+  doshas:    { houses:[1],    karaka:"சனி",       label:"தோஷங்கள்" },
 };
 
 // keyword → category (தமிழ் + English + Tanglish). First match wins, checked in order.
 const KEYWORDS = [
+  // குறிப்பானவை முதலில் — "சொத்து" செல்வத்துக்கு முன், "வணிகம்" தொழிலுக்கு முன், "தோஷம்/யோகம்" திருமணத்துக்கு முன் (பொருத்தம் → திருமணம் அப்படியே)
+  ["doshas",   ["தோஷ","தோசம்","கால சர்ப்ப","காலசர்ப்ப","ஏழரை","ஏழரைச்","அஷ்டம சனி","அஷ்டமச்","சர்ப்ப","நாக தோஷ","dosha","dosham","kalasarpa","kala sarpa","sade sati","sadesati","manglik","ezharai","thosham"]],
+  ["yogas",    ["யோகங்","யோகம்","யோக ","யோகா","ராஜயோக","ராஜ யோக","தன யோக","பஞ்ச மகாபுருஷ","மகாபுருஷ","yoga","yogam","yogas","rajayoga","raja yoga"]],
+  ["property", ["சொத்து","சொத்","வீடு வாங்","வீடு கட்ட","வீடு வாங்க","புது வீடு","நிலம்","மனை","வாகன","கார்","பைக்","இடம் வாங்","வீட்டு வசதி","property","house purchase","land","plot","vehicle","car ","bike","flat ","sothu","veedu vaang","nilam","vaaganam","car vaang"]],
+  ["business", ["வணிக","வியாபார","பிசினஸ","தொழில் தொடங்","சுயதொழில்","சுய தொழில்","கூட்டாண்மை","பார்ட்னர்ஷிப்","கடை","ஸ்டார்ட்","business","startup","self employ","partnership","shop","trade","vyabaram","vyaabaram","thozhil thodang","suyathozhil","kadai"]],
+  ["family",   ["குடும்ப","பெற்றோர்","அப்பா","அம்மா","தாய்","தந்தை","சகோதர","அண்ணன்","தம்பி","அக்கா","தங்கை","உறவினர்","family","parents","father","mother","sibling","brother","sister","kudumbam","amma","appa","thaai","thandhai","sagotharar"]],
+  ["spirituality", ["ஆன்மீக","தர்ம","மோட்ச","தியான","தெய்வ","இஷ்ட தெய்வ","பக்தி","ஆலய","கோயில் போ","தீட்சை","ஞான","வழிபாடு எது","spiritual","dharma","moksha","meditation","deity","devotion","ishta","aanmeegam","aanmigam","dharmam","moksham","dhyanam","theivam"]],
   ["marriage", [
     "திருமண","கல்யாண","மணம்","மண ","வாழ்க்கைத் துணை","வாழ்க்கை துணை","துணை","கணவ","மனைவ","வரன்","வர ","மாப்பிள்ள","பெண் பார்","பொருத்த","ஜோடி","சம்பந்த","நிச்சயதார்த்த","காதல்","லவ்",
     "marriage","wedding","spouse","partner","love","match","fiance",
@@ -64,7 +78,7 @@ function classify(q) {
   }
   return "general";
 }
-const VALID_TOPICS = new Set(["marriage", "career", "wealth", "health", "education", "children", "travel"]);
+const VALID_TOPICS = new Set(["marriage", "career", "wealth", "health", "education", "children", "travel", "property", "business", "family", "spirituality", "yogas", "doshas"]);
 // follow-up கேள்வியின் நோக்கம் — எப்போது / பரிகாரம் / ஏன் / எப்படி
 function detectIntent(q) {
   const s = (q || "").toLowerCase();
@@ -241,6 +255,35 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   lines.push(`${greet}உங்கள் லக்னம் ${h.lagnaName}, சந்திர ராசி ${h.moonRashi}, நட்சத்திரம் ${h.nakshatra}. ${topic.label} பற்றி:`);
 
   const ka = extras.keyAreas ? extras.keyAreas[cat] : null;
+
+  // ── யோகங்கள் (14) / தோஷங்கள் (15) — engine கண்டறிந்தவை அப்படியே; விதி விளக்கம் இல்லை ──
+  if (cat === "yogas") {
+    const all = [...(extras.classicalYogas || []), ...(extras.mahapurusha || [])];
+    const yl = all.filter((y) => y.type !== "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc)}` : ""}`);
+    const dl = all.filter((y) => y.type === "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc)}` : ""}`);
+    sec("◆ உங்கள் ஜாதகத்தில் உள்ள யோகங்கள்", yl.length ? yl : ["தனிப்பட்ட பெயரிடப்பட்ட யோகம் இல்லை — அதிபதிகளின் பலமே பலனைத் தீர்மானிக்கும்."]);
+    sec("◆ கவனம் தேவை அமைப்புகள்", dl);
+    if (md) sec("◆ நடப்பு தசை", [`தற்போது ${md}${ad ? `-${ad}` : ""} தசை — இந்த அதிபதி தொடர்புடைய யோகம் இக்காலத்தில் வெளிப்படும்.`]);
+    lines.push("ஒவ்வொரு யோகத்தின் முழு அமைப்பு: ஜாதகம் → ஆழம் → யோகங்கள்.");
+    return { category: cat, label: topic.label, answer: lines.join("\n\n") };
+  }
+  if (cat === "doshas") {
+    const dl = [];
+    const cv = extras.chevvai;
+    if (cv && cv.present) dl.push(cv.cancelled ? `• செவ்வாய் தோஷம்: உண்டு, ஆனால் நிவர்த்தி — ${stripMarks(cv.cancelReason || "")}` : `• செவ்வாய் தோஷம்: ${cv.severityText || "உள்ளது"}${cv.marsHouseFromLagna ? ` (செவ்வாய் ${cv.marsHouseFromLagna}-ஆம் வீட்டில்)` : ""} — பொருத்தத்தில் சமன் பார்க்கவும்.`);
+    else dl.push("• செவ்வாய் தோஷம்: இல்லை.");
+    const ks = extras.kalaSarpa;
+    dl.push(ks && ks.present ? `• கால சர்ப்பம்: ${ks.type || "உள்ளது"}${ks.partial ? " (பகுதி)" : ""}.` : "• கால சர்ப்பம்: இல்லை.");
+    const ss = extras.sadeSati;
+    if (ss) dl.push(ss.active ? `• ${ss.isEzharai ? "ஏழரைச் சனி" : ss.phase}: ${ss.phase}${ss.stage ? ` — ${ss.stage}` : ""}. ${stripMarks(ss.desc || "")}` : "• ஏழரைச் சனி: இப்போது இல்லை.");
+    sec("◆ தோஷ நிலை", dl);
+    const rem = [];
+    if (cv && cv.present && !cv.cancelled && cv.remedy) rem.push(`• ${stripMarks(cv.remedy)}`);
+    if (ks && ks.present && ks.remedy) rem.push(`• ${stripMarks(ks.remedy)}`);
+    if (rem.length) rem.push("முழுத் திட்டம் (எது தேவை, எது தேவையில்லை): ஜாதகம் → பரிகாரம் பகுதி.");
+    sec("◆ பரிகாரம்", rem);
+    return { category: cat, label: topic.label, answer: lines.join("\n\n") };
+  }
 
   if (ka) {
     // ── ஆழ் synthesizer உள்ள தலைப்பு (திருமணம்/ஆரோக்கியம்/தொழில்) ──

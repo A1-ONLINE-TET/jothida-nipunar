@@ -1678,6 +1678,11 @@ const NADI_NAMES = ["வாத நாடி","பித்த நாடி","க
 // Ashwini..Revati, 0=Pada 1=Kati 2=Nabhi 3=Kantha 4=Siro — verified against classical Rajju table
 const RAJJU_MAP = [0,1,2,3,4,3,2,1,0, 0,1,2,3,4,3, 2,1,0,0,1,2,3,4,3,2,1,0];
 const RAJJU_NAMES = ["பாத ரஜ்ஜு","கடி ரஜ்ஜு","நாபி ரஜ்ஜு","கண்ட ரஜ்ஜு","சிர ரஜ்ஜு"];
+// ஒரு நட்சத்திரத்தின் பொருத்த அடையாளங்கள் (கணம் / யோனி / நாடி / ரஜ்ஜு) — மேலே உள்ள அதே அட்டவணைகள்; இணையர் இல்லாமல் காட்டுவதற்கு
+export function poruthamProfile(nakIdx) {
+  if (!Number.isInteger(nakIdx) || nakIdx < 0 || nakIdx > 26) return null;
+  return { nakshatra: NAKSHATRAS[nakIdx], ganam: GANAM_NAMES[GANAM[nakIdx]], yoni: YONI_NAMES[YONI[nakIdx]], nadi: NADI_NAMES[NADI_MAP[nakIdx]], rajju: RAJJU_NAMES[RAJJU_MAP[nakIdx]] };
+}
 
 // வேதை ஜோடிகள் — classical அட்டவணை: அசுவினி–கேட்டை, பரணி–அனுஷம்,
 // கார்த்திகை–விசாகம், ரோகிணி–சுவாதி, மிருகசீரிடம்–அவிட்டம், திருவாதிரை–திருவோணம்,

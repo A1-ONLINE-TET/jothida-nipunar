@@ -57,10 +57,34 @@ for (const b of full.categories) {
     walk(b);
   } else {
     ok(`${b.key}: module block`, typeof b.module === "string" && b.data && typeof b.data === "object");
+    const d = b.data;
+    if (b.module === "muhurtha") {
+      ok("12 muhurtham: 30-day scan", d.days >= 28 && Array.isArray(d.good) && Array.isArray(d.avoid) && d.good.length <= 8);
+      ok("12 muhurtham: good days are real muhurtha days", d.good.every((g) => /^\d{4}-\d{2}-\d{2}$/.test(g.date) && g.score >= 60 && !g.chandrashtama && g.taraMood !== "bad" && PLANETS.concat(["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"]).some((w) => g.vaaram.includes(w.slice(0, 2)))));
+      ok("12 muhurtham: good days sorted", d.good.every((g, i, a) => i === 0 || a[i-1].date <= g.date));
+      ok("12 muhurtham: avoid days have a reason", d.avoid.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.date) && typeof x.reason === "string" && x.reason.length));
+      ok("12 muhurtham: today times in 24h", d.today && [d.today.rahuKalam, d.today.yamaGandam, d.today.gulikai].every((x) => x && /^\d{2}:\d{2}$/.test(x.start) && /^\d{2}:\d{2}$/.test(x.end)));
+    } else if (b.module === "yogas") {
+      ok("14 yogas: list with desc", Array.isArray(d.yogas) && d.yogas.every((y) => typeof y.name === "string" && ["yoga","dosha"].includes(y.type) && typeof y.desc === "string") && d.counts && d.counts.yoga + d.counts.dosha === d.yogas.length);
+    } else if (b.module === "doshas") {
+      ok("15 doshas: chevvai detail", d.chevvai && typeof d.chevvai.present === "boolean" && Array.isArray(d.chevvai.from) && (!d.chevvai.cancelled || typeof d.chevvai.cancelReason === "string"));
+      ok("15 doshas: kala sarpa + sade sati", d.kalaSarpa && typeof d.kalaSarpa.present === "boolean" && d.sadeSati && typeof d.sadeSati.active === "boolean" && typeof d.sadeSati.phase === "string");
+    } else if (b.module === "predictions") {
+      ok("16 predictions: today 9 planets", Array.isArray(d.today) && d.today.length === 9 && d.today.every((x) => PLANETS.includes(x.ta) && x.houseFromMoon >= 1 && x.houseFromMoon <= 12));
+      ok("16 predictions: month forecast", d.month && Array.isArray(d.month.changes) && Array.isArray(d.month.goodDays) && Array.isArray(d.month.cautionDays) && Array.isArray(d.month.chandrashtama) && d.month.dasha && typeof d.month.dasha.md === "string");
+      ok("16 predictions: year (varshaphala)", d.year && Number.isInteger(d.year.year) && d.year.placements.length === 9 && (d.year.pravesh === null || d.year.pravesh instanceof Date));
+    } else if (b.module === "porutham") {
+      ok("17 compatibility: profile of this chart", d.profile && d.profile.nakshatra === h.nakshatra && /கணம்/.test(d.profile.ganam) && /நாடி/.test(d.profile.nadi) && /ரஜ்ஜு/.test(d.profile.rajju) && typeof d.profile.yoni === "string");
+    } else if (b.module === "advanced") {
+      ok("18 advanced: dasha with dates + next bhukti", d.dasha && d.dasha.md && d.dasha.md.end instanceof Date && d.dasha.ad && d.dasha.ad.end instanceof Date && (d.dasha.nextAd === null || d.dasha.nextAd.start instanceof Date) && d.dasha.systems === 6);
+      ok("18 advanced: vargottama = rashi equals navamsa rashi", (() => { const R = c.computeFullReport(h, birth); const exp = R.navamsaData.filter((n) => n.navRashiIdx === n.rashiIdx).map((n) => n.ta); return JSON.stringify(d.vargottama) === JSON.stringify(exp) && exp.length < 9; })());
+      ok("18 advanced: SAV by house", d.savByHouse.length === 12 && d.savByHouse.reduce((s, x) => s + x.sav, 0) === 337 && d.savStrong.length === 3 && d.savWeak.length === 3 && d.savStrong[0].sav >= d.savWeak[0].sav);
+    }
   }
 }
 ok("full: no Latin in user-facing text", texts.every((t) => !LATIN.test(t)) || (console.error("  latin in:", texts.filter((t) => LATIN.test(t)).slice(0, 5)), false));
 ok("deep verdict reused for marriage/health/career", full.categories.filter((b) => ["marriage","health","career"].includes(b.key)).every((b) => b.verdictSource === "deep"));
+ok("13 spirituality: remedy plan in the life block", (() => { const sp = full.categories.find((b) => b.key === "spirituality"); return sp.remedy && Array.isArray(sp.remedy.items) && sp.remedy.items.length <= 4 && sp.remedy.items.every((it) => typeof it.title === "string" && (it.until === null || it.until instanceof Date)) && Array.isArray(sp.remedy.doshas) && Array.isArray(sp.remedy.noNeed); })());
 ok("property has a timing topic", CATEGORIES.find((x) => x.key === "property").eventKey === "property" && !!full.categories.find((b) => b.key === "property").timing);
 
 // ── 2b. Mode 2 overview (முழு வாழ்க்கைச் சுருக்கம்) — derived only from the category blocks ──
@@ -121,6 +145,23 @@ for (const period of ["week", "month"]) {
   ok("chat: factual lines (no Latin) in that section", !LATIN.test(ans.split("◆ ஆதரவு / கவனம்")[1].split("◆")[0]));
   const noIg = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, integrated: null, category: "career", name: "" }).answer;
   ok("chat: section omitted when no integrated block", !noIg.includes("◆ ஆதரவு / கவனம்"));
+}
+
+// ── 4a. 18 தேவைகளுக்கும் அரட்டை — ஆறு புதிய பிரிவுகள் அவற்றின் சொந்த engine-இலிருந்து ──
+{
+  const { buildAskAnswer, classifyQuestion } = await import("../worker/src/ask.js");
+  const cases = [["எனக்கு சொத்து எப்போது வாங்கலாம்?", "property"], ["சுயதொழில் தொடங்கலாமா?", "business"], ["என் குடும்ப வாழ்க்கை எப்படி?", "family"], ["எனக்கு ஆன்மீக நாட்டம் உண்டா?", "spirituality"], ["என் ஜாதகத்தில் என்ன யோகம் உள்ளது?", "yogas"], ["எனக்கு செவ்வாய் தோஷம் உள்ளதா?", "doshas"], ["பணம் எப்போது வரும்?", "wealth"], ["திருமணப் பொருத்தம் பார்க்கணும்", "marriage"], ["வேலை மாற்றம் எப்போது?", "career"]];
+  for (const [q, want] of cases) {
+    const cat = classifyQuestion(q, "");
+    ok(`chat route: "${q}" → ${want}`, cat === want);
+    const d = c.computeConsultation(h, birth, cat);
+    const a = buildAskAnswer(h, d.dashaData, q, { ...d, category: cat, name: "" });
+    ok(`chat ${want}: Tamil answer with label`, typeof a.answer === "string" && a.answer.length > 80 && !LATIN.test(a.answer) && typeof a.label === "string");
+    if (["property","business","family","spirituality"].includes(want)) ok(`chat ${want}: own engine verdict used`, d.keyAreas && d.keyAreas[want] && a.answer.includes(d.keyAreas[want].verdict.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim()) && d.integrated && d.integrated.key === want);
+    if (want === "yogas") ok("chat yogas: lists the chart's yogas", a.answer.includes("◆ உங்கள் ஜாதகத்தில் உள்ள யோகங்கள்") && (d.classicalYogas || []).filter((y) => y.type !== "dosha").every((y) => a.answer.includes(y.name)));
+    if (want === "doshas") ok("chat doshas: three dosha lines", ["செவ்வாய் தோஷம்", "கால சர்ப்பம்", "ஏழரைச் சனி"].every((x) => a.answer.includes(x)));
+  }
+  ok("chat route: property timing topic", c.computeConsultation(h, birth, "property").eventTiming !== null);
 }
 
 // ── 4b. முழு வாழ்க்கைப் பலன் கேள்வி (ask.js isFullReadingQuestion → Mode 2 overview → ஒரே பதில்) ──

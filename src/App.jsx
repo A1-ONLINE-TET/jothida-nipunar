@@ -3280,6 +3280,16 @@ ${aiPart}
                   <span style={{width:36,height:36,borderRadius:11,background:"#eef1fb",color:"#5565b8",display:"grid",placeItems:"center",flexShrink:0}}><Users size={18} strokeWidth={1.8}/></span>
                   <div style={{fontSize: 15,fontWeight:700,color:"#1f3f68",flex:1,lineHeight:1.4}}>குடும்பம் & உடல்நலக் குறியீடுகள்</div>
                 </div>
+                {keyAreas && keyAreas.family && (<>
+                  <div style={{fontSize: 14.5,fontWeight:700,color:calmTone(keyAreas.family.verdictColor),marginBottom:6,lineHeight:1.5}}>{pr(stripEmoji(keyAreas.family.verdict))}</div>
+                  <div style={{fontSize: 13,color:"#4a5365",lineHeight:1.7,whiteSpace:"pre-line",marginBottom:8}}>{pr(taText(String(keyAreas.family.summary||"").split(" (குறிப்பு:")[0]))}</div>
+                  {[...(keyAreas.family.factors||[])].filter(f=>f.weight).sort((x,y)=>Math.abs(y.weight)-Math.abs(x.weight)).slice(0,3).map((f,fi)=>(
+                    <div key={fi} style={{fontSize: 13,color:"#4a5365",marginBottom:6,lineHeight:1.6,display:"flex",gap:8}}>
+                      <span style={{color:f.weight>0?"#2e7d5b":"#c0564f",fontWeight:700,flexShrink:0,fontSize: 11,paddingTop:3}}>{f.weight>0?"▲":"▼"}</span>
+                      <span>{pr(plainFactor(f.text))}</span>
+                    </div>
+                  ))}
+                </>)}
                 <div style={{...row,borderTop:"none"}}>
                   <span style={lab}>சகோதரர்கள்</span>
                   <b style={{color:"#27303f",fontWeight:600}}>{fh.siblings.lean}</b>
@@ -3473,6 +3483,10 @@ ${aiPart}
                 const fmtRange = (w) => `${fmtMY(w.start)} — ${fmtMY(w.end)}`;
                 const ov = integratedData.overview;
                 const chip = (tone) => { const [bg, bd, fg] = TONE[tone] || TONE.neutral; return { fontSize:12, fontWeight:600, padding:"4px 11px", borderRadius:999, background:bg, border:`1px solid ${bd}`, color:fg, lineHeight:1.5 }; };
+                // ஒவ்வொரு கருவி அட்டையிலிருந்தும் அந்தக் கருவியின் முழுப் பக்கத்துக்கு (18-ம் ஒரே பட்டியலிலிருந்து திறக்கும்)
+                const OpenBtn = ({ onClick }) => (
+                  <button type="button" data-int-open onClick={onClick} style={{marginTop:8,minHeight:38,padding:"6px 14px",borderRadius:999,border:"1px solid #1f3f68",background:"#fff",color:"#1f3f68",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("int.open")}</button>
+                );
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
                     {integratedData.dasha && integratedData.dasha.md && <div style={{fontSize:12.5,color:"#4a5365"}}>{t("int.dasha")}: {integratedData.dasha.md} · {integratedData.dasha.ad}</div>}
@@ -3541,14 +3555,76 @@ ${aiPart}
                               {b.related.length > 0 && <div style={{marginTop:6,fontSize:12,color:"#55626f"}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
                             </>
                           )}
-                          {b.kind==="module" && b.data && (
-                            <div style={{marginTop:6,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
-                              {Array.isArray(b.data.yogas) && b.data.yogas.length > 0 && <div>{b.data.yogas.map(y=>y.name).join(" · ")}</div>}
-                              {b.data.chevvai && <div>{t("int.chevvai")}: {b.data.chevvai.present ? (b.data.chevvai.cancelled ? t("int.cancelled") : (b.data.chevvai.severity || t("int.present"))) : t("int.absent")}{b.data.kalaSarpa ? ` · ${t("int.kalasarpa")}: ${b.data.kalaSarpa.present ? t("int.present") : t("int.absent")}` : ""}{b.data.sadeSati ? ` · ${t("int.sadesati")}: ${b.data.sadeSati.active ? (b.data.sadeSati.phase || t("int.running")) : t("int.absent")}` : ""}</div>}
-                              {b.data.dasha && <div>{t("int.dasha")}: {b.data.dasha.md} · {b.data.dasha.ad}</div>}
-                              {b.related.length > 0 && <div style={{fontSize:12,color:"#55626f"}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
+                          {b.kind==="life" && b.remedy && (
+                            <div style={{marginTop:8}}>
+                              <div style={{fontSize:12,fontWeight:700,color:"#1f3f68"}}>{t("int.remedyPlan")}</div>
+                              {b.remedy.items.length === 0 && <div style={line}>{t("int.none")}</div>}
+                              {b.remedy.items.map((it,i)=><div key={i} style={line}>• <b>{it.title}</b>{it.approach ? ` — ${it.approach}` : ""}{it.until ? ` · ${fmtMY(it.until)} ${t("int.till")}` : ""}{it.root.length ? ` · ${it.root.join("; ")}` : ""}</div>)}
+                              {b.remedy.today && <div style={line}>{t("int.remedyToday")}: {b.remedy.today.weekday} — {b.remedy.today.remedy}</div>}
+                              {b.remedy.noNeed.length > 0 && <div style={{...line,color:"#55626f"}}>{t("int.noNeed")}: {b.remedy.noNeed.join(" · ")}</div>}
+                              <OpenBtn onClick={()=>setResultTab("remedy")} />
                             </div>
                           )}
+                          {b.kind==="module" && b.data && (() => {
+                            const d = b.data;
+                            const sub = (txt) => <div style={{fontSize:12,fontWeight:700,color:"#1f3f68",marginTop:8}}>{txt}</div>;
+                            const fmtD = (iso) => { const [y,m,dd] = String(iso).split("-").map(Number); return y && m ? new Date(y, m-1, dd||1).toLocaleDateString("ta-IN", { day:"numeric", month:"short" }) : String(iso); };
+                            const tz = (s) => to24h(String(s||""));
+                            return (
+                              <div style={{marginTop:2,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
+                                {b.module==="muhurtha" && (<>
+                                  {d.today && <>{sub(t("int.todayT"))}<div style={line}>{d.today.verdict || ""}{d.today.subaNeram && d.today.subaNeram.length ? ` · ${t("int.subaNeram")}: ${d.today.subaNeram.map(tz).join(", ")}` : ""}</div>
+                                    <div style={line}>{t("pan.rahu")} {d.today.rahuKalam ? `${tz(d.today.rahuKalam.start)}–${tz(d.today.rahuKalam.end)}` : "—"} · {t("pan.yama")} {d.today.yamaGandam ? `${tz(d.today.yamaGandam.start)}–${tz(d.today.yamaGandam.end)}` : "—"} · {t("pan.kuligai")} {d.today.gulikai ? `${tz(d.today.gulikai.start)}–${tz(d.today.gulikai.end)}` : "—"}</div></>}
+                                  {sub(t("int.goodDays"))}
+                                  {d.good.length === 0 && <div style={line}>{t("int.noGoodDay")}</div>}
+                                  {d.good.map((g,i)=><div key={i} style={line}>• <span style={{fontVariantNumeric:"tabular-nums"}}>{fmtD(g.date)}</span> {g.vaaram} · {g.tithi} · {g.nakshatra}{g.tara ? ` · ${g.tara}` : ""} — {g.verdict}</div>)}
+                                  {d.avoid.length > 0 && <>{sub(t("int.avoidDays"))}<div style={{...line,color:"#c0564f"}}>{d.avoid.map((a)=>`${fmtD(a.date)} (${a.reason})`).join(" · ")}</div></>}
+                                  <OpenBtn onClick={()=>handleNav("calendar")} />
+                                </>)}
+                                {b.module==="yogas" && (<>
+                                  {sub(t("int.yogaList"))}
+                                  {d.yogas.filter(y=>y.type!=="dosha").length === 0 && <div style={line}>{t("int.noYoga")}</div>}
+                                  {d.yogas.filter(y=>y.type!=="dosha").map((y,i)=><div key={i} style={line}>• <b>{y.name}</b>{y.desc ? ` — ${y.desc}` : ""}</div>)}
+                                  {d.yogas.some(y=>y.type==="dosha") && <>{sub(t("int.doshaList"))}{d.yogas.filter(y=>y.type==="dosha").map((y,i)=><div key={i} style={{...line,color:"#c0564f"}}>• <b>{y.name}</b>{y.desc ? ` — ${y.desc}` : ""}</div>)}</>}
+                                  <OpenBtn onClick={()=>pickAdvancedView("yogas")} />
+                                </>)}
+                                {b.module==="doshas" && (<>
+                                  {d.chevvai && <div style={{...line,marginTop:6}}>• <b>{t("int.chevvai")}:</b> {d.chevvai.present ? (d.chevvai.cancelled ? `${t("int.cancelled")} — ${d.chevvai.cancelReason || ""}` : `${d.chevvai.severity || t("int.present")}${d.chevvai.from.length ? ` (${d.chevvai.from.join(", ")})` : ""}${d.chevvai.remedy ? ` — ${d.chevvai.remedy}` : ""}`) : t("int.absent")}</div>}
+                                  {d.kalaSarpa && <div style={line}>• <b>{t("int.kalasarpa")}:</b> {d.kalaSarpa.present ? `${d.kalaSarpa.type || t("int.present")}${d.kalaSarpa.remedy ? ` — ${d.kalaSarpa.remedy}` : ""}` : t("int.absent")}</div>}
+                                  {d.sadeSati && <div style={line}>• <b>{t("int.sadesati")}:</b> {d.sadeSati.active ? `${d.sadeSati.phase}${d.sadeSati.stage ? ` — ${d.sadeSati.stage}` : ""}. ${d.sadeSati.desc || ""}` : t("int.absent")}</div>}
+                                  <OpenBtn onClick={()=>pickAdvancedView("chevvai")} />
+                                </>)}
+                                {b.module==="predictions" && (<>
+                                  {sub(t("int.todayT"))}
+                                  <div style={line}>{(d.today||[]).map(x=>`${x.ta} ${x.houseFromMoon} — ${x.effect}`).join(" · ")}</div>
+                                  {d.month && <>{sub(t("int.month"))}
+                                    {d.month.changes.length > 0 && <div style={line}>{t("int.signChanges")}: {d.month.changes.map(c=>`${c.ta} ${fmtD(c.date)} ${c.from}→${c.to}`).join(" · ")}</div>}
+                                    {d.month.goodDays.length > 0 && <div style={{...line,color:"#2e7d5b"}}>{t("int.goodDays")}: {d.month.goodDays.map(g=>`${fmtD(g.date)} (${g.tara})`).join(" · ")}</div>}
+                                    {d.month.cautionDays.length > 0 && <div style={{...line,color:"#c0564f"}}>{t("int.avoidDays")}: {d.month.cautionDays.map(g=>`${fmtD(g.date)} (${g.tara})`).join(" · ")}</div>}
+                                    {d.month.chandrashtama.length > 0 && <div style={{...line,color:"#c0564f"}}>{t("int.chandrashtama")}: {d.month.chandrashtama.map(fmtD).join(", ")}</div>}
+                                    {d.month.dasha && d.month.dasha.md && <div style={line}>{t("int.dasha")}: {d.month.dasha.md} · {d.month.dasha.ad}{d.month.dasha.adEnd ? ` (${fmtD(d.month.dasha.adEnd)} ${t("int.till")})` : ""}</div>}
+                                  </>}
+                                  {d.year && <>{sub(`${t("int.year")} ${d.year.year}`)}<div style={line}>{t("int.varshaLagna")}: {d.year.varshaLagna || "—"}{d.year.pravesh ? ` · ${fmtMY(d.year.pravesh)}` : ""}</div>
+                                    <div style={line}>{d.year.placements.map(p=>`${p.ta} ${p.house}`).join(" · ")}</div></>}
+                                  <OpenBtn onClick={()=>handleNav("daily")} />
+                                </>)}
+                                {b.module==="porutham" && (<>
+                                  {d.profile && <div style={{...line,marginTop:6}}>{d.profile.nakshatra} · {d.profile.rashi} · {t("int.ganam")}: {d.profile.ganam} · {t("int.yoni")}: {d.profile.yoni} · {t("int.nadi")}: {d.profile.nadi} · {t("int.rajju")}: {d.profile.rajju}{d.profile.chevvai ? ` · ${t("int.chevvai")}: ${d.profile.chevvai.present ? (d.profile.chevvai.cancelled ? t("int.cancelled") : (d.profile.chevvai.severity || t("int.present"))) : t("int.absent")}` : ""}</div>}
+                                  <div style={{...line,color:"#55626f"}}>{t("int.poruthamHint")}</div>
+                                  <OpenBtn onClick={()=>handleNav("porutham")} />
+                                </>)}
+                                {b.module==="advanced" && (<>
+                                  {d.dasha && <div style={{...line,marginTop:6}}>{t("int.dasha")}: {d.dasha.md ? `${d.dasha.md.name} (${fmtMY(d.dasha.md.end)} ${t("int.till")})` : "—"} · {d.dasha.ad ? `${d.dasha.ad.name} (${fmtMY(d.dasha.ad.end)} ${t("int.till")})` : "—"}{d.dasha.nextAd ? ` · ${t("int.nextAd")}: ${d.dasha.nextAd.name} ${fmtMY(d.dasha.nextAd.start)}` : ""}</div>}
+                                  {d.transit && d.transit.length > 0 && <div style={line}>{t("int.transit")}: {d.transit.map(x=>`${x.ta} ${x.rashi ? x.rashi + " " : ""}${x.houseFromMoon} — ${x.effect}`).join(" · ")}</div>}
+                                  {Array.isArray(d.vargottama) && <div style={line}>{t("int.vargottama")}: {d.vargottama.length ? d.vargottama.join(", ") : t("int.none")}</div>}
+                                  {d.savStrong && d.savStrong.length > 0 && <div style={{...line,color:"#2e7d5b"}}>{t("int.savStrong")}: {d.savStrong.map(x=>`${x.house} (${x.rashi}) ${x.sav}`).join(" · ")}</div>}
+                                  {d.savWeak && d.savWeak.length > 0 && <div style={{...line,color:"#c0564f"}}>{t("int.savWeak")}: {d.savWeak.map(x=>`${x.house} (${x.rashi}) ${x.sav}`).join(" · ")}</div>}
+                                  <OpenBtn onClick={()=>setResultTab("dasha")} />
+                                </>)}
+                                {b.related.length > 0 && <div style={{fontSize:12,color:"#55626f",marginTop:6}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
+                              </div>
+                            );
+                          })()}
                         </div>
                       );
                     })}

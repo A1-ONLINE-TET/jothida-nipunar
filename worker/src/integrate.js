@@ -47,7 +47,7 @@ function relationsOf(ta, cat, lagna, placements) {
 }
 
 export function buildIntegratedReport(h, birth, R, ctx = {}) {
-  const { category = null, gochara = [], sadeSati = null, nakBhava = null, eventTimingFor = null } = ctx;
+  const { category = null, gochara = [], sadeSati = null, nakBhava = null, eventTimingFor = null, modules = {} } = ctx;
   const placements = h.placements || [];
   const lagna = h.lagna;
   const fnat = R.functionalNature || {};
@@ -211,6 +211,9 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
       } catch (_) { timing = null; }
     }
 
+    // ஆன்மீகம் / பரிகாரம் (13): பரிகாரத் திட்டத்தின் சுருக்கம் (remedy.js) இந்த block-இலேயே
+    const remedy = cat.key === "spirituality" && modules.remedy ? modules.remedy : null;
+
     const score = supporting.length - challenging.length;
     const own = verdictFor(score);
     const verdict = ka && ka.verdict ? ka.verdict : own.verdict;
@@ -219,7 +222,7 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
       key: cat.key, n: cat.n, label: cat.label, kind: "life",
       houses, karakas, supporting, challenging, conflicts,
       dasha: { md: md ? md.name : null, ad: ad ? ad.name : null, mdRelation: mdRel, adRelation: adRel },
-      transit, doshas, nakshatraLinks, timing,
+      transit, doshas, nakshatraLinks, timing, remedy,
       related: cat.related.map((k) => ({ key: k, label: (categoryByKey(k) || {}).label || k })),
       score, verdict, tone, verdictColor: ka && ka.verdictColor ? ka.verdictColor : null,
       verdictSource: ka && ka.verdict ? "deep" : "integrated",
@@ -229,25 +232,40 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
 
   const moduleBlock = (cat) => {
     const data = {};
+    const strip = (s) => String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim();
     if (cat.module === "yogas") {
-      data.yogas = [...(R.classicalYogas || []), ...(R.mahapurushaYogas || [])].map((y) => ({ name: y.name, type: y.type || "yoga" }));
+      // 14 — ஜாதகத்தில் உள்ள யோகங்கள் (பெயர், வகை, அமைப்பு + பலன் ஒரு வரி)
+      const all = [...(R.classicalYogas || []), ...(R.mahapurushaYogas || [])];
+      data.yogas = all.map((y) => ({ name: y.name, type: y.type === "dosha" ? "dosha" : "yoga", desc: strip(y.desc || y.effect || "") }));
+      data.counts = { yoga: data.yogas.filter((y) => y.type === "yoga").length, dosha: data.yogas.filter((y) => y.type === "dosha").length };
     } else if (cat.module === "doshas") {
-      data.chevvai = R.chevvaiDosham ? { present: !!R.chevvaiDosham.present, cancelled: !!R.chevvaiDosham.cancelled, severity: R.chevvaiDosham.severityText || null } : null;
-      data.kalaSarpa = R.kalaSarpa ? { present: !!R.kalaSarpa.present, type: R.kalaSarpa.type || null } : null;
-      data.sadeSati = sadeSati ? { active: !!sadeSati.active, phase: sadeSati.phase || null } : null;
+      // 15 — செவ்வாய் தோஷம் (மூன்று இடத்திலிருந்தும்), கால சர்ப்பம், ஏழரைச் சனி / அஷ்டமச் சனி
+      const cv = R.chevvaiDosham || null;
+      data.chevvai = cv ? { present: !!cv.present, cancelled: !!cv.cancelled, severity: cv.severityText || null, from: [cv.fromLagna ? "லக்னம்" : null, cv.fromMoon ? "சந்திரன்" : null, cv.fromVenus ? "சுக்கிரன்" : null].filter(Boolean),
+        marsHouse: cv.marsHouseFromLagna || null, cancelReason: cv.cancelled ? strip(cv.cancelReason) : null, remedy: cv.present && !cv.cancelled ? strip(cv.remedy) : null } : null;
+      const ks = R.kalaSarpa || null;
+      data.kalaSarpa = ks ? { present: !!ks.present, partial: !!ks.partial, type: ks.type || null, remedy: ks.present ? strip(ks.remedy) : null } : null;
+      data.sadeSati = sadeSati ? { active: !!sadeSati.active, isEzharai: !!sadeSati.isEzharai, phase: sadeSati.phase || null, stage: sadeSati.stage || null, desc: strip(sadeSati.desc), severity: sadeSati.severity || null } : null;
     } else if (cat.module === "advanced") {
-      data.dasha = { md: md ? md.name : null, ad: ad ? ad.name : null };
-      data.transit = (gochara || []).filter((g) => SLOW.includes(g.ta)).map((g) => ({ ta: g.ta, houseFromMoon: g.houseFromMoon, effect: EFFECT_TA[g.effect] || "நடுநிலை" }));
-      data.sav = Array.isArray(av.sav) ? av.sav : null;
+      // 18 — தசை (நடப்பு + அடுத்த மாற்றம்), கோசாரம் (மெதுவான கிரகங்கள்), வர்க்கம் (வர்கோத்தமம்), அஷ்டகவர்க்கம் (வீடு வாரியாக)
+      const a = modules.advanced || null;
+      data.dasha = a ? a.dasha : { md: md ? { name: md.name, end: md.endDate } : null, ad: ad ? { name: ad.name, end: ad.endDate } : null, nextAd: null, systems: 6 };
+      data.transit = (gochara || []).filter((g) => SLOW.includes(g.ta)).map((g) => ({ ta: g.ta, rashi: g.rashi || null, houseFromMoon: g.houseFromMoon, effect: EFFECT_TA[g.effect] || "நடுநிலை" }));
+      data.vargottama = a ? a.vargottama : [];
+      data.savByHouse = a ? a.savByHouse : []; data.savStrong = a ? a.savStrong : []; data.savWeak = a ? a.savWeak : []; data.sodhyaPinda = a ? a.sodhyaPinda : null;
       data.divisionalCharts = 16;
     } else if (cat.module === "predictions") {
-      data.endpoints = { daily: "/api/daily", period: "/api/period-forecast", yearly: "varshaphala" };
+      // 16 — இன்று (சந்திரனிலிருந்து 9 கிரகக் கோசாரம்), இந்த மாதம் (ராசி மாற்றங்கள், தாரா நாட்கள், சந்திராஷ்டமம், புக்தி முடிவு), இந்த ஆண்டு (வர்ஷபலன்)
+      data.today = (gochara || []).map((g) => ({ ta: g.ta, rashi: g.rashi || null, houseFromMoon: g.houseFromMoon, effect: EFFECT_TA[g.effect] || "நடுநிலை" }));
+      const p = modules.predictions || null;
+      data.month = p ? p.month : null; data.year = p ? p.year : null;
     } else if (cat.module === "porutham") {
-      data.endpoint = "/api/porutham";
+      // 17 — இந்த ஜாதகரின் பொருத்த அடையாளங்கள் (இணையர் விவரம் வந்தால் 10 பொருத்தம் தனிப் பக்கத்தில்)
+      data.profile = modules.compatibility || null;
     } else if (cat.module === "muhurtha") {
-      data.endpoints = { month: "/api/muhurta-month", today: "inauspiciousTimes" };
-    } else if (cat.module === "remedies") {
-      data.endpoint = "/api/remedy-plan";
+      // 12 — இந்த ஜாதகருக்கு வரும் 30 நாளில் நல்ல நாட்கள் / தவிர்க்க வேண்டிய நாட்கள் + இன்றைய நேரங்கள்
+      const mu = modules.muhurtham || null;
+      data.good = mu ? mu.good : []; data.avoid = mu ? mu.avoid : []; data.today = mu ? mu.today : null; data.days = mu ? mu.days : 0;
     }
     return { key: cat.key, n: cat.n, label: cat.label, kind: "module", module: cat.module, data,
       related: (cat.related || []).map((k) => ({ key: k, label: (categoryByKey(k) || {}).label || k })) };

@@ -32,6 +32,8 @@ import {
   setEngineTimezone, civilNow,
 } from "../../src/engine.js";
 import { tamilDatesForMonth } from "./festivals.js";
+import { computeRemedyPlan } from "./remedy.js";
+import { poruthamProfile } from "../../src/engine.js";
 
 // Every entry point sets the engine's civil zone first: the birth place's zone for
 // birth-based work (birth.tzOffset — IST unless the person was born abroad or in the
@@ -314,6 +316,7 @@ export function computeEventTiming(h, birth, topic) {
 const CAT_TO_EVENT = {
   marriage: "marriage", career: "career", wealth: "wealth", health: "health",
   education: "education", children: "children", travel: "foreign",
+  property: "property", business: "career",
 };
 
 // ஆலோசனை chat-க்கான ஆழ்பொருள் bundle — ஒரு முறை முழு report கணக்கிட்டு,
@@ -387,10 +390,86 @@ export function computeIntegrated(h, birth, category = null) {
   const deps = reportDeps(r, h, birth);
   const etCache = new Map(); // business + career share the "career" topic
   const eventTimingFor = (evKey) => { if (!etCache.has(evKey)) etCache.set(evKey, calcEventTiming(evKey, deps)); return etCache.get(evKey); };
-  const out = buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor });
+  const modules = moduleContext(h, birth, r, category);
+  const out = buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor, modules });
   // Mode 2 carries the relationship graph (structured links the categories were read from)
   if (!category) { try { out.graph = buildRelationshipGraph(h, r, { gochara }); } catch (_) { out.graph = null; } }
   return out;
+}
+
+// 6 கருவிப் பிரிவுகளுக்கான (முகூர்த்தம், யோகம், தோஷம், தின/வார/மாத/ஆண்டு, பொருத்தம், தசை·கோசாரம்·வர்க்கம்·அஷ்டகவர்க்கம்) + பரிகாரத் திட்டத்துக்கான
+// உண்மைக் கணக்குகள் — இருக்கும் engine-களின் வெளியீடு மட்டும் (புதிய விதி இல்லை). Mode 2-இல் எல்லாம்; Mode 1-இல் கேட்ட பிரிவுக்கு மட்டும்.
+const h24 = (s) => String(s || "").replace(/(\d{1,2}):(\d{2})\s*(AM|PM)/gi, (_, hh, mm, ap) => { let H = Number(hh) % 12; if (ap.toUpperCase() === "PM") H += 12; return `${String(H).padStart(2, "0")}:${mm}`; });
+const h24Range = (o) => (o && o.start ? { start: h24(o.start), end: h24(o.end) } : null);
+function moduleContext(h, birth, r, category) {
+  const want = (k) => !category || category === k;
+  const ctx = {};
+  const nakIdx = NAKSHATRAS.indexOf(h.nakshatra);
+  const moonIdx = RASHIS.indexOf(h.moonRashi);
+  if (want("muhurtham")) {
+    try {
+      // இன்றிலிருந்து 30 நாள் — இந்த ஜாதகருக்கான தாரா பலம் + சந்திராஷ்டமம் + பஞ்சகம் + பொது முகூர்த்த மதிப்பு (computeMonthMuhurta)
+      const now = civilNow(); const y = now.getFullYear(), m = now.getMonth(), d0 = now.getDate();
+      const pad = (n) => String(n).padStart(2, "0");
+      const rows = [];
+      for (const [yy, mm] of [[y, m], m === 11 ? [y + 1, 0] : [y, m + 1]]) {
+        for (const x of computeMonthMuhurta(yy, mm, birth.lat, birth.lon, nakIdx >= 0 ? nakIdx : null, moonIdx >= 0 ? moonIdx : null)) {
+          const dt = new Date(yy, mm, x.d);
+          if (dt < new Date(y, m, d0) || dt > new Date(y, m, d0 + 30)) continue;
+          rows.push({ date: `${yy}-${pad(mm + 1)}-${pad(x.d)}`, vaaram: x.vaaram, tithi: x.tithiName, nakshatra: x.nakshatra, score: x.score, verdict: x.verdict,
+            tara: x.tara ? x.tara.name : null, taraMood: x.tara ? x.tara.mood : null, chandrashtama: !!x.chandrashtama, panchaka: x.panchaka || null });
+        }
+      }
+      const good = rows.filter((x) => x.score >= 60 && x.taraMood !== "bad" && !x.chandrashtama && !x.panchaka).sort((a, b) => b.score - a.score || (a.date < b.date ? -1 : 1)).slice(0, 8).sort((a, b) => (a.date < b.date ? -1 : 1));
+      const avoid = rows.filter((x) => x.chandrashtama || x.taraMood === "bad").map((x) => ({ date: x.date, reason: x.chandrashtama ? "சந்திராஷ்டமம்" : x.tara }));
+      const mu = r.muhurthaData || {}; const ina = r.inauspiciousTimes || {};
+      ctx.muhurtham = { days: rows.length, good, avoid,
+        today: { verdict: mu.verdict || null, subaNeram: Array.isArray(mu.subaNeramSlots) ? mu.subaNeramSlots.map(h24) : [], rahuKalam: h24Range(ina.rahuKalam), yamaGandam: h24Range(ina.yamaGandam), gulikai: h24Range(ina.gulikai) } };
+    } catch (_) { ctx.muhurtham = null; }
+  }
+  if (want("predictions")) {
+    try {
+      const pf = computePeriodForecast(h, birth, "month");
+      const v = r.varshaphalaData || null;
+      ctx.predictions = {
+        month: { start: pf.start, end: pf.end, changes: (pf.changes || []).filter((c) => c.ta !== "சந்திரன்").slice(0, 8), goodDays: (pf.goodDays || []).slice(0, 6), cautionDays: (pf.cautionDays || []).slice(0, 6), chandrashtama: pf.chandrashtama || [], dasha: pf.dasha || null },
+        year: v ? { year: v.year, age: v.age, pravesh: v.praveshDate ? new Date(v.praveshDate) : null, varshaLagna: v.varshaLagnaName || null, placements: (v.annualPlacements || []).map((p) => ({ ta: p.ta, rashi: p.rashi, house: p.house })) } : null,
+      };
+    } catch (_) { ctx.predictions = null; }
+  }
+  if (want("compatibility")) {
+    try {
+      const pp = poruthamProfile(nakIdx);
+      ctx.compatibility = pp ? { ...pp, rashi: h.moonRashi, lagna: h.lagnaName, chevvai: r.chevvaiDosham ? { present: !!r.chevvaiDosham.present, cancelled: !!r.chevvaiDosham.cancelled, severity: r.chevvaiDosham.severityText || null } : null } : null;
+    } catch (_) { ctx.compatibility = null; }
+  }
+  if (want("spirituality")) {
+    try {
+      const rp = computeRemedyPlan(h, r, birth);
+      ctx.remedy = { headline: rp.headline || null,
+        items: (rp.items || []).slice(0, 4).map((it) => ({ title: it.title, stage: it.stageLabel || null, until: it.until ? new Date(it.until) : null, approach: it.approachLabel || null, root: (it.root || []).slice(0, 2), affects: (it.affects || []).slice(0, 2) })),
+        doshas: (rp.doshas || []).map((d) => ({ name: d.name, label: d.label })), noNeed: (rp.noNeed || []).map((x) => x.title),
+        today: rp.today ? { weekday: rp.today.weekday, remedy: rp.today.remedy } : null };
+    } catch (_) { ctx.remedy = null; }
+  }
+  if (want("advanced")) {
+    try {
+      const nav = Array.isArray(r.navamsaData) ? r.navamsaData : [];
+      // வர்கோத்தமம் = ராசி சக்கர ராசி == நவாம்ச ராசி (navamsaData: rashiIdx = ராசி, navRashiIdx = நவாம்சம்)
+      const vargottama = nav.filter((n) => Number.isInteger(n.navRashiIdx) && n.navRashiIdx === n.rashiIdx).map((n) => n.ta);
+      const md = (r.dashaData.dashas || []).find((x) => x.isCurrent) || null;
+      const ads = md ? md.antardashas || [] : []; const adI = ads.findIndex((a) => a.isCurrent);
+      const ad = adI >= 0 ? ads[adI] : null; const nextAd = adI >= 0 && ads[adI + 1] ? ads[adI + 1] : null;
+      const sav = Array.isArray(r.ashtakavargaData?.sav) ? r.ashtakavargaData.sav : null;
+      const byHouse = sav ? Array.from({ length: 12 }, (_, i) => ({ house: i + 1, rashi: RASHIS[(h.lagna + i) % 12], sav: sav[(h.lagna + i) % 12] })) : [];
+      const sorted = byHouse.slice().sort((a, b) => b.sav - a.sav);
+      ctx.advanced = {
+        dasha: { md: md ? { name: md.name, end: md.endDate } : null, ad: ad ? { name: ad.name, end: ad.endDate } : null, nextAd: nextAd ? { name: nextAd.name, start: nextAd.startDate } : null, systems: 6 },
+        vargottama, savByHouse: byHouse, savStrong: sorted.slice(0, 3), savWeak: sorted.slice(-3).reverse(), sodhyaPinda: r.ashtakavargaData?.sodhyaPinda || null,
+      };
+    } catch (_) { ctx.advanced = null; }
+  }
+  return ctx;
 }
 
 // கிரக உறவு வரைபடம் — தனி endpoint (/api/rel-graph): "ஆழம்" பக்கத்துக்கு; 18 பிரிவு கணக்கின்றி.
