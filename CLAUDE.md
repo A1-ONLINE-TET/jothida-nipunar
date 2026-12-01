@@ -143,7 +143,7 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   tab → tab = மாற்றீடு, LOADING தங்காது, "ஆழம்" பகுப்பாய்வு = தனிப் பதிவு. திரை மாற்ற `setScreen` நேரடியாக அழைக்காதே —
   `goTo` மட்டும்; இல்லையேல் Android app-இல் "பின்" அழுத்தினால் app மூடிவிடும்.
 - ஜாதக முடிவுப் பக்கம் 6 உள்-tabs: `resultTab` = summary | chart | palan | dasha | remedy | deep.
-  "ஆழம்" tab-இன் 29 பகுப்பாய்வுகள் `DEEP_GROUPS` பட்டியலில் (key = `advancedView`).
+  "ஆழம்" tab-இன் 30 பகுப்பாய்வுகள் `DEEP_GROUPS` பட்டியலில் (key = `advancedView`; `backtest` = பின்நோக்கு சரிபார்ப்பு, 2026-12-01 முதல் பட்டியலில்).
 - `openResultView(view)` / `openDailyAuto()` — ஜாதகம் இல்லை அல்லது வேறு சுயவிவரத்துடையது
   எனில் (`chartIsCurrent()` = false) முதலில் கணக்கிட்டுத் திறக்கும். புதிய பக்கம்/இணைப்பு
   சேர்த்தால் இவற்றையே பயன்படுத்து — `goTo(SCREEN.RESULT/DAILY)` நேரடியாக அழைக்காதே.

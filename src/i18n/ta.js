@@ -772,6 +772,7 @@ export default {
   "pf.effBad": "கவனம்",
   "pf.effNeutral": "நடுநிலை",
   "deep.v.drishti": "கிரக திருஷ்டி (பார்வை)",
+  "deep.v.backtest": "பின்நோக்கு சரிபார்ப்பு (நடந்த நிகழ்வு)",
   "deep.v.eventtiming": "வாழ்க்கை நிகழ்வு காலக்கணிப்பு",
   "deep.v.sequence": "வரிசை-நிபந்தனை பலன்கள்",
   "deep.v.nakbhava": "நட்சத்திர-பாவக இணைப்பு",

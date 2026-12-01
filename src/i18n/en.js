@@ -754,6 +754,7 @@ export default {
   "pf.effBad": "Caution",
   "pf.effNeutral": "Neutral",
   "deep.v.drishti": "Planetary aspects (drishti)",
+  "deep.v.backtest": "Backtest with a past event",
   "deep.v.eventtiming": "Life-event timing",
   "deep.v.sequence": "Conditional sequence results",
   "deep.v.nakbhava": "Nakshatra–bhava link",

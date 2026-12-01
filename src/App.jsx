@@ -738,7 +738,7 @@ const DEEP_GROUPS = [
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","kalasarpa","chevvai"] },
   { gkey: "charts", color: "#226b66", items: ["timesens","rectify","bhava","d10","divisional","shodashavarga","ashtakavarga","drishti","relgraph"] },
-  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","transittable","saniguru","varshaphala","sudarshana"] },
+  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","backtest","sequence","nakbhava","transitoverlay","transittable","saniguru","varshaphala","sudarshana"] },
   { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","upagrahas","compare"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];

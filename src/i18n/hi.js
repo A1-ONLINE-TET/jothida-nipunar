@@ -754,6 +754,7 @@ export default {
   "pf.effBad": "सावधानी",
   "pf.effNeutral": "तटस्थ",
   "deep.v.drishti": "ग्रह दृष्टि",
+  "deep.v.backtest": "बीती घटना से जाँच",
   "deep.v.eventtiming": "जीवन घटना समय",
   "deep.v.sequence": "क्रम-सापेक्ष फल",
   "deep.v.nakbhava": "नक्षत्र–भाव संबंध",
