@@ -25,7 +25,7 @@ import {
   calcSadeSati, calcGuruPeyarchi, calcTaraBala, RASHIS, NAKSHATRAS,
   calcDashaSandhi, calcNakshatraBhavaLinks, calcBacktest, calcEventTiming,
   calculate10Porutham, calcDailyLuckyNumbers, GRAHA_FRIENDSHIP,
-  calculateYoginiDasha, calculateAshtottariDasha, checkPanchaka, SANI_TRANSIT_EFFECTS,
+  calculateYoginiDasha, calculateAshtottariDasha, calculateKalachakraDasha, checkPanchaka, SANI_TRANSIT_EFFECTS,
   GURU_TRANSIT_EFFECTS, HOUSE_THEMES, PLANET_REMEDIES, DAY_REMEDIES,
   setEngineTimezone, civilNow,
 } from "../../src/engine.js";
@@ -471,7 +471,15 @@ export function computeAltDashas(h, birth) {
   const moonLong = moonP ? (moonP.fullLong ?? moonP.rashiIdx * 30 + (moonP.degExact ?? moonP.degree ?? 0)) : 0;
   const birthDate = new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0);
   const slim = (r) => r && r.dashas ? { system: r.system, dashas: r.dashas.map((d) => ({ name: d.name, planet: d.planet || d.name, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent })) } : null;
-  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari: slim(calculateAshtottariDasha(moonLong, birthDate)) };
+  // காலசக்கரம்: ராசி தசை — dashas + deha/jiva/paramayus/gati, antardashas slimmed the same way
+  const kc = calculateKalachakraDasha(moonLong, birthDate);
+  const kalachakra = {
+    system: kc.system, group: kc.group, groupTa: kc.groupTa, chakra: kc.chakra, nakshatra: kc.nakshatra, pada: kc.pada,
+    paramayus: kc.paramayus, deha: kc.deha, jiva: kc.jiva, sequence: kc.sequence,
+    dashas: kc.dashas.map((d) => ({ name: d.name, planet: d.planet, rashiIdx: d.rashiIdx, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent, gati: d.gati,
+      antardashas: (d.antardashas || []).map((a) => ({ name: a.name, rashiIdx: a.rashiIdx, years: a.years, startDate: a.startDate, endDate: a.endDate, isCurrent: !!a.isCurrent })) })),
+  };
+  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari: slim(calculateAshtottariDasha(moonLong, birthDate)), kalachakra };
 }
 
 // ═══════════════════════════════════════════════════════════════════

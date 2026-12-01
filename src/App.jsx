@@ -4824,7 +4824,7 @@ ${aiPart}
 
           {/* தசை முறை — விம்சோத்தரி / யோகினி / அஷ்டோத்தரி */}
           <div style={{display:"flex",gap:6,marginBottom:10}}>
-            {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")]].map(([k,l])=>(
+            {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")],["kalachakra",t("dasha.sys.kalachakra")]].map(([k,l])=>(
               <button key={k} data-dasha-system={k} onClick={()=>{
                 setDashaSystem(k);
                 if (k !== "vim" && (!altDashas || altDashas === "error")) {
@@ -4838,7 +4838,12 @@ ${aiPart}
           </div>
           {dashaSystem!=="vim" && (
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
-              <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : t("dasha.ashtottariTitle")}</div>
+              <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : t("dasha.ashtottariTitle")}</div>
+              {dashaSystem==="kalachakra" && altDashas && typeof altDashas==="object" && altDashas.kalachakra && (
+                <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
+                  {altDashas.kalachakra.nakshatra} {altDashas.kalachakra.pada} · {altDashas.kalachakra.groupTa} · {altDashas.kalachakra.chakra} · {t("dasha.kc.paramayus")} {altDashas.kalachakra.paramayus} · {t("dasha.kc.deha")} {altDashas.kalachakra.deha} · {t("dasha.kc.jiva")} {altDashas.kalachakra.jiva}
+                </div>
+              )}
               {altDashas==="loading" && <div style={{fontSize: 13,color:"#55626f"}}>{t("common.computing")}</div>}
               {altDashas==="error" && <div style={{fontSize: 13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
               {altDashas && typeof altDashas==="object" && (altDashas[dashaSystem]?.dashas||[]).map((d,i)=>(

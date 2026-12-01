@@ -309,5 +309,45 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   V("D60 part", m.calcD60Shashtiamsa, "d60Part", 0, 0.25, 1); V("D60 part", m.calcD60Shashtiamsa, "d60Part", 1, 0.25, 60);
 }
 
+// ── காலசக்கர தசை — BPHS ch. 46 (2026-12-01): table integrity, both BPHS worked examples, gati, antardasas ──
+{
+  const NAK = 360 / 27, PADA = NAK / 4;
+  const moonAt = (nakIdx, pada, frac) => nakIdx * NAK + (pada - 1) * PADA + frac * PADA;
+  const bd = new Date(1980, 0, 1, 6, 0);
+  const names = (k, n) => k.dashas.slice(0, n).map((d) => d.name);
+  // Chakra membership: 10 அசுவினி, 5 பரணி, 4 ரோகிணி, 8 மிருகசீரிஷம் (verses 56-58, 65, 72, 77)
+  const counts = {};
+  for (let n = 0; n < 27; n++) { const k = m.calculateKalachakraDasha(moonAt(n, 1, 0.1), bd); counts[k.chakra] = (counts[k.chakra] || 0) + 1; }
+  eq("kalachakra chakra counts", JSON.stringify(counts), JSON.stringify({ "அசுவினி": 10, "பரணி": 5, "ரோகிணி": 4, "மிருகசீரிஷம்": 8 }));
+  // Paramayus per pada: savya 100/85/83/86, apsavya 86/83/85/100 (verse 89)
+  eq("paramayus savya (Ashvini)", [1,2,3,4].map((p) => m.calculateKalachakraDasha(moonAt(0, p, 0.1), bd).paramayus).join(), "100,85,83,86");
+  eq("paramayus apsavya (Rohini)", [1,2,3,4].map((p) => m.calculateKalachakraDasha(moonAt(3, p, 0.1), bd).paramayus).join(), "86,83,85,100");
+  // Verse 60 / 66 / 73: deha & jiva
+  { const k = m.calculateKalachakraDasha(moonAt(0, 1, 0.01), bd); eq("Ashvini p1 deha/jiva", `${k.deha}/${k.jiva}`, "மேஷம்/தனுசு"); eq("Ashvini p1 sequence", k.sequence.join(","), "மேஷம்,ரிஷபம்,மிதுனம்,கடகம்,சிம்மம்,கன்னி,துலாம்,விருச்சிகம்,தனுசு"); }
+  { const k = m.calculateKalachakraDasha(moonAt(1, 1, 0.01), bd); eq("Bharani p1 deha/jiva", `${k.deha}/${k.jiva}`, "விருச்சிகம்/மீனம்"); }
+  { const k = m.calculateKalachakraDasha(moonAt(3, 1, 0.01), bd); eq("Rohini p1 deha/jiva (apsavya: listed Jiva→Deha)", `${k.deha}/${k.jiva}`, "கடகம்/தனுசு"); eq("Rohini p1 sequence", k.sequence.join(","), "தனுசு,மகரம்,கும்பம்,மீனம்,மேஷம்,ரிஷபம்,மிதுனம்,சிம்மம்,கடகம்"); }
+  // BPHS worked example A: Mrigashira 4th pada, 90y 9m of 100 elapsed → ரிஷபம் with 2y 3m balance, then மேஷம், தனுசு, விருச்சிகம்
+  { const k = m.calculateKalachakraDasha(moonAt(4, 4, 90.75 / 100), bd);
+    eq("BPHS ex A: group/chakra/pada", `${k.group}/${k.chakra}/${k.pada}/${k.paramayus}`, "apasavya/மிருகசீரிஷம்/4/100");
+    eq("BPHS ex A: first four dashas", names(k, 4).join(","), "ரிஷபம்,மேஷம்,தனுசு,விருச்சிகம்");
+    ok("BPHS ex A: balance 2y 3m", Math.abs(k.dashas[0].years - 2.25) < 0.01); }
+  // BPHS worked example B: Krittika, 2 padas + 90/200 kalas → 3rd pada, 83 years → மகரம் balance 3y 7m 24d; then தனுசு, மேஷம், ரிஷபம், மிதுனம், then the pada repeats (ரிஷபம்)
+  { const k = m.calculateKalachakraDasha(moonAt(2, 3, 90 / 200), bd);
+    eq("BPHS ex B: chakra/pada/paramayus", `${k.chakra}/${k.pada}/${k.paramayus}`, "அசுவினி/3/83");
+    eq("BPHS ex B: dashas", names(k, 6).join(","), "மகரம்,தனுசு,மேஷம்,ரிஷபம்,மிதுனம்,ரிஷபம்");
+    ok("BPHS ex B: balance 3y 7m 24d", Math.abs(k.dashas[0].years - 3.65) < 0.01);
+    eq("BPHS ex B: தனுசு→மேஷம் is சிம்மாவலோகனம்", k.dashas[1].gati, "சிம்மாவலோகனம்"); }
+  // Gati (verses 96-100 / saravali example Ari Tau Gem Leo Can Vir): Mrigashira 3rd pada → Gem Leo Can Vir …
+  { const k = m.calculateKalachakraDasha(moonAt(4, 3, 0.01), bd);
+    eq("gati: மிதுனம்→சிம்மம் மண்டூகி", k.dashas[0].gati, "மண்டூகி"); eq("gati: சிம்மம்→கடகம் மர்க்கடி", k.dashas[1].gati, "மர்க்கடி"); eq("gati: கடகம்→கன்னி மண்டூகி", k.dashas[2].gati, "மண்டூகி"); }
+  { const k = m.calculateKalachakraDasha(moonAt(0, 2, 0.01), bd); // Ashvini 2nd: Cap Aqu Pis Sco …
+    eq("gati: மீனம்→விருச்சிகம் சிம்மாவலோகனம்", k.dashas[2].gati, "சிம்மாவலோகனம்"); eq("gati: normal step null", k.dashas[0].gati, null); }
+  // Antardasas: 9 per full dasha, start from the dasha rashi, proportional, sum to the dasha
+  { const k = m.calculateKalachakraDasha(moonAt(0, 1, 0.3), bd); const d = k.dashas[1];
+    ok("antardasas: 9, first = dasha rashi, sum = dasha years", d.antardashas.length === 9 && d.antardashas[0].name === d.name && Math.abs(d.antardashas.reduce((s, a) => s + (a.endDate - a.startDate), 0) - (d.endDate - d.startDate)) < 2 * 86400000);
+    ok("antardasas of the first (partial) dasha are clipped at birth", k.dashas[0].antardashas.length <= 9 && +k.dashas[0].antardashas[0].startDate === +k.dashas[0].startDate);
+    ok("dashas chain without gaps", k.dashas.every((x, i) => i === 0 || +x.startDate === +k.dashas[i - 1].endDate)); }
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

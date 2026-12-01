@@ -906,6 +906,108 @@ function calculateYoginiDasha(moonLongitude, birthDate) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// காலசக்கர தசை (KALACHAKRA DASHA) — பராசர ஹோரை அத். 46, verses 52–100 (2026-12-01)
+// Sources read verbatim and found to agree on all 16 sequences: BPHS (R. Santhanam translation,
+// archive.org OCR) and saravali.github.io/astrology/kala_chakras*.html.
+//   • Savya chakra = nakshatra triads 1-3, 7-9, 13-15, 19-21, 25-27 (15 stars); Apsavya = 4-6,
+//     10-12, 16-18, 22-24 (12 stars) — verses 56-58.
+//   • Four chakras: அசுவினி-type (Ashvini, Krittika, Punarvasu, Aslesha, Hasta, Swati, Mula,
+//     U.Ashadha, P.Bhadra, Revati), பரணி-type (Bharani, Pushya, Chitra, P.Ashadha, U.Bhadra),
+//     ரோகிணி-type (Rohini, Magha, Vishakha, Shravana), மிருகசீரிஷம்-type (the other 8 apsavya).
+//   • Each pada has its own 9-rashi sequence (verses 60-69 savya, 73-81 apsavya); the apsavya
+//     sequences are the reverses of the savya ones (verse 71) — this also resolves two garbled
+//     OCR lines (Rohini pada 1 and 2), and saravali's tables confirm every entry.
+//   • Years per rashi = its lord's years (verse 84): செவ்வாய் 7, சுக்கிரன் 16, புதன் 9, சந்திரன் 21,
+//     சூரியன் 5, குரு 10, சனி 4 → paramayus 100 / 85 / 83 / 86 (verse 89).
+//   • Deha = first, Jiva = last rashi of a savya sequence; an apsavya sequence is listed Jiva → Deha
+//     (verses 94-95). Balance: elapsed fraction of the pada × paramayus, walked along the sequence
+//     (verse 93; both BPHS worked examples are reproduced in scripts/test-engine.mjs).
+//   • After the 9th rashi the same pada's sequence repeats — BPHS's own example continues
+//     "… Vrishabh, Mesh, Dhanu, Vrischik …". (Saravali documents progressive variants; not used.)
+//   • Antardasas start from the mahadasa rashi and follow the same sequence (wrapping); each is
+//     mahadasa years × antardasa rashi years / paramayus (saravali; standard practice).
+//   • Gati (verses 96-100): a jump of two rashis = மண்டூகி; the single backward step between two
+//     such jumps = மர்க்கடி; a jump to the 5th/9th = சிம்மாவலோகனம் — annotated per transition.
+const KC_RASHI_YEARS = [7, 16, 9, 21, 5, 9, 16, 7, 10, 4, 4, 10];
+const KC_ASHVINI = [[0,1,2,3,4,5,6,7,8], [9,10,11,7,6,5,3,4,2], [1,0,11,10,9,8,0,1,2], [3,4,5,6,7,8,9,10,11]];
+const KC_BHARANI = [[7,6,5,3,4,2,1,0,11], [10,9,8,0,1,2,3,4,5], [6,7,8,9,10,11,7,6,5], [3,4,2,1,0,11,10,9,8]];
+const kcRev = (a) => a.slice().reverse();
+const KC_ROHINI = [kcRev(KC_BHARANI[3]), kcRev(KC_BHARANI[2]), kcRev(KC_BHARANI[1]), kcRev(KC_BHARANI[0])];
+const KC_MRIGASHIRA = [kcRev(KC_ASHVINI[3]), kcRev(KC_ASHVINI[2]), kcRev(KC_ASHVINI[1]), kcRev(KC_ASHVINI[0])];
+const KC_CHAKRAS = { "அசுவினி": KC_ASHVINI, "பரணி": KC_BHARANI, "ரோகிணி": KC_ROHINI, "மிருகசீரிஷம்": KC_MRIGASHIRA };
+// 27 stars repeat the pattern savya,savya,savya,apsavya,apsavya,apsavya with the 2nd of each savya
+// triad being பரணி-type and the 1st of each apsavya triad being ரோகிணி-type (BPHS 56-58, 65, 72, 77).
+function kcChakraOf(nakIdx) {
+  const t = nakIdx % 6;
+  if (t <= 2) return t === 1 ? { group: "savya", chakra: "பரணி" } : { group: "savya", chakra: "அசுவினி" };
+  return t === 3 ? { group: "apasavya", chakra: "ரோகிணி" } : { group: "apasavya", chakra: "மிருகசீரிஷம்" };
+}
+// Gati of the transition seq[i] → seq[i+1] (wrapping inside the pada sequence).
+function kcGati(seq, i) {
+  const n = seq.length;
+  const step = (a, b) => (((seq[b % n] - seq[a % n]) % 12) + 12) % 12;
+  const d = step(i, i + 1);
+  if (d === 4 || d === 8) return "சிம்மாவலோகனம்";
+  if (d === 2 || d === 10) return "மண்டூகி";
+  const prev = step((i + n - 1) % n, i), next = step(i + 1, i + 2);
+  if ((d === 11 && prev === 2 && next === 2) || (d === 1 && prev === 10 && next === 10)) return "மர்க்கடி";
+  return null;
+}
+function calculateKalachakraDasha(moonLongitude, birthDate) {
+  const NAK = 360 / 27, PADA = NAK / 4;
+  const lng = ((moonLongitude % 360) + 360) % 360;
+  const nakIdx = Math.floor(lng / NAK) % 27;
+  const inNak = lng - nakIdx * NAK;
+  const padaIdx = Math.min(3, Math.floor(inNak / PADA));
+  const frac = Math.min(0.999999, Math.max(0, (inNak - padaIdx * PADA) / PADA));
+  const { group, chakra } = kcChakraOf(nakIdx);
+  const seq = KC_CHAKRAS[chakra][padaIdx];
+  const paramayus = seq.reduce((s, r) => s + KC_RASHI_YEARS[r], 0);
+  const deha = group === "savya" ? seq[0] : seq[8];
+  const jiva = group === "savya" ? seq[8] : seq[0];
+  // balance at birth: elapsed years = fraction × paramayus, consumed along the sequence
+  let elapsed = frac * paramayus, pos = 0;
+  while (pos < 8 && elapsed >= KC_RASHI_YEARS[seq[pos]]) { elapsed -= KC_RASHI_YEARS[seq[pos]]; pos++; }
+  const MS_Y = 365.25 * 86400000;
+  const now = civilNow();
+  const dashas = [];
+  const horizon = new Date(birthDate.getTime() + 120 * MS_Y);
+  let cur = new Date(birthDate), i = pos, first = true;
+  while (cur < horizon && dashas.length < 40) {
+    const r = seq[i % 9];
+    const full = KC_RASHI_YEARS[r];
+    const yrs = first ? full - elapsed : full;
+    const start = new Date(cur), end = new Date(cur.getTime() + yrs * MS_Y);
+    // antardasas laid out from the (notional) start of the full dasha; the one holding birth is clipped
+    const notional = first ? new Date(cur.getTime() - elapsed * MS_Y) : new Date(cur);
+    const antardashas = [];
+    let aCur = new Date(notional);
+    for (let k = 0; k < 9; k++) {
+      const ar = seq[(i + k) % 9];
+      const aYrs = full * KC_RASHI_YEARS[ar] / paramayus;
+      const aStart = new Date(aCur), aEnd = new Date(aCur.getTime() + aYrs * MS_Y);
+      aCur = aEnd;
+      if (aEnd <= start) continue;
+      const s = aStart < start ? new Date(start) : aStart;
+      antardashas.push({ name: RASHIS[ar], rashiIdx: ar, lord: RASHI_LORD_NAME[ar], years: Math.round(aYrs * 100) / 100,
+        startDate: s, endDate: aEnd, isCurrent: now >= s && now < aEnd });
+    }
+    dashas.push({ name: RASHIS[r], planet: RASHI_LORD_NAME[r], rashiIdx: r, lord: RASHI_LORD_NAME[r],
+      years: Math.round(yrs * 100) / 100, fullYears: full, startDate: start, endDate: end,
+      isCurrent: now >= start && now < end, gati: kcGati(seq, i % 9), antardashas });
+    cur = end; i++; first = false;
+  }
+  return {
+    system: "காலசக்கரம் (ராசி தசை)", systemEn: "Kalachakra (rasi dasha)",
+    group, groupTa: group === "savya" ? "சவ்யம்" : "அபசவ்யம்", chakra,
+    nakshatra: NAKSHATRAS[nakIdx], pada: padaIdx + 1, paramayus,
+    deha: RASHIS[deha], jiva: RASHIS[jiva], sequence: seq.map((r) => RASHIS[r]),
+    dashas,
+  };
+}
+export { calculateKalachakraDasha };
+
+// ═══════════════════════════════════════════════════════════════════
 // TIER 2: SPECIAL LAGNAS — BPHS Ch.33
 // ═══════════════════════════════════════════════════════════════════
 
