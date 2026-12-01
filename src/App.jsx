@@ -716,6 +716,8 @@ const chipSm = { fontSize: 11.5, fontWeight: 700, padding: "3px 9px", borderRadi
 // வாழ்க்கைப் பகுதி → icon + நிறம் (பலன்கள் / சுருக்கம் இரண்டிலும் ஒன்றே)
 // பலன்கள் tab பிரிவு key → ஒருங்கிணைந்த பலன் (topics18) பிரிவு key (மற்றவை ஒன்றே)
 const AREA_TO_CAT = { self: "personal", wealth: "finance" };
+// 12 பிரிவுகளின் வரிசை — அதிகம் கேட்கப்படுபவை முதலில் (சுருக்கம், பலன்கள், சுருக்க அட்டை மூன்றிலும் இதே வரிசை; 2026-12-01 மறுவடிவமைப்பு)
+const AREA_ORDER = ["marriage","career","health","wealth","education","children","family","property","business","foreign","self","spirituality"];
 const fmtMYta = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year: "numeric", month: "short" }) : "");
 const AREA_STYLE = {
   self:      { icon: UserRound,     color: "#5565b8", tint: "#eef1fb", short: "குணநலன்" },
@@ -734,12 +736,15 @@ const AREA_STYLE = {
 // "ஆழம்" tab — 29 பகுப்பாய்வுகள், வகை வாரியாக (key = advancedView). தலைப்புகள் i18n வழியே:
 //   குழு → t(`deep.grp.${gkey}`), பகுப்பாய்வு → t(`deep.v.${key}`).
 const RASHIS_UI = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
+// பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
 const DEEP_GROUPS = [
-  { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext"] },
-  { gkey: "yogadosha", color: "#53763c", items: ["yogas","kalasarpa","chevvai"] },
-  { gkey: "charts", color: "#226b66", items: ["timesens","rectify","bhava","d10","divisional","shodashavarga","ashtakavarga","drishti","relgraph"] },
-  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","backtest","sequence","nakbhava","transitoverlay","transittable","saniguru","varshaphala","sudarshana"] },
-  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","upagrahas","compare"] },
+  { gkey: "full", color: "#9d5f38", items: ["integrated"] },
+  { gkey: "timing", color: "#9d5f38", items: ["eventtiming","periodforecast","transitoverlay","transittable","saniguru","varshaphala","sudarshana","nakbhava","sequence","backtest"] },
+  { gkey: "yogadosha", color: "#53763c", items: ["yogas","chevvai","kalasarpa"] },
+  { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
+  { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext","drishti","relgraph"] },
+  { gkey: "charts", color: "#226b66", items: ["bhava","divisional","d10","shodashavarga","ashtakavarga","upagrahas"] },
+  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","compare"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
 
@@ -2705,14 +2710,17 @@ ${aiPart}
             </div>
           </div>
 
-          {/* ═══ உள்-tabs: சுருக்கம் | கட்டம் | பலன்கள் | தசா | ஆழம் ═══ */}
-          <div className="jn-tabs" style={{display:"flex",gap:3,marginBottom:14,overflowX:"auto",scrollbarWidth:"none"}}>
-            {[["summary","tab.summary"],["chart","tab.chart"],["palan","tab.palan"],["dasha","tab.dasha"],["remedy","tab.remedy"],["deep","tab.deep"]].map(([k,lk])=>{ const l=t(lk); return (
-              <button key={k} data-tab={k} onClick={()=>{ setResultTab(k); window.scrollTo({top:0}); }} style={{
-                flex:"1 0 auto",minHeight:40,padding:"10px 2px",borderRadius:999,fontSize:"clamp(11.5px, 3.1vw, 12.5px)",fontWeight:resultTab===k?700:500,cursor:"pointer",whiteSpace:"nowrap",
-                border:resultTab===k?"1px solid #1f3f68":"1px solid #e3e8f2",
-                background:resultTab===k?"#1f3f68":"#ffffff",color:resultTab===k?"#ffffff":"#4a5365"}}>{l}</button>
-            ); })}
+          {/* ═══ உள்-tabs: சுருக்கம் | பலன்கள் | தசை | பரிகாரம் | கட்டம் | கருவிகள் — படிக்கும் வரிசை (என்ன → எப்போது → என்ன செய்ய); பட்டை ஒட்டும்; கீழே ஒரு வரி விளக்கம் ═══ */}
+          <div className="jn-tabs-wrap" style={{position:"sticky",top:0,zIndex:5,background:"#ffffff",margin:"0 -4px 12px",padding:"6px 4px 0"}}>
+            <div className="jn-tabs" style={{display:"flex",gap:3,overflowX:"auto",scrollbarWidth:"none"}}>
+              {[["summary","tab.summary"],["palan","tab.palan"],["dasha","tab.dasha"],["remedy","tab.remedy"],["chart","tab.chart"],["deep","tab.deep"]].map(([k,lk])=>{ const l=t(lk); return (
+                <button key={k} data-tab={k} onClick={()=>{ setResultTab(k); window.scrollTo({top:0}); }} style={{
+                  flex:"1 0 auto",minHeight:40,padding:"10px 2px",borderRadius:999,fontSize:"clamp(11.5px, 3.1vw, 12.5px)",fontWeight:resultTab===k?700:500,cursor:"pointer",whiteSpace:"nowrap",
+                  border:resultTab===k?"1px solid #1f3f68":"1px solid #e3e8f2",
+                  background:resultTab===k?"#1f3f68":"#ffffff",color:resultTab===k?"#ffffff":"#4a5365"}}>{l}</button>
+              ); })}
+            </div>
+            <div data-tab-hint style={{fontSize:12.5,color:"#55626f",lineHeight:1.5,padding:"8px 6px 8px"}}>{t(`tab.sub.${resultTab}`)}</div>
           </div>
 
           {/* ═══ சுருக்கம் — முக்கிய முடிவுகள் மட்டும்; விவரம் அந்தந்த tab-இல் ═══ */}
@@ -2720,17 +2728,18 @@ ${aiPart}
             {keyAreas && (
               <div style={{...card,marginBottom:12,padding:"16px 16px 6px"}}>
                 <div style={secTitle}>{t("result.keyResults")}</div>
-                {["marriage","career","health"].map((k,i,arr)=>{
+                {/* 12 பகுதிகளும் (அதிகம் கேட்கப்படும் வரிசை) — தட்டினால் பலன்கள் பகுதியில் அந்த அட்டை திறக்கும் */}
+                {AREA_ORDER.map((k,i,arr)=>{
                   const a = keyAreas[k]; if(!a) return null;
-                  const st = AREA_STYLE[k]; const Icon = st.icon;
+                  const st = AREA_STYLE[k] || AREA_STYLE.self; const Icon = st.icon;
                   return (
-                    <button key={k} onClick={()=>{ setOpenAreas(new Set([k])); setResultTab("palan"); window.scrollTo({top:0}); }} style={{
+                    <button key={k} data-summary-area={k} onClick={()=>{ setOpenAreas(new Set([k === "family" ? "__family" : k])); setResultTab("palan"); window.scrollTo({top:0}); setTimeout(()=>{ const el=document.querySelector(`[data-area="${k}"]`); if(el) el.scrollIntoView({block:"start"}); }, 60); }} style={{
                       display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",background:"none",borderTop:"none",borderLeft:"none",borderRight:"none",
-                      borderBottom:i<arr.length-1?"1px solid #eef1f6":"none",padding:"12px 0",cursor:"pointer"}}>
-                      <span style={{width:40,height:40,borderRadius:12,background:st.tint,color:st.color,display:"grid",placeItems:"center",flexShrink:0}}><Icon size={20} strokeWidth={1.8}/></span>
+                      borderBottom:i<arr.length-1?"1px solid #eef1f6":"none",padding:"10px 0",minHeight:56,cursor:"pointer"}}>
+                      <span style={{width:36,height:36,borderRadius:11,background:st.tint,color:st.color,display:"grid",placeItems:"center",flexShrink:0}}><Icon size={18} strokeWidth={1.8}/></span>
                       <span style={{flex:1,minWidth:0}}>
                         <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{t(`area.${k}`)}</span>
-                        <span style={{display:"block",fontSize: 14.5,fontWeight:700,color:calmTone(a.verdictColor),lineHeight:1.45}}>{pr(stripEmoji(a.verdict))}</span>
+                        <span style={{display:"block",fontSize: 14,fontWeight:700,color:calmTone(a.verdictColor),lineHeight:1.4}}>{pr(stripEmoji(a.verdict))}</span>
                       </span>
                       <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
                     </button>
@@ -2795,6 +2804,7 @@ ${aiPart}
                 <Share2 size={17}/> {t("common.share")}
               </button>
             </div>
+            <div style={{fontSize:11.5,color:"#55626f",lineHeight:1.5,marginTop:6}}>{t("result.pdfNote")}</div>
           </>)}
 
           {/* ═══ கட்டம் — பிறப்பு விவரம், ராசி/நவாம்சம், ஸ்புடங்கள், அதிர்ஷ்டம் ═══ */}
@@ -2969,25 +2979,33 @@ ${aiPart}
           {resultTab==="deep" && !advancedView && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:4}}>{t("deep.heading")}</div>
-              <div style={{fontSize: 12.5,color:"#55626f",marginBottom:14,lineHeight:1.6}}>{t("palan.tapHint")}</div>
+              <div style={{fontSize: 12.5,color:"#55626f",marginBottom:14,lineHeight:1.6}}>{t("deep.sub")}</div>
               {DEEP_GROUPS.map(g=>(
                 <div key={g.gkey} style={{marginBottom:16}}>
-                  <div style={{fontSize: 12.5,fontWeight:700,color:g.color,marginBottom:7}}>{t(`deep.grp.${g.gkey}`)}</div>
+                  <div style={{fontSize: 13,fontWeight:700,color:g.color,marginBottom:7}}>{t(`deep.grp.${g.gkey}`)}</div>
                   <div style={{border:"1px solid #e3e8f2",borderRadius:14,overflow:"hidden"}}>
                     {g.items.map((k,i)=>(
-                      <button key={k} data-deep={k} onClick={()=>pickAdvancedView(k)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",
-                        padding:"12px 14px",background:"#ffffff",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:i?"1px solid #eef1f6":"none",cursor:"pointer",textAlign:"left",fontSize: 13.5,color:"#27303f"}}>
-                        <span>{t(`deep.v.${k}`)}</span><ChevronRight size={16} color="#a3adc2" style={{flexShrink:0}}/>
+                      <button key={k} data-deep={k} onClick={()=>pickAdvancedView(k)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:52,
+                        padding:"10px 14px",background:"#ffffff",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:i?"1px solid #eef1f6":"none",cursor:"pointer",textAlign:"left"}}>
+                        <span style={{minWidth:0}}>
+                          <span style={{display:"block",fontSize:14,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t(`deep.v.${k}`)}</span>
+                          <span style={{display:"block",fontSize:12,color:"#55626f",lineHeight:1.45,marginTop:2}}>{t(`deep.d.${k}`)}</span>
+                        </span>
+                        <ChevronRight size={16} color="#a3adc2" style={{flexShrink:0}}/>
                       </button>
                     ))}
                   </div>
                 </div>
               ))}
+              <div style={{fontSize:12,color:"#55626f",lineHeight:1.5}}>{t("deep.note")}</div>
             </div>
           )}
           {resultTab==="deep" && advancedView && (
-            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-              <button data-deep-back onClick={()=>{ setAdvancedView(""); window.scrollTo({top:0}); }} style={{background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:999,color:"#1f3f68",fontSize: 13,cursor:"pointer",padding:"9px 16px",minHeight:36,fontWeight:600,flexShrink:0}}>{t("deep.backList")}</button>
+            <div style={{marginBottom:12}}>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <button data-deep-back onClick={()=>{ setAdvancedView(""); window.scrollTo({top:0}); }} style={{background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:999,color:"#1f3f68",fontSize: 13,cursor:"pointer",padding:"9px 16px",minHeight:40,fontWeight:600,flexShrink:0}}>{t("deep.backList")}</button>
+              </div>
+              <div data-deep-desc style={{fontSize:12.5,color:"#55626f",lineHeight:1.5,marginTop:8}}>{t(`deep.d.${advancedView}`)}</div>
             </div>
           )}
 
