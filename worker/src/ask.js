@@ -6,6 +6,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { civilNow } from "../../src/engine.js";
+import { kindText } from "../../src/kind-tone.js";
 const RASHIS = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
 // sign index → ruling planet (Tamil)
 const RASHI_LORD = ["செவ்வாய்","சுக்கிரன்","புதன்","சந்திரன்","சூரியன்","புதன்","சுக்கிரன்","செவ்வாய்","குரு","சனி","சனி","குரு"];
@@ -265,7 +266,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     sec("◆ கவனம் தேவை அமைப்புகள்", dl);
     if (md) sec("◆ நடப்பு தசை", [`தற்போது ${md}${ad ? `-${ad}` : ""} தசை — இந்த அதிபதி தொடர்புடைய யோகம் இக்காலத்தில் வெளிப்படும்.`]);
     lines.push("ஒவ்வொரு யோகத்தின் முழு அமைப்பு: ஜாதகம் → ஆழம் → யோகங்கள்.");
-    return { category: cat, label: topic.label, answer: lines.join("\n\n") };
+    return { category: cat, label: topic.label, answer: kindText(lines.join("\n\n")) };
   }
   if (cat === "doshas") {
     const dl = [];
@@ -282,7 +283,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     if (ks && ks.present && ks.remedy) rem.push(`• ${stripMarks(ks.remedy)}`);
     if (rem.length) rem.push("முழுத் திட்டம் (எது தேவை, எது தேவையில்லை): ஜாதகம் → பரிகாரம் பகுதி.");
     sec("◆ பரிகாரம்", rem);
-    return { category: cat, label: topic.label, answer: lines.join("\n\n") };
+    return { category: cat, label: topic.label, answer: kindText(lines.join("\n\n")) };
   }
 
   if (ka) {
@@ -403,6 +404,6 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   return {
     category: cat,
     label: topic.label,
-    answer: lines.join("\n\n"),
+    answer: kindText(lines.join("\n\n")),
   };
 }

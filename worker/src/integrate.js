@@ -32,7 +32,7 @@ function verdictFor(score) {
   if (score >= 1) return { verdict: "நல்ல நிலை", tone: "good" };
   if (score === 0) return { verdict: "கலப்பு", tone: "neutral" };
   if (score >= -2) return { verdict: "கவனம் தேவை", tone: "caution" };
-  return { verdict: "சவால்கள் அதிகம்", tone: "caution" };
+  return { verdict: "கவனம் அதிகம் தேவை", tone: "caution" };
 }
 
 // How a planet relates to a category: lord of one of its houses, its karaka, or placed in one.

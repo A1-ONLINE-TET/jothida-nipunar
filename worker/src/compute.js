@@ -97,6 +97,7 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
 import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan, calcBirthTimeRectification, calcHouseCusps, calcBhavaHouses, calcUpagrahas, calcSudarshanaChakra, calcParasaraCharaDasha, calcTransitTable } from "../../src/engine.js";
 import { subLordOf } from "../../src/precision.js";
 import { buildIntegratedReport } from "./integrate.js";
+import { deepSoften, kindText } from "../../src/kind-tone.js";
 import { buildRelationshipGraph } from "./relgraph.js";
 import { categoryForAskTopic } from "./topics18.js";
 
@@ -120,7 +121,7 @@ export function buildCalcRecord(birth, swissJson, h) {
   const sys = AYANAMSA_SYSTEMS[key] || AYANAMSA_SYSTEMS.lahiri;
   const swiss = !!(swissJson && swissJson.planets);
   const r6 = (x) => Math.round(x * 1e6) / 1e6;
-  return {
+  return deepSoften({
     schema: 1,
     source: swiss ? "swiss" : "local",
     positions: swiss
@@ -137,7 +138,7 @@ export function buildCalcRecord(birth, swissJson, h) {
     place: { lat: birth.lat, lon: birth.lon },
     lagnaDeg: h && typeof h.lagnaFullLong === "number" ? h.lagnaFullLong : null,
     verification: ["scripts/test-swiss-cross.mjs", "scripts/test-ephemeris.mjs"],
-  };
+  });
 }
 
 export function computeFullReport(h, birth) {
@@ -284,7 +285,7 @@ export function computeFullReport(h, birth) {
   R.dashaSandhi = calcDashaSandhi(dashaR, civilNow());
   try { R.tamilDate = calcTamilDate(dobISO, finalTime, lat, lon); } catch (_) { R.tamilDate = null; }
 
-  return R;
+  return deepSoften(R);
 }
 
 // Deps bundle shared by backtest + event-timing (recomputed server-side so
@@ -394,7 +395,7 @@ export function computeIntegrated(h, birth, category = null) {
   const out = buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor, modules });
   // Mode 2 carries the relationship graph (structured links the categories were read from)
   if (!category) { try { out.graph = buildRelationshipGraph(h, r, { gochara }); } catch (_) { out.graph = null; } }
-  return out;
+  return deepSoften(out);
 }
 
 // 6 கருவிப் பிரிவுகளுக்கான (முகூர்த்தம், யோகம், தோஷம், தின/வார/மாத/ஆண்டு, பொருத்தம், தசை·கோசாரம்·வர்க்கம்·அஷ்டகவர்க்கம்) + பரிகாரத் திட்டத்துக்கான
@@ -604,7 +605,7 @@ export function computeRasiPalan(rashiIdx, targetDateISO, lat = 13.0827, lon = 8
   const saniHouse = sat ? ((satRashi - rashiIdx + 12) % 12) + 1 : null;
   const saniTransit = saniHouse ? { houseFromMoon: saniHouse, rashi: sat.rashi, ...(SANI_TRANSIT_EFFECTS[saniHouse] || {}) } : null;
   const pk = todayNakIdx >= 0 ? checkPanchaka(todayNakIdx, weekday) : null;
-  return {
+  return deepSoften({
     rashi: RASHIS[rashiIdx],
     date: { dateStr: today.dateStr, dayName: today.dayName, dateObj: today.dateObj },
     panchang: { tithi: today.tithi, paksham: today.paksham, nakshatra: today.nakshatra, yogam: today.yogam, karanam: today.karanam, moonRashi: today.moonRashi },
@@ -615,7 +616,7 @@ export function computeRasiPalan(rashiIdx, targetDateISO, lat = 13.0827, lon = 8
     remedy, sadeSati, guruPeyarchi, saniTransit,
     panchaka: pk && pk.active ? pk : null,
     luckyNums: calcDailyLuckyNumbers(rashiIdx, today.tithi, todayNakIdx >= 0 ? todayNakIdx : 0, weekday),
-  };
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════

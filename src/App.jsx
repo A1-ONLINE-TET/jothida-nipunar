@@ -2972,6 +2972,10 @@ ${aiPart}
                       <div data-area-timing style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:caution?"#fbeeed":"#eaf5ef",border:`1px solid ${caution?"#f0d6d3":"#cfe6da"}`,fontSize:13,lineHeight:1.6,color:"#2e3b4e"}}>
                         <b style={{color:caution?"#c0564f":"#2e7d5b"}}>{caution ? t("int.timingCaution") : t("int.timing")}:</b>{" "}
                         {w ? <span style={{fontVariantNumeric:"tabular-nums"}}>{fmtMYta(w.start)} — {fmtMYta(w.end)} · {w.md}–{w.ad}</span> : t("int.noTiming")}
+                        {(() => { const tone = ig && ig.tone ? ig.tone : (ka ? (ka.score < -1 ? "caution" : ka.score >= 1 ? "good" : "neutral") : "neutral");
+                          const fav = w && !caution ? fmtRange(w) : null;
+                          const line = tone === "caution" ? (fav ? t("palan.kindCaution", { range: fav }) : t("palan.kindPatience")) : tone === "good" && fav ? t("palan.kindGood", { range: fav }) : null;
+                          return line ? <div data-kind-line style={{marginTop:4,color:"#2e3b4e"}}>{line}</div> : null; })()}
                       </div>
                     );
                   })()}
