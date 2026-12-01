@@ -12,13 +12,13 @@ import {
 import { useLang } from "../i18n/index.js";
 import { useProse } from "../prose.js";
 
-const INK = "#27303f", SOFT = "#4a5365", MUTED = "#55626f", LINE = "#e3e8f2", NAVY = "#1f3f68";
+const INK = "#27303f", SOFT = "#4a5365", MUTED = "#55626f", LINE = "#e3e8f2", NAVY = "#1e2a3b";
 const TEAL = "#2e8b84", TEAL_DARK = "#226b66", TEAL_TINT = "#e9f5f4";
-const GREEN = "#2e7d5b", RED = "#c0564f", GOLD = "#a9823c";
+const GREEN = "#2e7d5b", RED = "#c0564f", GOLD = "#c44f0e";
 
 const STAGE = {
   now:      { color: "#b5683a", tint: "#faf0e8", icon: Clock },
-  root:     { color: "#5565b8", tint: "#eef1fb", icon: Sprout },
+  root:     { color: "#5565b8", tint: "#fff2e8", icon: Sprout },
   later:    { color: "#8a62b0", tint: "#f4eefa", icon: Hourglass },
   marriage: { color: "#c2607c", tint: "#fbeef2", icon: Heart },
 };
@@ -245,7 +245,7 @@ export default function RemedyTab({ plan, card, fmtDate, onRetry, onNav, onOpenA
       {/* ── நேர்மையான குறிப்பு ── */}
       <div style={{ padding: "12px 14px", borderRadius: 14, background: "#f8f3e6", marginBottom: 6 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 700, color: "#7d6a3f", marginBottom: 5 }}><TriangleAlert size={15} />{t("rem.caution")}</div>
-        {plan.caution.map((t, i) => (<div key={i} style={{ ...bullet, fontSize: 12.5, color: SOFT }}><span style={dot("#c7a568")} /><span>{pr(t)}</span></div>))}
+        {plan.caution.map((t, i) => (<div key={i} style={{ ...bullet, fontSize: 12.5, color: SOFT }}><span style={dot("#f58a45")} /><span>{pr(t)}</span></div>))}
       </div>
     </div>
   );

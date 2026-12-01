@@ -16,7 +16,7 @@ const rowBtn = {
 };
 const pill = (solid) => ({
   minHeight: 40, padding: "0 18px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 700,
-  border: solid ? "none" : "1px solid #c9d3ea", background: solid ? "#1f3f68" : "#ffffff", color: solid ? "#ffffff" : "#1f3f68",
+  border: solid ? "none" : "1px solid #ffd6bc", background: solid ? "#e8641a" : "#ffffff", color: solid ? "#ffffff" : "#e8641a",
 });
 const note = (kind) => ({
   fontSize: 13, lineHeight: 1.65, padding: "10px 12px", borderRadius: 12, marginTop: 10,

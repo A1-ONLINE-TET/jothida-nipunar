@@ -13,11 +13,11 @@ import { useProse } from "../prose.js";
 const page = { minHeight: "100vh", fontFamily: "'Noto Sans Tamil','Segoe UI',system-ui,sans-serif", color: "#27303f" };
 const wrap = { maxWidth: 430, margin: "0 auto", padding: "18px 20px 104px" };
 const card = { background: "#ffffff", border: "1px solid #e3e8f2", borderRadius: 18, padding: 16, boxShadow: "0 10px 34px -14px rgba(35,55,95,0.14), 0 1px 4px rgba(35,55,95,0.04)", marginBottom: 12 };
-const h2 = { fontSize: 20, fontWeight: 700, margin: "0 0 2px", color: "#1f3f68" };
+const h2 = { fontSize: 20, fontWeight: 700, margin: "0 0 2px", color: "#1e2a3b" };
 const sub = { fontSize: 13, color: "#55626f", margin: "0 0 16px", lineHeight: 1.6 };
-const secTitle = { fontSize: 15, fontWeight: 700, color: "#1f3f68", marginBottom: 10 };
+const secTitle = { fontSize: 15, fontWeight: 700, color: "#1e2a3b", marginBottom: 10 };
 const chip = { fontSize: 12, fontWeight: 600, padding: "4px 11px", borderRadius: 999, lineHeight: 1.5, display: "inline-block" };
-const backBtn = { display: "inline-flex", alignItems: "center", gap: 4, minHeight: 40, padding: "0 16px 0 10px", marginBottom: 12, background: "#ffffff", border: "1px solid #e3e8f2", borderRadius: 999, color: "#1f3f68", fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
+const backBtn = { display: "inline-flex", alignItems: "center", gap: 4, minHeight: 40, padding: "0 16px 0 10px", marginBottom: 12, background: "#ffffff", border: "1px solid #e3e8f2", borderRadius: 999, color: "#e8641a", fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
 const input = { width: "100%", padding: "13px 15px", background: "#fcfdff", border: "1.5px solid #c2cfca", borderRadius: 12, color: "#27303f", fontSize: 16, outline: "none", boxSizing: "border-box" };
 const label = { display: "block", marginBottom: 6, fontSize: 13, color: "#4a5365", fontWeight: 600 };
 const note = { fontSize: 11.5, color: "#a3adc2", textAlign: "center", lineHeight: 1.6, margin: "4px 0 0" };
@@ -89,8 +89,8 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
             const on = rashi === i;
             return (
               <button key={i} data-rashi={i} onClick={() => setRashi(i)} style={{ padding: "10px 2px 8px", borderRadius: 14, cursor: "pointer", textAlign: "center",
-                border: on ? "1px solid #1f3f68" : "1px solid #e3e8f2", background: on ? "#1f3f68" : "#ffffff", color: on ? "#ffffff" : "#27303f" }}>
-                <span style={{ display: "block", fontSize: 18, lineHeight: 1.2, color: on ? "#f7e2a6" : "#a9823c" }}>{RASHI_GLYPH[i]}</span>
+                border: on ? "1px solid #e8641a" : "1px solid #e3e8f2", background: on ? "#e8641a" : "#ffffff", color: on ? "#ffffff" : "#27303f" }}>
+                <span style={{ display: "block", fontSize: 18, lineHeight: 1.2, color: on ? "#f7e2a6" : "#c44f0e" }}>{RASHI_GLYPH[i]}</span>
                 <span style={{ display: "block", fontSize: 12.5, fontWeight: on ? 700 : 500 }}>{tRashi(r)}</span>
               </button>
             );
@@ -107,7 +107,7 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
           <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
             {MODES.map((k) => (
               <button key={k} data-mode={k} onClick={() => setMode(k)} style={{ flex: "1 1 auto", minHeight: 38, padding: "9px 2px", borderRadius: 999, fontSize: 12.5, fontWeight: mode === k ? 700 : 500, cursor: "pointer", whiteSpace: "nowrap",
-                border: mode === k ? "1px solid #1f3f68" : "1px solid #e3e8f2", background: mode === k ? "#1f3f68" : "#ffffff", color: mode === k ? "#ffffff" : "#4a5365" }}>{t("rasi.mode." + k)}</button>
+                border: mode === k ? "1px solid #e8641a" : "1px solid #e3e8f2", background: mode === k ? "#e8641a" : "#ffffff", color: mode === k ? "#ffffff" : "#4a5365" }}>{t("rasi.mode." + k)}</button>
             ))}
           </div>
         )}
@@ -194,7 +194,7 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
               ].filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} style={{ background: "#f8f9fc", borderRadius: 12, padding: "9px 12px" }}>
                   <div style={{ fontSize: 11.5, color: "#55626f" }}>{k}</div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1f3f68" }}>{v}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1e2a3b" }}>{v}</div>
                 </div>
               ))}
             </div>
@@ -202,10 +202,10 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-            <button data-share onClick={() => onShare(`${data.rashi} ராசி பலன்`, shareText())} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #ccd6e8", background: "#ffffff", color: "#1f3f68", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+            <button data-share onClick={() => onShare(`${data.rashi} ராசி பலன்`, shareText())} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #ffd6bc", background: "#ffffff", color: "#e8641a", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
               <Share2 size={16} /> {t("common.share")}
             </button>
-            <button data-personal onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #1f3f68", background: "#1f3f68", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
+            <button data-personal onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #e8641a", background: "#e8641a", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
               {t("rasi.personal")}
             </button>
           </div>
@@ -317,8 +317,8 @@ function PeriodPalan({ p, onNav, onShare }) {
       </div>
     )}
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-      <button data-share onClick={share} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #ccd6e8", background: "#ffffff", color: "#1f3f68", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Share2 size={16} /> {t("common.share")}</button>
-      <button onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #1f3f68", background: "#1f3f68", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>{t("rasi.personal")}</button>
+      <button data-share onClick={share} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #ffd6bc", background: "#ffffff", color: "#e8641a", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Share2 size={16} /> {t("common.share")}</button>
+      <button onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #e8641a", background: "#e8641a", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>{t("rasi.personal")}</button>
     </div>
   </>);
 }
@@ -353,11 +353,11 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
   }, [year, mode]);
   const todayIso = isoOffset(0);
   const next = list ? list.find((f) => f.iso >= todayIso) : null;
-  const yearBtn = { width: 40, height: 40, borderRadius: "50%", border: "1px solid #e3e8f2", background: "#ffffff", color: "#1f3f68", cursor: "pointer", display: "grid", placeItems: "center" };
-  const seg = (on) => ({ flex: 1, minHeight: 40, borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, background: on ? "#1f3f68" : "transparent", color: on ? "#ffffff" : "#4a5365" });
-  const chip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #1f3f68" : "1px solid #e3e8f2", background: on ? "#eef1fb" : "#ffffff", color: on ? "#1f3f68" : "#4a5365" });
+  const yearBtn = { width: 40, height: 40, borderRadius: "50%", border: "1px solid #e3e8f2", background: "#ffffff", color: "#e8641a", cursor: "pointer", display: "grid", placeItems: "center" };
+  const seg = (on) => ({ flex: 1, minHeight: 40, borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, background: on ? "#e8641a" : "transparent", color: on ? "#ffffff" : "#4a5365" });
+  const chip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #e8641a" : "1px solid #e3e8f2", background: on ? "#fff2e8" : "#ffffff", color: on ? "#e8641a" : "#4a5365" });
   const dateBox = (iso, strong) => (
-    <span style={{ width: 54, flexShrink: 0, textAlign: "center", background: strong ? "#1f3f68" : "#f3f5f9", color: strong ? "#ffffff" : "#1f3f68", borderRadius: 12, padding: "6px 0" }}>
+    <span style={{ width: 54, flexShrink: 0, textAlign: "center", background: strong ? "#e8641a" : "#f3f5f9", color: strong ? "#ffffff" : "#e8641a", borderRadius: 12, padding: "6px 0" }}>
       <span style={{ display: "block", fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{new Date(iso + "T00:00:00").getDate()}</span>
       <span style={{ display: "block", fontSize: 11 }}>{new Date(iso + "T00:00:00").toLocaleDateString("ta-IN", { month: "short" })}</span>
     </span>
@@ -386,9 +386,9 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
             <button data-mode="vratham" style={seg(mode === "vratham")} onClick={() => setMode("vratham")}>{t("fest.vrathams")}</button>
           </div>
         )}
-        <div style={{ position: "sticky", top: 0, zIndex: 5, background: "#ffffff", margin: "0 -4px 12px", padding: "4px 4px 6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ position: "sticky", top: 0, zIndex: 5, background: "#f5f6f8", margin: "0 -4px 12px", padding: "4px 4px 6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <button data-year-prev aria-label={t("fest.prevYear")} style={yearBtn} onClick={() => setYear((y) => y - 1)}><ChevronLeft size={20} /></button>
-          <div data-year style={{ fontSize: 20, fontWeight: 800, color: "#1f3f68" }}>{year}</div>
+          <div data-year style={{ fontSize: 20, fontWeight: 800, color: "#1e2a3b" }}>{year}</div>
           <button data-year-next aria-label={t("fest.nextYear")} style={yearBtn} onClick={() => setYear((y) => y + 1)}><ChevronRight size={20} /></button>
         </div>
 
@@ -493,7 +493,7 @@ export function NavagrahaScreen({ fetchNavagraha, onNav, onBack }) {
             <div key={g.ta} style={{ ...card, padding: 0, overflow: "hidden" }}>
               <button data-graha={g.ta} onClick={() => setOpen(on ? null : g.ta)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: "14px 16px" }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#1f3f68" }}>{tPlanet(g.ta)}</span>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#1e2a3b" }}>{tPlanet(g.ta)}</span>
                   <span style={{ display: "block", fontSize: 12, color: "#55626f" }}>{lang === "ta" ? kizhamai(g.day) : tWeekday(g.day)} · {tGem(g.gem)}</span>
                 </span>
                 <ChevronRight size={18} color="#a3adc2" style={{ flexShrink: 0, transform: on ? "rotate(90deg)" : "none", transition: "transform .2s" }} />
@@ -556,9 +556,9 @@ export function NumerologyScreen({ defaultDob = "", onNav }) {
           return (
             <div key={title} data-num={title} style={card}>
               <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 10 }}>
-                <span style={{ width: 52, height: 52, borderRadius: 16, background: "#eef1fb", color: "#1f3f68", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 800, flexShrink: 0 }}>{v}</span>
+                <span style={{ width: 52, height: 52, borderRadius: 16, background: "#fff2e8", color: "#e8641a", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 800, flexShrink: 0 }}>{v}</span>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: "#1f3f68" }}>{title}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: "#1e2a3b" }}>{title}</div>
                   <div style={{ fontSize: 12, color: "#55626f", lineHeight: 1.5 }}>{how}</div>
                 </div>
               </div>
@@ -604,14 +604,14 @@ export function NameLettersScreen({ nakshatras, defaultNak = 0, defaultPada = nu
   const cur = syl[pada - 1] || syl[0] || ["", ""];
   const total = namesOf(cur[1], "m", "all", cur[0]).length + namesOf(cur[1], "f", "all", cur[0]).length;
   const nameChip = { fontSize: 13.5, fontWeight: 600, color: "#27303f", background: "#f5f7fb", border: "1px solid #e3e8f2", borderRadius: 999, padding: "6px 12px", lineHeight: 1.4 };
-  const styleChip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #1f3f68" : "1px solid #e3e8f2", background: on ? "#eef1fb" : "#ffffff", color: on ? "#1f3f68" : "#4a5365" });
+  const styleChip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #e8641a" : "1px solid #e3e8f2", background: on ? "#fff2e8" : "#ffffff", color: on ? "#e8641a" : "#4a5365" });
   // ஒரு பாலினத்தின் பெயர்கள்: "எல்லாம்" எனில் நடைவாரியாகத் துணைத் தலைப்புடன்; ஒரு நடை எனில் அது மட்டும்.
   const group = (title, g, attr) => {
     const parts = (style === "all" ? NAME_STYLES : NAME_STYLES.filter(([k]) => k === style)).map(([k, label]) => [k, label, namesOf(cur[1], g, k, cur[0])]).filter(([, , list]) => list.length);
     const count = parts.reduce((a, [, , l]) => a + l.length, 0);
     return (
       <div style={{ marginTop: 14 }}>
-        <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1f3f68", marginBottom: 8 }}>{title}{count ? ` (${count})` : ""}</div>
+        <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1e2a3b", marginBottom: 8 }}>{title}{count ? ` (${count})` : ""}</div>
         {parts.length ? parts.map(([k, label, list]) => (
           <div key={k} {...{ [attr]: k }} style={{ marginBottom: 10 }}>
             {style === "all" && <div style={{ fontSize: 12, fontWeight: 700, color: "#7d6a3f", marginBottom: 6 }}>{t(label)}</div>}
@@ -642,16 +642,16 @@ export function NameLettersScreen({ nakshatras, defaultNak = 0, defaultPada = nu
             const ex = namesOf(en, "m", "all", ta)[0] || namesOf(en, "f", "all", ta)[0];
             return (
               <button key={i} data-pada={i + 1} aria-pressed={on} onClick={() => setPada(i + 1)}
-                style={{ ...card, marginBottom: 0, textAlign: "center", cursor: "pointer", fontFamily: "inherit", border: on ? "1.5px solid #1f3f68" : card.border, background: on ? "#eef1fb" : "#ffffff" }}>
+                style={{ ...card, marginBottom: 0, textAlign: "center", cursor: "pointer", fontFamily: "inherit", border: on ? "1.5px solid #e8641a" : card.border, background: on ? "#fff2e8" : "#ffffff" }}>
                 <div style={{ fontSize: 12, color: "#55626f" }}>{t("names.pada", { n: i + 1 })}{mine ? ` · ${t("names.mine")}` : ""}</div>
-                <div style={{ fontSize: 30, fontWeight: 800, color: "#1f3f68", lineHeight: 1.4 }}>{ta}</div>
+                <div style={{ fontSize: 30, fontWeight: 800, color: "#1e2a3b", lineHeight: 1.4 }}>{ta}</div>
                 <div data-pada-example style={{ fontSize: 12.5, color: "#7d6a3f", minHeight: 19 }}>{ex ? t("names.eg", { ex }) : ""}</div>
               </button>
             );
           })}
         </div>
         <div data-names-card style={card}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#1f3f68" }}>{t("names.forLetter", { letter: cur[0] })}{total ? ` (${total})` : ""}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "#1e2a3b" }}>{t("names.forLetter", { letter: cur[0] })}{total ? ` (${total})` : ""}</div>
           {total > 0 ? (
             <>
               <div data-name-styles style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
