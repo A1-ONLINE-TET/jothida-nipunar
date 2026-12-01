@@ -716,6 +716,29 @@ const chipSm = { fontSize: 11.5, fontWeight: 700, padding: "3px 9px", borderRadi
 // வாழ்க்கைப் பகுதி → icon + நிறம் (பலன்கள் / சுருக்கம் இரண்டிலும் ஒன்றே)
 // பலன்கள் tab பிரிவு key → ஒருங்கிணைந்த பலன் (topics18) பிரிவு key (மற்றவை ஒன்றே)
 const AREA_TO_CAT = { self: "personal", wealth: "finance" };
+// வரிசை இணைப்பு: தலைப்பு + ஒரு வரி விளக்கம் + › (கருவிப் பட்டியல், தசை/கட்டம்/தினப்பலன் அடிக்குறிப்பு இணைப்புகள்)
+function LinkRow({ title, desc, onClick, dataKey }) {
+  return (
+    <button type="button" data-link={dataKey} onClick={onClick} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:52,
+      padding:"10px 14px",background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:14,cursor:"pointer",textAlign:"left",marginTop:8}}>
+      <span style={{minWidth:0}}>
+        <span style={{display:"block",fontSize:14,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{title}</span>
+        {desc && <span style={{display:"block",fontSize:12,color:"#55626f",lineHeight:1.45,marginTop:2}}>{desc}</span>}
+      </span>
+      <ChevronRight size={16} color="#a3adc2" style={{flexShrink:0}}/>
+    </button>
+  );
+}
+// மடக்கு / விரி — எல்லாத் திரைகளிலும் ஒரே சொல் (RESULT-இல் MoreToggle; மற்ற திரைகளில் இது)
+function MoreBtn({ open, onClick, dataKey }) {
+  const { t } = useLang();
+  return (
+    <button type="button" data-more={dataKey} onClick={onClick} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:"0",marginTop:6,minHeight:40,fontSize:13,fontWeight:600,color:"#1f3f68",cursor:"pointer"}}>
+      {open ? t("common.less") : t("common.more")}
+      <ChevronDown size={16} style={{transform:open?"rotate(180deg)":"none",transition:"transform .2s"}}/>
+    </button>
+  );
+}
 // 12 பிரிவுகளின் வரிசை — அதிகம் கேட்கப்படுபவை முதலில் (சுருக்கம், பலன்கள், சுருக்க அட்டை மூன்றிலும் இதே வரிசை; 2026-12-01 மறுவடிவமைப்பு)
 const AREA_ORDER = ["marriage","career","health","wealth","education","children","family","property","business","foreign","self","spirituality"];
 const fmtMYta = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year: "numeric", month: "short" }) : "");
@@ -3264,6 +3287,9 @@ ${aiPart}
                 ⚠ {w.text}
               </div>
             ))}
+            {btSensitivity && btSensitivity.length > 0 && (
+              <LinkRow dataKey="timesens" title={t("deep.v.timesens")} desc={t("deep.d.timesens")} onClick={()=>{ setResultTab("deep"); pickAdvancedView("timesens"); window.scrollTo({top:0}); }} />
+            )}
             {/* தமிழ் தேதி — optional toggle */}
             <div style={{marginTop:8,paddingTop:8,borderTop:"1px dashed #c7a56850"}}>
               <label style={{display:"flex",alignItems:"center",gap:10,cursor:"pointer",fontSize:13,minHeight:40}}>
@@ -3373,7 +3399,9 @@ ${aiPart}
                     <div style={{fontSize:11,color:"#4a5365",marginTop:2}}>{t("lucky.dirSub")}</div>
                   </div>
                 </div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+                <MoreToggle k="__lucky" open={openAreas.has("__lucky")} onClick={()=>toggleArea("__lucky")} />
+                {openAreas.has("__lucky") && (<>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10,marginTop:8}}>
                   <div style={{background:"linear-gradient(135deg,#c7a56808,#a9823c10)",borderRadius:8,padding:"8px 10px",border:"1px solid #c7a56818"}}>
                     <div style={{fontSize:11.5,color:"#4a5365",marginBottom:2}}>{t("lucky.gem")}</div>
                     <div style={{fontSize:12.5,fontWeight:700,color:"#1f3f68"}}>{tGem(lucky.gem)}</div>
@@ -3394,9 +3422,13 @@ ${aiPart}
                     <div style={{fontSize:12.5,fontWeight:700,color:"#1f3f68"}}>{tPlanet(nakLord.name)}</div>
                   </div>
                 </div>
+                </>)}
               </div>
             );
           })()}
+          {/* கட்டத்திலிருந்து மேலும்: பிரிவு சக்கரங்கள், பாவ சக்கரம் */}
+          <LinkRow dataKey="divisional" title={t("deep.v.divisional")} desc={t("deep.d.divisional")} onClick={()=>{ setResultTab("deep"); pickAdvancedView("divisional"); window.scrollTo({top:0}); }} />
+          <LinkRow dataKey="bhava" title={t("deep.v.bhava")} desc={t("deep.d.bhava")} onClick={()=>{ setResultTab("deep"); pickAdvancedView("bhava"); window.scrollTo({top:0}); }} />
 
           </>)}
 
@@ -5454,8 +5486,8 @@ ${aiPart}
             );
           })()}
 
-          {/* தசை முறை — விம்சோத்தரி / யோகினி / அஷ்டோத்தரி */}
-          <div style={{display:"flex",gap:6,marginBottom:10}}>
+          {/* தசை முறை — விம்சோத்தரி / யோகினி / அஷ்டோத்தரி … (6) — பக்கவாட்டில் நகரும் பட்டை + ஒரு வரி */}
+          <div className="jn-xscroll" style={{display:"flex",gap:6,marginBottom:6,overflowX:"auto",scrollbarWidth:"none",paddingBottom:2}}>
             {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")],["kalachakra",t("dasha.sys.kalachakra")],["parachara",t("dasha.sys.parachara")],["narayana",t("dasha.sys.narayana")]].map(([k,l])=>(
               <button key={k} data-dasha-system={k} onClick={()=>{
                 setDashaSystem(k);
@@ -5464,10 +5496,11 @@ ${aiPart}
                   apiAltDashas(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", chartMeta?.geo || resolveBirthGeo(formData)))
                     .then(setAltDashas).catch(()=>setAltDashas("error"));
                 }
-              }} style={{flex:1,minHeight:38,padding:"8px 0",borderRadius:12,fontSize: 12.5,fontWeight:dashaSystem===k?700:500,cursor:"pointer",
+              }} style={{flex:"1 0 auto",minHeight:40,padding:"8px 12px",borderRadius:12,fontSize: 12.5,fontWeight:dashaSystem===k?700:500,cursor:"pointer",whiteSpace:"nowrap",
                 border:dashaSystem===k?"1px solid #a9823c":"1px solid #e3e8f2",background:dashaSystem===k?"#f6f1e4":"#ffffff",color:dashaSystem===k?"#7d6a3f":"#4a5365"}}>{l}</button>
             ))}
           </div>
+          <div style={{fontSize:12,color:"#55626f",lineHeight:1.5,marginBottom:10}}>{t("dasha.sysHint")}</div>
           {dashaSystem!=="vim" && (
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : dashaSystem==="narayana" ? t("dasha.narayanaTitle") : t("dasha.ashtottariTitle")}</div>
@@ -5593,6 +5626,9 @@ ${aiPart}
             ))}
           </div>)}
 
+          {/* எப்போது — தசையிலிருந்து நிகழ்வு காலம் / வார-மாதக் கோசாரம் கருவிகளுக்கு */}
+          <LinkRow dataKey="eventtiming" title={t("deep.v.eventtiming")} desc={t("deep.d.eventtiming")} onClick={()=>{ setResultTab("deep"); pickAdvancedView("eventtiming"); window.scrollTo({top:0}); }} />
+          <LinkRow dataKey="periodforecast" title={t("deep.v.periodforecast")} desc={t("deep.d.periodforecast")} onClick={()=>{ setResultTab("deep"); pickAdvancedView("periodforecast"); window.scrollTo({top:0}); }} />
           </>)}
         </div>
         <BottomNav active="chart" onNav={handleNav} />
@@ -5771,6 +5807,7 @@ ${aiPart}
     const moodText = gochara.overallMood==="good" ? (today.isOtherDate?t("daily.moodGoodThat"):t("daily.moodGoodToday")) : gochara.overallMood==="caution" ? t("daily.moodCaution") : t("daily.moodNormal");
     const dailyGeo = resolveBirthGeo(formData);
     const currentHorai = calcCurrentHorai(liveClock, dailyGeo.lat, dailyGeo.lon); // live — refreshes every 30s via liveClock state
+    const dtoggle = (k) => setOpenAreas(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
     return (
       <div style={base}>
@@ -5787,6 +5824,8 @@ ${aiPart}
             )}
           </div>
 
+          {/* ═══ 1. தேதி — ஒட்டும் பட்டை ═══ */}
+          <div style={{position:"sticky",top:0,zIndex:5,background:"#ffffff",margin:"0 -4px",padding:"4px 4px 0"}}>
           {/* ═══ Date Navigator — browse to any past/future date ═══ */}
           <div style={{...card,marginBottom:12,padding:"8px 10px"}}>
             <div style={{display:"flex",alignItems:"center",gap:8}}>
@@ -5822,52 +5861,151 @@ ${aiPart}
             )}
           </div>
 
-          {/* Live Horai — updates every ~30s. Only meaningful for "today"; hidden when browsing another date. */}
-          {!today.isOtherDate && (
-          <div style={{...card,marginBottom:12,padding:"12px 14px",display:"flex",alignItems:"center",gap:12,
-            border:`1px solid ${currentHorai.isBenefic?"#58a97f30":"#d98aa330"}`}}>
-            <div style={{fontSize:24}}>{currentHorai.symbol}</div>
-            <div style={{flex:1}}>
-              <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.liveHorai")}</div>
-              <div style={{fontSize:13,fontWeight:700,color:currentHorai.isBenefic?"#58a97f":"#c0564f"}}>
-                {tPlanet(currentHorai.planet)} {t("daily.horaiWord")}
-              </div>
-              <div style={{fontSize:11.5,color:"#4a5365"}}>{currentHorai.startLabel} — {currentHorai.endLabel}</div>
-            </div>
-            <div style={{fontSize:11.5,color:currentHorai.isBenefic?"#58a97f":"#c0564f",fontWeight:600,textAlign:"right"}}>
-              {currentHorai.isBenefic?t("daily.horaiGood"):t("daily.horaiCaution")}
-            </div>
           </div>
-          )}
 
-          {/* Mood Banner */}
-          <div style={{...card,position:"relative",marginBottom:12,padding:"14px 44px",textAlign:"center",
-            border:`1.5px solid ${moodColor}40`, background:`${moodColor}10`}}>
-            <div style={{fontSize:15,fontWeight:700,color:moodColor}}>{moodText}</div>
+          {/* ═══ 2. இன்றைய நிலை — முடிவு, இப்போது, நல்ல / தவிர்க்க வேண்டிய நேரம் (முதல் திரை) ═══ */}
+          <div data-daily-card="today" style={{...card,position:"relative",marginBottom:12,padding:"14px 16px"}}>
+            <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4,paddingRight:40}}>{t("daily.cardToday")}</div>
+            <div style={{fontSize:15,fontWeight:700,color:moodColor,lineHeight:1.5}}>{moodText}</div>
             <button data-share onClick={()=>shareOut(t("daily.titleToday"), [
               `${formData.name} — ${today.dateStr} ${kizhamai(today.dayName)}`,
               moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""),
               currentDasha?.mahadasha ? `நடப்பு தசை: ${currentDasha.mahadasha.name}${currentDasha.bhukti ? " / " + currentDasha.bhukti.name : ""}` : "",
               muhurtham ? `ராகு காலம்: ${muhurtham.rahuKalam}` : "",
               "— ஜோதிட நிபுணர்",
-            ].filter(Boolean).join("\n"))} style={{position:"absolute",top:4,right:4,width:40,height:40,background:"none",border:"none",color:"#4a5365",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={17}/></button>
+            ].filter(Boolean).join("\n"))} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#4a5365",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
+            <div style={{fontSize:12.5,color:"#4a5365",marginTop:4}}>{t("daily.transitCount",{good:gochara.goodCount,bad:gochara.badCount})}</div>
             {gochara.isChandrashtama && (
-              <div style={{fontSize:12.5,color:"#c0564f",marginTop:6,fontWeight:600}}>
-                ⚠ {t("daily.chandrashtamaWarn",{when:today.isOtherDate?t("daily.thatDayWord"):t("daily.todayWord")})}
+              <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fbeeed",border:"1px solid #f0d6d3",fontSize:12.5,color:"#c0564f",fontWeight:600,lineHeight:1.5}}>
+                {t("daily.chandrashtamaWarn",{when:today.isOtherDate?t("daily.thatDayWord"):t("daily.todayWord")})}
               </div>
             )}
-            <div style={{fontSize:12,color:"#4a5365",marginTop:6}}>
-              {t("daily.transitCount",{good:gochara.goodCount,bad:gochara.badCount})}
-            </div>
+            {!today.isOtherDate && (
+              <div style={{display:"flex",alignItems:"center",gap:10,marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2"}}>
+                <span style={{fontSize:12,color:"#55626f",flexShrink:0}}>{t("daily.nowRow")}</span>
+                <span style={{flex:1,fontSize:13,fontWeight:700,color:currentHorai.isBenefic?"#2e7d5b":"#c0564f"}}>{tPlanet(currentHorai.planet)} {t("daily.horaiWord")} <span style={{fontWeight:500,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{currentHorai.startLabel} — {currentHorai.endLabel}</span></span>
+                <span style={{fontSize:11.5,fontWeight:700,padding:"3px 9px",borderRadius:999,background:currentHorai.isBenefic?"#eaf5ef":"#fbeeed",color:currentHorai.isBenefic?"#2e7d5b":"#c0564f",border:`1px solid ${currentHorai.isBenefic?"#cfe6da":"#f0d6d3"}`}}>{currentHorai.isBenefic?t("daily.horaiGood"):t("daily.horaiCaution")}</span>
+              </div>
+            )}
+            {muhurtham && (<>
+              <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#eaf5ef",border:"1px solid #cfe6da",fontSize:13,lineHeight:1.6,color:"#2e3b4e"}}>
+                <b style={{color:"#2e7d5b"}}>{t("daily.abhijit")}:</b> <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.abhijit}</span>
+                <div style={{fontSize:12,color:"#4a5365",marginTop:2}}>{t("daily.sunriseLine",{sr:muhurtham.sunrise,ss:muhurtham.sunset,place:formData.pob ? formData.pob.split(",")[0] : t("birth.pob")})}</div>
+              </div>
+              <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fbeeed",border:"1px solid #f0d6d3",fontSize:13,lineHeight:1.7,color:"#2e3b4e"}}>
+                <b style={{color:"#c0564f"}}>{t("daily.avoid")}:</b> {t("pan.rahu")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.rahuKalam}</span> · {t("pan.yama")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.yamagandam}</span> · {t("pan.kuligai")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.kuligai}</span>
+              </div>
+            </>)}
           </div>
 
-          {/* ═══ Current Dasha chain — most important long-term personalization factor ═══ */}
-          {currentDasha && (
-            <div style={{...card,marginBottom:12,padding:"12px 14px",
-              background:"linear-gradient(135deg,#c7a56812,#a9823c15)",border:"1px solid #c7a56825"}}>
-              <div style={{fontSize:12,fontWeight:700,color:"#a9823c",marginBottom:8,letterSpacing:0.5}}>
-                {today.isOtherDate?t("daily.dashaChainThat"):t("daily.dashaChainToday")}
+          {/* ═══ 3. இன்று செய்ய வேண்டியவை (ராசி நியமம் "மேலும்"-இல்) ═══ */}
+          {remedy && (
+            <div data-daily-card="todo" style={{...card,marginBottom:12,padding:"14px 16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:8,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>{t("daily.todayTodo",{day:lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)})}</div>
+              {/* Today's specific remedy */}
+              <div>
+                {remedy.isSpecialDay && (
+                  <div style={{fontSize:12,background:"#e6d2d2",color:"#1f3f68",padding:"4px 8px",borderRadius:6,marginBottom:6,fontWeight:600}}>
+                    {t("daily.specialLordDay",{lord:tPlanet(remedy.rashiInfo.lord)})}
+                  </div>
+                )}
+                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7,marginBottom:6}}>
+                  <span style={{color:"#a9823c"}}>{t("daily.worship")}</span> {remedy.dayInfo.remedy}
+                </div>
+                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7,marginBottom:6}}>
+                  <span style={{color:"#a9823c"}}>{t("daily.donate")}</span> {remedy.dayInfo.donate}
+                </div>
+                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7}}>
+                  <span style={{color:"#a9823c"}}>{t("daily.avoidThing")}</span> {remedy.dayInfo.avoid}
+                </div>
+
+                {/* Tithi-based guidance — changes daily (15-day cycle), keeps this from feeling like a 7-day repeat */}
+                <div style={{marginTop:10,borderTop:"1px dashed #a9823c30",paddingTop:8}}>
+                  <div style={{fontSize:12,color:"#a9823c",marginBottom:3}}>
+                    {t("daily.tithiGuide",{tithi:tTithi(today.tithi)})}
+                  </div>
+                  <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.6}}>
+                    {remedy.tithiInfo.note} — <span style={{color:"#58a97f"}}>{remedy.tithiInfo.activity}</span>
+                  </div>
+                </div>
+
+                {remedy.isChandrashtama && (
+                  <div style={{marginTop:10,background:"#d98aa310",border:"1px solid #d98aa330",borderRadius:6,padding:"8px 10px"}}>
+                    <div style={{fontSize:12,fontWeight:700,color:"#c0564f",marginBottom:3}}>⚠ {t("daily.chandrashtamaRemedy")}</div>
+                    <div style={{fontSize:12,color:"#27303f",lineHeight:1.6}}>
+                      {t("daily.chandrashtamaRemedyText")}
+                    </div>
+                  </div>
+                )}
               </div>
+              <MoreBtn dataKey="__d_todo" open={openAreas.has("__d_todo")} onClick={()=>dtoggle("__d_todo")} />
+              {openAreas.has("__d_todo") && (<div style={{marginTop:8}}>
+              {/* Constant Rashi info */}
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+                <div style={{background:"#dcc27e08",borderRadius:6,padding:"7px 9px"}}>
+                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.rulingPlanet")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#1f3f68"}}>{tPlanet(remedy.rashiInfo.lord)}</div>
+                </div>
+                <div style={{background:"#dcc27e08",borderRadius:6,padding:"7px 9px"}}>
+                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.deity")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#1f3f68"}}>{remedy.rashiInfo.deity}</div>
+                </div>
+                <div style={{background:"#eceff7",borderRadius:6,padding:"7px 9px"}}>
+                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.wearColor")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#27303f"}}>{tColor(remedy.rashiInfo.color)}</div>
+                </div>
+                <div style={{background:"#eceff7",borderRadius:6,padding:"7px 9px"}}>
+                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.goodWeekday")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#27303f"}}>{(wd=>lang==="ta"?kizhamai(wd):tWeekday(wd))(["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"][remedy.rashiInfo.favDay] || "")}</div>
+                </div>
+              </div>
+              <div style={{background:"#58a97f08",border:"1px solid #58a97f20",borderRadius:6,padding:"8px 10px",marginBottom:10}}>
+                <div style={{fontSize:11.5,color:"#58a97f90"}}>{t("daily.dailyMantra")}</div>
+                <div style={{fontSize:12,fontWeight:600,color:"#58a97f",fontFamily:"serif",marginTop:2}}>{remedy.rashiInfo.mantra}</div>
+              </div>
+
+              </div>)}
+            </div>
+          )}
+
+          {/* ═══ 4. AI தினப்பலன் ═══ */}
+          {/* AI Daily Prediction */}
+          <div style={{...card,marginBottom:12,padding:"14px 16px"}}>
+            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+              <div style={{width:32,height:32,borderRadius:10,background:"linear-gradient(135deg,#c7a56830,#a9823c20)",
+                display:"flex",alignItems:"center",justifyContent:"center",color:"#a9823c"}}><Sparkles size={17}/></div>
+              <div style={{fontSize:13,fontWeight:600,color:"#1f3f68"}}>{t("daily.aiTitle")}</div>
+            </div>
+            {dailyLoading ? (
+              <div style={{textAlign:"center",padding:"20px 0"}}>
+                <div style={{width:26,height:26,margin:"0 auto 8px",border:"2px solid #c7a56820",borderTop:"2px solid #c7a568",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
+                <p style={{color:"#a9823c",fontSize:12}}>{t("daily.aiLoading")}</p>
+                <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
+              </div>
+            ) : dailyPrediction ? (
+              <>
+                <div style={{fontSize:13,lineHeight:1.9,color:"#27303f",whiteSpace:"pre-wrap"}}>{dailyPrediction}</div>
+                {dailyAiOk && <AiTextFooter onReport={(reason, comment) => sendReport({ kind: "answer", mode: "daily", question: "AI தினப்பலன்", answer: dailyPrediction, reason, comment, app: APP_VERSION })} />}
+              </>
+            ) : (
+              <button style={{...btnGold,width:"auto",padding:"10px 24px",display:"inline-block",fontSize:13}} onClick={fetchDailyPrediction}>
+                {today.isOtherDate?t("daily.getAiThat"):t("daily.getAiToday")} →
+              </button>
+            )}
+          </div>
+
+
+          {/* ═══ 5. இந்தக் காலம் — நடப்பு தசை · ஏழரைச் சனி · தாரா · குரு (மடங்கியது) ═══ */}
+          {currentDasha && (
+            <div data-daily-card="period" style={{...card,marginBottom:12,padding:"14px 16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #a9823c",lineHeight:1.4}}>{t("daily.cardPeriod")}</div>
+              <div style={{fontSize:13,color:"#2e3b4e",lineHeight:1.6}}>
+                <b>{tPlanet(currentDasha.mahadasha.name)}</b> {t("daily.maha")} · <b>{tPlanet(currentDasha.bhukti?.name || currentDasha.mahadasha.name)}</b> {t("daily.bhuktiAntar")}
+                {currentDasha.daysLeftInBhukti > 0 ? ` · ${t("daily.bhuktiLeft",{n:currentDasha.daysLeftInBhukti})}` : ""}
+                {sadeSati && sadeSati.active ? ` · ${sadeSati.phase}` : ""}
+              </div>
+              <MoreBtn dataKey="__d_period" open={openAreas.has("__d_period")} onClick={()=>dtoggle("__d_period")} />
+              {openAreas.has("__d_period") && (<div style={{marginTop:8}}>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
                 <div style={{background:"#f8f4ea",borderRadius:8,padding:"8px 10px"}}>
                   <div style={{fontSize:11,color:"#4a5365",marginBottom:2}}>{t("daily.maha")}</div>
@@ -5903,9 +6041,8 @@ ${aiPart}
                   {t("daily.bhuktiLeft",{n:currentDasha.daysLeftInBhukti})}
                 </div>
               )}
-            </div>
-          )}
 
+              <div style={{height:10}}/>
           {/* Sade Sati + Tara Bala row */}
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
             {sadeSati && (
@@ -5942,43 +6079,19 @@ ${aiPart}
             </div>
           )}
 
-          {/* Muhurtham — Rahu Kalam, Yamagandam, Kuligai, Abhijit */}
-          {muhurtham && (
-            <div style={{...card,marginBottom:12,padding:"12px 14px"}}>
-              <div style={{fontSize:12,fontWeight:700,color:"#1f3f68",marginBottom:2,borderBottom:"1px solid #c7a56830",paddingBottom:4}}>
-                {t("daily.goodAvoidTimes")}
-              </div>
-              <div style={{fontSize:11.5,color:"#4a5365",marginBottom:8,marginTop:4}}>
-                {t("daily.sunriseLine",{sr:muhurtham.sunrise,ss:muhurtham.sunset,place:formData.pob ? formData.pob.split(",")[0] : t("birth.pob")})}
-              </div>
-              <div style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0",borderBottom:"1px solid #eef1f6"}}>
-                <span style={{fontSize:11,fontWeight:700,color:"#58a97f",background:"#58a97f15",padding:"3px 8px",borderRadius:5,width:70,textAlign:"center"}}>{t("daily.auspicious")}</span>
-                <span style={{fontSize:12.5,color:"#27303f"}}>{t("daily.abhijit")}</span>
-                <span style={{fontSize:12,color:"#a9823c",marginLeft:"auto"}}>{muhurtham.abhijit}</span>
-              </div>
-              <div style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0",borderBottom:"1px solid #eef1f6"}}>
-                <span style={{fontSize:11,fontWeight:700,color:"#c0564f",background:"#d98aa315",padding:"3px 8px",borderRadius:5,width:70,textAlign:"center"}}>{t("daily.avoid")}</span>
-                <span style={{fontSize:12.5,color:"#27303f"}}>{t("pan.rahu")}</span>
-                <span style={{fontSize:12,color:"#a9823c",marginLeft:"auto"}}>{muhurtham.rahuKalam}</span>
-              </div>
-              <div style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0",borderBottom:"1px solid #eef1f6"}}>
-                <span style={{fontSize:11,fontWeight:700,color:"#c0564f",background:"#d98aa315",padding:"3px 8px",borderRadius:5,width:70,textAlign:"center"}}>{t("daily.avoid")}</span>
-                <span style={{fontSize:12.5,color:"#27303f"}}>{t("pan.yama")}</span>
-                <span style={{fontSize:12,color:"#a9823c",marginLeft:"auto"}}>{muhurtham.yamagandam}</span>
-              </div>
-              <div style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0"}}>
-                <span style={{fontSize:11,fontWeight:700,color:"#c0564f",background:"#d98aa315",padding:"3px 8px",borderRadius:5,width:70,textAlign:"center"}}>{t("daily.avoid")}</span>
-                <span style={{fontSize:12.5,color:"#27303f"}}>{t("pan.kuligai")}</span>
-                <span style={{fontSize:12,color:"#a9823c",marginLeft:"auto"}}>{muhurtham.kuligai}</span>
-              </div>
+
+                <LinkRow dataKey="dasha" title={t("tab.dasha")} desc={t("tab.sub.dasha")} onClick={()=>openResultView("dasha")} />
+                <LinkRow dataKey="saniguru" title={t("deep.v.saniguru")} desc={t("deep.d.saniguru")} onClick={()=>openResultView("saniguru")} />
+              </div>)}
             </div>
           )}
 
-          {/* Today's Panchangam */}
-          <div style={{...card,marginBottom:12,padding:"12px 14px",fontSize:12}}>
-            <div style={{fontSize:13,fontWeight:700,color:"#53763c",marginBottom:8,borderBottom:"2px solid #6b915030",borderLeft:"3px solid #6b9150",paddingBottom:4,paddingLeft:8,letterSpacing:0.5}}>
-              {t("home.today.title")}
-            </div>
+          {/* ═══ 6. இன்றைய பஞ்சாங்கம் (மடங்கியது) ═══ */}
+          <div data-daily-card="panchang" style={{...card,marginBottom:12,padding:"14px 16px"}}>
+            <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>{t("home.today.title")}</div>
+            <div style={{fontSize:13,color:"#2e3b4e",lineHeight:1.6}}>{t("pan.tithi")} <b>{tTithi(today.tithi)}</b> · {t("pan.nakshatra")} <b>{tNak(today.nakshatra)}</b> · {t("pan.yogam")} <b>{tYogam(today.yogam)}</b></div>
+            <MoreBtn dataKey="__d_panch" open={openAreas.has("__d_panch")} onClick={()=>dtoggle("__d_panch")} />
+            {openAreas.has("__d_panch") && (<div style={{marginTop:8}}>
             <table style={{width:"100%",borderCollapse:"collapse"}}>
               <tbody>
                 {(()=>{ const dp = dayPanchang(new Date(today.dateObj), dailyGeo.lat, dailyGeo.lon); return [
@@ -5995,8 +6108,11 @@ ${aiPart}
                 ))}
               </tbody>
             </table>
+              <LinkRow dataKey="calendar" title={t("cal.title")} desc={t("cal.pageSub")} onClick={()=>handleNav("calendar")} />
+            </div>)}
           </div>
 
+          {/* ═══ 7. அதிர்ஷ்ட விவரங்கள் (முதல் வரிசை மட்டும்; மீதி "மேலும்") ═══ */}
           {/* ═══ இன்றைய அதிர்ஷ்ட எண்கள் (Daily Lucky Numbers) ═══ */}
           {(()=>{
             const moonRashiIdx = RASHIS.indexOf(horoscope.moonRashi);
@@ -6021,6 +6137,8 @@ ${aiPart}
                     <div style={{fontSize:13,fontWeight:700,color:"#a9823c"}}>{tColor(birthLucky.color)}</div>
                   </div>
                 </div>
+                <MoreBtn dataKey="__d_lucky" open={openAreas.has("__d_lucky")} onClick={()=>dtoggle("__d_lucky")} />
+                {openAreas.has("__d_lucky") && (
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:8}}>
                   <div style={{background:"#58a97f08",borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
                     <div style={{fontSize:11,color:"#4a5365"}}>{t("daily.permNum")}</div>
@@ -6035,88 +6153,18 @@ ${aiPart}
                     <div style={{fontSize:12,fontWeight:700,color:"#a9823c"}}>{tPlanet(todayNakLord.name)}</div>
                   </div>
                 </div>
+                )}
               </div>
             );
           })()}
 
-          {/* ═══ NIYAMAM & PARIKARAM — ராசிக்கான நியமங்கள் & பரிகாரங்கள் ═══ */}
-          {remedy && (
-            <div style={{...card,marginBottom:12,padding:"12px 14px"}}>
-              <div style={{fontSize:13,fontWeight:700,color:"#3e4c99",marginBottom:8,borderBottom:"2px solid #5565b830",borderLeft:"3px solid #5565b8",paddingBottom:4,paddingLeft:8,letterSpacing:0.5}}>
-                {t("daily.niyamamTitle")}
-              </div>
 
-              {/* Constant Rashi info */}
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
-                <div style={{background:"#dcc27e08",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.rulingPlanet")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#1f3f68"}}>{tPlanet(remedy.rashiInfo.lord)}</div>
-                </div>
-                <div style={{background:"#dcc27e08",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.deity")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#1f3f68"}}>{remedy.rashiInfo.deity}</div>
-                </div>
-                <div style={{background:"#eceff7",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.wearColor")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#27303f"}}>{tColor(remedy.rashiInfo.color)}</div>
-                </div>
-                <div style={{background:"#eceff7",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.goodWeekday")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#27303f"}}>{(wd=>lang==="ta"?kizhamai(wd):tWeekday(wd))(["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"][remedy.rashiInfo.favDay] || "")}</div>
-                </div>
-              </div>
-              <div style={{background:"#58a97f08",border:"1px solid #58a97f20",borderRadius:6,padding:"8px 10px",marginBottom:10}}>
-                <div style={{fontSize:11.5,color:"#58a97f90"}}>{t("daily.dailyMantra")}</div>
-                <div style={{fontSize:12,fontWeight:600,color:"#58a97f",fontFamily:"serif",marginTop:2}}>{remedy.rashiInfo.mantra}</div>
-              </div>
-
-              {/* Today's specific remedy */}
-              <div style={{borderTop:"1px dashed #c7a56830",paddingTop:10}}>
-                <div style={{fontSize:12.5,fontWeight:700,color:"#27303f",marginBottom:6}}>
-                  {t("daily.todayTodo",{day:lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)})}
-                </div>
-                {remedy.isSpecialDay && (
-                  <div style={{fontSize:12,background:"#e6d2d2",color:"#1f3f68",padding:"4px 8px",borderRadius:6,marginBottom:6,fontWeight:600}}>
-                    {t("daily.specialLordDay",{lord:tPlanet(remedy.rashiInfo.lord)})}
-                  </div>
-                )}
-                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7,marginBottom:6}}>
-                  <span style={{color:"#a9823c"}}>{t("daily.worship")}</span> {remedy.dayInfo.remedy}
-                </div>
-                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7,marginBottom:6}}>
-                  <span style={{color:"#a9823c"}}>{t("daily.donate")}</span> {remedy.dayInfo.donate}
-                </div>
-                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7}}>
-                  <span style={{color:"#a9823c"}}>{t("daily.avoidThing")}</span> {remedy.dayInfo.avoid}
-                </div>
-
-                {/* Tithi-based guidance — changes daily (15-day cycle), keeps this from feeling like a 7-day repeat */}
-                <div style={{marginTop:10,borderTop:"1px dashed #a9823c30",paddingTop:8}}>
-                  <div style={{fontSize:12,color:"#a9823c",marginBottom:3}}>
-                    {t("daily.tithiGuide",{tithi:tTithi(today.tithi)})}
-                  </div>
-                  <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.6}}>
-                    {remedy.tithiInfo.note} — <span style={{color:"#58a97f"}}>{remedy.tithiInfo.activity}</span>
-                  </div>
-                </div>
-
-                {remedy.isChandrashtama && (
-                  <div style={{marginTop:10,background:"#d98aa310",border:"1px solid #d98aa330",borderRadius:6,padding:"8px 10px"}}>
-                    <div style={{fontSize:12,fontWeight:700,color:"#c0564f",marginBottom:3}}>⚠ {t("daily.chandrashtamaRemedy")}</div>
-                    <div style={{fontSize:12,color:"#27303f",lineHeight:1.6}}>
-                      {t("daily.chandrashtamaRemedyText")}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Gochara Transit Table */}
-          <div style={{...card,marginBottom:12,padding:"12px 14px"}}>
-            <div style={{fontSize:13,fontWeight:700,color:"#226b66",marginBottom:8,borderBottom:"2px solid #2e8b8430",borderLeft:"3px solid #2e8b84",paddingBottom:4,paddingLeft:8,letterSpacing:0.5}}>
-              {t("daily.gocharTitle",{rashi:tRashi(horoscope.moonRashi)})}
-            </div>
+          {/* ═══ 8. கிரக கோசாரம் (மடங்கியது) ═══ */}
+          <div data-daily-card="gochara" style={{...card,marginBottom:12,padding:"14px 16px"}}>
+            <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>{t("daily.gocharTitle",{rashi:tRashi(horoscope.moonRashi)})}</div>
+            <div style={{fontSize:13,color:"#2e3b4e",lineHeight:1.6}}>{gochara.results.filter(p=>["குரு","சனி","ராகு","கேது"].includes(p.ta)).map(p=>`${tPlanet(p.ta)} ${p.houseFromMoon} — ${p.effect==="good"?t("daily.moodGood2"):p.effect==="bad"?t("daily.moodBad2"):t("daily.moodNeutral2")}`).join(" · ")}</div>
+            <MoreBtn dataKey="__d_gochara" open={openAreas.has("__d_gochara")} onClick={()=>dtoggle("__d_gochara")} />
+            {openAreas.has("__d_gochara") && (<div style={{marginTop:8}}>
             {gochara.results.map((p,i)=>(
               <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 4px",
                 borderBottom:i<gochara.results.length-1?"1px solid #1f3f6808":"none",
@@ -6131,31 +6179,9 @@ ${aiPart}
                 }}>{p.effect==="good"?t("daily.moodGood2"):p.effect==="bad"?t("daily.moodBad2"):t("daily.moodNeutral2")}</span>
               </div>
             ))}
-          </div>
 
-          {/* AI Daily Prediction */}
-          <div style={{...card,marginBottom:12,padding:"14px 16px"}}>
-            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
-              <div style={{width:32,height:32,borderRadius:10,background:"linear-gradient(135deg,#c7a56830,#a9823c20)",
-                display:"flex",alignItems:"center",justifyContent:"center",color:"#a9823c"}}><Sparkles size={17}/></div>
-              <div style={{fontSize:13,fontWeight:600,color:"#1f3f68"}}>{t("daily.aiTitle")}</div>
-            </div>
-            {dailyLoading ? (
-              <div style={{textAlign:"center",padding:"20px 0"}}>
-                <div style={{width:26,height:26,margin:"0 auto 8px",border:"2px solid #c7a56820",borderTop:"2px solid #c7a568",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
-                <p style={{color:"#a9823c",fontSize:12}}>{t("daily.aiLoading")}</p>
-                <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
-              </div>
-            ) : dailyPrediction ? (
-              <>
-                <div style={{fontSize:13,lineHeight:1.9,color:"#27303f",whiteSpace:"pre-wrap"}}>{dailyPrediction}</div>
-                {dailyAiOk && <AiTextFooter onReport={(reason, comment) => sendReport({ kind: "answer", mode: "daily", question: "AI தினப்பலன்", answer: dailyPrediction, reason, comment, app: APP_VERSION })} />}
-              </>
-            ) : (
-              <button style={{...btnGold,width:"auto",padding:"10px 24px",display:"inline-block",fontSize:13}} onClick={fetchDailyPrediction}>
-                {today.isOtherDate?t("daily.getAiThat"):t("daily.getAiToday")} →
-              </button>
-            )}
+              <LinkRow dataKey="transitoverlay" title={t("deep.v.transitoverlay")} desc={t("daily.moreTransit")} onClick={()=>openResultView("transitoverlay")} />
+            </div>)}
           </div>
 
         </div>
