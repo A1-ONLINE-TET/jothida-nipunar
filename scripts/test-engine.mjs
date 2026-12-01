@@ -349,5 +349,47 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
     ok("dashas chain without gaps", k.dashas.every((x, i) => i === 0 || +x.startDate === +k.dashas[i - 1].endDate)); }
 }
 
+// ── பிறப்பு நேரம்: வினாடி, அட்ச ரேகை, வேகம், நிலைத்த நிலை, உணர்திறன் scan (2026-12-01) ──
+{
+  const lng = (p) => p.rashiIdx * 30 + p.degExact;
+  // seconds are honoured end to end in the engine
+  ok("jdUtOf honours seconds", Math.abs((m.jdUtOf("1981-01-29", "10:51:30", 5.5) - m.jdUtOf("1981-01-29", "10:51", 5.5)) * 86400 - 30) < 1e-3);
+  const h0 = m.generateHoroscope("1981-01-29", "10:51", 8.7642, 78.1348, false, "lahiri", 5.5);
+  const h30 = m.generateHoroscope("1981-01-29", "10:51:30", 8.7642, 78.1348, false, "lahiri", 5.5);
+  const dMoon = lng(h30.placements[1]) - lng(h0.placements[1]);
+  ok("30 s moves the Moon ≈ 0.004–0.005°", dMoon > 0.003 && dMoon < 0.006);
+  ok("30 s moves the lagna ≈ 0.1–0.15°", h30.lagnaFullLong - h0.lagnaFullLong > 0.09 && h30.lagnaFullLong - h0.lagnaFullLong < 0.16);
+  eq("HH:MM:00 equals HH:MM", m.generateHoroscope("1981-01-29", "10:51:00", 8.7642, 78.1348, false, "lahiri", 5.5).lagnaFullLong, h0.lagnaFullLong);
+  // latitude / speed / motion on every placement
+  const MOTIONS = new Set(["நேர்", "வக்ரம்", "நிலைத்த நிலை"]);
+  ok("every planet has numeric lat & speed and a motion state", h0.placements.every((p) => typeof p.lat === "number" && typeof p.speed === "number" && MOTIONS.has(p.motion) && typeof p.isStationary === "boolean"));
+  ok("Sun / Rahu / Ketu latitude 0", ["சூரியன்", "ராகு", "கேது"].every((ta) => h0.placements.find((p) => p.ta === ta).lat === 0));
+  ok("Moon latitude within ±5.3°", Math.abs(h0.placements[1].lat) <= 5.3);
+  ok("Moon speed ≈ 11.8–15.4 °/day, Sun ≈ 0.95–1.02", h0.placements[1].speed > 11.8 && h0.placements[1].speed < 15.4 && h0.placements[0].speed > 0.95 && h0.placements[0].speed < 1.02);
+  ok("Rahu/Ketu speed = mean node rate (−0.053°/day)", Math.abs(h0.placements[7].speed + 0.053) < 0.001 && h0.placements[8].speed === h0.placements[7].speed);
+  const guru = h0.placements.find((p) => p.ta === "குரு");
+  ok("retrograde Jupiter 1981-01-29: speed < 0, motion வக்ரம்", guru.isRetrograde && guru.speed < 0 && guru.motion === "வக்ரம்");
+  // Mercury station 2023-12-13 (retrograde station): some day in 10–16 Dec is stationary; 1 Nov is not
+  const merc = (d) => m.generateHoroscope(`2023-${d}`, "12:00", 13.0827, 80.2707, false, "lahiri", 5.5).placements.find((p) => p.ta === "புதன்");
+  ok("Mercury stationary near 2023-12-13", ["12-10", "12-11", "12-12", "12-13", "12-14", "12-15", "12-16"].some((d) => { const p = merc(d); return p.isStationary && p.motion === "நிலைத்த நிலை" && Math.abs(p.speed) < 0.1383; }));
+  ok("Mercury not stationary 2023-11-01", !merc("11-01").isStationary && merc("11-01").motion === "நேர்");
+  // birth-time sensitivity scan
+  const sc = m.calcTimeSensitivityScan("1981-01-29", "10:51", 8.7642, 78.1348, "lahiri", 5.5);
+  eq("scan: 7 factors, 4 primary", `${sc.factors.length}/${sc.factors.filter((f) => f.primary).length}`, "7/4");
+  ok("scan: every change differs from now and lies within 180 min", sc.factors.every((f) => [f.before, f.after].every((c) => c === null || (c.value !== f.now && c.minutes > 0 && c.minutes <= 180))));
+  ok("scan: status key matches stableMinutes", (sc.stableMinutes == null || sc.stableMinutes >= 15) ? sc.statusKey === "stable" : sc.stableMinutes >= 5 ? sc.statusKey === "caution" : sc.statusKey === "sensitive");
+  ok("scan: pada margin = nearest pada change", (() => { const f = sc.factors.find((x) => x.key === "pada"); const mm = Math.min(f.before ? f.before.minutes : Infinity, f.after ? f.after.minutes : Infinity); return (Number.isFinite(mm) ? mm : null) === sc.padaMarginMinutes; })());
+  ok("scan: tightest is a primary factor", sc.factors.some((f) => f.primary && f.key === sc.tightest));
+  // the reported boundary is real: recompute just across it
+  const shifted = (minutes) => { const sec = Math.round(minutes * 60); const t = new Date(Date.UTC(1981, 0, 29, 10, 51, 0) + sec * 1000); const p2 = (n) => String(n).padStart(2, "0"); return m.generateHoroscope(`${t.getUTCFullYear()}-${p2(t.getUTCMonth() + 1)}-${p2(t.getUTCDate())}`, `${p2(t.getUTCHours())}:${p2(t.getUTCMinutes())}:${p2(t.getUTCSeconds())}`, 8.7642, 78.1348, true, "lahiri", 5.5); };
+  const lg = sc.factors.find((f) => f.key === "lagna");
+  ok("scan: lagna changes exactly where reported (after)", !lg.after || (shifted(lg.after.minutes + 0.1).lagnaName === lg.after.value && shifted(lg.after.minutes - 0.1).lagnaName === lg.now));
+  ok("scan: lagna changes exactly where reported (before)", !lg.before || (shifted(-lg.before.minutes - 0.1).lagnaName === lg.before.value && shifted(-lg.before.minutes + 0.1).lagnaName === lg.now));
+  const pd = sc.factors.find((f) => f.key === "pada");
+  ok("scan: pada changes exactly where reported", [["before", -1], ["after", 1]].every(([k, sgn]) => !pd[k] || (() => { const a = shifted(sgn * (pd[k].minutes + 0.1)).placements[1], b = shifted(sgn * (pd[k].minutes - 0.1)).placements[1]; return `${a.nakshatraTa} ${a.pada}` === pd[k].value && `${b.nakshatraTa} ${b.pada}` === pd.now; })()));
+  ok("scan: Moon rate ≈ 0.45–0.65 °/h", sc.moonDegPerHour > 0.45 && sc.moonDegPerHour < 0.65);
+  ok("scan: Tamil-only labels and values", sc.factors.every((f) => !/[A-Za-z]/.test(f.label + f.now + (f.before ? f.before.value : "") + (f.after ? f.after.value : ""))));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

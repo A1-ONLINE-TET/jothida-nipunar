@@ -41,10 +41,10 @@ export const useZone = (birth) => setEngineTimezone(birth && Number.isFinite(bir
 export function computeDasha(h, birth) {
   useZone(birth);
   const [dY, dM, dD] = birth.dobISO.split("-").map(Number);
-  const [dH, dMin] = (birth.time24 || "06:00").split(":").map(Number);
+  const [dH, dMin, dSec] = (birth.time24 || "06:00").split(":").map(Number);
   const moonP = h.placements.find((p) => p.ta === "சந்திரன்");
   const moonLong = moonP ? (moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
-  return calculateDasha(moonLong, new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0));
+  return calculateDasha(moonLong, new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0, Number.isFinite(dSec) ? dSec : 0));
 }
 
 // Daily / specific-date bundle — mirrors the client's openDailyScreen assembly.
@@ -90,8 +90,9 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
-import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast } from "../../src/engine.js";
+import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan } from "../../src/engine.js";
 import { buildIntegratedReport } from "./integrate.js";
+import { buildRelationshipGraph } from "./relgraph.js";
 import { categoryForAskTopic } from "./topics18.js";
 
 export function buildHoroscope(birth, swissJson) {
@@ -220,8 +221,8 @@ export function computeFullReport(h, birth) {
 
   // ── 5. dasha (anchored at birth time) ──
   const [dY, dM, dD] = dobISO.split("-").map(Number);
-  const [dH, dMin] = (finalTime || "06:00").split(":").map(Number);
-  const dashaR = calculateDasha(moonLong, new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0));
+  const [dH, dMin, dSec] = (finalTime || "06:00").split(":").map(Number);
+  const dashaR = calculateDasha(moonLong, new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0, Number.isFinite(dSec) ? dSec : 0));
   R.dashaData = dashaR;
 
   // ── 6. transit / times ──
@@ -338,10 +339,27 @@ export function computeIntegrated(h, birth, category = null) {
   let nakBhava = null;
   try { nakBhava = computeNakBhava(h, birth); } catch (_) { nakBhava = null; }
   const eventTimingFor = category ? (evKey) => calcEventTiming(evKey, reportDeps(r, h, birth)) : null;
-  return buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor });
+  const out = buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor });
+  // Mode 2 carries the relationship graph (structured links the categories were read from)
+  if (!category) { try { out.graph = buildRelationshipGraph(h, r, { gochara }); } catch (_) { out.graph = null; } }
+  return out;
+}
+
+// கிரக உறவு வரைபடம் — தனி endpoint (/api/rel-graph): "ஆழம்" பக்கத்துக்கு; 18 பிரிவு கணக்கின்றி.
+export function computeRelGraph(h, birth) {
+  useZone(birth);
+  const r = computeFullReport(h, birth);
+  const { gochara } = todayContext(h, birth);
+  return buildRelationshipGraph(h, r, { gochara });
 }
 
 // பிறப்பு-சார்ந்த வார / மாத கோசார முன்னறிவிப்பு (engine calcPeriodForecast; structured).
+// பிறப்பு நேர உறுதி — engine scan (±180 நிமிடம்; முடிவு மட்டும்: எந்தக் காரணி, எத்தனை நிமிடம், எதுவாக மாறும்).
+export function computeTimeSensitivity(birth) {
+  useZone(birth);
+  return calcTimeSensitivityScan(birth.dobISO, birth.time24, birth.lat, birth.lon, birth.ayanamsaKey, birth.tzOffset);
+}
+
 export function computePeriodForecast(h, birth, period = "week", startISO = null) {
   useZone(birth);
   return calcPeriodForecast(
@@ -466,15 +484,22 @@ export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, b
 export function computeAltDashas(h, birth) {
   useZone(birth);
   const [dY, dM, dD] = birth.dobISO.split("-").map(Number);
-  const [dH, dMin] = (birth.time24 || "06:00").split(":").map(Number);
+  const [dH, dMin, dSec] = (birth.time24 || "06:00").split(":").map(Number);
   const moonP = h.placements.find((p) => p.ta === "சந்திரன்");
   const moonLong = moonP ? (moonP.fullLong ?? moonP.rashiIdx * 30 + (moonP.degExact ?? moonP.degree ?? 0)) : 0;
-  const birthDate = new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0);
+  const birthDate = new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0, Number.isFinite(dSec) ? dSec : 0);
   const slim = (r) => r && r.dashas ? { system: r.system, dashas: r.dashas.map((d) => ({ name: d.name, planet: d.planet || d.name, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent })) } : null;
   // காலசக்கரம்: ராசி தசை — dashas + deha/jiva/paramayus/gati, antardashas slimmed the same way
   const kc = calculateKalachakraDasha(moonLong, birthDate);
+  // பாத எல்லை தூரம் (நிமிடம்): அருகில் இருந்தால் UI ஒரு வரிக் குறிப்பு காட்டும் (வரிசையே மாறும்)
+  let padaMargin = null;
+  try {
+    const sc = calcTimeSensitivityScan(birth.dobISO, birth.time24, birth.lat, birth.lon, birth.ayanamsaKey, birth.tzOffset);
+    const pf = sc.factors.find((f) => f.key === "pada");
+    padaMargin = pf ? { before: pf.before, after: pf.after, minutes: sc.padaMarginMinutes } : null;
+  } catch (_) { padaMargin = null; }
   const kalachakra = {
-    system: kc.system, group: kc.group, groupTa: kc.groupTa, chakra: kc.chakra, nakshatra: kc.nakshatra, pada: kc.pada,
+    system: kc.system, group: kc.group, groupTa: kc.groupTa, chakra: kc.chakra, nakshatra: kc.nakshatra, pada: kc.pada, padaMargin,
     paramayus: kc.paramayus, deha: kc.deha, jiva: kc.jiva, sequence: kc.sequence,
     dashas: kc.dashas.map((d) => ({ name: d.name, planet: d.planet, rashiIdx: d.rashiIdx, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent, gati: d.gati,
       antardashas: (d.antardashas || []).map((a) => ({ name: a.name, rashiIdx: a.rashiIdx, years: a.years, startDate: a.startDate, endDate: a.endDate, isCurrent: !!a.isCurrent })) })),

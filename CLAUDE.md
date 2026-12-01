@@ -50,6 +50,7 @@ Browser (thin client, src/)  ──Firebase idToken──▶  Cloudflare Worker 
 | `src/engine.js` | proprietary engine (server-only) | logic மாற்றும்போது (client-ல் import ❌) |
 | `src/precision.js`, `bhava-phalam.js`, `deep-analysis.js`, `constants.js` | engine helpers (pure) | logic மாற்றம் |
 | `worker/src/*` | Cloudflare Worker (index, compute, prompt, auth, claude) | server logic/endpoints |
+| `worker/src/relgraph.js` | கிரக உறவு வரைபடம் (`buildRelationshipGraph`): nodes = கிரகம்/வீடு/நட்சத்திரம்/தசை/கோசாரம், edges = ஆதிபத்யம்·இருப்பு·பார்வை·வீட்டுப் பார்வை·சேர்க்கை·பரிவர்த்தனை·நட்சத்திர அதிபதி·ஸ்தான அதிபதி·தசை·கோசாரம் — engine மதிப்புகளின் இணைப்பு மட்டும், புதிய விதி இல்லை. `/api/rel-graph`; `/api/integrated` Mode 2-இல் `graph` | ⚠ server-only; மாற்றினால் `node scripts/test-integrated.mjs` |
 | `worker/src/remedy.js` | பரிகாரத் திட்ட விதிகள் (வேர்க் காரணம் → தேவை/தேவையில்லை, பலப்படுத்து/சாந்தி, ரத்தினத் தீர்ப்பு) | ⚠ server-only; விதி மாற்றினால் பல ஜாதகங்களில் வெளியீட்டைப் பார் |
 | `worker/src/notify.js` | பயனரின் கருத்து/புகாரை உரிமையாளரின் WhatsApp-க்கு அறிவிப்பாக அனுப்புதல் (`/api/report-notify`; client: `src/report.js` `sendReport`) — எண் Worker ரகசியத்தில் மட்டும் | ⚠ மாற்றினால் `node scripts/test-notify.mjs`; கருத்து உரை + வகை தவிர வேறு தரவு அனுப்பாதே |
 | `worker/src/festivals.js` | தமிழ்ப் பண்டிகை விதிகள் + civil தமிழ்த் தேதி | ⚠ மாற்றினால் `node scripts/test-festivals.mjs` (ஆதாரத் தேதிகளுடன் 4 ஆண்டு ஒப்பீடு) |
@@ -186,6 +187,18 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   ராசி, சந்திரனிலிருந்து இடம், கோசாரப் பலன் (தொடக்கம்/முடிவு), ராசி மாற்றத் தேதிகள், transit ராசியின் BAV பிந்து, தாரா பலம் (பிறப்பு நட்சத்திரத்திலிருந்து 9-சுழற்சி)
   + சந்திராஷ்டம நாட்கள், தசை/புக்தி (மாற்றம் உள்ளே வந்தால் தேதி). "ஆழம்" → "வார / மாத கோசாரம்" (`apiPeriodForecast`). 12 ராசி பலன் வாரம்/மாதம்
   (`/api/rasi-period`) ராசி-level; இது பிறப்பு-level.
+- `/api/time-sensitivity` (2026-12-01) — **பிறப்பு நேர உறுதி** (`calcTimeSensitivityScan`, engine.js): ±180 நிமிடத்தில் லக்னம், சந்திர ராசி, ஜென்ம நட்சத்திரம்
+  (விம்சோத்தரி), பாதம் (காலசக்கரம்/நவாம்சம்) [முதன்மை] + நவாம்ச/தசாம்ச/ஷஷ்டியம்ச லக்னம் [வர்க்கம்] எத்தனை நிமிடம் முன்/பின் எதுவாக மாறும் (நிமிட scan → வினாடி bisect,
+  in-Worker engine lightweight). `status`/`statusKey` முதன்மைக் காரணிகளால் மட்டும் (≥15 நிமி உறுதி · 5–15 கவனம் · <5 மிக உணர்திறன்); D60 லக்னம் 2 நிமிடத்துக்கு ஒரு முறை
+  மாறுவது இயல்பு. "ஆழம்" → "பிறப்பு நேர உறுதி" (charts குழு முதல்). பழைய `calcBirthTimeSensitivity(h)` (±° மதிப்பீட்டு எச்சரிக்கை, `btSensitivity`) அப்படியே உள்ளது.
+  தசா tab காலசக்கரம்: `padaMargin` ≤15 நிமிடம் எனில் ஒரு வரிக் குறிப்பு (`dasha.kc.margin`). **வினாடி (2026-12-01):** பயனர் கொடுக்கும் வினாடி இப்போது
+  client `finalTime` "HH:MM:SS" → `normalizeBirth` (`:SS` விருப்பம்) → `fetchSwiss` `second=` → backend `compute_horoscope(..., second)` → engine `generateHoroscope`/`jdUtOf`
+  → தசை anchor Date வரை முழுப் பாதையிலும் பயன்படும் (முன்பு எங்கும் பயன்படாமல் இருந்தது). `birthKey`-இல் `sec` உள்ளது.
+- **கிரக அட்ச ரேகை + வேகம் + நிலைத்த நிலை (2026-12-01):** ஒவ்வொரு placement-இலும் `lat` (°, Swiss அல்லது fallback: சந்திரன் Meeus 47.B 60-term, கிரகங்கள் Kepler,
+  சூரியன்/ராகு/கேது 0), `speed` (°/நாள்; fallback = 24 மணி வேறுபாடு), `isStationary`, `motion` ("நேர்"/"வக்ரம்"/"நிலைத்த நிலை"). நிலைத்த நிலை = |speed| <
+  `STATIONARY_FRACTION` (0.1) × `MEAN_DAILY_MOTION` — பாரம்பரிய நூல் வரம்பு இல்லை; செயலியின் வரையறை (station-க்கு சில நாள் உள்ளே). `enrichPlacementsWithStates`-இல்
+  இரு பாதைக்கும் (Swiss/fallback) ஒரே விதி. Swiss cross-check-இல் lat/speed சோதனை (அளந்த max: சந்திர lat 0.002°, கிரக lat ≤0.021°, புதன் speed 0.099°/நாள்).
+  கிரக அட்டவணையில் "நி" குறி (`chart.stationaryShort`).
 - `/api/muhurta-month` ஒவ்வொரு நாளுக்கும் civil தமிழ்த் தேதியும் தரும் (சங்கராந்தி அஸ்தமனத்துக்கு முன் = அன்றே
   மாதப் பிறப்பு). `calcTamilDate` பிறப்புக் கணத்துக்கானது — நாட்காட்டிக்கு அதைப் பயன்படுத்தாதே.
 - JSON-இல் `null` → `Number(null) === 0` ஆகும்; விருப்ப எண் புலங்களை `typeof v === "number"` என்று சரிபார்.
@@ -271,11 +284,11 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 ## 🧪 Commands
 - `npm install` — dependencies (root: client; `worker/`: wrangler)
 - `npm run build` — client build (deploy முன் இதை pass செய்ய வேண்டும்)
-- `npm test` (2026-12-01 நிலை) — 59 precision + **141 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை உட்பட) + 1080 ephemeris
-  (astronomy-engine ref) + **15453 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt)
-  + **201 integrated-report** (`test-integrated.mjs`) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 4780 மொழி.
+- `npm test` (2026-12-01 நிலை) — 59 precision + **186 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
+  + 1080 ephemeris (astronomy-engine ref) + **20301 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt/அட்ச ரேகை/வேகம்)
+  + **219 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5074 மொழி.
   engine.js / worker compute / festivals / vratham / safety / i18n எதை மாற்றினாலும் இதை ஓட்டு; green இல்லாமல் push இல்லை.
-- `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). வானியல்/அயனாம்ச
+- `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). fixture-இல் ஒவ்வொரு உடலுக்கும் `<key>Speed`, `<key>Lat` (2026-12-01). வானியல்/அயனாம்ச
   மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.
 - Worker bundle check: `cd worker && npx wrangler deploy --dry-run`
 

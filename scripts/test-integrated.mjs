@@ -97,5 +97,31 @@ for (const period of ["week", "month"]) {
   ok("chat: section omitted when no integrated block", !noIg.includes("◆ ஆதரவு / கவனம்"));
 }
 
+// ── 5. கிரக உறவு வரைபடம் (relgraph.js) + பிறப்பு நேர உறுதி + காலசக்கர பாத எல்லை (2026-12-01) ──
+{
+  const g = c.computeRelGraph(h, birth);
+  const ids = new Set(g.nodes.map((n) => n.id));
+  ok("graph: 12 house + 9 planet nodes", g.nodes.filter((n) => n.kind === "house").length === 12 && g.nodes.filter((n) => n.kind === "planet").length === 9);
+  ok("graph: every edge endpoint exists", g.edges.every((e) => ids.has(e.from) && ids.has(e.to)));
+  ok("graph: 12 lordship, 9 occupancy, 9 star-lord edges", g.counts["ஆதிபத்யம்"] === 12 && g.counts["இருப்பு"] === 9 && g.counts["நட்சத்திர அதிபதி"] === 9);
+  ok("graph: planet→planet aspects = engine drishti", (g.counts["பார்வை"] || 0) === m.calcGrahaDrishti(h.placements).length);
+  ok("graph: house aspects = 7 planets × their drishti count", g.counts["வீட்டுப் பார்வை"] === 7 + 2 * 3);
+  ok("graph: dispositor edges only for planets outside own sign", (g.counts["ஸ்தான அதிபதி"] || 0) === h.placements.filter((p) => m.RASHI_LORD_NAME[p.rashiIdx] !== p.ta).length);
+  ok("graph: house lords match rashi lords", g.houses.every((hr) => hr.lord === m.RASHI_LORD_NAME[m.RASHIS.indexOf(hr.rashi)]));
+  ok("graph: planet summaries 9, occupancy matches", g.planets.length === 9 && g.planets.every((p) => g.houses.find((hr) => hr.house === p.house).occupants.includes(p.ta)));
+  ok("graph: conjunction symmetric", g.planets.every((p) => p.conj.every((q) => g.planets.find((x) => x.ta === q).conj.includes(p.ta))));
+  ok("graph: exchange symmetric & lords swapped", g.planets.every((p) => p.exchange.every((q) => { const qq = g.planets.find((x) => x.ta === q); return qq.exchange.includes(p.ta) && p.dispositor === q && qq.dispositor === p.ta; })));
+  const gTexts = [];
+  const walkG = (v) => { if (typeof v === "string") gTexts.push(v); else if (Array.isArray(v)) v.forEach(walkG); else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (!["id", "from", "to", "kind", "effect", "level"].includes(k)) walkG(x); }); };
+  walkG(g);
+  ok("graph: no Latin in user-facing text", gTexts.every((t) => !/[A-Za-z]/.test(t)) || (console.error("  latin:", gTexts.filter((t) => /[A-Za-z]/.test(t)).slice(0, 5)), false));
+  ok("graph: present in Mode 2, absent in Mode 1", c.computeIntegrated(h, birth, null).graph && c.computeIntegrated(h, birth, null).graph.edges.length === g.edges.length && c.computeIntegrated(h, birth, "career").graph === undefined);
+  const ts = c.computeTimeSensitivity(birth);
+  ok("time-sensitivity: 7 factors, status key", ts.factors.length === 7 && ["stable", "caution", "sensitive"].includes(ts.statusKey));
+  const ad = c.computeAltDashas(h, birth);
+  ok("alt-dashas: kalachakra padaMargin shape", ad.kalachakra && ad.kalachakra.padaMargin && (ad.kalachakra.padaMargin.minutes === null || ad.kalachakra.padaMargin.minutes > 0) && ("before" in ad.kalachakra.padaMargin));
+  ok("alt-dashas: padaMargin agrees with the scan", ad.kalachakra.padaMargin.minutes === ts.padaMarginMinutes);
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

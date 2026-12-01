@@ -100,7 +100,7 @@ AYANAMSA_MODES = {
 NODE_TYPES = {"mean": swe.MEAN_NODE, "true": swe.TRUE_NODE}
 
 
-def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, ayanamsa="lahiri", node="mean"):
+def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, ayanamsa="lahiri", node="mean", second=0):
     """Compute full Vedic horoscope using Swiss Ephemeris."""
     sid_mode, ayanamsa_label = AYANAMSA_MODES.get(ayanamsa, AYANAMSA_MODES["lahiri"])
     node_body = NODE_TYPES.get(node, swe.MEAN_NODE)
@@ -111,7 +111,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
     swe.set_sid_mode(sid_mode)   # process-global in Swiss; the server handles one request at a time
 
     # Convert local time to UTC
-    hour_decimal = hour + minute / 60.0
+    hour_decimal = hour + minute / 60.0 + second / 3600.0   # optional seconds (birth-time precision)
     hour_utc = hour_decimal - tz_offset
 
     # Handle day rollover
@@ -147,7 +147,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
         "node_type": node_type,
         "input": {
             "date": f"{year}-{month:02d}-{day:02d}",
-            "time": f"{hour:02d}:{minute:02d}",
+            "time": f"{hour:02d}:{minute:02d}" + (f":{second:02d}" if second else ""),
             "timezone": tz_offset,
             "latitude": lat,
             "longitude": lon
@@ -313,6 +313,7 @@ class HoroscopeHandler(BaseHTTPRequestHandler):
                 day = int(params.get("day", [1])[0])
                 hour = int(params.get("hour", [6])[0])
                 minute = int(params.get("minute", [0])[0])
+                second = int(params.get("second", [0])[0])
                 lat = float(params.get("lat", [13.0827])[0])   # Default: Chennai
                 lon = float(params.get("lon", [80.2707])[0])
                 tz = float(params.get("tz", [5.5])[0])         # Default: IST
@@ -327,11 +328,12 @@ class HoroscopeHandler(BaseHTTPRequestHandler):
                 if not (1 <= day <= 31): raise ValueError("day out of range")
                 if not (0 <= hour <= 23): raise ValueError("hour out of range")
                 if not (0 <= minute <= 59): raise ValueError("minute out of range")
+                if not (0 <= second <= 59): raise ValueError("second out of range")
                 if not (-90.0 <= lat <= 90.0): raise ValueError("lat out of range")
                 if not (-180.0 <= lon <= 180.0): raise ValueError("lon out of range")
                 if not (-12.0 <= tz <= 14.0): raise ValueError("tz out of range")
 
-                result = compute_horoscope(year, month, day, hour, minute, lat, lon, tz, ayanamsa, node)
+                result = compute_horoscope(year, month, day, hour, minute, lat, lon, tz, ayanamsa, node, second)
                 self._send_json(200, result)
             except ValueError as e:
                 self._send_json(400, {"success": False, "error": str(e)})

@@ -67,8 +67,8 @@ def row(y, m, d, hh, mm, lat, lon):
     for key, body in BODIES:
         pos, _ = swe.calc_ut(jd, body, FLAGS)
         out[key] = round(pos[0] % 360.0, 4)
-        if key in ("mars", "mercury", "jupiter", "venus", "saturn"):
-            out[key + "Speed"] = round(pos[3], 5)        # deg/day, <0 = retrograde
+        out[key + "Speed"] = round(pos[3], 5)            # deg/day (sidereal longitude rate), <0 = retrograde
+        out[key + "Lat"] = round(pos[1], 4)              # ecliptic latitude, deg (+north)
     # Sidereal ascendant from Swiss itself (houses() alone gives the true-equinox asc).
     asc = swe.houses_ex(jd, lat, lon, b"P", swe.FLG_SIDEREAL)[1][0]
     out["lagna"] = round(asc % 360.0, 4)

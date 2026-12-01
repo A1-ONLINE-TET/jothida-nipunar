@@ -44,6 +44,9 @@ const sunTol = (dob) => (Number(dob.slice(0, 4)) >= 2080 ? 0.004 : TOL.sun);
 // the exact speed, so in Swiss mode this never applies. Observed: 4/303 births (Mercury,
 // |v| 0.035–0.043°/day) sit inside the Mercury band.
 const STATION_BAND = { mercury: 0.05, venus: 0.05, mars: 0.08, jupiter: 0.03, saturn: 0.02 };
+// Latitude / speed limits (deg, deg/day) — measured max + margin, see the summary line.
+const LAT_TOL = { sun: 0.001, moon: 0.01, mars: 0.1, mercury: 0.1, jupiter: 0.05, venus: 0.1, saturn: 0.05, rahuMean: 0.001 };
+const SPEED_TOL = { sun: 0.002, moon: 0.3, mars: 0.03, mercury: 0.12, jupiter: 0.01, venus: 0.04, saturn: 0.01, rahuMean: 0.001 };
 const TA = { sun: "சூரியன்", moon: "சந்திரன்", mars: "செவ்வாய்", mercury: "புதன்", jupiter: "குரு", venus: "சுக்கிரன்", saturn: "சனி", rahuMean: "ராகு" };
 const RETRO = ["mars", "mercury", "jupiter", "venus", "saturn"];
 
@@ -101,6 +104,23 @@ for (const r of rows) {
     else { fail++; console.error(`✗ tithi ${r.dob} ${r.tob}: engine ${enA.toFixed(3)}° vs swiss ${swA.toFixed(3)}°`); }
   }
 
+  // 3b. ecliptic latitude (engine `lat`) and daily motion (engine `speed`) vs Swiss.
+  // Latitude: Moon from the Meeus 47.B series, planets from JPL Kepler elements, Sun/nodes 0.
+  // Speed: the engine's 24-h finite difference vs Swiss's instantaneous rate — the Moon's
+  // acceleration makes the two differ by up to ~0.25°/day legitimately; planets agree closely.
+  for (const k of Object.keys(TA)) {
+    if (k === "rahuMean" && m.NODE_TYPE !== "mean") continue;
+    const p = pl[k];
+    if (typeof r[k + "Lat"] === "number" && typeof p.lat === "number") {
+      const e = Math.abs(p.lat - r[k + "Lat"]); bump(k + "Lat", e);
+      if (e <= LAT_TOL[k]) pass++; else { fail++; console.error(`✗ ${k} latitude ${r.dob} ${r.tob}: engine ${p.lat}°, swiss ${r[k + "Lat"]}° (Δ ${e.toFixed(4)}°, limit ${LAT_TOL[k]}°)`); }
+    }
+    if (typeof r[k + "Speed"] === "number" && typeof p.speed === "number") {
+      const e = Math.abs(p.speed - r[k + "Speed"]); bump(k + "Speed", e);
+      if (e <= SPEED_TOL[k]) pass++; else { fail++; console.error(`✗ ${k} speed ${r.dob} ${r.tob}: engine ${p.speed}°/d, swiss ${r[k + "Speed"]}°/d (Δ ${e.toFixed(4)}, limit ${SPEED_TOL[k]})`); }
+    }
+  }
+
   // 4. retrograde flag (5 planets) — Swiss speed sign vs engine isRetrograde
   for (const k of RETRO) {
     const sp = r[k + "Speed"];
@@ -144,6 +164,8 @@ for (const r of rows) {
 }
 console.log(`  max |jdUt engine − swiss| (days): ${jdWorst.toExponential(2)}`);
 console.log("  max |ayanamsa engine − swiss| (deg): " + AY_KEYS.map((k) => `${k} ${(ayWorst[k] || 0).toFixed(5)}`).join(" · "));
+console.log(`  latitude max |Δ|: ${Object.keys(TA).map((k) => `${k} ${(worst[k + 'Lat'] || 0).toFixed(4)}`).join(' · ')}`);
+console.log(`  speed max |Δ| (°/day): ${Object.keys(TA).map((k) => `${k} ${(worst[k + 'Speed'] || 0).toFixed(4)}`).join(' · ')}`);
 console.log(`  swiss ${swissVersion} · ${rows.length} births · knife-edge boundary cases: ${knife} · retrograde not asserted near station: ${nearStation} of ${rows.length * RETRO.length}`);
 console.log("  max |engine − swiss| (deg): " + Object.entries(worst).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(" · "));
 if (fail) { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

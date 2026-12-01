@@ -15,7 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
-import { buildCalcRecord, computePeriodForecast, computeIntegrated } from "./compute.js";
+import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
@@ -108,9 +108,10 @@ function normalizeBirth(b) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dobISO)) throw new Error("bad dobISO");
   const [y, m, d] = dobISO.split("-").map(Number);
   if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) throw new Error("dob out of range");
-  const time24 = /^\d{1,2}:\d{2}$/.test(b.time24 || "") ? b.time24 : "06:00";
-  const [th, tm] = time24.split(":").map(Number);
-  if (th > 23 || tm > 59) throw new Error("bad time");
+  // "HH:MM" or "HH:MM:SS" — seconds are optional and carried through to Swiss and the engine
+  const time24 = /^\d{1,2}:\d{2}(:\d{2})?$/.test(b.time24 || "") ? b.time24 : "06:00";
+  const [th, tm, ts] = time24.split(":").map(Number);
+  if (th > 23 || tm > 59 || (Number.isFinite(ts) && ts > 59)) throw new Error("bad time");
   const lat = Number(b.lat), lon = Number(b.lon);
   if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw new Error("bad lat");
   if (!Number.isFinite(lon) || lon < -180 || lon > 180) throw new Error("bad lon");
@@ -137,13 +138,13 @@ async function fetchSwiss(env, birth) {
   // the lahiri-only gate is gone since engine and backend definitions are cross-checked.
   if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL) return null;
   try {
-    const [h, mn] = birth.time24.split(":").map(Number);
+    const [h, mn, sc] = birth.time24.split(":").map(Number);
     const u = new URL(env.SWISS_BACKEND_URL.replace(/\/$/, "") + "/api/horoscope");
     const [y, m, d] = birth.dobISO.split("-").map(Number);
     // Birth-place civil offset (normalizeBirth: IANA zone → hours, incl. historical/DST),
     // so Swiss mode matches the in-Worker engine for births outside India too.
     const tz = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
-    u.search = new URLSearchParams({ year: y, month: m, day: d, hour: h, minute: mn, lat: birth.lat, lon: birth.lon, tz,
+    u.search = new URLSearchParams({ year: y, month: m, day: d, hour: h, minute: mn, second: Number.isFinite(sc) ? sc : 0, lat: birth.lat, lon: birth.lon, tz,
       ayanamsa: birth.ayanamsaKey || "lahiri", node: birth.nodeType || "mean" }).toString();
     const res = await fetch(u, { headers: { "X-Internal-Token": env.INTERNAL_TOKEN || "" } });
     if (!res.ok) return null;
@@ -369,6 +370,19 @@ export default {
         const startISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.startISO || "") ? body.startISO : null;
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computePeriodForecast(h, birth, period, startISO) });
+      }
+
+      // ── /api/rel-graph — கிரக உறவு வரைபடம் (nodes/edges + per-planet/house summary) ──
+      if (url.pathname === "/api/rel-graph") {
+        const birth = normalizeBirth(body);
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { result: computeRelGraph(h, birth) });
+      }
+
+      // ── /api/time-sensitivity — பிறப்பு நேர உறுதி: எந்தக் காரணி எத்தனை நிமிடத்தில் மாறும் (engine scan) ──
+      if (url.pathname === "/api/time-sensitivity") {
+        const birth = normalizeBirth(body);
+        return json(env, origin, { result: computeTimeSensitivity(birth) });
       }
 
       // ── /api/integrated — ஒருங்கிணைந்த பலன்: Mode 1 (ஒரு பிரிவு) / Mode 2 (எல்லாம்) ──

@@ -172,6 +172,9 @@ function parseBackendResponse(data) {
       // is_retrograde (repo backend) அல்லது speed<0 (live backend) — இரண்டையும் ஏற்கிறோம்;
       // இல்லையேல் backend chart-களில் வக்ர நிலை முழுவதும் காணாமல் போகிறது
       isRetrograde: ap.is_retrograde ?? (ap.speed !== undefined ? ap.speed < 0 : false),
+      // Swiss ecliptic latitude (°) and daily motion (°/day); motion state is derived in enrichPlacementsWithStates
+      lat: typeof ap.latitude === "number" ? ap.latitude : null,
+      speed: typeof ap.speed === "number" ? ap.speed : null, isStationary: false, motion: null,
       isCombust:false, isMoolaTri:false // enriched below
     };
   });
@@ -215,7 +218,20 @@ function enrichPlacementsWithStates(placements) {
   placements.forEach(p => {
     if (p.ta === "ராகு" || p.ta === "கேது") p.isRetrograde = true;
   });
+  // Motion state from the daily motion (Swiss `speed` or the engine's own 24-h difference).
+  // "நிலைத்த நிலை" (stationary) = |speed| below STATIONARY_FRACTION of the planet's mean daily
+  // motion — i.e. within a few days of a station, where the direction flag is not meaningful on
+  // its own. No classical text fixes this band; it is the app's definition (CLAUDE.md).
+  placements.forEach(p => {
+    const v = typeof p.speed === "number" && Number.isFinite(p.speed) ? p.speed : null;
+    if (v === null) { p.isStationary = false; p.motion = p.isRetrograde ? "வக்ரம்" : "நேர்"; return; }
+    const mean = MEAN_DAILY_MOTION[p.ta];
+    p.isStationary = !!(mean && Math.abs(v) < STATIONARY_FRACTION * mean);
+    p.motion = p.isStationary ? "நிலைத்த நிலை" : (p.isRetrograde || v < 0) && !(p.ta === "சூரியன்" || p.ta === "சந்திரன்") ? "வக்ரம்" : "நேர்";
+  });
 }
+// Stationary band = STATIONARY_FRACTION × MEAN_DAILY_MOTION (the Cheshta-bala table further below).
+const STATIONARY_FRACTION = 0.1;
 
 // ═══════════════════════════════════════════════════════════════════
 // CIVIL TIME ZONE CONTEXT
@@ -245,8 +261,11 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   let birthH = 6, birthM = 0;
   // Number.isFinite guard (NOT ||): hour 0 (12 AM) is falsy — `p[0]||6` was turning
   // midnight births (00:00-00:59) into 6 AM charts, shifting the lagna ~90°.
-  if (tob) { const p = tob.split(':').map(Number); birthH = Number.isFinite(p[0]) ? p[0] : 6; birthM = Number.isFinite(p[1]) ? p[1] : 0; }
-  const hourDec = birthH + birthM / 60;
+  // Optional seconds ("HH:MM:SS") are honoured — 30 s moves the Moon 0.0046° and the lagna 0.125°,
+  // which matters at a pada / rashi boundary (birth-time sensitivity analysis).
+  let birthS = 0;
+  if (tob) { const p = tob.split(':').map(Number); birthH = Number.isFinite(p[0]) ? p[0] : 6; birthM = Number.isFinite(p[1]) ? p[1] : 0; birthS = Number.isFinite(p[2]) ? p[2] : 0; }
+  const hourDec = birthH + birthM / 60 + birthS / 3600;
   const tzHours = Number.isFinite(tzOffset) ? tzOffset : _tz; // civil zone of this wall-clock time (default IST)
   const utcHour = hourDec - tzHours; // local civil time → UTC
 
@@ -272,14 +291,19 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   const ayanamsa = _ayanFn(T);
 
   // ══════ SUN (Meeus Ch. 25) ══════
-  const L0 = norm(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
-  const M_sun = norm(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
-  const Mr = M_sun * rad;
-  const C_sun = (1.914602 - 0.004817 * T) * Math.sin(Mr)
-    + 0.019993 * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr);
-  // −0.00569° = annual aberration (apparent position). Nutation is not added: it shifts
-  // every tropical longitude and the true ayanamsa equally, so it cancels in sidereal longitude.
-  const sunLongTropical = norm(L0 + C_sun - 0.00569 + sunCorrection(T));
+  // Written as a function of Tx so the same formula gives the birth position and (in the
+  // enrichment block) the position 24 h later for the daily motion. Byte-identical result at T.
+  const sunTropicalAt = (Tx) => {
+    const L0 = norm(280.46646 + 36000.76983 * Tx + 0.0003032 * Tx * Tx);
+    const M = norm(357.52911 + 35999.05029 * Tx - 0.0001537 * Tx * Tx);
+    const Mr = M * rad;
+    const C = (1.914602 - 0.004817 * Tx) * Math.sin(Mr)
+      + 0.019993 * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr);
+    // −0.00569° = annual aberration (apparent position). Nutation is not added: it shifts
+    // every tropical longitude and the true ayanamsa equally, so it cancels in sidereal longitude.
+    return { lon: norm(L0 + C - 0.00569 + sunCorrection(Tx)), M };
+  };
+  const { lon: sunLongTropical, M: M_sun } = sunTropicalAt(T);
   const sunLong = norm(sunLongTropical - ayanamsa);
   const sunRashi = Math.floor(sunLong / 30);
   const sunDeg = Math.floor(sunLong % 30);
@@ -288,25 +312,37 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   // Cross-checked against an independent ephemeris (astronomy-engine) over 3000 random
   // births 1930–2039: mean error 0.002°, max 0.006° (the earlier 18-term series: 0.014° / 0.065°).
   // Moon accuracy drives rashi, nakshatra, pada and the dasha balance.
-  const Lm = norm(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841);   // Mean longitude
-  const Dm = norm(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T * T * T / 545868);    // Mean elongation
-  const Mm = norm(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T + T * T * T / 69699);     // Mean anomaly (Moon)
-  const Fm = norm(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T - T * T * T / 3526000);    // Argument of latitude
-  const Om = norm(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + T * T * T / 467441);      // Long. ascending node (mean)
-
-  const E_ecc = 1 - 0.002516 * T - 0.0000074 * T * T; // Earth-orbit eccentricity factor for terms with M
-  let moonSum = 0;
-  for (let k = 0; k < MOON_LON_TERMS.length; k++) {
-    const t = MOON_LON_TERMS[k];
-    const arg = (t[0] * Dm + t[1] * M_sun + t[2] * Mm + t[3] * Fm) * rad;
-    const ef = t[1] === 0 ? 1 : (Math.abs(t[1]) === 1 ? E_ecc : E_ecc * E_ecc);
-    moonSum += t[4] * ef * Math.sin(arg);
-  }
-  const A1m = norm(119.75 + 131.849 * T), A2m = norm(53.09 + 479264.290 * T);
-  moonSum += 3958 * Math.sin(A1m * rad) + 1962 * Math.sin((Lm - Fm) * rad) + 318 * Math.sin(A2m * rad);
-  const moonCorr = moonSum / 1e6;
-
-  const moonLongTropical = norm(Lm + moonCorr);
+  // Latitude: Meeus Table 47.B (60 terms + 6 additive) — verified against Swiss for 303 births
+  // (scripts/test-swiss-cross.mjs). Used for the planet table and Yuddha/Dig considerations only.
+  const moonAt = (Tx) => {
+    const Lm = norm(218.3164477 + 481267.88123421 * Tx - 0.0015786 * Tx * Tx + Tx * Tx * Tx / 538841);   // Mean longitude
+    const Dm = norm(297.8501921 + 445267.1114034 * Tx - 0.0018819 * Tx * Tx + Tx * Tx * Tx / 545868);    // Mean elongation
+    const Mm = norm(134.9633964 + 477198.8675055 * Tx + 0.0087414 * Tx * Tx + Tx * Tx * Tx / 69699);     // Mean anomaly (Moon)
+    const Fm = norm(93.2720950 + 483202.0175233 * Tx - 0.0036539 * Tx * Tx - Tx * Tx * Tx / 3526000);    // Argument of latitude
+    const Om = norm(125.0445479 - 1934.1362891 * Tx + 0.0020754 * Tx * Tx + Tx * Tx * Tx / 467441);      // Long. ascending node (mean)
+    const Ms = norm(357.52911 + 35999.05029 * Tx - 0.0001537 * Tx * Tx);                                  // Sun mean anomaly
+    const E_ecc = 1 - 0.002516 * Tx - 0.0000074 * Tx * Tx; // Earth-orbit eccentricity factor for terms with M
+    let moonSum = 0;
+    for (let k = 0; k < MOON_LON_TERMS.length; k++) {
+      const t = MOON_LON_TERMS[k];
+      const arg = (t[0] * Dm + t[1] * Ms + t[2] * Mm + t[3] * Fm) * rad;
+      const ef = t[1] === 0 ? 1 : (Math.abs(t[1]) === 1 ? E_ecc : E_ecc * E_ecc);
+      moonSum += t[4] * ef * Math.sin(arg);
+    }
+    const A1m = norm(119.75 + 131.849 * Tx), A2m = norm(53.09 + 479264.290 * Tx), A3m = norm(313.45 + 481266.484 * Tx);
+    moonSum += 3958 * Math.sin(A1m * rad) + 1962 * Math.sin((Lm - Fm) * rad) + 318 * Math.sin(A2m * rad);
+    let latSum = 0;
+    for (let k = 0; k < MOON_LAT_TERMS.length; k++) {
+      const t = MOON_LAT_TERMS[k];
+      const arg = (t[0] * Dm + t[1] * Ms + t[2] * Mm + t[3] * Fm) * rad;
+      const ef = t[1] === 0 ? 1 : (Math.abs(t[1]) === 1 ? E_ecc : E_ecc * E_ecc);
+      latSum += t[4] * ef * Math.sin(arg);
+    }
+    latSum += -2235 * Math.sin(Lm * rad) + 382 * Math.sin(A3m * rad) + 175 * Math.sin((A1m - Fm) * rad)
+      + 175 * Math.sin((A1m + Fm) * rad) + 127 * Math.sin((Lm - Mm) * rad) - 115 * Math.sin((Lm + Mm) * rad);
+    return { lon: norm(Lm + moonSum / 1e6), lat: latSum / 1e6, Dm, Mm, Fm, Om };
+  };
+  const { lon: moonLongTropical, lat: moonLatDeg, Dm, Mm, Fm, Om } = moonAt(T);
   const moonLong = norm(moonLongTropical - ayanamsa);
   const moonRashi = Math.floor(moonLong / 30);
   const moonDeg = Math.floor(moonLong % 30);
@@ -391,10 +427,14 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     const nak = Math.floor(lng / (360 / 27)) % 27;
     const nakDeg = lng % (360/27);
     const pada = Math.floor(nakDeg / (360/108)) + 1;
+    // Ecliptic latitude (°, +north): Sun ≈ 0 (< 1.2″), Moon from the Meeus series above, the five
+    // planets from the same Kepler elements as their longitude, nodes 0 by definition.
+    const latDeg = p.ta === "சந்திரன்" ? moonLatDeg : YUDDHA_PLANET_KEY[p.ta] ? calcEclipticLatitude(p.ta, T) : 0;
     return {
       ...p, rashi: RASHIS[rashi], rashiEn: RASHI_EN[rashi], rashiIdx: rashi,
       degree, degExact: degInSign, dms: toDMS(lng), fullLong: Math.round(lng*100)/100,
       house, nakshatraTa: NAKSHATRAS[nak], nakIdx: nak, pada,
+      lat: Math.round(latDeg * 1e4) / 1e4, speed: null, isStationary: false, motion: null,
       isRetrograde: false, isCombust: false, isMoolaTri: false // enriched below
     };
   });
@@ -411,22 +451,27 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     const ayanamsa2 = _ayanFn(T2); // same ayanamsa system as the natal chart
     const geoNext = (planetKey) => norm(norm(geocentricPlanetLongJ2000(planetKey, T2) + precessionFromJ2000(T2)) - ayanamsa2);
     const nextDayLongs = {
+      "சூரியன்":   norm(sunTropicalAt(T2).lon - ayanamsa2),
+      "சந்திரன்":  norm(moonAt(T2).lon - ayanamsa2),
       "செவ்வாய்":  geoNext("Mars"),
       "புதன்":     geoNext("Mercury"),
       "குரு":      geoNext("Jupiter"),
       "சுக்கிரன்": geoNext("Venus"),
       "சனி":       geoNext("Saturn"),
+      "ராகு":      norm(moonAt(T2).Om - ayanamsa2), // mean node rate (−0.053°/day); the true-node rate is not tabulated
     };
+    const exact = {}; // unrounded sidereal longitudes at birth (fullLong is rounded to 0.01°)
+    allPlanetLongs.forEach((lng, i) => { exact[PLANETS[i].ta] = lng; });
     placements.forEach(p => {
+      const nextLong = nextDayLongs[p.ta === "கேது" ? "ராகு" : p.ta];
+      if (nextLong === undefined) return;
+      let diff = nextLong - (p.ta === "கேது" ? exact["ராகு"] : exact[p.ta]);
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      p.speed = Math.round(diff * 1e5) / 1e5; // °/day, sidereal; < 0 = retrograde
       if (p.ta === "சூரியன்" || p.ta === "சந்திரன்") return; // never retrograde
       if (p.ta === "ராகு" || p.ta === "கேது") return; // handled by enrichPlacementsWithStates
-      const nextLong = nextDayLongs[p.ta];
-      if (nextLong !== undefined) {
-        let diff = nextLong - p.fullLong;
-        if (diff > 180) diff -= 360;
-        if (diff < -180) diff += 360;
-        p.isRetrograde = diff < 0;
-      }
+      p.isRetrograde = diff < 0;
     });
   }
   // Shared enrichment: combustion, moolatrikona, Rahu/Ketu retrograde
@@ -468,7 +513,7 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   // ── Special Lagnas (BPHS Ch.33) — skipped in lightweight mode ──
   let horaLagna=null, ghatiLagna=null, arudhaLagna=null, upapadaLagna=null, charaKarakas=null;
   if (!lightweight) {
-    const birthMin = birthH * 60 + birthM;
+    const birthMin = birthH * 60 + birthM + birthS / 60;
     const { sunrise: sr } = calcSunriseSunset(new Date(year, month-1, day), lat, lon, tzHours);
     const srMin = sr.decimal * 60;
     horaLagna = calcHoraLagna(sunLong, birthMin, srMin);
@@ -4949,6 +4994,20 @@ const MOON_LON_TERMS = [
   [4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],
   [4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294],
 ];
+// Moon ecliptic latitude — Meeus, Astronomical Algorithms Table 47.B: [D, M, M', F, Σb (1e-6 °)].
+// 60 periodic terms; the 6 additive terms (A1, A3, L′ combinations) are applied in generateHoroscope.
+const MOON_LAT_TERMS = [
+  [0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],
+  [2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],
+  [2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],
+  [4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],
+  [0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021],[4,0,-1,1,833],
+  [0,0,1,-3,777],[4,0,-2,1,671],[2,0,0,-3,607],[2,0,2,-1,596],[2,-1,1,-1,491],[2,0,-2,1,-451],
+  [0,0,3,-1,439],[2,0,2,1,422],[2,0,-3,-1,421],[2,1,-1,1,-366],[2,1,0,1,-351],[4,0,0,1,331],
+  [2,-1,1,1,315],[2,-2,0,-1,302],[0,0,1,3,-283],[2,1,1,-1,-229],[1,1,0,-1,223],[1,1,0,1,223],
+  [0,1,-2,-1,-220],[2,1,-1,-1,-220],[1,0,1,1,-185],[2,-1,-2,-1,181],[0,1,2,1,-177],[4,0,-2,-1,176],
+  [4,-1,-1,-1,166],[1,0,1,-1,-164],[4,0,1,-1,132],[1,0,-1,-1,-119],[4,-1,0,-1,115],[2,-2,0,1,107],
+];
 // Which lunar node Rahu/Ketu use: "mean" (Tamil panchangam convention, always retrograde)
 // or "true" (osculating node). One switch for natal charts and transits alike.
 const NODE_TYPE = "mean";
@@ -6094,8 +6153,8 @@ export { trikonaSodhana, ekadhipatyaSodhana, sodhyaPindaOf, kakshyaOf, kakshyaBi
 // scripts/test-swiss-cross.mjs. ayanamsaAt: the engine's ayanamsa for a system at that JD.
 function jdUtOf(dobISO, time24, tzOffsetHours = 5.5) {
   const [y0, m0, d] = String(dobISO).split("-").map(Number);
-  const [hh, mm] = String(time24 || "06:00").split(":").map(Number);
-  const utcHours = (Number.isFinite(hh) ? hh : 6) + (Number.isFinite(mm) ? mm : 0) / 60 - tzOffsetHours;
+  const [hh, mm, ss] = String(time24 || "06:00").split(":").map(Number);
+  const utcHours = (Number.isFinite(hh) ? hh : 6) + (Number.isFinite(mm) ? mm : 0) / 60 + (Number.isFinite(ss) ? ss : 0) / 3600 - tzOffsetHours;
   let y = y0, m = m0;
   if (m <= 2) { y -= 1; m += 12; }
   const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
@@ -6181,3 +6240,106 @@ function calcPeriodForecast(natal, period = "week", startISO = null) {
   return { period, days, start: iso(start), end: iso(end), planets, changes, goodDays, cautionDays, chandrashtama, dasha };
 }
 export { calcPeriodForecast };
+
+// ═══════════════════════════════════════════════════════════════════
+// பிறப்பு நேர உணர்திறன் — முழு scan (BIRTH-TIME SENSITIVITY SCAN) — 2026-12-01
+// Complements calcBirthTimeSensitivity() above (the quick ±° estimate shown as warnings):
+// How far (in minutes of birth time) each time-sensitive chart factor is from changing: the
+// lagna rashi, the Moon's rashi / nakshatra (Vimshottari lord) / pada (Kalachakra sequence,
+// navamsa), and the navamsa, dasamsa and shashtiamsa lagna. The chart is recomputed with the
+// in-Worker engine at shifted times (±1 min steps, then bisected to the second). Result only —
+// what changes, when, into what — no method text (CLAUDE.md). Pure; no Swiss round-trips.
+// ═══════════════════════════════════════════════════════════════════
+const SENS_LIMIT_MIN = 180;
+function _shiftedBirth(dobISO, time24, offsetSec) {
+  const [y, m, d] = String(dobISO).split("-").map(Number);
+  const [hh, mm, ss] = String(time24 || "06:00").split(":").map(Number);
+  const base = Date.UTC(y, m - 1, d, Number.isFinite(hh) ? hh : 6, Number.isFinite(mm) ? mm : 0, Number.isFinite(ss) ? ss : 0);
+  const t = new Date(base + offsetSec * 1000);
+  const p2 = (n) => String(n).padStart(2, "0");
+  return {
+    dob: `${t.getUTCFullYear()}-${p2(t.getUTCMonth() + 1)}-${p2(t.getUTCDate())}`,
+    tob: `${p2(t.getUTCHours())}:${p2(t.getUTCMinutes())}:${p2(t.getUTCSeconds())}`,
+  };
+}
+// primary = the factors a reading rests on; the varga lagnas (D9/D10/D60) change every few
+// minutes by construction (D60: 2 min) and are reported but do not drive the overall status.
+const SENS_FACTORS = [
+  { key: "lagna",     label: "லக்னம்", primary: true },
+  { key: "moonRashi", label: "சந்திர ராசி", primary: true },
+  { key: "nakshatra", label: "ஜென்ம நட்சத்திரம் (விம்சோத்தரி தசை)", primary: true },
+  { key: "pada",      label: "நட்சத்திர பாதம் (காலசக்கரம், நவாம்சம்)", primary: true },
+  { key: "d9Lagna",   label: "நவாம்ச லக்னம்", primary: false },
+  { key: "d10Lagna",  label: "தசாம்ச லக்னம்", primary: false },
+  { key: "d60Lagna",  label: "ஷஷ்டியம்ச லக்னம்", primary: false },
+];
+function _sensState(dobISO, time24, lat, lon, ayanamsaKey, tzOffset, offsetSec) {
+  const { dob, tob } = _shiftedBirth(dobISO, time24, offsetSec);
+  const h = generateHoroscope(dob, tob, lat, lon, true, ayanamsaKey, tzOffset);
+  const moon = h.placements.find((p) => p.ta === "சந்திரன்");
+  const L = h.lagnaFullLong, r = Math.floor(L / 30), dg = L % 30;
+  const d10 = ((r % 2 === 0 ? r : (r + 8) % 12) + Math.min(9, Math.floor(dg / 3))) % 12;
+  const d60 = (r + Math.min(59, Math.floor(dg / 0.5))) % 12;
+  return {
+    lagna: RASHIS[r],
+    d9Lagna: RASHIS[(r * 9 + Math.min(8, Math.floor(dg / (30 / 9)))) % 12],
+    d10Lagna: RASHIS[d10],
+    d60Lagna: RASHIS[d60],
+    moonRashi: moon.rashi,
+    nakshatra: moon.nakshatraTa,
+    pada: `${moon.nakshatraTa} ${moon.pada}`,
+  };
+}
+function calcTimeSensitivityScan(dobISO, time24, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri", tzOffset = undefined) {
+  const tz = Number.isFinite(tzOffset) ? tzOffset : _tz;
+  const at = (sec) => _sensState(dobISO, time24, lat, lon, ayanamsaKey, tz, sec);
+  const now = at(0);
+  const find = (dir) => {
+    // scan whole minutes until the factor differs, then bisect to the second
+    const out = {};
+    let prevSec = 0, prev = now;
+    const pending = new Set(SENS_FACTORS.map((f) => f.key));
+    for (let min = 1; min <= SENS_LIMIT_MIN && pending.size; min++) {
+      const sec = dir * min * 60, st = at(sec);
+      for (const k of [...pending]) {
+        if (st[k] === prev[k]) continue;
+        let lo = prevSec, hi = sec; // value(lo) === prev[k], value(hi) !== prev[k]
+        for (let i = 0; i < 7 && Math.abs(hi - lo) > 1; i++) {
+          const mid = Math.round((lo + hi) / 2), ms = at(mid);
+          if (ms[k] === prev[k]) lo = mid; else hi = mid;
+        }
+        out[k] = { minutes: Math.round(Math.abs(hi) / 6) / 10, value: st[k] };
+        pending.delete(k);
+      }
+      prevSec = sec; prev = st;
+    }
+    return out;
+  };
+  const before = find(-1), after = find(+1);
+  const factors = SENS_FACTORS.map((f) => ({
+    key: f.key, label: f.label, primary: f.primary, now: now[f.key],
+    before: before[f.key] || null, after: after[f.key] || null,
+  }));
+  const marginOf = (f) => Math.min(f.before ? f.before.minutes : Infinity, f.after ? f.after.minutes : Infinity);
+  const primaries = factors.filter((f) => f.primary);
+  const margins = primaries.map(marginOf);
+  const minMargin = Math.min(...margins);
+  const tightest = Number.isFinite(minMargin) ? primaries[margins.indexOf(minMargin)].key : null;
+  const padaF = factors.find((f) => f.key === "pada");
+  const padaMargin = Math.min(padaF.before ? padaF.before.minutes : Infinity, padaF.after ? padaF.after.minutes : Infinity);
+  // Moon's rate in minutes of time per degree, from ±1 h (reported for completeness)
+  const m1 = generateHoroscope(_shiftedBirth(dobISO, time24, -3600).dob, _shiftedBirth(dobISO, time24, -3600).tob, lat, lon, true, ayanamsaKey, tz).placements[1];
+  const m2 = generateHoroscope(_shiftedBirth(dobISO, time24, 3600).dob, _shiftedBirth(dobISO, time24, 3600).tob, lat, lon, true, ayanamsaKey, tz).placements[1];
+  let dm = (m2.rashiIdx * 30 + m2.degExact) - (m1.rashiIdx * 30 + m1.degExact); if (dm < -180) dm += 360; if (dm > 180) dm -= 360;
+  return {
+    limitMinutes: SENS_LIMIT_MIN,
+    factors,
+    stableMinutes: Number.isFinite(minMargin) ? minMargin : null, tightest,
+    padaMarginMinutes: Number.isFinite(padaMargin) ? padaMargin : null,
+    moonDegPerHour: Math.round(dm / 2 * 1e4) / 1e4,
+    // நிலை (முதன்மைக் காரணிகள் மட்டும்): எல்லாம் ≥15 நிமிடம் → உறுதி; 5–15 → கவனம்; <5 → மிக உணர்திறன்
+    status: !Number.isFinite(minMargin) || minMargin >= 15 ? "உறுதி" : minMargin >= 5 ? "கவனம்" : "மிக உணர்திறன்",
+    statusKey: !Number.isFinite(minMargin) || minMargin >= 15 ? "stable" : minMargin >= 5 ? "caution" : "sensitive",
+  };
+}
+export { calcTimeSensitivityScan };

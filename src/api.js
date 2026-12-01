@@ -151,6 +151,16 @@ export async function apiIntegrated(birth, category = null) {
   const { result } = await post("/api/integrated", { ...birth, category });
   return reviveDates(result);
 }
+// பிறப்பு நேர உறுதி — லக்னம்/சந்திர ராசி/நட்சத்திரம்/பாதம்/வர்க்க லக்னம் எத்தனை நிமிடத்தில் மாறும் (engine scan)
+export async function apiTimeSensitivity(birth) {
+  const { result } = await post("/api/time-sensitivity", birth);
+  return result;
+}
+// கிரக உறவு வரைபடம் — nodes/edges + ஒவ்வொரு கிரகம்/வீட்டின் இணைப்புகள்
+export async function apiRelGraph(birth) {
+  const { result } = await post("/api/rel-graph", birth);
+  return reviveDates(result);
+}
 export async function apiPorutham(bride, groom, ayanamsaKey) {
   const { result } = await post("/api/porutham", { bride, groom, ayanamsaKey });
   return reviveDates(result);

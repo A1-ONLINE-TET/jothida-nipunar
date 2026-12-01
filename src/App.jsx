@@ -44,7 +44,7 @@ const APP_VERSION = "1.0.0";
 import {
   apiCompute, apiPredict, apiDaily, apiBacktest, apiEventTiming,
   apiNakBhava, apiPorutham, apiEngine, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
-  apiIntegrated, apiPeriodForecast,
+  apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
 } from "./api.js";
 import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser } from "./firebase.js";
@@ -727,7 +727,7 @@ const AREA_STYLE = {
 const DEEP_GROUPS = [
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","kalasarpa","chevvai"] },
-  { gkey: "charts", color: "#226b66", items: ["bhava","d10","divisional","shodashavarga","ashtakavarga","drishti"] },
+  { gkey: "charts", color: "#226b66", items: ["timesens","bhava","d10","divisional","shodashavarga","ashtakavarga","drishti","relgraph"] },
   { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","saniguru","varshaphala"] },
   { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
@@ -883,6 +883,8 @@ export default function AstrologyApp() {
   const [integratedData, setIntegratedData] = useState(null);   // ஒருங்கிணைந்த பலன் (18 பிரிவு) — on demand
   const [periodData, setPeriodData] = useState(null);           // வார / மாத கோசாரம் — on demand
   const [periodMode, setPeriodMode] = useState("week");
+  const [timeSensData, setTimeSensData] = useState(null);     // பிறப்பு நேர உறுதி — /api/time-sensitivity, on demand
+  const [relGraphData, setRelGraphData] = useState(null);     // கிரக உறவு வரைபடம் — /api/rel-graph, on demand
   // PDF-க்காக: user இந்த ஜாதகத்தில் எந்த "மேலும் ஆழமான" பகுதிகளை திறந்து
   // பார்த்தார் — PDF-இல் அவை மட்டுமே இணைக்கப்படும் (select செய்து பார்த்தவை மட்டும்)
   const [viewedViews, setViewedViews] = useState(() => new Set());
@@ -1268,7 +1270,9 @@ export default function AstrologyApp() {
 
 
   // இந்தப் பிறப்பு விவரத்தின் அடையாளம் — ஜாதகம் இதற்கானதுதானா என்று ஒப்பிட.
-  const birthKey = () => [formData.name, formData.dob, formData.tob, formData.ampm, formData.pob,
+  // விருப்ப வினாடி → ":SS" (0–59 மட்டும்); இல்லையேல் "" — ஜாதகம் HH:MM:SS-க்குக் கணக்கிடப்படும்
+  const secPart = (sec) => { const n = Number(sec); return sec !== "" && sec != null && Number.isInteger(n) && n >= 0 && n <= 59 ? `:${String(n).padStart(2,'0')}` : ""; };
+  const birthKey = () => [formData.name, formData.dob, formData.tob, formData.sec || "", formData.ampm, formData.pob,
     formData.pobLat, formData.pobLon, formData.pobTz || "", formData.gender, ayanamsaKey].join("|");
   const chartIsCurrent = () => !!(horoscope && dashaData && chartKeyRef.current === birthKey());
   // Form-இன் 12h நேரம் → 24h; ISO தேதி; பிறந்த இட ஆயத்தொலைவு.
@@ -1281,7 +1285,7 @@ export default function AstrologyApp() {
       if (formData.ampm === "PM" && h24 < 12) h24 += 12;
       if (formData.ampm === "AM" && h24 === 12) h24 = 0;
     }
-    const finalTime = `${String(h24).padStart(2,'0')}:${String(min24).padStart(2,'0')}`;
+    const finalTime = `${String(h24).padStart(2,'0')}:${String(min24).padStart(2,'0')}${secPart(formData.sec)}`;
     return { dobISO, finalTime, geoT: resolveBirthGeo(formData) };
   };
 
@@ -1326,7 +1330,7 @@ export default function AstrologyApp() {
     setGulikaData(r.gulikaData); setBtSensitivity(r.btSensitivity);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
-    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setViewedViews(new Set());
+    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setTimeSensData(null); setRelGraphData(null); setViewedViews(new Set());
   };
 
   const handleSubmit = async () => {
@@ -1352,7 +1356,7 @@ export default function AstrologyApp() {
       if (formData.ampm === "PM" && h24 < 12) h24 += 12;
       if (formData.ampm === "AM" && h24 === 12) h24 = 0;
     }
-    const finalTime = `${String(h24).padStart(2,'0')}:${String(min24).padStart(2,'0')}`;
+    const finalTime = `${String(h24).padStart(2,'0')}:${String(min24).padStart(2,'0')}${secPart(formData.sec)}`;
 
     // Resolve the birth geo ONCE (precise OSM/manual coords when available) and use it
     // for BOTH the backend chart request and shadbala/gochara — keeps them consistent.
@@ -2599,6 +2603,26 @@ ${aiPart}
         })();
       }
       if (v === "periodforecast" && !periodData && horoscope && chartMeta) loadPeriodForecast(periodMode);
+      // பிறப்பு நேர உறுதி — server engine scan (±180 நிமிடம்)
+      if (v === "timesens" && !timeSensData && horoscope && chartMeta) {
+        setTimeSensData("loading");
+        (async () => {
+          try {
+            const geoS = chartMeta?.geo || resolveBirthGeo(formData);
+            setTimeSensData(await apiTimeSensitivity(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoS)));
+          } catch (e) { setTimeSensData("error"); }
+        })();
+      }
+      // கிரக உறவு வரைபடம் — server relgraph.js
+      if (v === "relgraph" && !relGraphData && horoscope && chartMeta) {
+        setRelGraphData("loading");
+        (async () => {
+          try {
+            const geoG = chartMeta?.geo || resolveBirthGeo(formData);
+            setRelGraphData(await apiRelGraph(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoG)));
+          } catch (e) { setRelGraphData("error"); }
+        })();
+      }
       window.scrollTo({ top: 0 });
     };
     // வார / மாத கோசாரம் — period மாற்றும்போதும் server கணக்கு (apiPeriodForecast)
@@ -2832,6 +2856,7 @@ ${aiPart}
                         <td style={{padding:"5px 2px",color:"#27303f",fontWeight:600}}>
                           {tPlanet(p.ta)}
                           {p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" && <span style={{color:"#c0564f",fontSize:11.5,marginLeft:2}} title="வக்ரம்">℞</span>}
+                          {p.isStationary && <span style={{color:"#7d6a3f",fontSize:11,marginLeft:2,fontWeight:700}} title={t("chart.stationary")}>{t("chart.stationaryShort")}</span>}
                           {p.isCombust && <span style={{color:"#fff",background:"#d98a4a",fontSize:11,marginLeft:2,padding:"0 3px",borderRadius:2,fontWeight:700}} title="அஸ்தங்கம்">அ</span>}
                           {p.isMoolaTri && <span style={{color:"#2e7d5b",fontSize:11,marginLeft:2}} title="மூலத்திரிகோணம்">மூ</span>}
                         </td>
@@ -3349,6 +3374,102 @@ ${aiPart}
           )}
 
           {/* ═══ வார / மாத கோசாரம் (பிறப்பு-சார்ந்தது) — /api/period-forecast ═══ */}
+          {/* ═══ பிறப்பு நேர உறுதி — /api/time-sensitivity: எந்தக் காரணி எத்தனை நிமிடத்தில் எதுவாக மாறும் ═══ */}
+          {advancedView==="timesens" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
+                {t("deep.v.timesens")}
+              </div>
+              {timeSensData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
+              {timeSensData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {timeSensData && typeof timeSensData==="object" && Array.isArray(timeSensData.factors) && (() => {
+                const TONE = { stable:["#eaf5ef","#cfe6da","#2e7d5b"], caution:["#f8f3e6","#e9dcc0","#7d6a3f"], sensitive:["#fbeeed","#f0d6d3","#c0564f"] };
+                const [bg, bd, fg] = TONE[timeSensData.statusKey] || TONE.caution;
+                const row = (f) => (
+                  <div key={f.key} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                      <div style={{fontSize:13.5,fontWeight:700,color:"#1f3f68"}}>{t(`ts.f.${f.key}`)}</div>
+                      <div style={{fontSize:13,color:"#27303f"}}>{t("ts.now")}: <b>{f.now}</b></div>
+                    </div>
+                    <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginTop:4,fontVariantNumeric:"tabular-nums"}}>
+                      {f.before ? t("ts.before",{m:f.before.minutes,v:f.before.value}) : t("ts.noChangeBefore")} · {f.after ? t("ts.after",{m:f.after.minutes,v:f.after.value}) : t("ts.noChangeAfter")}
+                    </div>
+                  </div>
+                );
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                    <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+                      <span style={{fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,background:bg,border:`1px solid ${bd}`,color:fg}}>{t(`ts.s.${timeSensData.statusKey}`)}</span>
+                      {timeSensData.stableMinutes != null && <span style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{t("ts.stableFor",{m:timeSensData.stableMinutes})}</span>}
+                    </div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#226b66"}}>{t("ts.primary")}</div>
+                    {timeSensData.factors.filter(f=>f.primary).map(row)}
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#226b66",marginTop:4}}>{t("ts.varga")}</div>
+                    {timeSensData.factors.filter(f=>!f.primary).map(row)}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ═══ கிரக உறவு வரைபடம் — /api/rel-graph: ஒவ்வொரு கிரகம்/வீட்டின் இணைப்புகள் ═══ */}
+          {advancedView==="relgraph" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
+                {t("deep.v.relgraph")}
+              </div>
+              {relGraphData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
+              {relGraphData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {relGraphData && typeof relGraphData==="object" && Array.isArray(relGraphData.planets) && (() => {
+                const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.6 };
+                const hs = (arr) => arr.map(n => t("rg.house",{n})).join(", ");
+                const ps = (arr) => arr.map(x => tPlanet(x)).join(", ");
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                    {relGraphData.planets.map((p) => (
+                      <div key={p.ta} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                        <div style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                          <div style={{fontSize:13.5,fontWeight:700,color:"#1f3f68"}}>{tPlanet(p.ta)}{p.dasha ? <span style={{marginLeft:8,fontSize:11.5,fontWeight:600,padding:"2px 8px",borderRadius:999,background:"#e9dcc0",color:"#7d6a3f"}}>{p.dasha}</span> : null}</div>
+                          <div style={{fontSize:12.5,color:"#4a5365"}}>{tRashi(p.rashi)} · {t("rg.house",{n:p.house})} · {tNak(p.nakshatra)} {p.pada}{p.strength != null ? ` · ${p.strength}%` : ""}</div>
+                        </div>
+                        <div style={{marginTop:4}}>
+                          {p.lordOf.length > 0 && <div style={line}><b>{t("rg.lordOf")}:</b> {hs(p.lordOf)}</div>}
+                          {p.aspectsHouses.length > 0 && <div style={line}><b>{t("rg.aspects")}:</b> {hs(p.aspectsHouses)}{p.aspectsPlanets.length ? ` · ${ps(p.aspectsPlanets)}` : ""}</div>}
+                          {p.aspectedBy.length > 0 && <div style={line}><b>{t("rg.aspectedBy")}:</b> {ps(p.aspectedBy)}</div>}
+                          {p.conj.length > 0 && <div style={line}><b>{t("rg.conj")}:</b> {ps(p.conj)}</div>}
+                          {p.exchange.length > 0 && <div style={{...line,color:"#7d6a3f"}}><b>{t("rg.exchange")}:</b> {ps(p.exchange)}</div>}
+                          <div style={line}><b>{t("rg.nakLord")}:</b> {p.nakLord ? tPlanet(p.nakLord) : "—"}{p.dispositor ? ` · ${t("rg.dispositor")}: ${tPlanet(p.dispositor)}` : ""}</div>
+                          {p.transits.length > 0 && <div style={{...line,color:"#c0564f"}}><b>{t("rg.transit")}:</b> {ps(p.transits)}</div>}
+                        </div>
+                      </div>
+                    ))}
+                    {Array.isArray(relGraphData.houses) && (
+                      <>
+                        <div style={{fontSize:12.5,fontWeight:700,color:"#226b66",marginTop:4}}>{t("rg.houses")}</div>
+                        <div className="jn-xscroll" style={{overflowX:"auto"}}>
+                          <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
+                            <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("rg.house",{n:""}).trim()}</th><th style={{padding:"4px 6px"}}>{t("chart.rashi")}</th><th style={{padding:"4px 6px"}}>{t("rg.lord")}</th><th style={{padding:"4px 6px"}}>{t("rg.in")}</th><th style={{padding:"4px 6px"}}>{t("rg.aspectedBy")}</th></tr></thead>
+                            <tbody>
+                              {relGraphData.houses.map((hRow) => (
+                                <tr key={hRow.house} style={{borderTop:"1px solid #eef1f6"}}>
+                                  <td style={{padding:"5px 6px",fontWeight:700,color:"#1f3f68",fontVariantNumeric:"tabular-nums"}}>{hRow.house}</td>
+                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{tRashi(hRow.rashi)}</td>
+                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{tPlanet(hRow.lord)}{hRow.lordHouse ? ` (${hRow.lordHouse})` : ""}</td>
+                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{hRow.occupants.length ? ps(hRow.occupants) : "—"}</td>
+                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{hRow.aspectedBy.length ? ps(hRow.aspectedBy) : "—"}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           {advancedView==="periodforecast" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
@@ -4842,6 +4963,11 @@ ${aiPart}
               {dashaSystem==="kalachakra" && altDashas && typeof altDashas==="object" && altDashas.kalachakra && (
                 <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
                   {altDashas.kalachakra.nakshatra} {altDashas.kalachakra.pada} · {altDashas.kalachakra.groupTa} · {altDashas.kalachakra.chakra} · {t("dasha.kc.paramayus")} {altDashas.kalachakra.paramayus} · {t("dasha.kc.deha")} {altDashas.kalachakra.deha} · {t("dasha.kc.jiva")} {altDashas.kalachakra.jiva}
+                  {(() => { // பாத எல்லை 15 நிமிடத்துக்குள் இருந்தால் மட்டும் ஒரு வரி
+                    const pm = altDashas.kalachakra.padaMargin; if (!pm || !(pm.minutes <= 15)) return null;
+                    const side = pm.before && (!pm.after || pm.before.minutes <= pm.after.minutes) ? pm.before : pm.after;
+                    return <div style={{color:"#7d6a3f",marginTop:4}}>{t("dasha.kc.margin",{m:side.minutes,dir:side===pm.before?t("ts.dirBefore"):t("ts.dirAfter"),v:side.value})}</div>;
+                  })()}
                 </div>
               )}
               {altDashas==="loading" && <div style={{fontSize: 13,color:"#55626f"}}>{t("common.computing")}</div>}
