@@ -372,10 +372,13 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
 - **Working branch:** `claude/gifted-bell-30bulb`  ← Pages + Worker இதிலிருந்து auto-deploy
   - ⚠️ Pages **Production branch** = `claude/gifted-bell-30bulb` (Cloudflare → jothida-nipunar → Settings → Branch control). இதை மாற்றினால் push production-க்கு போகாது, preview மட்டுமே.
 - **Website (Cloudflare Pages):** project **`jothida-nipunar`** → https://jothida-nipunar.pages.dev
-  - **சொந்த domain (2026-12-01): `sathyaastro.com` + `www.sathyaastro.com`** (Hostinger-இல் வாங்கியது; registrar + DNS = Hostinger — Cloudflare zone இல்லை). DNS: `www` CNAME → `jothida-nipunar.pages.dev`,
-    `@` ALIAS → `jothida-nipunar.pages.dev` (Hostinger CNAME-ஐ apex-இல் ALIAS ஆக வைக்கிறது; `@`-இல் A record இருந்தால் ALIAS ஏற்காது — நீக்கப்பட்டது), SPF `v=spf1 -all` + DMARC reject + null MX அப்படியே
-    (மின்னஞ்சல் இல்லை). Pages custom domains இரண்டும் API வழி சேர்க்கப்பட்டன (`/accounts/{id}/pages/projects/jothida-nipunar/domains`). Hostinger API: `developers.hostinger.com/api/dns/v1/zones/sathyaastro.com`
-    (token hPanel → Account → API). Android TWA `hostName = www.sathyaastro.com`; `assetlinks.json` அதே கோப்பு — Pages எல்லா domain-இலும் தரும். `ALLOWED_ORIGINS`-இல் இரண்டும் + pages.dev.
+  - **சொந்த domain (2026-12-01): `sathyaastro.com` + `www.sathyaastro.com`** — Hostinger = registrar மட்டும்; **DNS = Cloudflare zone** (`sathyaastro.com`, zone id `ad2fa270128912ead48c99204850e62e`,
+    NS `fiona.ns.cloudflare.com` / `john.ns.cloudflare.com` — Hostinger-இல் nameserver API வழி மாற்றப்பட்டது). Zone-இல் `www` CNAME → `jothida-nipunar.pages.dev` (proxied); apex-இல் Hostinger-இலிருந்து
+    இறக்கிய A/AAAA பதிவுகள் இருந்தன — Pages apex சரிபார்ப்புக்கு CNAME `@` → `jothida-nipunar.pages.dev` தேவை (Pages → Custom domains → "Activate domain" அதைத் தானே செய்யும்). SPF `v=spf1 -all` + DMARC reject +
+    null MX (மின்னஞ்சல் இல்லை). Pages custom domains இரண்டும் API வழி (`/accounts/{id}/pages/projects/jothida-nipunar/domains`). **நிலை 2026-12-01 இரவு:** www = active (200); apex = pending
+    (Activate domain படி உரிமையாளர் செய்ய வேண்டியது). Build token-க்கு zone/DNS எழுத அனுமதி இல்லை — DNS மாற்றம் dashboard-இல் மட்டும். Hostinger API: `developers.hostinger.com/api/dns/v1/zones/...`,
+    `/api/domains/v1/portfolio/sathyaastro.com/nameservers` (token hPanel → Account → API). Android TWA `hostName = www.sathyaastro.com`; `assetlinks.json` அதே கோப்பு — Pages எல்லா domain-இலும் தரும்.
+    `ALLOWED_ORIGINS`-இல் இரண்டும் + pages.dev. பயனர்களுக்குத் தரும் முதன்மை முகவரி = `https://www.sathyaastro.com`.
     ⚠ Firebase Console → Authentication → Settings → Authorized domains-இல் `sathyaastro.com`, `www.sathyaastro.com` சேர்க்க வேண்டும் (Google இணைப்பு popup-க்கு; பெயரில்லா உள்நுழைவுக்குத் தேவையில்லை) — உரிமையாளர் செய்ய வேண்டியது.
   - Build: command `npm run build`, output `dist`
   - Env vars (Production): `VITE_API_URL`, `VITE_FIREBASE_API_KEY`,
