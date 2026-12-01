@@ -429,5 +429,55 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("rectify: seconds in the given time are kept in candidate times", /^\d{2}:\d{2}:\d{2}$/.test(m.calcBirthTimeRectification("1981-01-29", "10:51:30", 8.7642, 78.1348, "lahiri", 5.5, EV, { rangeMin: 10 }).best.time24));
 }
 
+// ── உபக்கிரகங்கள், சுதர்சன சக்கரம், பராசர சர தசை, வீட்டு முறைகள் (2026-12-01) ──
+{
+  const h = m.generateHoroscope("1981-01-29", "10:51", 8.7642, 78.1348, false, "lahiri", 5.5);
+  const sunL = h.placements[0].rashiIdx * 30 + h.placements[0].degExact;
+  const u = m.calcUpagrahas("1981-01-29", "10:51", 8.7642, 78.1348, "lahiri", 5.5, h.placements);
+  const ug = (k) => u.sunBased.find((x) => x.key === k);
+  const near = (a, b, tol = 0.02) => { let d = Math.abs(a - b) % 360; if (d > 180) d = 360 - d; return d <= tol; };
+  ok("upagraha: dhuma = sun + 133°20′", near(ug("dhuma").fullLong, sunL + 133 + 20 / 60));
+  ok("upagraha: vyatipata = 360 − dhuma; parivesha opposite", near(ug("vyatipata").fullLong, 360 - ug("dhuma").fullLong) && near(ug("parivesha").fullLong, ug("vyatipata").fullLong + 180));
+  ok("upagraha: chapa opposite dhuma; upaketu + 30 = sun (BPHS 3.64)", near(ug("indrachapa").fullLong, ug("dhuma").fullLong + 180) && near(ug("upaketu").fullLong + 30, sunL));
+  const kv = (k) => u.kalaVelas.find((x) => x.key === k);
+  const g0 = m.calcGulikaPosition("1981-01-29", "10:51", 8.7642, 78.1348, "lahiri");
+  ok("kala vela: gulika = existing calcGulikaPosition", kv("gulika").rashi === g0.rashi && Math.abs(kv("gulika").degInSign - g0.degInSign) < 0.3);
+  ok("kala vela: day birth on a Thursday → day lord குரு, Jupiter's part is the 1st", u.isDay && u.dayLord === "குரு" && kv("yamaghantaka").part === 1);
+  ok("kala vela: Saturn's part shared by gulika (start) and mandi (middle), mandi later", kv("mandi").part === kv("gulika").part && kv("mandi").fullLong !== kv("gulika").fullLong);
+  ok("kala vela: parts follow weekday-lord order", kv("kala").part === 4 && kv("mrityu").part === 6 && kv("ardhaprahara").part === 7 && kv("gulika").part === 3);
+  // Sudarshana
+  const bd = new Date(1981, 0, 29, 10, 51);
+  const sd = m.calcSudarshanaChakra(h.placements, h.lagna, bd, new Date(bd.getTime() + 13.5 * 365.25 * 86400000));
+  ok("sudarshana: 3 rings × 12, first house = reference sign", sd.rings.length === 3 && sd.rings.every((r) => r.houses.length === 12) && sd.rings[0].houses[0].rashiIdx === h.lagna && sd.rings[1].houses[0].rashiIdx === h.placements[1].rashiIdx);
+  ok("sudarshana: 13.5 years → year 14, house 2, month 7, month-house 8", sd.year.yearNo === 14 && sd.year.house === 2 && sd.month.monthNo === 7 && sd.month.house === 8);
+  ok("sudarshana: applicable when lagna/Sun/Moon distinct; not when shared", sd.applicable === (new Set([h.lagna, h.placements[0].rashiIdx, h.placements[1].rashiIdx]).size === 3)
+    && m.calcSudarshanaChakra(h.placements.map((p) => (p.ta === "சூரியன்" ? { ...p, rashiIdx: h.lagna } : p)), h.lagna, bd).applicable === false);
+  ok("sudarshana: 12-year table chains and cycles", sd.years.length === 12 && sd.years.every((y, i) => i === 0 || +y.start === +sd.years[i - 1].end) && sd.years[0].house === 2 && sd.years[11].house === 1);
+  // Parasara chara dasa (Narasimha Rao rules)
+  const pc = m.calcParasaraCharaDasha(h.placements, h.lagna, bd);
+  const ODD = new Set([0, 1, 2, 6, 7, 8]);
+  ok("parachara: 12 dashas, chained, years 0..12", pc.dashas.length === 12 && pc.dashas.every((d, i) => d.years >= 0 && d.years <= 12 && (i === 0 || +d.startDate === +pc.dashas[i - 1].endDate)));
+  ok("parachara: seed is lagna/Moon/Sun sign", ["lagna", "moon", "sun"].includes(pc.seed.key) && [h.lagna, h.placements[1].rashiIdx, h.placements[0].rashiIdx].includes(m.RASHIS.indexOf(pc.seed.rashi)));
+  ok("parachara: direction by the 9th from the seed", (pc.direction === "நேர் வரிசை") === ODD.has((m.RASHIS.indexOf(pc.seed.rashi) + 8) % 12));
+  ok("parachara: sequence steps ±1 from the seed", pc.dashas.every((d, i) => i === 0 || ((d.rashiIdx - pc.dashas[i - 1].rashiIdx + 12) % 12) === (pc.direction === "நேர் வரிசை" ? 1 : 11)));
+  // years rule for single-lord signs: count sign→lord (zodiacal if odd-footed, else anti) − 1; lord in sign → 12
+  ok("parachara: years rule", pc.dashas.filter((d) => ![7, 10].includes(d.rashiIdx)).every((d) => { const l = h.placements.find((p) => p.ta === d.lord); if (l.rashiIdx === d.rashiIdx) return d.years === 12;
+    const cnt = ODD.has(d.rashiIdx) ? ((l.rashiIdx - d.rashiIdx + 12) % 12) + 1 : ((d.rashiIdx - l.rashiIdx + 12) % 12) + 1; return d.years === cnt - 1; }));
+  // hand case: Scorpio with both co-lords inside → 12 years; Aquarius with Saturn inside → years from Rahu
+  const fake = h.placements.map((p) => ({ ...p, rashiIdx: p.ta === "செவ்வாய்" || p.ta === "கேது" ? 7 : p.ta === "சனி" ? 10 : p.ta === "ராகு" ? 1 : p.rashiIdx }));
+  const pc2 = m.calcParasaraCharaDasha(fake, 0, bd);
+  ok("parachara: Sc with Mars+Ketu inside → 12; Aq with Saturn inside → counted to Rahu", pc2.dashas.find((d) => d.rashiIdx === 7).years === 12 && pc2.dashas.find((d) => d.rashiIdx === 10).lord === "ராகு" && pc2.dashas.find((d) => d.rashiIdx === 10).years === ((10 - 1 + 12) % 12));
+  ok("parachara: works on a varga (D7) via rashiOf", m.calcParasaraCharaDasha(m.calcD7Saptamsa(h.placements), 3, bd, { rashiOf: (p) => p.d7Rashi }).dashas.length === 12);
+  ok("parachara/upagraha/sudarshana: Tamil-only labels", !/[A-Za-z]/.test(pc.system + pc.direction + pc.seed.ta + u.sunBased.map((x) => x.ta).join("") + u.kalaVelas.map((x) => x.ta).join("")));
+  // house systems: whole/equal invariants, Sripati madhya/sandhi, Placidus falls back above 66°
+  const W = m.calcHouseCusps("whole", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, 8.7642), E = m.calcHouseCusps("equal", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, 8.7642);
+  ok("houses: whole = sign starts, equal = asc + 30i", W.every((c, i) => c === (Math.floor(h.lagnaFullLong / 30) * 30 + 30 * i) % 360) && E.every((c, i) => Math.abs(((c - h.lagnaFullLong - 30 * i) % 360 + 360) % 360) < 1e-9));
+  const S = m.calcHouseCusps("sripati", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, 8.7642);
+  ok("houses: sripati 1/4/7/10 = asc/ic/desc/mc, opposite cusps 180° apart", near(S[0], h.lagnaFullLong, 1e-6) && near(S[9], h.mcFullLong, 1e-6) && near(S[3], h.mcFullLong + 180, 1e-6) && [1, 2, 4, 5].every((i) => near(S[i + 6], S[i] + 180, 1e-6)));
+  const B = m.calcBhavaHouses(h.placements, S, "madhya");
+  ok("houses: madhya mode — every planet in exactly one house, boundaries at midpoints", B.planets.every((p) => p.house >= 1 && p.house <= 12) && B.cusps.every((c, i) => near(c.end, (S[i] + ((S[(i + 1) % 12] - S[i] + 360) % 360) / 2) % 360, 0.011)));
+  ok("houses: placidus above 66° latitude falls back to sripati", JSON.stringify(m.calcHouseCusps("placidus", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, 70)) === JSON.stringify(m.calcHouseCusps("sripati", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, 70)));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

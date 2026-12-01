@@ -724,12 +724,13 @@ const AREA_STYLE = {
 };
 // "ஆழம்" tab — 29 பகுப்பாய்வுகள், வகை வாரியாக (key = advancedView). தலைப்புகள் i18n வழியே:
 //   குழு → t(`deep.grp.${gkey}`), பகுப்பாய்வு → t(`deep.v.${key}`).
+const RASHIS_UI = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
 const DEEP_GROUPS = [
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","kalasarpa","chevvai"] },
   { gkey: "charts", color: "#226b66", items: ["timesens","rectify","bhava","d10","divisional","shodashavarga","ashtakavarga","drishti","relgraph"] },
-  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","saniguru","varshaphala"] },
-  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna"] },
+  { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","saniguru","varshaphala","sudarshana"] },
+  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","upagrahas"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
 
@@ -956,6 +957,10 @@ export default function AstrologyApp() {
   const [avasthasData, setAvasthasData] = useState(null);
   const [bhavaBalaData, setBhavaBalaData] = useState(null);
   const [gulikaData, setGulikaData] = useState(null);
+  const [houseSystems, setHouseSystems] = useState(null);   // ஸ்ரீபதி / பிளாசிடஸ் / சமபாவம் cusps (report.houseSystems)
+  const [bhavaSys, setBhavaSys] = useState("sripati");
+  const [upagrahas, setUpagrahas] = useState(null);         // உபக்கிரகங்கள் (report.upagrahas)
+  const [sudarshana, setSudarshana] = useState(null);       // சுதர்சன சக்கரம் (report.sudarshana)
   const [btSensitivity, setBtSensitivity] = useState(null);
   const [dashaSandhi, setDashaSandhi] = useState(null);
   const [planetContext, setPlanetContext] = useState(null);
@@ -1363,6 +1368,7 @@ export default function AstrologyApp() {
     setFamilyHealthData(r.familyHealthData); setPlanetContext(r.planetContext);
     setSequenceLinks(r.sequenceLinks); setRemediesData(r.remediesData);
     setGulikaData(r.gulikaData); setBtSensitivity(r.btSensitivity);
+    setHouseSystems(r.houseSystems || null); setUpagrahas(r.upagrahas || null); setSudarshana(r.sudarshana || null);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
     setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setTimeSensData(null); setRelGraphData(null); setViewedViews(new Set());
@@ -3988,38 +3994,125 @@ ${aiPart}
           )}
 
           {/* ═══ பாவ சக்கரம் ═══ */}
-          {advancedView==="bhava" && bhavaChart && bhavaChart.cusps && (
+          {/* ═══ பாவ சக்கரம் — ஸ்ரீபதி (இயல்பு) / பிளாசிடஸ்-கிருஷ்ணமூர்த்தி (துணை அதிபதி) / சமபாவம்; தரவு report.houseSystems ═══ */}
+          {advancedView==="bhava" && (houseSystems || (bhavaChart && bhavaChart.cusps)) && (() => {
+            const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுள்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
+            const hsData = houseSystems ? houseSystems[bhavaSys] : {
+              cusps: bhavaChart.cusps.map(c => ({ house:c.house, deg:c.cuspDeg, rashi:c.rashiName, lord:c.lord })),
+              planets: bhavaChart.planets.map(p => ({ ta:p.ta, house:p.bhavaHouse, rashiHouse:p.house, differs:p.bhavaDiff })) };
+            if (!hsData) return null;
+            const fmtDeg = (d) => `${Math.floor(d % 30)}°${String(Math.round(((d % 30) % 1) * 60)).padStart(2,"0")}′`;
+            return (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
                 பாவ சக்கரம்
               </div>
+              {houseSystems && (
+                <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap"}}>
+                  {[["sripati",t("hs.sripati")],["placidus",t("hs.placidus")],["equal",t("hs.equal")]].map(([k,l])=>(
+                    <button key={k} type="button" onClick={()=>setBhavaSys(k)}
+                      style={{minHeight:36,padding:"6px 14px",borderRadius:999,border:`1px solid ${bhavaSys===k?"#1f3f68":"#e3e8f2"}`,background:bhavaSys===k?"#1f3f68":"#fff",color:bhavaSys===k?"#fff":"#1f3f68",fontSize:13,fontWeight:600,cursor:"pointer"}}>{l}</button>
+                  ))}
+                </div>
+              )}
               <div data-bhava-rows>
-                {bhavaChart.cusps.map((cusp,i) => {
-                  const planetsInHouse = bhavaChart.planets ? bhavaChart.planets.filter(p => p.bhavaHouse === i+1).map(p => p.ta) : [];
+                {hsData.cusps.map((cusp,i) => {
+                  const planetsInHouse = hsData.planets.filter(p => p.house === i+1).map(p => p.ta);
                   return (
                     <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
                       <span style={{width:28,height:28,borderRadius:9,background:"#eef1fb",color:"#3e4c99",fontSize:13,fontWeight:700,display:"grid",placeItems:"center",flexShrink:0}}>{i+1}</span>
                       <span style={{flex:1,minWidth:0}}>
-                        <span style={{display:"block",fontSize:13.5,fontWeight:700,color:"#27303f"}}>{["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுள்","பாக்யம்","கர்மம்","லாபம்","விரயம்"][i]} · {cusp.rashiName} <span style={{fontWeight:500,color:"#55626f",fontVariantNumeric:"tabular-nums"}}>{cusp.cuspDeg?.toFixed(1)}°</span></span>
-                        <span style={{display:"block",fontSize:12.5,color:"#55626f",lineHeight:1.5}}>அதிபதி {cusp.lord}</span>
+                        <span style={{display:"block",fontSize:13.5,fontWeight:700,color:"#27303f"}}>{names[i]} · {tRashi(cusp.rashi)} <span style={{fontWeight:500,color:"#55626f",fontVariantNumeric:"tabular-nums"}}>{fmtDeg(cusp.deg)}</span></span>
+                        <span style={{display:"block",fontSize:12.5,color:"#55626f",lineHeight:1.5}}>
+                          {t("hs.lord")} {tPlanet(cusp.lord)}{bhavaSys==="placidus" && cusp.subLord ? ` · ${t("hs.nakLord")} ${tPlanet(cusp.nakLord)} · ${t("hs.subLord")} ${tPlanet(cusp.subLord)}` : ""}
+                          {typeof cusp.start === "number" && typeof cusp.end === "number" ? <span style={{fontVariantNumeric:"tabular-nums"}}> · {tRashi(RASHIS_UI[Math.floor(cusp.start/30)])} {fmtDeg(cusp.start)} – {tRashi(RASHIS_UI[Math.floor(cusp.end/30)])} {fmtDeg(cusp.end)}</span> : null}
+                        </span>
                       </span>
-                      <span style={{fontSize:13,fontWeight:600,color:planetsInHouse.length?"#1f3f68":"#a3adc2",textAlign:"right",maxWidth:"42%"}}>{planetsInHouse.length>0?planetsInHouse.join(", "):"—"}</span>
+                      <span style={{fontSize:13,fontWeight:600,color:planetsInHouse.length?"#1f3f68":"#a3adc2",textAlign:"right",maxWidth:"42%"}}>{planetsInHouse.length>0?planetsInHouse.map(tPlanet).join(", "):"—"}</span>
                     </div>
                   );
                 })}
               </div>
-              {bhavaChart.planets && bhavaChart.planets.some(p => p.bhavaDiff) && (
+              {hsData.planets.some(p => p.differs) && (
                 <div style={{marginTop:10,padding:"10px 12px",background:"#f8f3e6",borderRadius:12,border:"1px solid #e9dcc0"}}>
-                  <div style={{fontSize:13,fontWeight:700,color:"#7d6a3f",marginBottom:6}}>பாவ-ராசி வேறுபாடுகள்</div>
+                  <div style={{fontSize:13,fontWeight:700,color:"#7d6a3f",marginBottom:6}}>{t("hs.differs")}</div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
-                    {bhavaChart.planets.filter(p=>p.bhavaDiff).map((p,i)=>(
+                    {hsData.planets.filter(p=>p.differs).map((p,i)=>(
                       <div key={i} style={{fontSize:12.5,padding:"3px 6px",borderRadius:10,background:"#f5f7fb",color:"#7d6a3f",border:"1px solid #e9dcc0"}}>
-                        {p.ta}: ராசி வீடு {p.house} → பாவ வீடு {p.bhavaHouse}
+                        {tPlanet(p.ta)}: {p.rashiHouse} → {p.house}
                       </div>
                     ))}
                   </div>
                 </div>
               )}
+            </div>
+            );
+          })()}
+
+          {/* ═══ உபக்கிரகங்கள் — சூரியனிலிருந்து ஐந்து + கால வேளைகள் ஆறு (report.upagrahas) ═══ */}
+          {advancedView==="upagrahas" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6f4c92",lineHeight:1.4}}>
+                {t("deep.v.upagrahas")}
+              </div>
+              {!upagrahas && <div style={{fontSize:13,color:"#55626f"}}>{t("common.fetchFail")}</div>}
+              {upagrahas && (() => {
+                const row = (x, extra) => (
+                  <div key={x.key} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                    <div style={{fontSize:13.5,fontWeight:700,color:"#1f3f68"}}>{x.ta}</div>
+                    <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{tRashi(x.rashi)} {x.degInSign}° · {tNak(x.nakshatra)} {x.pada}{extra ? ` · ${extra}` : ""}</div>
+                  </div>
+                );
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#6f4c92"}}>{t("ug.sunBased")}</div>
+                    {upagrahas.sunBased.map((x) => row(x, null))}
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#6f4c92",marginTop:4}}>{t("ug.kalaVelas")} · {t("ug.dayLord")}: {tPlanet(upagrahas.dayLord)}</div>
+                    {upagrahas.kalaVelas.map((x) => row(x, `${t("ug.time")} ${x.timeLabel}`))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ═══ சுதர்சன சக்கரம் — லக்னம்/சந்திரன்/சூரியன் மூன்று வட்டங்கள்; ஆண்டு/மாத பாவம் (report.sudarshana) ═══ */}
+          {advancedView==="sudarshana" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
+                {t("deep.v.sudarshana")}
+              </div>
+              {!sudarshana && <div style={{fontSize:13,color:"#55626f"}}>{t("common.fetchFail")}</div>}
+              {sudarshana && (() => {
+                const REF = { lagna: t("sd.fromLagna"), moon: t("sd.fromMoon"), sun: t("sd.fromSun") };
+                const rings = (list) => list.map((r) => (
+                  <div key={r.ref} style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:12.5,color:"#2e3b4e",lineHeight:1.6}}>
+                    <span>{REF[r.ref]}</span><span style={{textAlign:"right"}}><b>{tRashi(r.rashi)}</b> · {tPlanet(r.lord)}{r.planets.length ? ` · ${r.planets.map(tPlanet).join(", ")}` : ""}</span>
+                  </div>
+                ));
+                const box = (title, period, list) => (
+                  <div style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginBottom:4}}>
+                      <div style={{fontSize:13.5,fontWeight:700,color:"#1f3f68"}}>{title}</div>
+                      <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{period}</div>
+                    </div>
+                    {rings(list)}
+                  </div>
+                );
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                    {!sudarshana.applicable && <div style={{fontSize:12.5,color:"#7d6a3f",background:"#f8f3e6",border:"1px solid #e9dcc0",borderRadius:12,padding:"8px 12px"}}>{t("sd.notApplicable")}</div>}
+                    {box(`${t("sd.year",{n:sudarshana.year.yearNo})} · ${t("rg.house",{n:sudarshana.year.house})}`, `${fmtDateTa(sudarshana.year.start)} — ${fmtDateTa(sudarshana.year.end)}`, sudarshana.year.rings)}
+                    {box(`${t("sd.month",{n:sudarshana.month.monthNo})} · ${t("rg.house",{n:sudarshana.month.house})}`, `${fmtDateTa(sudarshana.month.start)} — ${fmtDateTa(sudarshana.month.end)}`, sudarshana.month.rings)}
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#9d5f38",marginTop:4}}>{t("sd.next12")}</div>
+                    {sudarshana.years.map((y) => (
+                      <div key={y.yearNo} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                        <div style={{fontSize:13,fontWeight:700,color:"#1f3f68"}}>{t("sd.year",{n:y.yearNo})} · {t("rg.house",{n:y.house})}</div>
+                        <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{fmtDateTa(y.start)} · {tRashi(y.rings[0].rashi)}{y.rings[0].planets.length ? ` · ${y.rings[0].planets.map(tPlanet).join(", ")}` : ""}</div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -5045,7 +5138,7 @@ ${aiPart}
 
           {/* தசை முறை — விம்சோத்தரி / யோகினி / அஷ்டோத்தரி */}
           <div style={{display:"flex",gap:6,marginBottom:10}}>
-            {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")],["kalachakra",t("dasha.sys.kalachakra")]].map(([k,l])=>(
+            {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")],["kalachakra",t("dasha.sys.kalachakra")],["parachara",t("dasha.sys.parachara")]].map(([k,l])=>(
               <button key={k} data-dasha-system={k} onClick={()=>{
                 setDashaSystem(k);
                 if (k !== "vim" && (!altDashas || altDashas === "error")) {
@@ -5059,7 +5152,12 @@ ${aiPart}
           </div>
           {dashaSystem!=="vim" && (
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
-              <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : t("dasha.ashtottariTitle")}</div>
+              <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : t("dasha.ashtottariTitle")}</div>
+              {dashaSystem==="parachara" && altDashas && typeof altDashas==="object" && altDashas.parachara && (
+                <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
+                  {t("dasha.pc.seed")}: {altDashas.parachara.seed.ta} — {tRashi(altDashas.parachara.seed.rashi)} ({tPlanet(altDashas.parachara.seed.lord)}) · {t("dasha.pc.direction")}: {altDashas.parachara.direction}
+                </div>
+              )}
               {dashaSystem==="kalachakra" && altDashas && typeof altDashas==="object" && altDashas.kalachakra && (
                 <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
                   {altDashas.kalachakra.nakshatra} {altDashas.kalachakra.pada} · {altDashas.kalachakra.groupTa} · {altDashas.kalachakra.chakra} · {t("dasha.kc.paramayus")} {altDashas.kalachakra.paramayus} · {t("dasha.kc.deha")} {altDashas.kalachakra.deha} · {t("dasha.kc.jiva")} {altDashas.kalachakra.jiva}

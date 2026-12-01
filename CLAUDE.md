@@ -202,6 +202,25 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   (பிறப்புக்கு முன்/எதிர்காலம்/அறியாத வகை/தேதி தவறு). **பரிந்துரை மட்டும்** — "கொடுத்த நேரம் பொருந்துகிறது" / "மாற்று நேரம் பரிந்துரை". "ஆழம்" → "பிறப்பு நேரத் திருத்தம்":
   நிகழ்வு வரிசைகள் (சாதனத்தில் `jn_rectify_events`, ஜாதகம் வாரியாக), "{time} நேரத்தைப் பயன்படுத்து" → படிவ நேரம் மாற்றி (`applyRectifiedTime`, `pendingApplyRef` +
   useEffect) ஜாதகம் மீண்டும் கணக்கு. நிகழ்வுத் தேதிகள் சேவையகத்தில் சேமிக்கப்படுவதில்லை. ⚠ Scan in-Worker engine-இல் (Swiss அல்ல — ≤0.05° வேறுபாடு பொருட்படாது).
+- **வீட்டு முறைகள் (2026-12-01):** `calcHouseCusps(system, asc, mc, armc, obliquity, lat)` — whole · equal · **sripati** (Porphyry trisection; cusps = பாவ மத்யம்,
+  சந்தி = நடுப்புள்ளி — chalit) · **placidus** (KP; classical semi-arc iteration; RA→longitude tropical ஆதலால் அயனாம்சம் கழிக்கப்படும்; |lat| ≥ 66° → sripati fallback).
+  `calcBhavaHouses(placements, cusps, "madhya"|"cusp")`. `generateHoroscope` இப்போது `mcFullLong`, `armc`, `obliquity` தரும்; backend-உம் `mc/armc/obliquity`
+  தரும் (`parseBackendResponse`; இல்லையேல் Worker engine-இலிருந்து). 303 பிறப்புகளுக்கு Swiss `houses_ex` 'O'/'P' cusps-உடன் ≤0.01° (`test-swiss-cross.mjs`; fixture `cuspsO/cuspsP/mc/armc/obliquity`).
+  `report.houseSystems = {mc, sripati, placidus (cusps-இல் subLord/nakLord — KP cuspal sub-lord), equal}`; "ஆழம்" → பாவ சக்கரம்: ஸ்ரீபதி (இயல்பு) / பிளாசிடஸ் / சமபாவம் toggle.
+  பழைய `calcBhavaChart` (equal) அப்படியே.
+- **உபக்கிரகங்கள் (2026-12-01):** `calcUpagrahas` — பராசர ஹோரை அத். 3 v.61–70 (Santhanam உரை படித்து): தூமம் = சூரியன்+133°20′, வியதீபாதம் = 360−தூமம், பரிவேஷம் = +180,
+  இந்திரசாபம் = 360−பரிவேஷம், உபகேது = +16°40′ (உபகேது+30 = சூரியன்); கால வேளைகள் = பகல்/இரவு 8 பகுதி, நாள் அதிபதியிலிருந்து (இரவு: 5-ஆம் அதிபதி), காலன்/மிருத்யு/அர்த்தப்பிரகரன்/
+  யமகண்டகன்/குளிகன் = பகுதி **தொடக்க** லக்னம் (v.70); மாந்தி = சனி பகுதியின் **நடு** (saravali default; நூல்கள் வேறுபடும்). குளிகன் = பழைய `calcGulikaPosition`. `report.upagrahas`;
+  "ஆழம்" → special → "உபக்கிரகங்கள்".
+- **சுதர்சன சக்கரம் (2026-12-01):** `calcSudarshanaChakra` — அத். 74 v.4–9, 19–23: லக்னம்/சந்திரன்/சூரியன் மூன்று வட்டங்கள்; ஆண்டுக்கு ஒரு பாவம் (1-ஆம் பாவம் முதல், 12 ஆண்டு சுழற்சி),
+  மாதத்துக்கு ஒரு பாவம் (ஆண்டின் பாவத்திலிருந்து); `applicable` = மூன்றும் வேறு ராசி (v.19–20 — இல்லையேல் ராசி சக்கரத்தின்படி). பலன் உரை இல்லை — அமைப்பு மட்டும். `report.sudarshana`;
+  "ஆழம்" → timing → "சுதர்சன சக்கரம்".
+- **பராசர சர தசை (2026-12-01):** `calcParasaraCharaDasha` — P.V.R. நரசிம்ம ராவ், "Unlocking the Power of Parasara's Chara Dasa" (vedicastrologer.org/articles/pp_chara_dasa.pdf):
+  seed = லக்னம்/சந்திரன்/சூரியன் ராசிகளில் அதிபதி வலுவானது (ஆட்சி/உச்சம்/மூலத்திரிகோணம் → சேர்க்கை எண்ணிக்கை → திரிகோணம் → கேந்திரம் → பாகை; அஸ்தங்கம்/ஆழ் நீசம் பலவீனம்; (g) oddity tie),
+  திசை = seed-இன் 9-ஆம் ராசி odd-footed (மேஷ/ரிஷப/மிதுன/துலா/விருச்சிக/தனுசு) → நேர்; ஆண்டு = ராசியிலிருந்து அதிபதி வரை எண்ணிக்கை−1 (odd-footed நேர், even-footed மாறு), அதிபதி
+  ராசியிலே → 12, உச்ச/நீச திருத்தம் இல்லை; விருச்சிகம்/கும்பம் இரு அதிபதிகள் (ராவ் விதிகள் 1–6). மகா தசை மட்டும் (கட்டுரை அந்தர தசை தரவில்லை). `/api/alt-dashas` → `parachara`;
+  தசா tab "சர தசை". ⚠ கட்டுரையின் உதாரணங்கள் Pushya-paksha அயனாம்சம் + அவரின் வர்க்க வரையறைகளில் (D7 வேறுபடுகிறது) — golden ஒப்பீடு சாத்தியமில்லை; விதிகள் மட்டும் சோதனை.
+  **Rath-இன் நாராயண தசை இன்னும் இல்லை** — முதன்மை ஆதாரம் (scienceoflight.net PDF) அணுக முடியவில்லை; ஊகமாகச் சேர்க்கவில்லை. பழைய `calcCharaDasha` (K.N. ராவ் வகை) அப்படியே.
 - **கிரக அட்ச ரேகை + வேகம் + நிலைத்த நிலை (2026-12-01):** ஒவ்வொரு placement-இலும் `lat` (°, Swiss அல்லது fallback: சந்திரன் Meeus 47.B 60-term, கிரகங்கள் Kepler,
   சூரியன்/ராகு/கேது 0), `speed` (°/நாள்; fallback = 24 மணி வேறுபாடு), `isStationary`, `motion` ("நேர்"/"வக்ரம்"/"நிலைத்த நிலை"). நிலைத்த நிலை = |speed| <
   `STATIONARY_FRACTION` (0.1) × `MEAN_DAILY_MOTION` — பாரம்பரிய நூல் வரம்பு இல்லை; செயலியின் வரையறை (station-க்கு சில நாள் உள்ளே). `enrichPlacementsWithStates`-இல்
@@ -292,9 +311,9 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 ## 🧪 Commands
 - `npm install` — dependencies (root: client; `worker/`: wrangler)
 - `npm run build` — client build (deploy முன் இதை pass செய்ய வேண்டும்)
-- `npm test` (2026-12-01 நிலை) — 59 precision + **204 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
-  + 1080 ephemeris (astronomy-engine ref) + **20301 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt/அட்ச ரேகை/வேகம்)
-  + **222 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5256 மொழி.
+- `npm test` (2026-12-01 நிலை) — 59 precision + **227 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
+  + 1080 ephemeris (astronomy-engine ref) + **27876 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt/அட்ச ரேகை/வேகம்/MC/ஸ்ரீபதி-பிளாசிடஸ் cusps)
+  + **228 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5424 மொழி.
   engine.js / worker compute / festivals / vratham / safety / i18n எதை மாற்றினாலும் இதை ஓட்டு; green இல்லாமல் push இல்லை.
 - `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). fixture-இல் ஒவ்வொரு உடலுக்கும் `<key>Speed`, `<key>Lat` (2026-12-01). வானியல்/அயனாம்ச
   மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.

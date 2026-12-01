@@ -131,7 +131,11 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
     # ascendant referred to the TRUE equinox (apparent sidereal time); subtracting the
     # MEAN ayanamsa from it left ±17" of nutation in the lagna. Found by
     # scripts/test-swiss-cross.mjs in the main repo (2026-12-01).
-    asc_sidereal = swe.houses_ex(jd, lat, lon, b'P', swe.FLG_SIDEREAL)[1][0] % 360
+    _cusps, _ascmc = swe.houses_ex(jd, lat, lon, b'P', swe.FLG_SIDEREAL)
+    asc_sidereal = _ascmc[0] % 360
+    mc_sidereal = _ascmc[1] % 360          # sidereal midheaven (10th cusp) for Sripati/Placidus bhava in the Worker
+    armc = _ascmc[2] % 360                 # right ascension of the MC = local sidereal time (deg)
+    obliquity = swe.calc_ut(jd, swe.ECL_NUT)[0][0]   # true obliquity of date (deg)
     lagna_rashi = int(asc_sidereal / 30)
     lagna_deg = round(asc_sidereal % 30, 2)
     lagna_nak = int(asc_sidereal / (360 / 27))
@@ -142,6 +146,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
         "swiss_version": swe.version,          # library version actually used (audit record)
         "ephemeris_files": "moshier",          # set_ephe_path(None): built-in Moshier, no SE data files
         "ayanamsa": round(ayanamsa, 4),
+        "mc": round(mc_sidereal, 4), "armc": round(armc, 4), "obliquity": round(obliquity, 6),
         "ayanamsa_type": ayanamsa_label,
         "ayanamsa_key": ayanamsa_key,
         "node_type": node_type,

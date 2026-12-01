@@ -70,8 +70,15 @@ def row(y, m, d, hh, mm, lat, lon):
         out[key + "Speed"] = round(pos[3], 5)            # deg/day (sidereal longitude rate), <0 = retrograde
         out[key + "Lat"] = round(pos[1], 4)              # ecliptic latitude, deg (+north)
     # Sidereal ascendant from Swiss itself (houses() alone gives the true-equinox asc).
-    asc = swe.houses_ex(jd, lat, lon, b"P", swe.FLG_SIDEREAL)[1][0]
+    cuspsP, ascmc = swe.houses_ex(jd, lat, lon, b"P", swe.FLG_SIDEREAL)
+    asc = ascmc[0]
     out["lagna"] = round(asc % 360.0, 4)
+    out["mc"] = round(ascmc[1] % 360.0, 4)                    # sidereal MC
+    out["armc"] = round(ascmc[2] % 360.0, 4)                  # RAMC = local sidereal time (deg)
+    out["obliquity"] = round(swe.calc_ut(jd, swe.ECL_NUT)[0][0], 6)
+    out["cuspsP"] = [round(c % 360.0, 4) for c in cuspsP[:12]]  # Placidus, sidereal
+    cuspsO = swe.houses_ex(jd, lat, lon, b"O", swe.FLG_SIDEREAL)[0]
+    out["cuspsO"] = [round(c % 360.0, 4) for c in cuspsO[:12]]  # Porphyry (Sripati madhya), sidereal
     # Ayanamsa value (mean equinox, i.e. nutation-free) under each offered system.
     for key, mode in AY_MODES.items():
         swe.set_sid_mode(mode)

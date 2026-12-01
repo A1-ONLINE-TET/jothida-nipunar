@@ -26,6 +26,7 @@ import {
   calcDashaSandhi, calcNakshatraBhavaLinks, calcBacktest, calcEventTiming,
   calculate10Porutham, calcDailyLuckyNumbers, GRAHA_FRIENDSHIP,
   calculateYoginiDasha, calculateAshtottariDasha, calculateKalachakraDasha, checkPanchaka, SANI_TRANSIT_EFFECTS,
+  getNakshatraLord,
   GURU_TRANSIT_EFFECTS, HOUSE_THEMES, PLANET_REMEDIES, DAY_REMEDIES,
   setEngineTimezone, civilNow,
 } from "../../src/engine.js";
@@ -90,7 +91,8 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
-import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan, calcBirthTimeRectification } from "../../src/engine.js";
+import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan, calcBirthTimeRectification, calcHouseCusps, calcBhavaHouses, calcUpagrahas, calcSudarshanaChakra, calcParasaraCharaDasha } from "../../src/engine.js";
+import { subLordOf } from "../../src/precision.js";
 import { buildIntegratedReport } from "./integrate.js";
 import { buildRelationshipGraph } from "./relgraph.js";
 import { categoryForAskTopic } from "./topics18.js";
@@ -182,6 +184,27 @@ export function computeFullReport(h, birth) {
   }
   const lagnaFullDeg = h.lagnaFullLong != null ? h.lagnaFullLong : lagnaIdx * 30;
   R.bhavaChart = calcBhavaChart(placements, lagnaFullDeg);
+  // ── வீட்டு முறைகள் (ஸ்ரீபதி / பிளாசிடஸ்-KP / சமபாவம்) — Swiss தராத பழைய backend-க்கு engine-இன் MC/RAMC/obliquity ──
+  try {
+    let mc = h.mcFullLong, armc = h.armc, eps = h.obliquity;
+    if (!(typeof mc === "number" && typeof armc === "number" && typeof eps === "number")) {
+      const e = generateHoroscope(dobISO, finalTime, lat, lon, true, ayanamsaKey);
+      mc = e.mcFullLong; armc = e.armc; eps = e.obliquity;
+    }
+    const sys = (name, mode) => {
+      const c = calcHouseCusps(name, lagnaFullDeg, mc, armc, eps, lat);
+      const b = calcBhavaHouses(placements, c, mode);
+      if (name === "placidus") b.cusps.forEach((cu) => { cu.subLord = subLordOf(cu.deg); cu.nakLord = getNakshatraLord(Math.floor(cu.deg / (360 / 27)) % 27).name; });
+      return b;
+    };
+    R.houseSystems = { mc: Math.round(mc * 100) / 100, sripati: sys("sripati", "madhya"), placidus: sys("placidus", "cusp"), equal: sys("equal", "cusp") };
+  } catch (_) { R.houseSystems = null; }
+  // ── உபக்கிரகங்கள் (BPHS அத். 3) + சுதர்சன சக்கரம் (அத். 74) ──
+  try { R.upagrahas = calcUpagrahas(dobISO, finalTime, lat, lon, ayanamsaKey, birth.tzOffset, placements); } catch (_) { R.upagrahas = null; }
+  try {
+    const [sy, sm, sd] = dobISO.split("-").map(Number); const [sh, smin, ssec] = (finalTime || "06:00").split(":").map(Number);
+    R.sudarshana = calcSudarshanaChakra(placements, lagnaIdx, new Date(sy, sm - 1, sd, Number.isFinite(sh) ? sh : 6, Number.isFinite(smin) ? smin : 0, Number.isFinite(ssec) ? ssec : 0));
+  } catch (_) { R.sudarshana = null; }
 
   // ── 2. multi-metric strength engines ──
   const grahaBalaR = calcGrahaBala(placements);
@@ -510,7 +533,14 @@ export function computeAltDashas(h, birth) {
     dashas: kc.dashas.map((d) => ({ name: d.name, planet: d.planet, rashiIdx: d.rashiIdx, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent, gati: d.gati,
       antardashas: (d.antardashas || []).map((a) => ({ name: a.name, rashiIdx: a.rashiIdx, years: a.years, startDate: a.startDate, endDate: a.endDate, isCurrent: !!a.isCurrent })) })),
   };
-  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari: slim(calculateAshtottariDasha(moonLong, birthDate)), kalachakra };
+  // பராசர சர தசை (ராசி தசை; நரசிம்ம ராவ் முறை) — ராசி சக்கரத்தில்
+  let parachara = null;
+  try {
+    const pc = calcParasaraCharaDasha(h.placements, h.lagna, birthDate);
+    parachara = { system: pc.system, seed: pc.seed, direction: pc.direction,
+      dashas: pc.dashas.map((d) => ({ name: d.rashi, planet: d.lord, rashiIdx: d.rashiIdx, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent, antardashas: [] })) };
+  } catch (_) { parachara = null; }
+  return { yogini: slim(calculateYoginiDasha(moonLong, birthDate)), ashtottari: slim(calculateAshtottariDasha(moonLong, birthDate)), kalachakra, parachara };
 }
 
 // ═══════════════════════════════════════════════════════════════════

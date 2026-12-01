@@ -184,6 +184,9 @@ function parseBackendResponse(data) {
     lagna, lagnaName:RASHIS[lagna], lagnaEn:RASHI_EN[lagna],
     lagnaDeg:Math.floor(asc.degree), lagnaDMS:asc.dms, lagnaFullLong:asc.fullLong,
     lagnaNakshatra:asc.nakshatra_ta, lagnaPada: asc.pada,
+    // house-system inputs from Swiss (absent on an older backend → Worker fills from the engine)
+    mcFullLong: typeof data.mc === "number" ? data.mc : null, armc: typeof data.armc === "number" ? data.armc : null,
+    obliquity: typeof data.obliquity === "number" ? data.obliquity : null,
     placements,
     // Chara Karakas (works with any placements)
     charaKarakas: calcCharaKarakas(placements),
@@ -365,6 +368,8 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     -(Math.sin(epsr) * Math.tan(lat * rad) + Math.cos(epsr) * Math.sin(LSTr)));
   ascTropical = norm(ascTropical * deg);
   const ascSidereal = norm(ascTropical - ayanamsa);
+  // Midheaven (10th cusp): tan MC = tan RAMC / cos ε, quadrant from RAMC (RAMC = LST)
+  const mcSidereal = norm(Math.atan2(Math.sin(LSTr), Math.cos(LSTr) * Math.cos(epsr)) * deg - ayanamsa);
   const lagna = Math.floor(ascSidereal / 30);
   const lagnaDeg = Math.floor(ascSidereal % 30);
 
@@ -526,6 +531,8 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   return {
     lagna, lagnaName: RASHIS[lagna], lagnaEn: RASHI_EN[lagna], lagnaDeg,
     lagnaDMS: toDMS(lagnaFullLong), lagnaFullLong: Math.round(lagnaFullLong*100)/100,
+    // house-system inputs (ஸ்ரீபதி / பிளாசிடஸ் cusps): sidereal MC, RAMC (local sidereal time, °), mean obliquity (°)
+    mcFullLong: Math.round(mcSidereal * 1e4) / 1e4, armc: Math.round(LST * 1e4) / 1e4, obliquity: Math.round(eps * 1e6) / 1e6,
     lagnaNakshatra: NAKSHATRAS[lagnaNakIdx], lagnaPada,
     placements, nakshatra: NAKSHATRAS[nakshatraIndex],
     nakshatraPada: Math.floor((moonLong % (360/27)) / (360/108)) + 1,
@@ -6485,3 +6492,275 @@ function calcBirthTimeRectification(dobISO, time24, lat = 13.0827, lon = 80.2707
   };
 }
 export { vimshottariLordsAt, calcBirthTimeRectification };
+
+// ═══════════════════════════════════════════════════════════════════
+// பாவ cusps — வீட்டு முறைகள் (HOUSE SYSTEMS) — 2026-12-01
+// Inputs come from generateHoroscope / Swiss: sidereal Asc, sidereal MC, RAMC (local sidereal
+// time, °), obliquity (°), geographic latitude. All systems return 12 sidereal cusp longitudes.
+//   • whole   — ராசி = வீடு (the app's default everywhere else)
+//   • equal   — Asc + 30·i (the earlier "பாவ சக்கரம்")
+//   • sripati — ஸ்ரீபதி: Porphyry trisection of the Asc–IC and IC–Desc quadrants; the cusps are the
+//               bhava MADHYA, the sandhis (house boundaries) are the midpoints between consecutive
+//               madhyas — the Indian "Chalit chakra" (Swiss 'O' cusps = these madhyas).
+//   • placidus — பிளாசிடஸ் (KP): cusps 11,12 (and 2,3 below the horizon) by the classical iteration
+//               on the semi-arc fraction; 4–6 opposite 10–12, 7–9 opposite 1–3. KP cuspal sub-lords
+//               are read from these cusps. Fails above ~66° latitude (as it must) → falls back to sripati.
+// Verified against Swiss houses_ex 'O' and 'P' for 303 births (scripts/test-swiss-cross.mjs).
+// ═══════════════════════════════════════════════════════════════════
+function _eclLongOfRA(raDeg, epsDeg) {
+  // ecliptic longitude of the point on the ecliptic with right ascension raDeg
+  const rad = Math.PI / 180;
+  return ((Math.atan2(Math.sin(raDeg * rad), Math.cos(raDeg * rad) * Math.cos(epsDeg * rad)) * 180 / Math.PI) % 360 + 360) % 360;
+}
+function calcHouseCusps(system, asc, mc, armc, obliquity, latDeg) {
+  const norm = (a) => ((a % 360) + 360) % 360;
+  const rad = Math.PI / 180;
+  if (system === "whole") return Array.from({ length: 12 }, (_, i) => norm(Math.floor(asc / 30) * 30 + 30 * i));
+  if (system === "equal") return Array.from({ length: 12 }, (_, i) => norm(asc + 30 * i));
+  const desc = norm(asc + 180), ic = norm(mc + 180);
+  if (system === "sripati" || system === "porphyry") {
+    const q1 = norm(ic - asc), q2 = norm(desc - ic); // Asc→IC, IC→Desc (each < 180 in the normal case)
+    const c = new Array(12);
+    c[0] = asc; c[1] = norm(asc + q1 / 3); c[2] = norm(asc + 2 * q1 / 3); c[3] = ic;
+    c[4] = norm(ic + q2 / 3); c[5] = norm(ic + 2 * q2 / 3); c[6] = desc;
+    for (let i = 7; i < 12; i++) c[i] = norm(c[i - 6] + 180);
+    c[9] = mc;
+    return c;
+  }
+  if (system === "placidus") {
+    if (Math.abs(latDeg) >= 66) return calcHouseCusps("sripati", asc, mc, armc, obliquity, latDeg);
+    const tanE = Math.tan(obliquity * rad), tanPhi = Math.tan(latDeg * rad);
+    // RA → longitude gives a TROPICAL longitude; the inputs are sidereal, so the ayanamsa is recovered
+    // from the MC itself (tropical MC from RAMC minus the sidereal MC) and removed from each cusp.
+    const ayan = norm(_eclLongOfRA(armc, obliquity) - mc);
+    // cusps 11/12: RA = RAMC + f·acos(−sin(RA)·tanε·tanφ), f = 1/3, 2/3 ; cusps 2/3: RA = RAMC + 180 − f·acos(sin(RA)·tanε·tanφ), f = 2/3, 1/3
+    const solve = (fArc, above, f) => {
+      let ra = norm(armc + (above ? 30 * (f === 1 / 3 ? 1 : 2) : 180 - 30 * (f === 1 / 3 ? 1 : 2)));
+      for (let it = 0; it < 60; it++) {
+        const x = Math.max(-1, Math.min(1, (above ? -1 : 1) * Math.sin(ra * rad) * tanE * tanPhi));
+        const next = norm(above ? armc + f * Math.acos(x) * 180 / Math.PI : armc + 180 - f * Math.acos(x) * 180 / Math.PI);
+        if (Math.abs(norm(next - ra + 180) - 180) < 1e-7) { ra = next; break; }
+        ra = next;
+      }
+      return norm(_eclLongOfRA(ra, obliquity) - ayan);
+    };
+    const c = new Array(12);
+    c[0] = asc; c[9] = mc; c[3] = ic; c[6] = desc;
+    c[10] = solve(null, true, 1 / 3); c[11] = solve(null, true, 2 / 3);
+    c[1] = solve(null, false, 2 / 3); c[2] = solve(null, false, 1 / 3);
+    c[4] = norm(c[10] + 180); c[5] = norm(c[11] + 180); c[7] = norm(c[1] + 180); c[8] = norm(c[2] + 180);
+    return c;
+  }
+  return calcHouseCusps("whole", asc, mc, armc, obliquity, latDeg);
+}
+// Place planets into houses. mode "madhya": cusps are bhava middles, boundaries = midpoints (ஸ்ரீபதி
+// chalit); mode "cusp": the house starts at its cusp (KP / western). Returns {cusps, sandhis, planets}.
+function calcBhavaHouses(placements, cusps, mode = "madhya") {
+  const norm = (a) => ((a % 360) + 360) % 360;
+  const inArc = (x, a, b) => (b > a ? x >= a && x < b : x >= a || x < b);
+  const sandhis = mode === "madhya"
+    ? cusps.map((c, i) => { const n = cusps[(i + 1) % 12]; return norm(c + norm(n - c) / 2); })  // end of house i
+    : cusps.map((c, i) => cusps[(i + 1) % 12]);
+  const startOf = (i) => (mode === "madhya" ? sandhis[(i + 11) % 12] : cusps[i]);
+  const planets = placements.map((p) => {
+    const L = p.fullLong != null && p.degExact == null ? p.fullLong : p.rashiIdx * 30 + p.degExact;
+    let house = 1;
+    for (let i = 0; i < 12; i++) if (inArc(norm(L), startOf(i), sandhis[i])) { house = i + 1; break; }
+    return { ta: p.ta, rashi: p.rashi, rashiIdx: p.rashiIdx, fullLong: Math.round(norm(L) * 100) / 100, house, rashiHouse: p.house, differs: house !== p.house };
+  });
+  return {
+    cusps: cusps.map((c, i) => ({ house: i + 1, deg: Math.round(c * 100) / 100, rashiIdx: Math.floor(c / 30), rashi: RASHIS[Math.floor(c / 30)], lord: RASHI_LORD_NAME[Math.floor(c / 30)],
+      start: Math.round(startOf(i) * 100) / 100, end: Math.round(sandhis[i] * 100) / 100 })),
+    planets,
+  };
+}
+export { calcHouseCusps, calcBhavaHouses };
+
+// ═══════════════════════════════════════════════════════════════════
+// உபக்கிரகங்கள் (UPAGRAHAS) — பராசர ஹோரை அத். 3, verses 61–70 (read from the Santhanam text, 2026-12-01;
+// saravali.github.io/astrology/kalavelas.html states the same rules).
+//   Sun-based (v. 61–64): தூமம் = சூரியன் + 133°20′; வியதீபாதம் = 360° − தூமம்; பரிவேஷம் = வியதீபாதம் + 180°;
+//     இந்திரசாபம் (சாபம்) = 360° − பரிவேஷம்; உபகேது = இந்திரசாபம் + 16°40′ (உபகேது + 30° = சூரியன்).
+//   Kala-velas (v. 66–70): day (sunrise→sunset) or night (sunset→next sunrise) split into 8 equal parts; parts 1–7
+//     go to the weekday lords starting from the day lord (day) or the 5th lord from it (night); the 8th is lordless.
+//     காலன் = Sun's part, மிருத்யு = Mars, அர்த்தப்பிரகரன் = Mercury, யமகண்டகன் = Jupiter, குளிகன் = Saturn — the
+//     longitude is the lagna rising at the START of the part (v. 70). மாந்தி = lagna at the MIDDLE of Saturn's part
+//     (saravali's default; texts differ — some equate Mandi with Gulika, some take the end of the part).
+//   Reuses the day/night and post-midnight logic of calcGulikaPosition; Gulika here equals that function.
+// ═══════════════════════════════════════════════════════════════════
+const KALAVELA_DEFS = [
+  { key: "kala", ta: "காலன்", lord: "சூரியன்", at: 0 },
+  { key: "mrityu", ta: "மிருத்யு", lord: "செவ்வாய்", at: 0 },
+  { key: "ardhaprahara", ta: "அர்த்தப்பிரகரன்", lord: "புதன்", at: 0 },
+  { key: "yamaghantaka", ta: "யமகண்டகன்", lord: "குரு", at: 0 },
+  { key: "gulika", ta: "குளிகன்", lord: "சனி", at: 0 },
+  { key: "mandi", ta: "மாந்தி", lord: "சனி", at: 0.5 },
+];
+function _pointInfo(fullLong) {
+  const L = ((fullLong % 360) + 360) % 360;
+  const r = Math.floor(L / 30), nak = Math.floor(L / (360 / 27)) % 27;
+  return { fullLong: Math.round(L * 100) / 100, rashiIdx: r, rashi: RASHIS[r], degInSign: Math.round((L % 30) * 100) / 100,
+    nakshatra: NAKSHATRAS[nak], pada: Math.floor((L % (360 / 27)) / (360 / 108)) + 1 };
+}
+function calcUpagrahas(dobISO, tob, lat, lon, ayanamsaKey = "lahiri", tzOffset = undefined, placements = null) {
+  const tz = Number.isFinite(tzOffset) ? tzOffset : _tz;
+  const norm = (a) => ((a % 360) + 360) % 360;
+  const pls = placements || generateHoroscope(dobISO, tob, lat, lon, true, ayanamsaKey, tz).placements;
+  const sun = pls.find((p) => p.ta === "சூரியன்");
+  const sunLong = sun.rashiIdx * 30 + sun.degExact;
+  const dhuma = norm(sunLong + 133 + 20 / 60), vyatipata = norm(360 - dhuma), parivesha = norm(vyatipata + 180);
+  const chapa = norm(360 - parivesha), upaketu = norm(chapa + 16 + 40 / 60);
+  const sunBased = [
+    { key: "dhuma", ta: "தூமம்", ..._pointInfo(dhuma) }, { key: "vyatipata", ta: "வியதீபாதம்", ..._pointInfo(vyatipata) },
+    { key: "parivesha", ta: "பரிவேஷம்", ..._pointInfo(parivesha) }, { key: "indrachapa", ta: "இந்திரசாபம்", ..._pointInfo(chapa) },
+    { key: "upaketu", ta: "உபகேது", ..._pointInfo(upaketu) },
+  ];
+  // ── kala-velas ──
+  const [y, m, d] = dobISO.split("-").map(Number);
+  const dateObj = new Date(y, m - 1, d);
+  const { sunrise, sunset } = calcSunriseSunset(dateObj, lat, lon, tz);
+  const [bh, bm, bs] = (tob || "06:00").split(":").map(Number);
+  const birthDec = (Number.isFinite(bh) ? bh : 6) + (Number.isFinite(bm) ? bm : 0) / 60 + (Number.isFinite(bs) ? bs : 0) / 3600;
+  const WEEK = ["சூரியன்", "சந்திரன்", "செவ்வாய்", "புதன்", "குரு", "சுக்கிரன்", "சனி"];
+  const isDay = birthDec >= sunrise.decimal && birthDec < sunset.decimal;
+  let wd = dateObj.getDay();
+  const isPostMidnight = !isDay && birthDec < sunrise.decimal;
+  if (isPostMidnight) wd = (wd + 6) % 7;
+  const nightBaseDate = isPostMidnight ? new Date(y, m - 1, d - 1) : dateObj;
+  const nightSunset = isPostMidnight ? calcSunriseSunset(nightBaseDate, lat, lon, tz).sunset : sunset;
+  const startLordIdx = isDay ? wd : (wd + 4) % 7;
+  const dayLen = sunset.decimal - sunrise.decimal, nightLen = 24 - dayLen;
+  const segLen = (isDay ? dayLen : nightLen) / 8;
+  const lagnaAt = (decHour, base) => {
+    let hDec = decHour, bdate = base;
+    if (hDec >= 24) { hDec -= 24; bdate = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1); }
+    const iso = `${bdate.getFullYear()}-${String(bdate.getMonth() + 1).padStart(2, "0")}-${String(bdate.getDate()).padStart(2, "0")}`;
+    const hh = Math.floor(hDec), mm = Math.floor((hDec - hh) * 60), ss = Math.round(((hDec - hh) * 60 - mm) * 60);
+    const h = generateHoroscope(iso, `${hh}:${mm}:${Math.min(59, ss)}`, lat, lon, true, ayanamsaKey, tz);
+    return { long: h.lagnaFullLong, label: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}` };
+  };
+  const kalaVelas = KALAVELA_DEFS.map((def) => {
+    let seg = -1;
+    for (let i = 0; i < 7; i++) if (WEEK[(startLordIdx + i) % 7] === def.lord) { seg = i; break; }
+    const start = (isDay ? sunrise.decimal : nightSunset.decimal) + (seg + def.at) * segLen;
+    const { long, label } = lagnaAt(start, isDay ? dateObj : nightBaseDate);
+    return { key: def.key, ta: def.ta, lord: def.lord, part: seg + 1, timeLabel: label, ..._pointInfo(long) };
+  });
+  return { sunBased, kalaVelas, isDay, dayLord: WEEK[wd] };
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// சுதர்சன சக்கரம் (SUDARSHANA CHAKRA) — பராசர ஹோரை அத். 74 (verses 4–9, 19–23 read from the Santhanam text).
+//   Three rings: the 12 bhavas counted from Lagna, from the Moon's rashi and from the Sun's rashi, with the planets
+//   in each (v. 5–6). Dasa (v. 21–23): each bhava rules one year from birth, 1st bhava first, repeating every 12
+//   years; within a year each bhava rules one month (antardasa). The applicability rule (v. 19–20): when two or
+//   all three of Lagna/Sun/Moon share a rashi, judgement is from the rasi chart alone — reported as `applicable`.
+//   Output is structural only (which bhava/rashi/planets rule the current year and month) — no effects text.
+// ═══════════════════════════════════════════════════════════════════
+function calcSudarshanaChakra(placements, lagnaIdx, birthDate, atDate = null) {
+  const moon = placements.find((p) => p.ta === "சந்திரன்"), sun = placements.find((p) => p.ta === "சூரியன்");
+  const refs = [{ key: "lagna", ta: "லக்னம்", idx: lagnaIdx }, { key: "moon", ta: "சந்திரன்", idx: moon.rashiIdx }, { key: "sun", ta: "சூரியன்", idx: sun.rashiIdx }];
+  const rings = refs.map((r) => ({ ...r, houses: Array.from({ length: 12 }, (_, i) => { const rIdx = (r.idx + i) % 12;
+    return { house: i + 1, rashiIdx: rIdx, rashi: RASHIS[rIdx], lord: RASHI_LORD_NAME[rIdx], planets: placements.filter((p) => p.rashiIdx === rIdx).map((p) => p.ta) }; }) }));
+  const distinct = new Set(refs.map((r) => r.idx)).size;
+  const applicable = distinct === 3; // v. 19–20
+  const now = atDate || civilNow();
+  const YEAR_MS = 365.25 * 86400000;
+  const ageYears = Math.max(0, (now.getTime() - birthDate.getTime()) / YEAR_MS);
+  const yearNo = Math.floor(ageYears) + 1;            // 1-based year of life
+  const yearHouse = ((yearNo - 1) % 12) + 1;          // bhava ruling this year
+  const monthNo = Math.floor((ageYears - Math.floor(ageYears)) * 12) + 1;
+  const monthHouse = ((yearHouse - 1 + monthNo - 1) % 12) + 1; // month antardasa counted from the year's bhava
+  const yearStart = new Date(birthDate.getTime() + (yearNo - 1) * YEAR_MS), yearEnd = new Date(birthDate.getTime() + yearNo * YEAR_MS);
+  const monthStart = new Date(yearStart.getTime() + (monthNo - 1) * YEAR_MS / 12), monthEnd = new Date(yearStart.getTime() + monthNo * YEAR_MS / 12);
+  const pick = (house) => rings.map((r) => ({ ref: r.key, refTa: r.ta, ...r.houses[house - 1] }));
+  // the next 12 years' ruling bhavas (table for the UI)
+  const years = Array.from({ length: 12 }, (_, k) => { const yn = yearNo + k, hs = ((yn - 1) % 12) + 1;
+    return { yearNo: yn, house: hs, start: new Date(birthDate.getTime() + (yn - 1) * YEAR_MS), end: new Date(birthDate.getTime() + yn * YEAR_MS), rings: pick(hs) }; });
+  return { applicable, rings, year: { yearNo, house: yearHouse, start: yearStart, end: yearEnd, rings: pick(yearHouse) },
+    month: { monthNo, house: monthHouse, start: monthStart, end: monthEnd, rings: pick(monthHouse) }, years };
+}
+export { calcUpagrahas, calcSudarshanaChakra };
+
+// ═══════════════════════════════════════════════════════════════════
+// பராசர சர தசை — நரசிம்ம ராவ் முறை (PARASARA'S CHARA DASA, P.V.R. Narasimha Rao, "Unlocking the Power of
+// Parasara's Chara Dasa", 2014 — vedicastrologer.org/articles/pp_chara_dasa.pdf, read 2026-12-01). Rules as written:
+//   (1) Seed = the sign among Lagna / Moon / Sun whose LORD is strongest: (a) lord exalted / moolatrikona / own sign;
+//       (b) lord conjoins more planets; (c) lord in a trine from the sign; (d) lord in a quadrant; (e) lord more
+//       advanced in its sign; (f) a deeply combust / defeated / deeply debilitated lord is weak; (g) same-lord tie →
+//       the sign whose oddity differs from the lord's sign. Lagna wins remaining ties (paper examples).
+//   (2) Direction: zodiacal if the 9th from the seed is odd-footed (Ar Ta Ge Li Sc Sg), else anti-zodiacal.
+//   (3) Years: count from the sign to its lord (zodiacal for odd-footed signs, anti for even-footed) minus 1;
+//       lord in the sign itself → 12. (4) No exaltation/debilitation adjustment.
+//   Sc / Aq co-lords (Mars/Ketu, Saturn/Rahu): both in the sign → 12; one in the sign → use the other; else the
+//   stronger: more conjunctions → movable > fixed > dual sign → more years.
+//   Only mahadasas (the paper leaves antardasas out). Works on any varga's placements (pass that varga's lagna).
+//   Years are 365.25-day years (the paper recommends tropical years — 0.008 day/yr difference).
+// ═══════════════════════════════════════════════════════════════════
+const ODD_FOOTED = new Set([0, 1, 2, 6, 7, 8]);
+function calcParasaraCharaDasha(placements, lagnaIdx, birthDate, opts = {}) {
+  const rashiOf = opts.rashiOf || ((p) => p.rashiIdx);          // varga-agnostic accessor
+  const degOf = opts.degOf || ((p) => (typeof p.degExact === "number" ? p.degExact : 0));
+  const P = placements.map((p) => ({ ta: p.ta, r: rashiOf(p), deg: degOf(p), combust: !!p.isCombust }));
+  const find = (ta) => P.find((x) => x.ta === ta);
+  const countFrom = (fromIdx, toIdx) => (ODD_FOOTED.has(fromIdx) ? ((toIdx - fromIdx + 12) % 12) + 1 : ((fromIdx - toIdx + 12) % 12) + 1);
+  const conj = (x) => P.filter((y) => y.ta !== x.ta && y.r === x.r).length;
+  const signClass = (r) => r % 3; // 0 movable, 1 fixed, 2 dual
+  // years of a sign from a given lord
+  const yearsFrom = (signIdx, lordTa) => { const l = find(lordTa); if (!l) return null; if (l.r === signIdx) return 12; return countFrom(signIdx, l.r) - 1; };
+  // effective lord of a sign (co-lord resolution for Sc / Aq)
+  const lordOf = (signIdx) => {
+    const base = RASHI_LORD_NAME[signIdx];
+    const co = signIdx === 7 ? "கேது" : signIdx === 10 ? "ராகு" : null;
+    if (!co) return { lord: base, years: yearsFrom(signIdx, base) };
+    const a = find(base), b = find(co);
+    if (!a || !b) return { lord: base, years: yearsFrom(signIdx, base) };
+    if (a.r === signIdx && b.r === signIdx) return { lord: base, years: 12 };
+    if (a.r === signIdx) return { lord: co, years: yearsFrom(signIdx, co) };
+    if (b.r === signIdx) return { lord: base, years: yearsFrom(signIdx, base) };
+    if (conj(a) !== conj(b)) return conj(a) > conj(b) ? { lord: base, years: yearsFrom(signIdx, base) } : { lord: co, years: yearsFrom(signIdx, co) };
+    if (signClass(a.r) !== signClass(b.r)) return signClass(a.r) < signClass(b.r) ? { lord: base, years: yearsFrom(signIdx, base) } : { lord: co, years: yearsFrom(signIdx, co) };
+    const ya = yearsFrom(signIdx, base), yb = yearsFrom(signIdx, co);
+    return ya >= yb ? { lord: base, years: ya } : { lord: co, years: yb };
+  };
+  // seed strength
+  const moon = P.find((x) => x.ta === "சந்திரன்"), sun = P.find((x) => x.ta === "சூரியன்");
+  const refs = [{ key: "lagna", ta: "லக்னம்", idx: lagnaIdx }, { key: "moon", ta: "சந்திரன்", idx: moon.r }, { key: "sun", ta: "சூரியன்", idx: sun.r }];
+  const dignity = (l) => {
+    if (!l || !EXALT_RASHI[l.ta]) return false; // nodes: no classical dignity table here
+    if (l.r === EXALT_RASHI[l.ta]) return true;
+    const mt = MOOLA_TRIKONA[l.ta]; if (mt && l.r === mt.rashi && l.deg >= mt.fromDeg && l.deg < mt.toDeg) return true;
+    return (OWN_RASHI[l.ta] || []).includes(l.r);
+  };
+  const weak = (l) => !!(l && (l.combust || (DEBIL_RASHI[l.ta] === l.r && Math.abs(l.deg - 15) < 5)));
+  const scored = refs.map((ref) => {
+    const { lord } = lordOf(ref.idx); const l = find(lord);
+    const dist = l ? ((l.r - ref.idx + 12) % 12) + 1 : 0;
+    return { ...ref, lord, lordRashi: l ? l.r : null,
+      k: [weak(l) ? 0 : 1, dignity(l) ? 1 : 0, l ? conj(l) : 0, [1, 5, 9].includes(dist) ? 1 : 0, [1, 4, 7, 10].includes(dist) ? 1 : 0, l ? l.deg : 0] };
+  });
+  const cmp = (a, b) => { for (let i = 0; i < a.k.length; i++) if (a.k[i] !== b.k[i]) return b.k[i] - a.k[i]; return 0; };
+  const best = scored.slice().sort((a, b) => cmp(a, b) || refs.indexOf(refs.find((r) => r.key === a.key)) - refs.indexOf(refs.find((r) => r.key === b.key)))[0];
+  // rule (g): same-lord tie → oddity differing from the lord's sign
+  let seed = best;
+  const ties = scored.filter((s) => cmp(s, best) === 0);
+  if (ties.length > 1 && ties.every((s) => s.lord === best.lord) && best.lordRashi != null) {
+    const diff = ties.find((s) => (s.idx % 2) !== (best.lordRashi % 2)); if (diff) seed = diff;
+  }
+  const ninth = (seed.idx + 8) % 12;
+  const forward = ODD_FOOTED.has(ninth);
+  const YEAR_MS = 365.25 * 86400000;
+  const now = civilNow();
+  let cur = new Date(birthDate);
+  const dashas = [];
+  for (let i = 0; i < 12; i++) {
+    const r = forward ? (seed.idx + i) % 12 : (seed.idx - i + 12) % 12;
+    const { lord, years } = lordOf(r);
+    const yrs = Math.max(0, years == null ? 0 : years);
+    const start = new Date(cur), end = new Date(cur.getTime() + yrs * YEAR_MS);
+    dashas.push({ rashiIdx: r, rashi: RASHIS[r], lord, years: yrs, startDate: start, endDate: end, isCurrent: now >= start && now < end });
+    cur = end;
+  }
+  return { system: "பராசர சர தசை", seed: { key: seed.key, ta: seed.ta, rashi: RASHIS[seed.idx], lord: seed.lord }, direction: forward ? "நேர் வரிசை" : "மாறு வரிசை", dashas };
+}
+export { calcParasaraCharaDasha };

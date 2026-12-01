@@ -135,5 +135,17 @@ for (const period of ["week", "month"]) {
   ok("rectify: md/ad match backtest", ev.md === bt.md && ev.ad === bt.ad);
 }
 
+// ── 7. ஜோதிடர் விருப்பங்கள்: வீட்டு முறைகள், உபக்கிரகங்கள், சுதர்சனம், பராசர சர தசை (report / alt-dashas) ──
+{
+  const r = c.computeFullReport(h, birth);
+  ok("report: houseSystems with 12 cusps × 3 systems and 9 planets", r.houseSystems && ["sripati", "placidus", "equal"].every((k) => r.houseSystems[k].cusps.length === 12 && r.houseSystems[k].planets.length === 9));
+  ok("report: placidus cusps carry Tamil sub-lord and star lord", r.houseSystems.placidus.cusps.every((cu) => PLANETS.includes(cu.subLord) && PLANETS.includes(cu.nakLord)));
+  ok("report: sripati cusp 1 = lagna, cusp 10 = mc", Math.abs(r.houseSystems.sripati.cusps[0].deg - h.lagnaFullLong) < 0.02 && Math.abs(r.houseSystems.sripati.cusps[9].deg - r.houseSystems.mc) < 0.02);
+  ok("report: upagrahas 5 sun-based + 6 kala velas, Tamil names", r.upagrahas && r.upagrahas.sunBased.length === 5 && r.upagrahas.kalaVelas.length === 6 && [...r.upagrahas.sunBased, ...r.upagrahas.kalaVelas].every((x) => !LATIN.test(x.ta + x.rashi + x.nakshatra)));
+  ok("report: sudarshana rings and current year/month", r.sudarshana && r.sudarshana.rings.length === 3 && r.sudarshana.year.rings.length === 3 && r.sudarshana.month.house >= 1 && r.sudarshana.month.house <= 12);
+  const ad = c.computeAltDashas(h, birth);
+  ok("alt-dashas: parachara 12 rasi dashas with seed + direction", ad.parachara && ad.parachara.dashas.length === 12 && ["lagna", "moon", "sun"].includes(ad.parachara.seed.key) && !LATIN.test(ad.parachara.system + ad.parachara.direction));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

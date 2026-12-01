@@ -121,6 +121,19 @@ for (const r of rows) {
     }
   }
 
+  // 3c. house cusps — engine MC and Sripati (Porphyry, Swiss 'O') / Placidus (Swiss 'P') cusps vs Swiss houses_ex
+  if (typeof r.mc === "number" && Array.isArray(r.cuspsO) && Array.isArray(r.cuspsP)) {
+    const eMc = diff(h.mcFullLong, r.mc); bump("mc", eMc);
+    if (eMc <= 0.01) pass++; else { fail++; console.error(`✗ MC ${r.dob} ${r.tob}: engine ${h.mcFullLong}°, swiss ${r.mc}°`); }
+    const O = m.calcHouseCusps("sripati", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, r.lat);
+    const P = m.calcHouseCusps("placidus", h.lagnaFullLong, h.mcFullLong, h.armc, h.obliquity, r.lat);
+    for (let i = 0; i < 12; i++) {
+      const eO = diff(O[i], r.cuspsO[i]), eP = diff(P[i], r.cuspsP[i]); bump("cuspO", eO); bump("cuspP", eP);
+      if (eO <= 0.02) pass++; else { fail++; console.error(`✗ Sripati cusp ${i + 1} ${r.dob} ${r.tob}: engine ${O[i].toFixed(4)}, swiss ${r.cuspsO[i]}`); }
+      if (Math.abs(r.lat) >= 66 || eP <= 0.02) pass++; else { fail++; console.error(`✗ Placidus cusp ${i + 1} ${r.dob} ${r.tob} (lat ${r.lat}): engine ${P[i].toFixed(4)}, swiss ${r.cuspsP[i]}`); }
+    }
+  }
+
   // 4. retrograde flag (5 planets) — Swiss speed sign vs engine isRetrograde
   for (const k of RETRO) {
     const sp = r[k + "Speed"];
@@ -164,6 +177,7 @@ for (const r of rows) {
 }
 console.log(`  max |jdUt engine − swiss| (days): ${jdWorst.toExponential(2)}`);
 console.log("  max |ayanamsa engine − swiss| (deg): " + AY_KEYS.map((k) => `${k} ${(ayWorst[k] || 0).toFixed(5)}`).join(" · "));
+console.log(`  houses max |Δ| (deg): mc ${(worst.mc || 0).toFixed(4)} · sripati cusps ${(worst.cuspO || 0).toFixed(4)} · placidus cusps ${(worst.cuspP || 0).toFixed(4)}`);
 console.log(`  latitude max |Δ|: ${Object.keys(TA).map((k) => `${k} ${(worst[k + 'Lat'] || 0).toFixed(4)}`).join(' · ')}`);
 console.log(`  speed max |Δ| (°/day): ${Object.keys(TA).map((k) => `${k} ${(worst[k + 'Speed'] || 0).toFixed(4)}`).join(' · ')}`);
 console.log(`  swiss ${swissVersion} · ${rows.length} births · knife-edge boundary cases: ${knife} · retrograde not asserted near station: ${nearStation} of ${rows.length * RETRO.length}`);
