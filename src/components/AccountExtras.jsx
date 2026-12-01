@@ -84,7 +84,7 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
 
   return (
     <>
-      <div data-lang-card style={{ ...card, marginTop: 14, padding: "16px 16px 6px" }}>
+      <div data-lang-card data-no-tx style={{ ...card, marginTop: 14, padding: "16px 16px 6px" }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Languages size={17} /> {t("acct.lang.title")}</div>
         {LANGS.map((l, i) => (
           <button key={l.code} data-set-lang={l.code} onClick={() => setLang(l.code)} style={{ ...rowBtn, borderTop: i ? "1px solid #e3e8f2" : "none" }}>

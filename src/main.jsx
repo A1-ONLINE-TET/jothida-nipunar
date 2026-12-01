@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import AstrologyApp from './App.jsx'
+import { installDomTranslator, useDomTranslator } from './prose.js'
 
 // ── Access gate (temporary login) ──────────────────────────────────
 // Enabled only when VITE_REQUIRE_ACCESS === "true". The entered code is
@@ -13,6 +14,7 @@ const REQUIRE_ACCESS = ACCESS_GATE_ON && import.meta.env.VITE_REQUIRE_ACCESS ===
 const ACCESS_KEY = "jn_access";
 function hasAccess() { try { return !!localStorage.getItem(ACCESS_KEY); } catch (_) { return false; } }
 
+function LangDomSync() { useDomTranslator(); return null; }
 function AccessGate({ children }) {
   const [ok, setOk] = useState(() => !REQUIRE_ACCESS || hasAccess());
   const [code, setCode] = useState("");
@@ -103,6 +105,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 }
 
+installDomTranslator(document.getElementById('root'));
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
@@ -112,6 +115,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         </Suspense>
       </AccessGate>
       <OfflineNotice />
+      <LangDomSync />
     </ErrorBoundary>
   </React.StrictMode>
 )
