@@ -141,10 +141,21 @@ for (const period of ["week", "month"]) {
   const { buildAskAnswer } = await import("../worker/src/ask.js");
   const career = c.computeConsultation(h, birth, "career");
   const ans = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, category: "career", name: "" }).answer;
-  ok("chat: ஆதரவு / கவனம் section present", ans.includes("◆ ஆதரவு / கவனம்"));
-  ok("chat: factual lines (no Latin) in that section", !LATIN.test(ans.split("◆ ஆதரவு / கவனம்")[1].split("◆")[0]));
+  ok("chat: மேலும் சாதகம் / கவனம் section present", ans.includes("◆ மேலும் சாதகம் / கவனம்"));
+  ok("chat: factual lines (no Latin) in that section", !LATIN.test(ans.split("◆ மேலும் சாதகம் / கவனம்")[1].split("◆")[0]));
   const noIg = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, integrated: null, category: "career", name: "" }).answer;
-  ok("chat: section omitted when no integrated block", !noIg.includes("◆ ஆதரவு / கவனம்"));
+  ok("chat: section omitted when no integrated block", !noIg.includes("◆ மேலும் சாதகம் / கவனம்"));
+  // 2026-12-01 பயனர் பார்வை ஆய்வு: காரணிகள் இரட்டிக்கக் கூடாது, முறை விளக்க வரிகள் இல்லை, தசை வரி தேதிகளுடன், காலம் காலவரிசையில்
+  const keyFacts = ans.split("◆ முக்கிய காரணிகள்")[1].split("◆")[0].split("\n").map((l) => l.trim()).filter(Boolean);
+  const supLines = ans.split("◆ மேலும் சாதகம் / கவனம்")[1].split("◆")[0].split("\n").map((l) => l.replace(/^•\s*/, "").trim()).filter(Boolean);
+  ok("chat: support lines do not repeat key factors", !supLines.some((l) => keyFacts.includes(l)));
+  ok("chat: no method/explanation lines in support", !/ஆழ் பகுப்பாய்வு|தீர்வு|மேலோங்கும்|வெளிப்படும்\.$|தொடர்பு:/.test(supLines.join("\n")));
+  ok("chat: no raw SAV bindu jargon in support", !/சர்வாஷ்டகவர்க்கம் \d+ பிந்து/.test(supLines.join("\n")));
+  ok("chat: dasha line carries end dates", /தற்போது .* தசை \(.* வரை\)/.test(ans));
+  const w = ans.match(/அடுத்த சாதக காலம்: ([^\n]+)/) || ans.match(/நடப்புக் காலமே சாதகமானது: ([^\n]+)/);
+  ok("chat: a timing line exists (next or running)", !!w);
+  ok("chat: no stale page name", !ans.includes("ஆழம்"));
+  ok("chat: no yoga name in quotes", !/"[^"]+" யோகம் உள்ளது/.test(ans));
 }
 
 // ── 4a. 18 தேவைகளுக்கும் அரட்டை — ஆறு புதிய பிரிவுகள் அவற்றின் சொந்த engine-இலிருந்து ──

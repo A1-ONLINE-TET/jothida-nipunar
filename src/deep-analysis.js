@@ -57,8 +57,8 @@ function navamsaSign(p) {
 function savFactor(ctx, houseRashiIdx, houseLabel, factors) {
   const sav = ctx?.sav?.[houseRashiIdx];
   if (sav == null) return 0;
-  if (sav >= 30) { factors.push({ text: `${houseLabel} ராசியில் சர்வாஷ்டகவர்க்கம் ${sav} பிந்து (≥30) — வீட்டிற்கு வலுவான ஆதரவு`, weight: +1 }); return 1; }
-  if (sav <= 24) { factors.push({ text: `${houseLabel} ராசியில் சர்வாஷ்டகவர்க்கம் ${sav} பிந்து (≤24) — வீட்டு ஆதரவு குறைவு`, weight: -1 }); return -1; }
+  if (sav >= 30) { factors.push({ text: `${houseLabel} ராசியில் சர்வாஷ்டகவர்க்கம் ${sav} பிந்து — வலுவான ஆதரவு`, weight: +1 }); return 1; }
+  if (sav <= 24) { factors.push({ text: `${houseLabel} ராசியில் சர்வாஷ்டகவர்க்கம் ${sav} பிந்து — ஆதரவு குறைவு`, weight: -1 }); return -1; }
   factors.push({ text: `${houseLabel} ராசியில் சர்வாஷ்டகவர்க்கம் ${sav} பிந்து — சராசரி நிலை`, weight: 0 });
   return 0;
 }
@@ -762,7 +762,7 @@ export function analyzeCareer(horoscope, grahaBala, dashaData, ctx) {
   // prediction — a chart can lean one way while life takes another.
   const aspectors10 = placements.filter(p => p.ta !== h10LordName && !occupants10.includes(p) && planetAspectsHouse(p, lagnaIdx, 10)).map(p => p.ta);
   const fieldSources = [...new Set([h10LordName, ...occupants10.map(p => p.ta), ...aspectors10])];
-  const suggestedFields = [...new Set(fieldSources.map(n => CAREER_FIELDS[n]).filter(Boolean).join(" / ").split(" / "))].slice(0, 4).join(", ");
+  const suggestedFields = [...new Set(fieldSources.map(n => CAREER_FIELDS[n]).filter(Boolean).join(", ").split(/\s*[,\/]\s*/).map(s => s.trim()).filter(Boolean))].slice(0, 8).join(", ");
   if (suggestedFields) summary = `பொருத்தமான துறை: ${suggestedFields}.\n${summary}`;
 
   return { area: "தொழில்", icon: "💼", score, verdict, verdictColor, summary, factors,

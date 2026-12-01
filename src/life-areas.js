@@ -162,7 +162,7 @@ export function analyzeEducation(horoscope, grahaBala, ctx = {}) {
   // chaturvimsamsa (BPHS 7.1: learning from D24)
   E.vargaDignity("d24", "புதன்", "புதன்", "சதுர்விம்சாம்ச"); E.vargaDignity("d24", "குரு", "குரு", "சதுர்விம்சாம்ச");
   if (l4) E.vargaDignity("d24", l4.lordTa, "4-ஆம் அதிபதி", "சதுர்விம்சாம்ச");
-  const d24L = E.vLagna("d24"); if (d24L != null) { const lordTa = RASHI_LORD[d24L]; const p = E.find(lordTa); const r = E.vRashi("d24", lordTa); if (p && r != null) { const h = ((r - d24L + 12) % 12) + 1; if (KENDRA.includes(h) || TRIKONA.includes(h)) E.add(`சதுர்விம்சாம்ச லக்னாதிபதி ${lordTa} கேந்திர/திரிகோணத்தில் — உயர்கல்வி ஆதரவு`, +1); else if (DUSTHANA.includes(h)) E.add(`சதுர்விம்சாம்ச லக்னாதிபதி ${lordTa} ${h}-ஆம் வீட்டில் — கல்வியில் தடை`, -1); } }
+  const d24L = E.vLagna("d24"); if (d24L != null) { const lordTa = RASHI_LORD[d24L]; const p = E.find(lordTa); const r = E.vRashi("d24", lordTa); if (p && r != null) { const h = ((r - d24L + 12) % 12) + 1; if (KENDRA.includes(h) || TRIKONA.includes(h)) E.add(`சதுர்விம்சாம்ச லக்னாதிபதி ${lordTa} கேந்திர/திரிகோணத்தில் — உயர்கல்வி ஆதரவு`, +1); else if (DUSTHANA.includes(h)) E.add(`சதுர்விம்சாம்ச லக்னாதிபதி ${lordTa} ${h}-ஆம் வீட்டில் — கல்வியில் தாமதம் வரலாம்`, -1); } }
   E.sav(4, "4-ஆம்"); E.sav(5, "5-ஆம்");
   if (l5) E.functional(l5.lordTa, "5-ஆம் அதிபதி");
   E.dashaFactor([4, 5], ["புதன்", "குரு"], "கல்வி");
@@ -261,8 +261,9 @@ export function analyzeForeign(horoscope, grahaBala, ctx = {}) {
   const l12 = E.find(E.lordOfHouse(12)), l9 = E.find(E.lordOfHouse(9)), l7 = E.find(E.lordOfHouse(7)), ll = E.find(E.lordOfHouse(1));
   const occ12 = E.occupants(12), occ9 = E.occupants(9);
   // the two lords' placements are always reported (information lines; the scored rules follow)
-  if (l12) E.add(`12-ஆம் அதிபதி ${l12.ta} ${E.houseOf(l12)}-ஆம் வீட்டில்`, 0);
-  if (l9) E.add(`9-ஆம் அதிபதி ${l9.ta} ${E.houseOf(l9)}-ஆம் வீட்டில்`, 0);
+  const HOUSE_WAY = { 1: "சுய முயற்சி", 2: "குடும்பம் / பணம்", 3: "முயற்சி / உடன்பிறப்பு", 4: "வீடு / கல்வி", 5: "குழந்தை / அறிவு", 6: "வேலை", 7: "துணை / கூட்டு", 8: "திடீர் மாற்றம்", 9: "தர்மம் / நீண்ட பயணம்", 10: "தொழில்", 11: "லாபம் / நண்பர்கள்", 12: "வெளிநாடு" };
+  if (l12) E.add(`12-ஆம் அதிபதி ${l12.ta} ${E.houseOf(l12)}-ஆம் வீட்டில் — வெளிநாட்டுத் தொடர்பு ${HOUSE_WAY[E.houseOf(l12)]} வழியே`, 0);
+  if (l9) E.add(`9-ஆம் அதிபதி ${l9.ta} ${E.houseOf(l9)}-ஆம் வீட்டில் — நீண்ட பயணம் ${HOUSE_WAY[E.houseOf(l9)]} வழியே`, 0);
   // BPHS 23.11–12: 12th lord & 12th with malefics (and malefic aspect links) → wanders from country to country; with benefics → own country
   const mal12 = occ12.filter((p) => MALEFICS.includes(p.ta)).length, ben12 = occ12.filter((p) => BENEFICS.includes(p.ta)).length;
   if (l12) {

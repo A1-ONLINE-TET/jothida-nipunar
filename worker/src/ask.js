@@ -138,7 +138,12 @@ function currentLords(dashaData) {
   const md = dashaData.dashas.find((d) => now >= new Date(d.startDate) && now < new Date(d.endDate));
   if (!md) return { md: null, ad: null };
   const ad = md.antardashas?.find((a) => now >= new Date(a.startDate) && now < new Date(a.endDate));
-  return { md: md.name, ad: ad?.name || null, mdEnd: md.endDate };
+  const ads = Array.isArray(md.antardashas) ? md.antardashas : [];
+  const adIdx = ad ? ads.indexOf(ad) : -1;
+  const nextAd = adIdx >= 0 && ads[adIdx + 1] ? ads[adIdx + 1].name : null;
+  const mdIdx = dashaData.dashas.indexOf(md);
+  const nextMd = dashaData.dashas[mdIdx + 1] ? dashaData.dashas[mdIdx + 1].name : null;
+  return { md: md.name, ad: ad?.name || null, mdEnd: md.endDate, adEnd: ad ? ad.endDate : null, nextAd, nextMd };
 }
 
 const stripMarks = (s) => String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim();
@@ -156,18 +161,31 @@ function strengthNote(planets) {
 
 // நிகழ்வுக் காலக் கணிப்பின் (தசை × கோசாரம் × ஜாதக வாக்குறுதி) வரிகள். engine காலங்களை வலு வரிசையில் தருகிறது;
 // இங்கே இனி வரும் (அல்லது நடப்பில் உள்ள) வலுவான இரண்டை எடுத்துக் கால வரிசையில் சொல்கிறோம்.
+// "தற்போது X தசை (… வரை) · Y புக்தி (… வரை); அடுத்து Z புக்தி." — தேதிகளுடன் (2026-12-01)
+function dashaNowLine(dashaData) {
+  const cl = currentLords(dashaData);
+  if (!cl.md) return "";
+  const mdPart = `${cl.md} தசை${cl.mdEnd ? ` (${fmtMonthYear(cl.mdEnd)} வரை)` : ""}`;
+  const adPart = cl.ad ? ` · ${cl.ad} புக்தி${cl.adEnd ? ` (${fmtMonthYear(cl.adEnd)} வரை)` : ""}${cl.nextAd ? `; அடுத்து ${cl.nextAd} புக்தி` : cl.nextMd ? `; அடுத்து ${cl.nextMd} தசை` : ""}` : "";
+  return `தற்போது ${mdPart}${adPart}.`;
+}
+
 function timingLines(et, isCaution) {
   const out = [];
   if (!et || !Array.isArray(et.windows) || !et.windows.length) return out;
   const now = civilNow();
-  const top = et.windows.filter((w) => new Date(w.end) > now).slice(0, 2).sort((a, b) => new Date(a.start) - new Date(b.start));
-  top.forEach((w, i) => {
-    const running = new Date(w.start) <= now;
-    const span = running ? `இப்போதிருந்து ${fmtMonthYear(w.end)} வரை` : `${fmtMonthYear(w.start)} – ${fmtMonthYear(w.end)}`;
-    const lord = `${w.md} தசை${w.ad ? `/${w.ad} புக்தி` : ""}`;
-    if (isCaution) out.push(`${i === 0 ? "கவனம் தேவைப்படும் காலம்" : "அதன் பின்"}: ${span} (${lord}) — உணவு, ஓய்வு, மருத்துவப் பரிசோதனையில் கவனம்.`);
-    else out.push(`${i === 0 ? (running ? "நடப்புக் காலமே சாதகமானது" : "அடுத்த சாதக காலம்") : "அதன் பின்"}: ${span} (${lord}).`);
-  });
+  // 2026-12-01: முதல் வரி = காலவரிசையில் அடுத்தது (முழு வாழ்க்கைப் பலனின் `next`-உடன் ஒன்றே); இரண்டாம் வரி = மிக வலுவானது (வேறு எனில்)
+  const future = et.windows.filter((w) => new Date(w.end) > now);
+  if (!future.length) return out;
+  const byTime = future.slice().sort((a, b) => new Date(a.start) - new Date(b.start));
+  const byScore = future.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+  const first = byTime[0], best = byScore[0];
+  const fmtW = (w) => { const running = new Date(w.start) <= now; const span = running ? `இப்போதிருந்து ${fmtMonthYear(w.end)} வரை` : `${fmtMonthYear(w.start)} – ${fmtMonthYear(w.end)}`; return { running, span, lord: `${w.md} தசை${w.ad ? `/${w.ad} புக்தி` : ""}` }; };
+  const f = fmtW(first);
+  if (isCaution) out.push(`${f.running ? "கவனம் தேவைப்படும் காலம்" : "அடுத்த கவனக் காலம்"}: ${f.span} (${f.lord}) — உணவு, ஓய்வு, மருத்துவப் பரிசோதனையில் கவனம்.`);
+  else out.push(`${f.running ? "நடப்புக் காலமே சாதகமானது" : "அடுத்த சாதக காலம்"}: ${f.span} (${f.lord}).`);
+  if (best !== first) { const b = fmtW(best); out.push(isCaution ? `அதிக கவனம்: ${b.span} (${b.lord}).` : `மிகச் சாதகமான காலம்: ${b.span} (${b.lord}).`); }
+  else if (byTime[1]) { const n = fmtW(byTime[1]); out.push(`அதன் பின்: ${n.span} (${n.lord}).`); }
   return out;
 }
 
@@ -199,7 +217,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     const intent = detectIntent(question);
     if (intent === "timing") {
       const foc = [`${greet}${topic.label} — எப்போது என்பதைப் பார்ப்போம்.`];
-      if (md) foc.push(`தற்போது ${md}${ad ? `-${ad}` : ""} தசை நடைபெறுகிறது.`);
+      if (md) foc.push(dashaNowLine(dashaData));
       const tl = timingLines(et, isCaution);
       if (tl.length) foc.push(...tl);
       else foc.push("அடுத்த 12 ஆண்டுகளில் வலுவான தசைத் தூண்டல் குறைவு — பொறுமையுடன் முயற்சி தேவை.");
@@ -235,7 +253,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     sec("◆ வலுவான பகுதிகள்", [names(fr.strong)]);
     sec("◆ கவனம் தேவை", [names(fr.care)]);
     const dl = [];
-    if (md) dl.push(`தற்போது ${md}${ad ? `-${ad}` : ""} தசை நடைபெறுகிறது.`);
+    if (md) dl.push(dashaNowLine(dashaData));
     if (fr.activates && fr.activates.length) dl.push(`இந்த தசை தூண்டும் பகுதிகள்: ${names(fr.activates)}.`);
     sec("◆ நடப்பு தசை", dl);
     const now = civilNow();
@@ -248,7 +266,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     });
     sec("◆ பிரிவு வாரியாக", rl);
     if (fr.doshas && fr.doshas.length) sec("◆ தோஷம்", fr.doshas.map((d) => `• ${d.name} (${d.status})`));
-    lines.push("ஒவ்வொரு பிரிவின் காரணிகள், முரண்பாடுகள், நுண்-காலங்கள்: ஜாதகம் → ஆழம் → ஒருங்கிணைந்த பலன். எந்தப் பிரிவு பற்றியும் தனியே கேளுங்கள்.");
+    lines.push("ஒவ்வொரு பிரிவின் காரணிகள், முரண்பாடுகள், நுண்-காலங்கள்: ஜாதகம் → கருவிகள் → ஒருங்கிணைந்த பலன். எந்தப் பிரிவு பற்றியும் தனியே கேளுங்கள்.");
     return { category: cat, label: "முழு வாழ்க்கைப் பலன்", answer: lines.join("\n\n") };
   }
 
@@ -260,12 +278,12 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   // ── யோகங்கள் (14) / தோஷங்கள் (15) — engine கண்டறிந்தவை அப்படியே; விதி விளக்கம் இல்லை ──
   if (cat === "yogas") {
     const all = [...(extras.classicalYogas || []), ...(extras.mahapurusha || [])];
-    const yl = all.filter((y) => y.type !== "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc)}` : ""}`);
-    const dl = all.filter((y) => y.type === "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc)}` : ""}`);
+    const yl = all.filter((y) => y.type !== "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc).replace(/\s*↔\s*/g, " – ")}` : ""}`);
+    const dl = all.filter((y) => y.type === "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc).replace(/\s*↔\s*/g, " – ")}` : ""}`);
     sec("◆ உங்கள் ஜாதகத்தில் உள்ள யோகங்கள்", yl.length ? yl : ["தனிப்பட்ட பெயரிடப்பட்ட யோகம் இல்லை — அதிபதிகளின் பலமே பலனைத் தீர்மானிக்கும்."]);
     sec("◆ கவனம் தேவை அமைப்புகள்", dl);
     if (md) sec("◆ நடப்பு தசை", [`தற்போது ${md}${ad ? `-${ad}` : ""} தசை — இந்த அதிபதி தொடர்புடைய யோகம் இக்காலத்தில் வெளிப்படும்.`]);
-    lines.push("ஒவ்வொரு யோகத்தின் முழு அமைப்பு: ஜாதகம் → ஆழம் → யோகங்கள்.");
+    lines.push("ஒவ்வொரு யோகத்தின் முழு அமைப்பு: ஜாதகம் → கருவிகள் → யோகங்கள்.");
     return { category: cat, label: topic.label, answer: kindText(lines.join("\n\n")) };
   }
   if (cat === "doshas") {
@@ -283,13 +301,15 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     if (ks && ks.present && ks.remedy) rem.push(`• ${stripMarks(ks.remedy)}`);
     if (rem.length) rem.push("முழுத் திட்டம் (எது தேவை, எது தேவையில்லை): ஜாதகம் → பரிகாரம் பகுதி.");
     sec("◆ பரிகாரம்", rem);
+    if (!rem.length) lines.push("இவற்றுக்குத் தனிப் பரிகாரம் தேவையில்லை. முழு விவரம்: ஜாதகம் → பலன்கள் → தோஷங்கள்.");
     return { category: cat, label: topic.label, answer: kindText(lines.join("\n\n")) };
   }
 
+  let facts = [];
   if (ka) {
     // ── ஆழ் synthesizer உள்ள தலைப்பு (திருமணம்/ஆரோக்கியம்/தொழில்) ──
     sec("◆ மொத்த நிலை", [`${ka.verdict}${ka.summary ? ` — ${cleanTxt(ka.summary)}` : ""}`]);
-    const facts = (ka.factors || []).filter((f) => f && f.text).slice(0, 4)
+    facts = (ka.factors || []).filter((f) => f && f.text).slice(0, 4)
       .map((f) => f.text);
     sec("◆ முக்கிய காரணிகள்", facts);
     if (ka.spouseProfile) {
@@ -337,22 +357,29 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
 
   // ── எப்போது — நிகழ்வு காலக்கணிப்பு (தசா × கோசாரம் × வாக்குறுதி) ──
   const timing = [];
-  if (md) timing.push(`தற்போது ${md}${ad ? `-${ad}` : ""} தசை நடைபெறுகிறது.`);
+  if (md) timing.push(dashaNowLine(dashaData));
   timing.push(...timingLines(et, isCaution));
   // ◆ ஆதரவு / கவனம் — ஒருங்கிணைந்த பலன் (worker/src/integrate.js, Mode 1): இதே பிரிவின் வீடு / அதிபதி /
   // காரகன் / தசை / கோசார உண்மைகள் (±1), முரண்பாடு இருந்தால் அதன் தீர்வு ஒரு வரி. மேலே உள்ள பகுதிகள் மாறவில்லை;
   // AI நடை (engineFindings வழியே) இதையும் பயன்படுத்தும். விளக்க வரிகள் இல்லை — உண்மைகள் மட்டும்.
   const ig = extras.integrated;
   if (ig && Array.isArray(ig.supporting) && Array.isArray(ig.challenging)) {
-    const pro = ig.supporting.slice(0, 3).map((f) => `• ${f.text}`);
-    const con = ig.challenging.slice(0, 3).map((f) => `• ${f.text}`);
+    // 2026-12-01: "முக்கிய காரணிகள்"-இல் ஏற்கனவே உள்ள (அதே கிரகம் + அதே வீடு) வரிகள் மீண்டும் வராது; முறை விளக்க வரிகள் (முரண்பாடு/தீர்வு) இல்லை;
+    // சர்வாஷ்டகவர்க்க எண்கள் → எளிய சொல்.
+    const PL9 = ["சூரியன்","சந்திரன்","செவ்வாய்","புதன்","குரு","சுக்கிரன்","சனி","ராகு","கேது"];
+    const norm = (t) => String(t).replace(/[\s()•:—–-]/g, "");
+    const parse = (t) => ({ n: norm(t), pl: PL9.filter((x) => String(t).includes(x)), hs: [...String(t).matchAll(/(\d{1,2})\s*-?ஆம்/g)].map((m) => m[1]) });
+    const seen = facts.map(parse);
+    const isDup = (c) => seen.some((f) => f.n === c.n || (c.pl.length && c.pl.every((x) => f.pl.includes(x)) && (c.hs.length ? c.hs.some((h) => f.hs.includes(h)) : !f.hs.length)));
+    const plain = (t) => String(t).replace(/(\d{1,2})-ஆம் வீடு \(([^)]+)\) சர்வாஷ்டகவர்க்கம் \d+ பிந்து \(குறைவு\)/, "$1-ஆம் வீட்டுக்கு ($2) அஷ்டகவர்க்க வலு குறைவு")
+      .replace(/(\d{1,2})-ஆம் வீடு \(([^)]+)\) சர்வாஷ்டகவர்க்கம் \d+ பிந்து/, "$1-ஆம் வீட்டுக்கு ($2) அஷ்டகவர்க்க வலு")
+      .replace(/ வலு \d+%/, " பலம்").replace(/\s*\(\d+(?:\.\d+)?\/10\)/, "");
+    const take = (arr) => { const out = []; for (const f of arr) { const c = parse(f.text); if (isDup(c)) continue; seen.push(c); out.push(`• ${plain(f.text)}`); if (out.length >= 3) break; } return out; };
+    const pro = take(ig.supporting), con = take(ig.challenging);
     const sup = [];
     if (pro.length) sup.push(`சாதகம்:\n${pro.join("\n")}`);
     if (con.length) sup.push(`கவனம்:\n${con.join("\n")}`);
-    const cf = (ig.conflicts || [])[0];
-    if (cf && cf.resolution) sup.push(`${cf.subject}: ${cf.resolution}`);
-    if (ig.dasha && ig.dasha.md && Array.isArray(ig.dasha.mdRelation) && ig.dasha.mdRelation.length) sup.push(`நடப்பு தசை ${ig.dasha.md} — ${ig.dasha.mdRelation.join(", ")}`);
-    sec("◆ ஆதரவு / கவனம்", sup);
+    sec("◆ மேலும் சாதகம் / கவனம்", sup);
   }
   sec(isCaution ? "◆ கவனம் தேவை காலம்" : "◆ எப்போது", timing);
 
@@ -371,16 +398,12 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   if (extras.kalaSarpa && extras.kalaSarpa.present && (cat === "marriage" || cat === "children" || cat === "career")) {
     caution.push(`கால சர்ப்ப அமைப்பு (${extras.kalaSarpa.type}) — சில காலதாமதம் சாத்தியம்.`);
   }
-  if (cat === "children" && extras.familyHealth && extras.familyHealth.children) {
-    const ch = extras.familyHealth.children;
-    caution.push(`சந்ததி: ${ch.restriction ? "தடை/குறைவு சாத்தியம்" : "சுமூகம்"}${ch.detail ? ` — ${ch.detail}` : ""}`);
-  }
   sec("◆ கவனிக்க வேண்டியவை", caution);
 
   // ── யோகம் (தொழில்/பணம்) ──
   if (cat === "career" || cat === "wealth") {
     const topYoga = (extras.mahapurusha || [])[0] || (extras.classicalYogas || []).filter((y) => y.type !== "dosha")[0];
-    if (topYoga && topYoga.name) sec("◆ யோகம்", [`"${topYoga.name}" யோகம் உள்ளது — ${cat === "career" ? "தொழில்/பதவி" : "செல்வ"} வளர்ச்சிக்கு வலு சேர்க்கும்.`]);
+    if (topYoga && topYoga.name) sec("◆ யோகம்", [`${topYoga.name} உள்ளது — ${cat === "career" ? "தொழில்/பதவி" : "செல்வ"} வளர்ச்சிக்கு வலு சேர்க்கும்.`]);
   }
 
   // ── பரிகாரம் ──

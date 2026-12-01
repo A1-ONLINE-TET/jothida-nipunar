@@ -139,11 +139,11 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
     const rel = (ta) => (ta ? relationsOf(ta, cat, lagna, placements) : []);
     const mdRel = md ? rel(md.name) : [], adRel = ad ? rel(ad.name) : [];
     if (md) {
-      if (mdRel.length) add("தசை", `நடப்பு மகா தசை ${md.name} — ${mdRel.join(", ")}`, natureOf(md.name) === "பாபன்" ? -1 : +1);
+      if (mdRel.length) add("தசை", `நடப்பு ${md.name} தசை இப்பிரிவைத் தூண்டுகிறது (${md.name} = ${mdRel.join(", ")}) — இக்காலத்தில் பலன் வெளிப்படும்`, natureOf(md.name) === "பாபன்" ? -1 : +1);
       const mp = pOf(md.name); const mh = mp ? houseOf(mp, lagna) : null;
       if (!mdRel.length && mh != null && DUSTHANA.includes(mh)) add("தசை", `நடப்பு மகா தசை ${md.name} ${mh}-ஆம் வீட்டில் — இப்பிரிவுக்குத் தொடர்பு குறைவு`, -1);
     }
-    if (ad && adRel.length) add("புக்தி", `நடப்பு புக்தி ${ad.name} — ${adRel.join(", ")}`, natureOf(ad.name) === "பாபன்" ? -1 : +1);
+    if (ad && adRel.length) add("புக்தி", `நடப்பு ${ad.name} புக்தி இப்பிரிவைத் தூண்டுகிறது (${ad.name} = ${adRel.join(", ")}) — இக்காலத்தில் பலன் வெளிப்படும்`, natureOf(ad.name) === "பாபன்" ? -1 : +1);
 
     // ── கோசாரம் (மெதுவான கிரகங்கள் மட்டும்; சந்திரனிலிருந்து) ──
     const transit = (gochara || []).filter((g) => SLOW.includes(g.ta)).map((g) => {
@@ -156,7 +156,7 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
     // ── தோஷங்கள் ──
     const doshas = [];
     if (cat.key === "marriage" && R.chevvaiDosham && R.chevvaiDosham.present) {
-      doshas.push({ name: "செவ்வாய் தோஷம்", status: R.chevvaiDosham.cancelled ? "பங்கம் (நீங்கியது)" : (R.chevvaiDosham.severityText || "உள்ளது") });
+      doshas.push({ name: "செவ்வாய் தோஷம்", status: R.chevvaiDosham.cancelled ? "நிவர்த்தி உண்டு" : (R.chevvaiDosham.severityText || "உள்ளது") });
       if (!R.chevvaiDosham.cancelled) add("தோஷம்", `செவ்வாய் தோஷம் — ${R.chevvaiDosham.severityText || "உள்ளது"}`, -1);
     }
     if ((cat.key === "personal" || cat.key === "spirituality") && R.kalaSarpa && R.kalaSarpa.present) {
@@ -299,7 +299,7 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
   const doshas = [];
   if (doshaBlock && doshaBlock.data) {
     const d = doshaBlock.data;
-    if (d.chevvai && d.chevvai.present) doshas.push({ name: "செவ்வாய் தோஷம்", status: d.chevvai.cancelled ? "பங்கம்" : (d.chevvai.severity || "உள்ளது") });
+    if (d.chevvai && d.chevvai.present) doshas.push({ name: "செவ்வாய் தோஷம்", status: d.chevvai.cancelled ? "நிவர்த்தி உண்டு" : (d.chevvai.severity || "உள்ளது") });
     if (d.kalaSarpa && d.kalaSarpa.present) doshas.push({ name: "கால சர்ப்ப தோஷம்", status: "உள்ளது" });
     if (d.sadeSati && d.sadeSati.active) doshas.push({ name: "ஏழரைச் சனி", status: d.sadeSati.phase || "நடப்பு" });
   }
