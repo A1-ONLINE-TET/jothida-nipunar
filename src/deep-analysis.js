@@ -358,7 +358,7 @@ export function analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStre
     summary = "சாதக-பாதக அம்சங்கள் கலந்துள்ளன. பொருத்தம் கவனமாக பார்க்கவும், பரிகாரம் உதவும்.";
   } else {
     verdict = "⚠ திருமண வாழ்வில் சவால்கள்"; verdictColor = "#cc1a1a";
-    summary = "பல பாரம்பரியக் காரணிகள் திருமண வாழ்வில் தடை/பிரிவு சாத்தியத்தை காட்டுகின்றன. பொருத்தம் மிக கவனமாக பார்க்கவும், முழு பரிகாரம் அவசியம். இது ஒரு எச்சரிக்கை — முயற்சி மற்றும் புரிதலால் மேம்படுத்தலாம்.";
+    summary = "பல பாரம்பரியக் காரணிகள் திருமண வாழ்வில் தடை/பிரிவு சாத்தியத்தை காட்டுகின்றன. பொருத்தம் மிக கவனமாக பார்க்கவும், முழு பரிகாரம் அவசியம்.";
   }
 
   return { area: "திருமணம்", icon: "💍", score, verdict, verdictColor, summary, factors,
@@ -749,7 +749,7 @@ export function analyzeCareer(horoscope, grahaBala, dashaData, ctx) {
     summary = "தொழிலில் ஏற்ற இறக்கங்கள் சாத்தியம். சரியான துறை தேர்வு, கடின உழைப்பு முக்கியம்.";
   } else {
     verdict = "⚠ தொழிலில் சவால்கள்"; verdictColor = "#cc1a1a";
-    summary = "தொழில் வீட்டில் தடைகள் உள்ளன. துறை தேர்வில் கவனம், பொறுமை, பரிகாரம் உதவும். மாற்றங்களுக்கு தயாராக இருக்கவும்.";
+    summary = "தொழில் வீட்டில் தடைகள் உள்ளன. துறை தேர்வில் கவனம், பொறுமை, பரிகாரம் உதவும்.";
   }
 
   // Suitable-profession suggestion — classical karaka fields of the planets shaping

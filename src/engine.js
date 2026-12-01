@@ -3403,8 +3403,8 @@ function calcFunctionalNature(lagnaIdx) {
     result[ta] = { nature, natureEn, score, owns, reasons };
   });
   // ராகு/கேது — BPHS: அவை அமர்ந்த வீட்டு அதிபதி / சேர்ந்த கிரகம் போல் பலன்
-  result["ராகு"] = { nature: "சார்பு", natureEn: "Depends on dispositor", score: 0, owns: [], reasons: ["அமர்ந்த ராசி அதிபதி & சேர்க்கை படி பலன்"] };
-  result["கேது"] = { nature: "சார்பு", natureEn: "Depends on dispositor", score: 0, owns: [], reasons: ["அமர்ந்த ராசி அதிபதி & சேர்க்கை படி பலன்"] };
+  result["ராகு"] = { nature: "சார்பு", natureEn: "Depends on dispositor", score: 0, owns: [], reasons: [] };
+  result["கேது"] = { nature: "சார்பு", natureEn: "Depends on dispositor", score: 0, owns: [], reasons: [] };
   return result;
 }
 
@@ -3578,7 +3578,7 @@ function buildUnifiedStrength({ placements, lagnaIdx, grahaBala, shadBala, vimsh
     const sb = sbOf[p.ta];
     const sbRatio = sb ? Math.min(1.5, sb.total / sb.required) : 1;
     const sbPct = (sbRatio / 1.5) * 100;
-    if (sb) reasons.push(`ஷட்பலம்: ${Math.round(sb.total)}/${sb.required} ரூபா (${sb.status})`);
+    if (sb) reasons.push(`ஷட்பலம்: ${Math.round(sb.total)}/${sb.required} (${sb.status})`);
     // 3. விம்ஷோபகம் (ShadVarga 20) — 15%
     const vm = vmOf[p.ta];
     const vmPct = vm && vm.total != null ? (vm.total / 20) * 100 : 50;
@@ -3598,7 +3598,7 @@ function buildUnifiedStrength({ placements, lagnaIdx, grahaBala, shadBala, vimsh
     // 5. அவஸ்தை (பாலாதி %) — 15%
     const av = avOf[p.ta];
     const avPct = av ? av.baladi.pct : 60;
-    if (av) reasons.push(`அவஸ்தை: ${av.baladi.name} (~${av.baladi.pct}%), ${av.deeptadi}`);
+    if (av) reasons.push(`அவஸ்தை: ${av.baladi.name}, ${av.deeptadi}`);
 
     let composite = gbPct * 0.30 + sbPct * 0.25 + vmPct * 0.15 + nvPct * 0.15 + avPct * 0.15;
     // அஸ்தங்கம் — composite-இல் நேரடி குறைப்பு (எல்லா நூல்களும் ஒப்பும் பலவீனம்)
@@ -4813,7 +4813,7 @@ function calcPlanetContext(placements, lagnaIdx, functionalNat, unified) {
         net += s;
         chain.push({
           k: "ராசிநாதன்", score: s,
-          text: `${dispName} (${dDig}, ${dHouse}ஆம் வீட்டில்)${disp.isCombust ? ", அஸ்தங்கம்" : ""} — ${s > 0 ? "ராசிநாதன் பலமாக இருப்பதால் இக்கிரகத்தின் பலன் மேம்படும்" : s < 0 ? "ராசிநாதன் பலவீனம்/துஸ்தானம் — இக்கிரகத்தின் பலன் தடைபடும்" : "ராசிநாதன் நடுநிலை"}`
+          text: `${dispName} (${dDig}, ${dHouse}ஆம் வீட்டில்)${disp.isCombust ? ", அஸ்தங்கம்" : ""} — ${s > 0 ? "ராசிநாதன் பலம் — பலன் மேம்படும்" : s < 0 ? "ராசிநாதன் பலவீனம்/துஸ்தானம் — இக்கிரகத்தின் பலன் தடைபடும்" : "ராசிநாதன் நடுநிலை"}`
         });
       }
     } else {
@@ -4841,7 +4841,7 @@ function calcPlanetContext(placements, lagnaIdx, functionalNat, unified) {
             net += s;
             chain.push({
               k: "நட்சத்திராதிபதி", score: s,
-              text: `${p.nakshatraTa} அதிபதி ${slName} (${slDig}, ${slHouse}ஆம் வீட்டில்${slOwns.length ? `, ${slOwns.join(",")} ஆட்சி` : ""}) — இக்கிரகம் ${slName} வழிப் பலனையும் தரும்: ${s > 0 ? "நட்சத்திராதிபதி பலம் → பலன் உயரும்" : s < 0 ? "நட்சத்திராதிபதி பலவீனம் → பலன் மங்கும்" : "நடுநிலை"}`
+              text: `${p.nakshatraTa} அதிபதி ${slName} (${slDig}, ${slHouse}ஆம் வீட்டில்${slOwns.length ? `, ${slOwns.join(",")} ஆட்சி` : ""}) — ${s > 0 ? "நட்சத்திராதிபதி பலம் — பலன் உயரும்" : s < 0 ? "நட்சத்திராதிபதி பலவீனம் — பலன் மங்கும்" : "நடுநிலை"}`
             });
           }
         }
@@ -4881,7 +4881,7 @@ function calcPlanetContext(placements, lagnaIdx, functionalNat, unified) {
     // ── ஒருங்கிணைந்த பலம் — மற்ற எல்லா பல-engine-களின் கூட்டு முடிவு (தகவல்; net-ஐ மாற்றாது:
     //    சூழல் (இந்த section) வேறு, உள்ளார்ந்த பலம் (அந்த section) வேறு — இரண்டையும் அருகருகே காட்ட) ──
     const uEntry = (unified || []).find(x => x.ta === p.ta);
-    if (uEntry) chain.push({ k: "ஒருங்கிணைந்த பலம்", score: 0, text: `${uEntry.composite}/100 (${uEntry.tier}) — கிரக பலம் + ஷட்பலம் + விம்ஷோபகம் + நவாம்சம் + அவஸ்தை இணைந்த மதிப்பு` });
+    if (uEntry) chain.push({ k: "ஒருங்கிணைந்த பலம்", score: 0, text: `${uEntry.composite}/100 (${uEntry.tier})` });
 
     const verdict = net >= 2 ? "பலன் மேம்படும் சூழல்" : net <= -2 ? "பலன் சவால்களுடன்" : "கலப்பு சூழல்";
     return { ta: p.ta, symbol: p.symbol, rashi: p.rashi, house: pHouse,

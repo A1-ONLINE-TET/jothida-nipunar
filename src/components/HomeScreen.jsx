@@ -168,7 +168,7 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
 
         {/* உங்கள் தேவைகள் — 18 ஓடுகள் + முழு வாழ்க்கைப் பலன் (ஒவ்வொன்றும் ஜாதகத்தின் அந்தப் பகுதிக்கு ஒரே தட்டு) */}
         <section className="needs-section" aria-label={t("home.needs.title")}>
-          <div className="home-section-title"><b>{t("home.needs.title")}</b><small>{t("home.needs.sub")}</small></div>
+          <div className="home-section-title"><b>{t("home.needs.title")}</b></div>
           <button className="need-card need-full" data-home-need="full" onClick={() => handle("fullreading")}>
             <span className="need-icon"><Sparkles size={22} strokeWidth={1.9} /></span>
             <span className="need-copy"><b>{t("need.full")}</b><small>{t("need.fullSub")}</small></span>

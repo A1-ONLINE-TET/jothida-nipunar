@@ -609,6 +609,7 @@ function plainFactor(text) {
   if (/ஷட்பலத்தில்\s*(?:தேவையை\s*எட்டுகிறார்|மிகுதி)/.test(s)) return "கிரக பலம் நல்ல நிலையில்";
   if (/ஷட்பலத்தில்\s*மிகக்\s*குறைவு/.test(s)) return "கிரக பலம் குறைவாக உள்ளது";
   // "<கணிப்பு முறை: வீடு/அதிபதி/காரகன்/கிரகம்…> — <நேரடிப் பலன்>": கோட்டுக்குப் பின் உள்ள நேரடிப் பகுதியை மட்டும் வைத்துக்கொள்.
+  if ((s.match(/\)/g)||[]).length > (s.match(/\(/g)||[]).length) s = s.replace(/\)\s*$/, "");
   const parts = s.split(/\s[—–]\s/);
   if (parts.length >= 2) {
     const head = parts.slice(0, -1).join(" ");
@@ -2818,7 +2819,6 @@ ${aiPart}
         <div data-ig-detail style={{marginTop:10}}>
           {b.supporting.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#2e7d5b"}}>{t("int.support")}</div>{b.supporting.slice(0,4).map((f,i)=><div key={i} style={igLine}>• {f.text}</div>)}</div>}
           {b.challenging.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#c0564f"}}>{t("int.challenge")}</div>{b.challenging.slice(0,4).map((f,i)=><div key={i} style={igLine}>• {f.text}</div>)}</div>}
-          {b.conflicts.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#7d6a3f"}}>{t("int.conflict")}</div>{b.conflicts.slice(0,3).map((cf,i)=><div key={i} style={igLine}>• {cf.subject}: {cf.resolution}</div>)}</div>}
           {(b.dasha.md || b.transit.length > 0) && (
             <div style={{marginTop:8,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
               {b.dasha.md && <div>{t("int.dasha")}: {b.dasha.md}{b.dasha.mdRelation.length ? ` (${b.dasha.mdRelation.join(", ")})` : ""} · {b.dasha.ad || "—"}{b.dasha.adRelation.length ? ` (${b.dasha.adRelation.join(", ")})` : ""}</div>}
@@ -2862,7 +2862,7 @@ ${aiPart}
       if (b.module === "muhurtha") return d.good && d.good.length ? `${t("int.goodDays")}: ${d.good.slice(0,3).map(g=>fmtDay(g.date)).join(", ")}` : t("int.noGoodDay");
       if (b.module === "yogas") return d.yogas && d.yogas.length ? d.yogas.filter(y=>y.type!=="dosha").map(y=>y.name).slice(0,3).join(" · ") || t("int.noYoga") : t("int.noYoga");
       if (b.module === "doshas") return d.chevvai ? `${t("int.chevvai")}: ${d.chevvai.present ? (d.chevvai.cancelled ? t("int.cancelled") : (d.chevvai.severity || t("int.present"))) : t("int.absent")}${d.kalaSarpa ? ` · ${t("int.kalasarpa")}: ${d.kalaSarpa.present ? t("int.present") : t("int.absent")}` : ""}${d.sadeSati ? ` · ${t("int.sadesati")}: ${d.sadeSati.active ? (d.sadeSati.phase || t("int.running")) : t("int.absent")}` : ""}` : "";
-      if (b.module === "predictions") { const m = d.month || {}; const parts = []; if (m.goodDays && m.goodDays.length) parts.push(`${t("int.goodDays")}: ${m.goodDays.slice(0,3).map(g=>fmtDay(g.date)).join(", ")}`); if (m.changes && m.changes.length) parts.push(`${t("int.signChanges")}: ${m.changes.slice(0,2).map(c=>`${c.ta} ${fmtDay(c.date)}`).join(" · ")}`); return parts.join(" · "); }
+      if (b.module === "predictions") { const m = d.month || {}; const parts = []; if (m.changes && m.changes.length) parts.push(`${t("int.signChanges")}: ${m.changes.slice(0,3).map(c=>`${c.ta} ${fmtDay(c.date)}`).join(" · ")}`); if (m.chandrashtama && m.chandrashtama.length) parts.push(`${t("int.chandrashtama")}: ${m.chandrashtama.map(fmtDay).join(", ")}`); return parts.join(" · "); }
       if (b.module === "porutham") return d.profile ? `${d.profile.nakshatra} · ${d.profile.rashi} · ${t("int.ganam")}: ${d.profile.ganam} · ${t("int.nadi")}: ${d.profile.nadi}` : "";
       if (b.module === "advanced") return d.dasha && d.dasha.md ? `${t("int.dasha")}: ${d.dasha.md.name} (${fmtMYta(d.dasha.md.end)} ${t("int.till")}) · ${d.dasha.ad ? d.dasha.ad.name : "—"}` : "";
       return "";
@@ -2897,8 +2897,6 @@ ${aiPart}
           {b.module==="predictions" && (<>
             {d.month && <>{sub(t("int.month"))}
               {d.month.changes.length > 0 && <div style={line}>{t("int.signChanges")}: {d.month.changes.map(c=>`${c.ta} ${fmtDay(c.date)} ${c.from}→${c.to}`).join(" · ")}</div>}
-              {d.month.goodDays.length > 0 && <div style={{...line,color:"#2e7d5b"}}>{t("int.goodDays")}: {d.month.goodDays.map(g=>`${fmtDay(g.date)} (${g.tara})`).join(" · ")}</div>}
-              {d.month.cautionDays.length > 0 && <div style={{...line,color:"#c0564f"}}>{t("int.avoidDays")}: {d.month.cautionDays.map(g=>`${fmtDay(g.date)} (${g.tara})`).join(" · ")}</div>}
               {d.month.chandrashtama.length > 0 && <div style={{...line,color:"#c0564f"}}>{t("int.chandrashtama")}: {d.month.chandrashtama.map(fmtDay).join(", ")}</div>}
               {d.month.dasha && d.month.dasha.md && <div style={line}>{t("int.dasha")}: {d.month.dasha.md} · {d.month.dasha.ad}{d.month.dasha.adEnd ? ` (${fmtDay(d.month.dasha.adEnd)} ${t("int.till")})` : ""}</div>}
             </>}
@@ -2950,7 +2948,8 @@ ${aiPart}
                 if (ax!==ay) return ax-ay;                       // முடிவுடன் ஒத்தவை முன்னே
                 return Math.abs(y.weight)-Math.abs(x.weight);
               }).slice(0,3) : [];
-            const restFactors = ka ? ka.factors.filter(f=>!topFactors.includes(f)) : [];
+            const seenF = new Set(topFactors.map(f=>pr(plainFactor(f.text))));
+            const restFactors = ka ? ka.factors.filter(f=>{ if (topFactors.includes(f)) return false; const k = pr(plainFactor(f.text)); if (seenF.has(k)) return false; seenF.add(k); return true; }) : [];
             const factorRow = (f, fi) => (
               <div key={fi} style={{fontSize: 13,color:"#4a5365",marginBottom:6,lineHeight:1.6,display:"flex",gap:8}}>
                 <span style={{color:f.weight>0?"#2e7d5b":f.weight<0?"#c0564f":"#a3adc2",fontWeight:700,flexShrink:0,fontSize: 11,paddingTop:3}}>{f.weight>0?"▲":f.weight<0?"▼":"•"}</span>
@@ -3061,7 +3060,6 @@ ${aiPart}
                               <b style={{color:"#27303f"}}>{occ.planet}</b>
                               {occ.condition && <span style={{color:/நீசம்|பகை|அஸ்தங்கம்/.test(occ.condition)?"#c0564f":/உச்சம்|சொந்த|ஆட்சி|மூலத்திரிகோண/.test(occ.condition)?"#2e7d5b":"#55626f"}}> ({occ.condition})</span>}
                               {ka && <span> — {pr(taText(occ.effect))}</span>}
-                              {pc && <div style={{fontSize: 12,color:"#55626f"}}>மற்ற கிரகங்களின் தாக்கம்: <b style={{color:pc.net>=2?"#2e7d5b":pc.net<=-2?"#c0564f":"#4a5365"}}>{pc.verdict}</b></div>}
                             </div>
                           );
                         }) : (
@@ -3110,7 +3108,6 @@ ${aiPart}
                       <img src={ps.image} alt="" width="38" height="38" loading="lazy" style={{width:38,height:38,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                       <span style={{flex:1,minWidth:0}}>
                         <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t("need.readingBtn")}</span>
-                        <span style={{display:"block",fontSize: 12,color:"#55626f",lineHeight:1.5}}>{t("need.readingSub")}</span>
                       </span>
                       <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
                     </button>
@@ -3149,14 +3146,6 @@ ${aiPart}
                   <span style={lab}>குழந்தைகள்</span>
                   <b style={{fontWeight:600,color:fh.children.restriction?"#c0564f":"#2e7d5b"}}>{fh.children.restriction ? "சந்ததியில் தடை/குறைவு சாத்தியம் — கவனம்" : "பெரிய தடை இல்லை"}</b>
                 </div>
-                <div style={row}>
-                  <span style={lab}>நோய் நாட்டம்</span>
-                  <span style={{color:"#4a5365"}}>
-                    {fh.healthTendencies.length > 0 ? fh.healthTendencies.map((h,i)=>(
-                      <span key={i} style={{display:"block"}}><b style={{color:"#27303f"}}>{h.planet}</b> — {h.area}</span>
-                    )) : <span style={{color:"#2e7d5b"}}>குறிப்பிட்ட நோய் நாட்டம் இல்லை</span>}
-                  </span>
-                </div>
                 <MoreToggle k="family" open={open} onClick={()=>toggleArea("__family")} />
                 {open && (
                   <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid #eef1f6",fontSize: 12.5,color:"#4a5365",lineHeight:1.7}}>
@@ -3173,7 +3162,6 @@ ${aiPart}
                     <img src={ps.image} alt="" width="38" height="38" loading="lazy" style={{width:38,height:38,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                     <span style={{flex:1,minWidth:0}}>
                       <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t("need.readingBtn")}</span>
-                      <span style={{display:"block",fontSize: 12,color:"#55626f",lineHeight:1.5}}>{t("need.readingSub")}</span>
                     </span>
                     <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
                   </button>
@@ -3301,7 +3289,7 @@ ${aiPart}
                 <Share2 size={17}/> {t("common.share")}
               </button>
             </div>
-            <div style={{fontSize:11.5,color:"#55626f",lineHeight:1.5,marginTop:6}}>{t("result.pdfNote")}</div>
+            
           </>)}
 
           {/* ═══ கட்டம் — பிறப்பு விவரம், ராசி/நவாம்சம், ஸ்புடங்கள், அதிர்ஷ்டம் ═══ */}
@@ -3485,7 +3473,7 @@ ${aiPart}
           {resultTab==="deep" && !advancedView && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:4}}>{t("deep.heading")}</div>
-              <div style={{fontSize: 12.5,color:"#55626f",marginBottom:14,lineHeight:1.6}}>{t("deep.sub")}</div>
+              
               {DEEP_GROUPS.map(g=>(
                 <div key={g.gkey} style={{marginBottom:16}}>
                   <div style={{fontSize: 13,fontWeight:700,color:g.color,marginBottom:7}}>{t(`deep.grp.${g.gkey}`)}</div>
@@ -3503,7 +3491,7 @@ ${aiPart}
                   </div>
                 </div>
               ))}
-              <div style={{fontSize:12,color:"#55626f",lineHeight:1.5}}>{t("deep.note")}</div>
+              
             </div>
           )}
           {resultTab==="deep" && advancedView && (
@@ -3531,7 +3519,6 @@ ${aiPart}
             <div style={{fontSize:15,fontWeight:700,color:"#e8641a",margin:"14px 0 8px",paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>{t("palan.otherSections")}</div>
             {IG.categories.filter((b) => b.kind === "module").map((b) => renderModuleCard(b, false))}
           </>)}
-          <div style={{fontSize:11.5,color:"#55626f",lineHeight:1.5,margin:"6px 2px 8px"}}>{t("palan.pdfNote")}</div>
           <button type="button" data-print-view onClick={()=>{ setResultTab("deep"); pickAdvancedView("integrated"); window.scrollTo({top:0}); }} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:48,padding:"10px 14px",background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:14,cursor:"pointer",textAlign:"left",fontSize:13.5,fontWeight:600,color:"#e8641a",marginBottom:12}}>
             <span>{t("palan.printView")}</span><ChevronRight size={16} color="#a3adc2"/>
           </button>
@@ -3571,12 +3558,11 @@ ${aiPart}
                 <div style={{...card,marginBottom:12,padding:"16px",border:"1px solid #ffd6bc40",
                   background:"linear-gradient(135deg,rgba(212,168,83,0.08),rgba(167,139,250,0.04))"}}>
                   <div style={{fontSize:14,fontWeight:700,color:"#99496a",marginBottom:8,borderLeft:"3px solid #b86084",paddingLeft:8,letterSpacing:0.5}}>
-                    பஞ்ச மகாபுருஷ யோகம் கண்டறியப்பட்டது!
+                    பஞ்ச மகாபுருஷ யோகம்
                   </div>
                   {mahapurushaYogas.map((y,i) => (
                     <div key={i} style={{marginBottom:i<mahapurushaYogas.length-1?10:0}}>
                       <div style={{display:"flex",alignItems:"center",gap:8}}>
-                        <span style={{fontSize:18}}>{y.symbol}</span>
                         <span style={{fontSize:14,fontWeight:700,color:"#1e2a3b"}}>{y.name}</span>
                         <span style={{fontSize:12.5,color:"#4a5365"}}>({y.house}ஆம் வீடு)</span>
                       </div>
@@ -3588,7 +3574,7 @@ ${aiPart}
               {classicalYogas && classicalYogas.length > 0 && (
                 <div style={{...card,marginBottom:12,padding:"16px"}}>
                   <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
-                    யோகங்கள் கண்டறியப்பட்டது ({classicalYogas.length})
+                    யோகங்கள் ({classicalYogas.length})
                   </div>
                   {classicalYogas.map((y,i) => {
                     const isDosha = y.type === "dosha";
@@ -3599,7 +3585,6 @@ ${aiPart}
                         background:`${col}08`, borderLeft:`3px solid ${col}`, borderRadius:"0 6px 6px 0"
                       }}>
                         <div style={{display:"flex",alignItems:"center",gap:8}}>
-                          <span style={{fontSize:14,color:"#55626f"}}>{stripEmoji(y.icon)}</span>
                           <span style={{fontSize:13,fontWeight:700,color:col}}>{y.name}</span>
                           {isDosha && <span style={{fontSize:12,background:"#d98aa320",color:"#c0564f",padding:"1px 6px",borderRadius:10,marginLeft:"auto",fontWeight:700}}>தோஷம்</span>}
                         </div>
@@ -3640,7 +3625,7 @@ ${aiPart}
                 })}
               </div>
               <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
-                சராசரி: {ashtakavargaData.savAvg} பிந்து/வீடு • பச்சை=வலிமை (கோசாரத்துக்கு நல்லது) • சிவப்பு=பலவீனம் • மொத்தம்: 337 பிந்துக்கள்
+                பச்சை = வலிமை (கோசாரத்துக்கு நல்லது) · சிவப்பு = பலவீனம்
               </div>
               {Array.isArray(ashtakavargaData.sodhitaSav) && ashtakavargaData.sodhyaPinda && (() => {
                 const red = ashtakavargaData.sodhitaSav;
@@ -3685,7 +3670,6 @@ ${aiPart}
             <div style={{marginBottom:12}}>
               <div style={{...card,marginBottom:10,padding:"16px"}}>
                 <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>{t("deep.v.integrated")}</div>
-                <div style={{fontSize:12.5,color:"#55626f",lineHeight:1.5}}>{t("int.fullSub")}</div>
                 {integratedData==="loading" && <div style={{fontSize:13,color:"#55626f",marginTop:8}}>{t("common.computing")}</div>}
                 {integratedData==="error" && <div style={{fontSize:13,color:"#c0564f",marginTop:8}}>{t("common.fetchFail")}</div>}
               </div>
@@ -3790,7 +3774,7 @@ ${aiPart}
                       <div style={{fontSize:13,color:"#27303f"}}>{t("ts.now")}: <b>{f.now}</b></div>
                     </div>
                     <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginTop:4,fontVariantNumeric:"tabular-nums"}}>
-                      {f.before ? t("ts.before",{m:f.before.minutes,v:f.before.value}) : t("ts.noChangeBefore")} · {f.after ? t("ts.after",{m:f.after.minutes,v:f.after.value}) : t("ts.noChangeAfter")}
+                      {f.before ? t("ts.before",{m:Math.max(1,Math.round(f.before.minutes)),v:f.before.value}) : t("ts.noChangeBefore")} · {f.after ? t("ts.after",{m:Math.max(1,Math.round(f.after.minutes)),v:f.after.value}) : t("ts.noChangeAfter")}
                     </div>
                   </div>
                 );
@@ -3798,7 +3782,7 @@ ${aiPart}
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
                     <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
                       <span style={{fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,background:bg,border:`1px solid ${bd}`,color:fg}}>{t(`ts.s.${timeSensData.statusKey}`)}</span>
-                      {timeSensData.stableMinutes != null && <span style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{t("ts.stableFor",{m:timeSensData.stableMinutes})}</span>}
+                      {timeSensData.stableMinutes != null && <span style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{t("ts.stableFor",{m:Math.round(timeSensData.stableMinutes)})}</span>}
                     </div>
                     <div style={{fontSize:12.5,fontWeight:700,color:"#226b66"}}>{t("ts.primary")}</div>
                     {timeSensData.factors.filter(f=>f.primary).map(row)}
@@ -3993,7 +3977,7 @@ ${aiPart}
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:8}}>
                     <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums",lineHeight:1.55}}>
-                      {periodData.start} → {periodData.end}{periodData.dasha && periodData.dasha.md ? ` · ${t("int.dasha")}: ${periodData.dasha.md} · ${periodData.dasha.ad || "—"}${periodData.dasha.adChange ? ` (${periodData.dasha.adChange.date} → ${periodData.dasha.adChange.to})` : ""}` : ""}
+                      {fmtDay(periodData.start)} – {fmtDay(periodData.end)}{periodData.dasha && periodData.dasha.md ? ` · ${t("int.dasha")}: ${periodData.dasha.md} · ${periodData.dasha.ad || "—"}${periodData.dasha.adChange ? ` (${fmtDay(periodData.dasha.adChange.date)} → ${periodData.dasha.adChange.to})` : ""}` : ""}
                     </div>
                     {periodData.planets.map((p) => { const [bg, fg, lbl] = EFF[p.effectEnd] || EFF.neutral; return (
                       <div key={p.ta} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
@@ -4004,9 +3988,9 @@ ${aiPart}
                         </div>
                       </div>
                     ); })}
-                    {periodData.changes.length > 0 && <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.55}}><b>{t("pf.changes")}:</b> {periodData.changes.map(c=>`${c.ta} ${c.date} ${c.from} → ${c.to}`).join(" · ")}</div>}
-                    {periodData.goodDays.length > 0 && <div style={{fontSize:12.5,color:"#2e7d5b",lineHeight:1.55}}><b>{t("pf.good")}:</b> {periodData.goodDays.map(d=>`${d.date} (${d.tara})`).join(" · ")}</div>}
-                    {periodData.cautionDays.length > 0 && <div style={{fontSize:12.5,color:"#c0564f",lineHeight:1.55}}><b>{t("pf.caution")}:</b> {periodData.cautionDays.map(d=>`${d.date} (${d.reason})`).join(" · ")}</div>}
+                    {periodData.changes.length > 0 && <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.55}}><b>{t("pf.changes")}:</b> {periodData.changes.map(c=>`${c.ta} ${fmtDay(c.date)} ${c.from} → ${c.to}`).join(" · ")}</div>}
+                    {periodData.goodDays.length > 0 && <div style={{fontSize:12.5,color:"#2e7d5b",lineHeight:1.55}}><b>{t("pf.good")}:</b> {periodData.goodDays.map(d=>`${fmtDay(d.date)} (${d.tara})`).join(" · ")}</div>}
+                    {periodData.cautionDays.length > 0 && <div style={{fontSize:12.5,color:"#c0564f",lineHeight:1.55}}><b>{t("pf.caution")}:</b> {periodData.cautionDays.map(d=>`${fmtDay(d.date)} (${d.reason})`).join(" · ")}</div>}
                   </div>
                 );
               })()}
@@ -4022,16 +4006,14 @@ ${aiPart}
               {drishtiData.map((a,i) => (
                 <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 0",
                   borderBottom:i<drishtiData.length-1?"1px solid #eef1f6":"none"}}>
-                  <span style={{fontSize:15}}>{a.fromSymbol}</span>
                   <span style={{fontSize:13.5,color:"#27303f",width:60}}>{a.from}</span>
-                  <span style={{fontSize:13,color:"#c44f0e"}}>→</span>
-                  <span style={{fontSize:15}}>{a.toSymbol}</span>
+                  <span style={{fontSize:13,color:"#c44f0e"}}>பார்வை</span>
                   <span style={{fontSize:13.5,color:"#27303f",flex:1}}>{a.to}</span>
                   <span style={{
                     fontSize:12.5,fontWeight:600,padding:"2px 7px",borderRadius:10,
                     background:a.isSpecial?"#f0d6d3":"#e9dcc0",
                     color:a.isSpecial?"#1e2a3b":"#4a5365"
-                  }}>{a.houseOffset}ஆம் வீடு{a.isSpecial?" (சிறப்பு)":""}</span>
+                  }}>{a.houseOffset}ஆம் வீடு{a.isSpecial?" · சிறப்புப் பார்வை":""}</span>
                 </div>
               ))}
             </div>
@@ -4052,9 +4034,6 @@ ${aiPart}
                   <span style={{fontSize:13.5,fontWeight:600,color:"#1e2a3b",flex:1,textAlign:"right"}}>{p.d10RashiName}</span>
                 </div>
               ))}
-              <div style={{fontSize:12.5,color:"#55626f",marginTop:8}}>
-                தொழில், பதவி, சமூக அந்தஸ்து
-              </div>
             </div>
           )}
 
@@ -4103,7 +4082,7 @@ ${aiPart}
                 ["ஷோடச.","வாகனம்",(i)=>d16Data[i]?.d16RashiName],
                 ["விம்ச.","ஆன்மீகம்",(i)=>d20Data?.[i]?.d20RashiName],
                 ["சதுர்வி.","கல்வி",(i)=>d24Data?.[i]?.d24RashiName],
-                ["பம்ச.","பலம்",(i)=>d27Data?.[i]?.d27RashiName],
+                ["பாம்ச.","பலம்",(i)=>d27Data?.[i]?.d27RashiName],
                 ["கவேத.","தாய்வழி",(i)=>d40Data?.[i]?.d40RashiName],
                 ["அக்ஷ.","தந்தைவழி",(i)=>d45Data?.[i]?.d45RashiName],
               ]} />
@@ -4120,7 +4099,7 @@ ${aiPart}
                       <div key={i} style={{fontSize:12.5,padding:"4px 8px",borderRadius:10,minWidth:78,
                         background:v.percentage>=70?"#eaf5ef":v.percentage>=45?"#f5f7fb":"#fbeeed",
                         border:`1px solid ${v.percentage>=70?"#cfe6da":v.percentage>=45?"#e3e8f2":"#f0d6d3"}`}}>
-                        <div style={{fontWeight:700,color:"#1e2a3b"}}>{v.symbol} {v.ta}</div>
+                        <div style={{fontWeight:700,color:"#1e2a3b"}}>{v.ta}</div>
                         <div style={{color:v.percentage>=70?"#2e7d5b":v.percentage>=45?"#7d6a3f":"#c0564f",fontWeight:700}}>{v.total}/20 ({v.percentage}%)</div>
                         {v.classification && v.classification!=="—" && <div style={{color:"#55626f",fontSize:12}}>{v.classification}</div>}
                       </div>
@@ -4170,7 +4149,7 @@ ${aiPart}
                 <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>அர்கலா — லக்னத்தின் மேல்</div>
                 {jaiminiData.lagnaArgala.length>0 ? jaiminiData.lagnaArgala.map((a,i)=>(
                   <div key={i} style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginBottom:3,padding:"4px 8px",background:a.effective?"#eaf5ef":a.partial?"#f5f7fb":"#fbeeed",borderRadius:10,border:`1px solid ${a.effective?"#cfe6da":a.partial?"#e3e8f2":"#f0d6d3"}`}}>
-                    <b>{a.house}</b>: அர்கலா [{a.argPlanets.join(", ")||"—"}] · விரோதம் [{a.virPlanets.join(", ")||"—"}]
+                    <b>{a.house}</b>: {a.argPlanets.length ? `அர்கலா ${a.argPlanets.join(", ")}` : ""}{a.argPlanets.length && a.virPlanets.length ? " · " : ""}{a.virPlanets.length ? `விரோதம் ${a.virPlanets.join(", ")}` : ""}{!a.argPlanets.length && !a.virPlanets.length ? "—" : ""}
                     <span style={{fontWeight:700,color:a.effective?"#2e7d5b":a.partial?"#7d6a3f":"#c0564f"}}> — {a.effective?"செயல்படும் அர்கலா":a.partial?"பகுதி தடை":"தடைபட்டது"}</span>
                   </div>
                 )) : <div style={{fontSize:13,color:"#55626f"}}>குறிப்பிடத்தக்க அர்கலா இல்லை</div>}
@@ -4179,7 +4158,7 @@ ${aiPart}
               {/* Arudha */}
               {jaiminiData.arudhaName && (
                 <div style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginBottom:4}}>
-                  <b style={{color:"#7d6a3f"}}>அருட லக்னம்:</b> {jaiminiData.arudhaName}
+                  <b style={{color:"#7d6a3f"}}>ஆரூட லக்னம்:</b> {jaiminiData.arudhaName}
                   {jaiminiData.arudhaAspectedBy.length>0 && <span> — பார்க்கும் கிரகங்கள்: <b style={{color:"#1e2a3b"}}>{jaiminiData.arudhaAspectedBy.map(a=>a.ta).join(", ")}</b></span>}
                 </div>
               )}
@@ -4203,7 +4182,7 @@ ${aiPart}
               {/* Chara Dasha (KN Rao) */}
               {charaDashaData && (
                 <div style={{marginTop:12,paddingTop:10,borderTop:"1px dashed #e3e8f2"}}>
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>சர தசா — திசை: {String(charaDashaData.direction || "").replace(/\s*\((zodiacal|reverse)\)/, "")}</div>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>சர தசை</div>
                   <div className="jn-xscroll" style={{overflowX:"auto"}}>
                     <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
                       <thead><tr style={{borderBottom:"1.5px solid #f58a4540"}}>
@@ -4237,7 +4216,7 @@ ${aiPart}
           {advancedView==="varshaphala" && varshaphalaData && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
-                வர்ஷபலன் — {varshaphalaData.year}–{varshaphalaData.year+1} (வயது {varshaphalaData.age})
+                வர்ஷபலன் — {varshaphalaData.year}–{varshaphalaData.year+1} {`(வயது ${varshaphalaData.age})`}
               </div>
 
               <div style={{fontSize:13.5,color:"#27303f",lineHeight:1.7,marginBottom:10,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 10px"}}>
@@ -4258,7 +4237,7 @@ ${aiPart}
                   <tbody>
                     {varshaphalaData.annualPlacements.map((p,i)=>(
                       <tr key={i} style={{borderBottom:"1px solid #eef1f6",background:i%2?"#f5f7fb":"transparent"}}>
-                        <td style={{padding:"5px 3px",color:"#1e2a3b",fontWeight:600}}>{p.symbol} {p.ta}</td>
+                        <td style={{padding:"5px 3px",color:"#1e2a3b",fontWeight:600}}>{p.ta}</td>
                         <td style={{padding:"5px 3px",color:"#27303f"}}>{p.rashi}</td>
                         <td style={{padding:"5px 3px",textAlign:"center",color:"#27303f",fontWeight:600}}>{p.house}</td>
                       </tr>
@@ -4267,15 +4246,6 @@ ${aiPart}
                 </table>
               </div>
 
-              {/* Varshesha candidates */}
-              <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:4}}>வர்ஷேஸ் (ஆண்டு அதிபதி) — வேட்பாளர்கள்</div>
-              <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:6}}>
-                {varshaphalaData.candidates.map((c,i)=>(
-                  <div key={i} style={{fontSize:12.5,padding:"4px 8px",borderRadius:10,background:"#f5f7fb",border:"1px solid #e3e8f2",color:"#c44f0e"}}>
-                    <b>{c.planet}</b> — {c.role}
-                  </div>
-                ))}
-              </div>
 
             </div>
           )}
@@ -4287,7 +4257,7 @@ ${aiPart}
                 பிரஸ்னம்
               </div>
               <div style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginBottom:10}}>
-                மனதில் ஒரு கேள்வியை நினைத்து, <b>இப்போது</b> கீழே பொத்தானை அழுத்துங்கள்.
+                மனதில் ஒரு கேள்வியை நினைத்துக் கொள்ளுங்கள்.
               </div>
               <button onClick={async ()=>{ const geo=resolveBirthGeo(formData); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){} }}
                 className="jn-shine" style={{...btnGold, marginBottom:12}}>
@@ -4348,7 +4318,6 @@ ${aiPart}
               ) : (
                 <div style={{padding:"10px 12px",background:"#eaf5ef",borderRadius:12,border:"1px solid #cfe6da"}}>
                   <div style={{fontSize:13,fontWeight:700,color:"#2e7d5b"}}>கால சர்ப்ப தோஷம் இல்லை</div>
-                  <div style={{fontSize:13,color:"#27303f",marginTop:4}}>அனைத்து கிரகங்களும் ராகு-கேது அச்சுக்கு வெளியே உள்ளன.</div>
                 </div>
               )}
             </div>
@@ -4364,7 +4333,7 @@ ${aiPart}
                 <div>
                   <div style={{padding:"10px 12px",background:"#fbeeed",borderRadius:12,border:"1px solid #f0d6d3",marginBottom:10}}>
                     <div style={{fontSize:13,fontWeight:700,color:"#c0564f",marginBottom:4}}>செவ்வாய் தோஷம் உள்ளது</div>
-                    <div style={{fontSize:13.5,color:"#27303f"}}>தீவிரம்: <span style={{fontWeight:700,color:chevvaiDosham.severity >= 3 ? "#c0564f" : "#7d6a3f"}}>{chevvaiDosham.severityText}</span></div>
+                    <div style={{fontSize:13.5,color:"#27303f"}}>வகை: <span style={{fontWeight:700,color:chevvaiDosham.severity >= 3 ? "#c0564f" : "#7d6a3f"}}>{chevvaiDosham.severityText}</span></div>
                     <div style={{fontSize:13.5,color:"#27303f",marginTop:2}}>செவ்வாய் ராசி: <span style={{fontWeight:600}}>{chevvaiDosham.marsRashi}</span></div>
                     <div style={{fontSize:13,color:"#4a5365",marginTop:4}}>
                       {chevvaiDosham.fromLagna && <span style={{display:"inline-block",background:"#f5f7fb",padding:"2px 6px",borderRadius:10,margin:"2px 4px 2px 0",border:"1px solid #e9dcc0"}}>லக்னத்திலிருந்து: வீடு {chevvaiDosham.marsHouseFromLagna}</span>}
@@ -4374,7 +4343,7 @@ ${aiPart}
                   </div>
                   {chevvaiDosham.cancelled && (
                     <div style={{padding:"8px 12px",background:"#eaf5ef",borderRadius:12,border:"1px solid #cfe6da",marginBottom:10}}>
-                      <div style={{fontSize:13,fontWeight:700,color:"#2e7d5b"}}>தோஷ நிவர்த்தி: {chevvaiDosham.cancelReason}</div>
+                      <div style={{fontSize:13,fontWeight:700,color:"#2e7d5b"}}>நிவர்த்திக் காரணம்: {chevvaiDosham.cancelReason}</div>
                     </div>
                   )}
                   <div style={{padding:"10px 12px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2"}}>
@@ -4438,7 +4407,7 @@ ${aiPart}
                   <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
                     {hsData.planets.filter(p=>p.differs).map((p,i)=>(
                       <div key={i} style={{fontSize:12.5,padding:"3px 6px",borderRadius:10,background:"#f5f7fb",color:"#7d6a3f",border:"1px solid #e9dcc0"}}>
-                        {tPlanet(p.ta)}: {p.rashiHouse} → {p.house}
+                        {tPlanet(p.ta)}: {p.rashiHouse}ஆம் வீட்டிலிருந்து {p.house}ஆம் வீடு
                       </div>
                     ))}
                   </div>
@@ -4649,7 +4618,7 @@ ${aiPart}
                     {marakaBadhaka.badhakaLordHouse && <span> — தற்போது {marakaBadhaka.badhakaLordHouse}ஆம் வீட்டில்</span>}
                   </div>
                   <div style={{fontSize:12.5,color:"#7d6a3f",marginTop:4}}>
-                    மாரக/பாதக கிரகங்களின் தசா-புக்திகளில் ஆரோக்கியம், தடைகள் குறித்து கூடுதல் கவனம் தேவை.
+                    {""}
                   </div>
                 </div>
               )}
@@ -4660,7 +4629,7 @@ ${aiPart}
           {advancedView==="sequence" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
-                வரிசை-நிபந்தனை பலன்கள் — "எது எதற்குப் பின்?"
+                வரிசை-நிபந்தனை பலன்கள்
               </div>
               {(!sequenceLinks || sequenceLinks.length === 0) ? (
                 <div style={{padding:"12px",textAlign:"center",fontSize:13.5,color:"#7d6a3f",background:"#f5f7fb",borderRadius:12}}>
@@ -4677,7 +4646,6 @@ ${aiPart}
                       color:lk.strength>=3?"#2e7d5b":"#7d6a3f"}}>{lk.strengthTa}</span>
                   </div>
                   <div style={{fontSize:13.5,color:"#27303f",lineHeight:1.6,marginBottom:3}}>{lk.text}</div>
-                  <div style={{fontSize:12.5,color:"#1e2a3b",lineHeight:1.5}}>{lk.how}</div>
                   {lk.dashaNote && (
                     <div style={{fontSize:12.5,color:"#2e7d5b",fontWeight:600,marginTop:2}}>{lk.dashaNote}</div>
                   )}
@@ -4690,7 +4658,7 @@ ${aiPart}
           {advancedView==="eventtiming" && (
             <div id="jn-eventtiming" style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c07a4a",lineHeight:1.4}}>
-                வாழ்க்கை நிகழ்வு காலக்கணிப்பு — "எப்போது?"
+                வாழ்க்கை நிகழ்வு காலக்கணிப்பு
               </div>
               {/* Topic chips */}
               <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}}>
@@ -4840,7 +4808,7 @@ ${aiPart}
                     <div key={oi} style={{marginTop:8,paddingTop:8,borderTop:oi>0?"1px dashed #e3e8f2":"none"}}>
                       <div data-nb-toggle onClick={()=>toggleArea(`nb-${hi}-${oi}`)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:3,cursor:"pointer"}}>
                         <span style={{fontSize:13.5,fontWeight:700}}>{oc.symbol} {oc.ta}
-                          {oc.star && <span style={{fontSize:12.5,color:"#7d6a3f",fontWeight:500}}> — {oc.star.nak}{oc.star.pada?`-${oc.star.pada}`:""} (அதிபதி: {oc.star.starLord})</span>}
+                          {oc.star && <span style={{fontSize:12.5,color:"#7d6a3f",fontWeight:500}}> — {oc.star.nak}{oc.star.pada?` ${oc.star.pada}ஆம் பாதம்`:""}</span>}
                         </span>
                         <span style={{fontSize:12.5,fontWeight:800,padding:"2px 8px",borderRadius:10,
                           background:oc.verdict.startsWith("சுபம்")?"#eaf5ef":oc.verdict.startsWith("அசுபம்")?"#fbeeed":"#f8f3e6",
@@ -4961,10 +4929,7 @@ ${aiPart}
                 பின்நோக்கு சரிபார்ப்பு
               </div>
               <div style={{fontSize:12.5,color:"#7d6a3f",marginBottom:10,lineHeight:1.6}}>
-                வாழ்க்கையில் <b>ஏற்கனவே நடந்த</b> நிகழ்வின் தேதியை உள்ளிடுங்கள் (எ.கா. திருமண நாள்) —
-                அன்று ஓடிய தசை-புக்தி + அன்றைய குரு/சனி கோசாரத்தை இதே விதிகளால் மதிப்பிட்டு,
-                "இந்நாளை முன்கூட்டியே அடையாளம் காட்டியிருக்குமா" என்று நேர்மையாகச் சொல்லும்.
-                பொருந்தினால் விதிகள் சரி; பொருந்தாவிட்டால் அதுவே மேம்பாட்டுத் தரவு.
+                ஏற்கனவே நடந்த நிகழ்வின் வகையும் தேதியும் கொடுங்கள் (எ.கா. திருமண நாள்).
               </div>
               {/* கேள்வி தேர்வு */}
               <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:8}}>
@@ -4985,7 +4950,7 @@ ${aiPart}
                 <button onClick={runBacktest} disabled={!isValidDDMMYYYY(btDateStr)} style={{
                   padding:"10px 16px",borderRadius:10,border:"none",cursor:isValidDDMMYYYY(btDateStr)?"pointer":"not-allowed",
                   background:isValidDDMMYYYY(btDateStr)?"linear-gradient(135deg,#e8641a,#f58a45)":"#ddd",
-                  color:"#fafbfe",fontSize:13,fontWeight:700}}>சரிபார் →</button>
+                  color:"#fafbfe",fontSize:13,fontWeight:700}}>சரிபார்</button>
               </div>
               {/* முடிவு */}
               {btResult && (
@@ -5144,8 +5109,8 @@ ${aiPart}
                   border:`1px solid ${pc.net>=2?"#cfe6da":pc.net<=-2?"#f0d6d3":"#e3e8f2"}`}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:3}}>
                     <span style={{fontSize:13.5,fontWeight:700}}>
-                      {pc.symbol} {pc.ta} — {pc.rashi}, {pc.house}ஆம் வீடு
-                      {pc.nakshatraTa && <span style={{fontSize:12.5,color:"#7d6a3f",fontWeight:400}}> ({pc.nakshatraTa}{pc.pada?`-${pc.pada}`:""})</span>}
+                      {pc.ta} — {pc.rashi}, {pc.house}ஆம் வீடு
+                      {pc.nakshatraTa && <span style={{fontSize:12.5,color:"#7d6a3f",fontWeight:400}}> ({pc.nakshatraTa}{pc.pada?` ${pc.pada}ஆம் பாதம்`:""})</span>}
                     </span>
                     <span style={{fontSize:13,fontWeight:800,
                       color:pc.net>=2?"#2e7d5b":pc.net<=-2?"#c0564f":"#7d6a3f"}}>{pc.verdict}</span>
@@ -5181,7 +5146,7 @@ ${aiPart}
                   return (
                     <div key={i} style={{padding:"11px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
                       <div style={{fontSize:14,fontWeight:700,color:"#27303f",marginBottom:3}}>{a.ta} <span style={{fontSize:12.5,fontWeight:500,color:"#55626f"}}>· {a.rashi} {a.degree}°</span></div>
-                      {row("வயது நிலை", a.baladi.name, `${a.baladi.desc} (~${a.baladi.pct}%)`, c1)}
+                      {row("வயது நிலை", a.baladi.name, a.baladi.desc, c1)}
                       {row("கௌரவ நிலை", a.deeptadi, a.deeptadiDesc, c2)}
                       {row("விழிப்பு நிலை", a.jagradadi, a.jagradadiDesc, c3)}
                     </div>
@@ -5208,7 +5173,7 @@ ${aiPart}
                       background:b.verdict==="பலமுள்ளது"?"#2e7d5b":b.verdict==="பலவீனம்"?"#c0564f":"#c44f0e"}}/>
                   </div>
                   <div style={{fontSize:12.5,color:"#55626f",marginTop:5}}>
-                    அதிபதி பலம் {b.lordBala} + திக்பலம் {b.digBala} + திருஷ்டி பலம் {b.drishtiBala}
+                    {""}
                   </div>
                 </div>
               ))}
@@ -5237,10 +5202,9 @@ ${aiPart}
                             உங்கள் ராசிக்கு {p.houseFromMoon}ஆம் இடம் · பிறப்பில் {p.birthRashi}
                           </div>
                           <div style={{fontSize:12.5,color:"#55626f",lineHeight:1.65}}>
-                            {p.nakshatraTa || "—"}{p.pada ? `-${p.pada}` : ""}{p.nakLordName && p.nakLordName !== "—" ? ` (அதிபதி ${p.nakLordName})` : ""}
+                            {p.nakshatraTa || "—"}{p.pada ? ` ${p.pada}ஆம் பாதம்` : ""}
                             {p.tara ? <> · <span style={{fontWeight:600,color:p.tara.mood==="good"?"#2e7d5b":"#c0564f"}}>{p.tara.name}</span></> : null}
                             {p.vedha ? <> · <span style={{fontWeight:600,color:"#c0564f"}}>வேதை ({p.vedha.by})</span></> : null}
-                            {p.gocharaFav && !p.vedha ? <> · <span style={{fontWeight:600,color:"#2e7d5b"}}>வேதை இல்லை</span></> : null}
                           </div>
                         </div>
                       );
@@ -5297,7 +5261,7 @@ ${aiPart}
                       <div style={{fontSize:13,color:"#27303f"}}><span style={{color:"#55626f",fontWeight:600}}>அஸ்தமனம்:</span> {to24h(times.sunset)}</div>
                     </div>
                     <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
-                      இந்த நேரங்களில் சுபகாரியங்கள் தொடங்க வேண்டாம் • ராகு காலத்தில் புதிய பணி ஆரம்பிக்க வேண்டாம்
+                      இந்த நேரங்களில் சுபகாரியங்கள் தொடங்க வேண்டாம்
                     </div>
                   </div>
                 );
@@ -5383,7 +5347,7 @@ ${aiPart}
                   </div>
                   {planetTransitAnalysis.sani.nakshatraTa && (
                     <div style={{fontSize:13,color:"#27303f",marginBottom:4}}>
-                      நட்சத்திரப் பயணம்: <b>{planetTransitAnalysis.sani.nakshatraTa}{planetTransitAnalysis.sani.pada?`-${planetTransitAnalysis.sani.pada}`:""}</b> (அதிபதி: {planetTransitAnalysis.sani.nakLordName})
+                      நட்சத்திரப் பயணம்: <b>{planetTransitAnalysis.sani.nakshatraTa}{planetTransitAnalysis.sani.pada?` ${planetTransitAnalysis.sani.pada}ஆம் பாதம்`:""}</b>
                       {planetTransitAnalysis.sani.tara && (
                         <span style={{fontWeight:700,marginLeft:4,color:planetTransitAnalysis.sani.tara.mood==="good"?"#2e7d5b":"#c0564f"}}>
                           • {planetTransitAnalysis.sani.tara.name} — {planetTransitAnalysis.sani.tara.desc.replace(/நாள்/g,"காலம்")}
@@ -5421,7 +5385,7 @@ ${aiPart}
                   </div>
                   {planetTransitAnalysis.guru.nakshatraTa && (
                     <div style={{fontSize:13,color:"#27303f",marginBottom:4}}>
-                      நட்சத்திரப் பயணம்: <b>{planetTransitAnalysis.guru.nakshatraTa}{planetTransitAnalysis.guru.pada?`-${planetTransitAnalysis.guru.pada}`:""}</b> (அதிபதி: {planetTransitAnalysis.guru.nakLordName})
+                      நட்சத்திரப் பயணம்: <b>{planetTransitAnalysis.guru.nakshatraTa}{planetTransitAnalysis.guru.pada?` ${planetTransitAnalysis.guru.pada}ஆம் பாதம்`:""}</b>
                       {planetTransitAnalysis.guru.tara && (
                         <span style={{fontWeight:700,marginLeft:4,color:planetTransitAnalysis.guru.tara.mood==="good"?"#2e7d5b":"#c0564f"}}>
                           • {planetTransitAnalysis.guru.tara.name} — {planetTransitAnalysis.guru.tara.desc.replace(/நாள்/g,"காலம்")}
@@ -5442,7 +5406,6 @@ ${aiPart}
               <button data-open-remedy-tab onClick={()=>{ showResultView("remedy"); window.scrollTo({top:0}); }} style={{display:"flex",alignItems:"center",gap:10,width:"100%",textAlign:"left",cursor:"pointer",
                 padding:"11px 12px",borderRadius:12,background:"#e9f5f4",border:"1px solid #cfe6e3",marginBottom:12}}>
                 <ShieldCheck size={18} color="#2e8b84" style={{flexShrink:0}}/>
-                <span style={{flex:1,fontSize: 14,lineHeight:1.6,color:"#27303f"}}>இது ஒன்பது கிரகங்களின் பொதுக் குறிப்பு. <b>உங்களுக்கு எது தேவை, எந்த ரத்தினம் கூடாது</b> என்பதைப் "பரிகாரம்" பகுதி காட்டும்.</span>
                 <ChevronRight size={17} color="#2e8b84" style={{flexShrink:0}}/>
               </button>
               {remediesData.map((r,i) => {
@@ -5464,11 +5427,10 @@ ${aiPart}
                   </div>
                   <div style={{marginTop:7,padding:"8px 10px",background:"#f5f7fb",borderRadius:10}}>
                     <div style={{fontSize: 13.5,color:"#1e2a3b",fontWeight:600,lineHeight:1.6}}>{r.mantra}</div>
-                    <div style={{fontSize: 12.5,color:"#55626f",marginTop:2}}>ஜெப எண்ணிக்கை: {r.mantraCount}</div>
+                    <div style={{fontSize: 12.5,color:"#55626f",marginTop:2}}>ஜெப எண்ணிக்கை: {String(r.mantraCount||"").replace(/\s*ஜெபம்\s*$/,"")}</div>
                   </div>
                 </div>);
               })}
-              <div style={{fontSize: 13,color:"#55626f",lineHeight:1.7,marginTop:6}}>ரத்தினம் எல்லோருக்கும் பொருந்தாது — லக்னத்துக்கு நன்மை தரும் கிரகத்தின் ரத்தினம் மட்டுமே, அதுவும் ஜோதிடர் ஆலோசனையுடன்.</div>
             </div>
           )}
 
@@ -5558,7 +5520,7 @@ ${aiPart}
                 border:dashaSystem===k?"1px solid #c44f0e":"1px solid #e3e8f2",background:dashaSystem===k?"#f6f1e4":"#ffffff",color:dashaSystem===k?"#7d6a3f":"#4a5365"}}>{l}</button>
             ))}
           </div>
-          <div style={{fontSize:12,color:"#55626f",lineHeight:1.5,marginBottom:10}}>{t("dasha.sysHint")}</div>
+          
           {dashaSystem!=="vim" && (
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : dashaSystem==="narayana" ? t("dasha.narayanaTitle") : t("dasha.ashtottariTitle")}</div>
@@ -5895,7 +5857,7 @@ ${aiPart}
               {/* தேதி — தமிழில் காட்டப்படும்; தட்டினால் கருவியின் தேதித் தேர்வி திறக்கும் (மறைவான input மேலே படர்ந்துள்ளது) */}
               <label style={{position:"relative",flex:1,minHeight:40,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
                 <span data-daily-date style={{fontSize: 14.5,fontWeight:700,color:"#27303f",lineHeight:1.35}}>{fmtDateTa(today.dateObj)}</span>
-                <span style={{fontSize:12,color:"#55626f",lineHeight:1.3,whiteSpace:"nowrap"}}>{lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)} · {t("daily.tapChange")}</span>
+                <span style={{fontSize:12,color:"#55626f",lineHeight:1.3,whiteSpace:"nowrap"}}>{lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)}</span>
                 <input type="date" aria-label={t("daily.pickDate")} value={`${today.dateObj.getFullYear()}-${String(today.dateObj.getMonth()+1).padStart(2,'0')}-${String(today.dateObj.getDate()).padStart(2,'0')}`}
                   onChange={e=>{
                     if(!e.target.value) return;
@@ -5932,8 +5894,7 @@ ${aiPart}
               muhurtham ? `ராகு காலம்: ${muhurtham.rahuKalam}` : "",
               "— ஜோதிட நிபுணர்",
             ].filter(Boolean).join("\n"))} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#4a5365",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
-            <div style={{fontSize:12.5,color:"#4a5365",marginTop:4}}>{t("daily.transitCount",{good:gochara.goodCount,bad:gochara.badCount})}</div>
-            {gochara.isChandrashtama && (
+                        {gochara.isChandrashtama && (
               <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fbeeed",border:"1px solid #f0d6d3",fontSize:12.5,color:"#c0564f",fontWeight:600,lineHeight:1.5}}>
                 {t("daily.chandrashtamaWarn",{when:today.isOtherDate?t("daily.thatDayWord"):t("daily.todayWord")})}
               </div>
@@ -6103,7 +6064,7 @@ ${aiPart}
               <div style={{height:10}}/>
           {/* Sade Sati + Tara Bala row */}
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
-            {sadeSati && (
+            {sadeSati && sadeSati.active && (
               <div style={{...card,padding:"10px 12px",
                 border:`1px solid ${sadeSati.active?(sadeSati.severity==="high"?"#d98aa340":"#ffd6bc30"):"#58a97f25"}`}}>
                 <div style={{fontSize:11.5,color:"#4a5365",marginBottom:3}}>{sadeSati.active && !sadeSati.isEzharai ? t("daily.saniGochar") : t("daily.ezharai")}</div>
@@ -6129,7 +6090,6 @@ ${aiPart}
           {guruPeyarchi && (
             <div style={{...card,marginBottom:12,padding:"12px 14px",display:"flex",alignItems:"center",gap:12,
               border:`1px solid ${guruPeyarchi.mood==="good"?"#58a97f25":"#ffd6bc30"}`}}>
-              <div style={{fontSize:22}}>♃</div>
               <div style={{flex:1}}>
                 <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.guruPeyarchi",{rashi:tRashi(guruPeyarchi.rashi)})}</div>
                 <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.5,marginTop:2}}>{guruPeyarchi.desc}</div>

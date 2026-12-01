@@ -134,15 +134,10 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
           <img src={persona.image} alt="" width="104" height="104" />
           <div className="chat-hero-name">{needMode ? needTitle : persona.name}</div>
           <div className="chat-hero-role">{needMode ? persona.name : persona.role}</div>
-          {needMode ? (
-            <p className="chat-hero-intro" data-need-line>{t("need.heroLine", { need: needTitle })}</p>
-          ) : (
-            <>
-              <p className="chat-hero-intro">
-                {t("chat.intro", { name: personName ? " " + personName : "", persona: persona.name })}{persona.intro}
-              </p>
-              <p className="chat-hero-intro" data-what-you-get style={{ marginTop: 4 }}>{t("chat.whatYouGet")}</p>
-            </>
+          {!needMode && (
+            <p className="chat-hero-intro">
+              {t("chat.intro", { name: personName ? " " + personName : "", persona: persona.name })}{persona.intro}
+            </p>
           )}
         </div>
         {messages.map((m, i) => m.hidden ? null : (
@@ -189,7 +184,6 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
           <button className="chat-premium-btn" onClick={sendPremium} disabled={busy || !input.trim()}>
             {premiumLabel}
           </button>
-          <span className="chat-premium-hint">{t("chat.premiumHint")}</span>
         </div>
       )}
 
