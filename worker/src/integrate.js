@@ -19,6 +19,10 @@ const DUSTHANA = [6, 8, 12];
 const SLOW = ["குரு", "சனி", "ராகு", "கேது"];
 const EFFECT_TA = { good: "சாதகம்", bad: "கவனம்", neutral: "நடுநிலை" };
 
+const CAUTION_EVENTS = ["health"]; // engine EVENT_TOPICS mood:"caution" — windows = கவனக் காலம், சாதகம் அல்ல
+// deep-analysis / life-areas verdict colours → tone (same mapping the client uses)
+const toneFromColor = (c) => (/0d7a30|2e7d5b|1b5e20/i.test(c || "") ? "good" : /cc1a1a|c0564f|a02020/i.test(c || "") ? "caution" : "neutral");
+
 const houseOf = (p, lagna) => ((p.rashiIdx - lagna + 12) % 12) + 1;
 const houseRashiIdx = (lagna, house) => (lagna + house - 1) % 12;
 const pct = (x) => (typeof x === "number" ? Math.round(x) : null);
@@ -188,14 +192,21 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
       conflicts.push({ subject: s, pro: pro.map((f) => f.text), con: con.map((f) => f.text), resolution });
     }
 
-    // ── நிகழ்வு காலம் (Mode 1 மட்டும் — ஒரு பிரிவுக்கு) ──
+    // ── நிகழ்வு காலம் — Mode 1-உம் Mode 2-உம் (engine calcEventTiming; backtest-இன் அதே விதி).
+    //    mood "caution" (ஆரோக்கியம்): windows = கவனக் காலம்; மற்றவை = சாதக காலம். `next` = இன்றிலிருந்து
+    //    முதலில் வரும் காலம் (நம்பிக்கை ≥ நடுத்தரம்; இல்லையேல் முதல் window) — முழுப் பலனின் "எப்போது" வரிக்கு.
     let timing = null;
     if (cat.eventKey && typeof eventTimingFor === "function") {
       try {
         const et = eventTimingFor(cat.eventKey);
         if (et && Array.isArray(et.windows)) {
-          timing = { windows: et.windows.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3)
-            .map((w) => ({ start: w.start, end: w.end, md: w.md, ad: w.ad, score: w.score })) };
+          const mood = CAUTION_EVENTS.includes(cat.eventKey) ? "caution" : "good";
+          const windows = et.windows.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3)
+            .map((w) => ({ start: w.start, end: w.end, md: w.md, ad: w.ad, score: w.score, confidence: w.confidence || null,
+              sub: Array.isArray(w.subWindows) && w.subWindows.length ? { name: w.subWindows[0].name, start: w.subWindows[0].start, end: w.subWindows[0].end } : null }));
+          const byStart = windows.slice().sort((a, b) => a.start - b.start);
+          const next = byStart.find((w) => w.confidence !== "குறைவு") || byStart[0] || null;
+          timing = { mood, promise: typeof et.promise === "number" ? et.promise : null, windows, next };
         }
       } catch (_) { timing = null; }
     }
@@ -203,7 +214,7 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
     const score = supporting.length - challenging.length;
     const own = verdictFor(score);
     const verdict = ka && ka.verdict ? ka.verdict : own.verdict;
-    const tone = ka && ka.verdictColor ? null : own.tone;
+    const tone = ka && ka.verdictColor ? toneFromColor(ka.verdictColor) : own.tone;
     return {
       key: cat.key, n: cat.n, label: cat.label, kind: "life",
       houses, karakas, supporting, challenging, conflicts,
@@ -247,10 +258,34 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
     if (!cat) return { mode: "single", category, error: "unknown category" };
     return { mode: "single", category, block: cat.kind === "life" ? lifeBlock(cat) : moduleBlock(cat) };
   }
+  // ── Mode 2: எல்லா 18 பிரிவும் + முழு வாழ்க்கைச் சுருக்கம் (overview) ──
+  // overview = பிரிவு block-களின் மதிப்புகளின் தொகுப்பு மட்டும் (புதிய விதி இல்லை): வலுவான / கவனம் தேவை பிரிவுகள்,
+  // நடப்பு தசை-புக்தி தூண்டும் பிரிவுகள், வரும் 12 ஆண்டுக் காலங்கள் (பிரிவு வாரியாக `next`), நிலவும் தோஷங்கள், ஒரு வரி வாசிப்பு.
+  const categories = CATEGORIES.map((cat) => (cat.kind === "life" ? lifeBlock(cat) : moduleBlock(cat)));
+  const life = categories.filter((b) => b.kind === "life");
+  const rank = (b) => (typeof b.score === "number" ? b.score : 0) + (b.verdictSource === "deep" ? 0.5 : 0);
+  const strong = life.filter((b) => b.tone === "good").sort((a, b) => rank(b) - rank(a)).slice(0, 5).map((b) => ({ key: b.key, label: b.label, verdict: b.verdict }));
+  const care = life.filter((b) => b.tone === "caution").sort((a, b) => rank(a) - rank(b)).slice(0, 5).map((b) => ({ key: b.key, label: b.label, verdict: b.verdict }));
+  const owns = (rels) => (rels || []).some((x) => /அதிபதி|காரகன்/.test(x)); // இருப்பு மட்டும் போதாது — ஆதிபத்யம்/காரகத்துவம்
+  const activates = life.filter((b) => owns(b.dasha.mdRelation) || owns(b.dasha.adRelation)).map((b) => ({ key: b.key, label: b.label }));
+  const upcoming = life.filter((b) => b.timing && b.timing.next)
+    .map((b) => ({ key: b.key, label: b.label, mood: b.timing.mood, start: b.timing.next.start, end: b.timing.next.end, md: b.timing.next.md, ad: b.timing.next.ad, confidence: b.timing.next.confidence }))
+    .sort((a, b) => a.start - b.start);
+  const doshaBlock = categories.find((b) => b.kind === "module" && b.module === "doshas");
+  const doshas = [];
+  if (doshaBlock && doshaBlock.data) {
+    const d = doshaBlock.data;
+    if (d.chevvai && d.chevvai.present) doshas.push({ name: "செவ்வாய் தோஷம்", status: d.chevvai.cancelled ? "பங்கம்" : (d.chevvai.severity || "உள்ளது") });
+    if (d.kalaSarpa && d.kalaSarpa.present) doshas.push({ name: "கால சர்ப்ப தோஷம்", status: "உள்ளது" });
+    if (d.sadeSati && d.sadeSati.active) doshas.push({ name: "ஏழரைச் சனி", status: d.sadeSati.phase || "நடப்பு" });
+  }
+  const reading = life.map((b) => ({ key: b.key, n: b.n, label: b.label, verdict: b.verdict, tone: b.tone,
+    mood: b.timing ? b.timing.mood : null, next: b.timing && b.timing.next ? { start: b.timing.next.start, end: b.timing.next.end, md: b.timing.next.md, ad: b.timing.next.ad } : null }));
   return {
     mode: "full",
     dasha: { md: md ? md.name : null, ad: ad ? ad.name : null },
-    categories: CATEGORIES.map((cat) => (cat.kind === "life" ? lifeBlock(cat) : moduleBlock(cat))),
+    overview: { strong, care, activates, upcoming, doshas, reading },
+    categories,
   };
 }
 

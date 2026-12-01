@@ -366,14 +366,17 @@ function todayContext(h, birth) {
 }
 
 // ஒருங்கிணைந்த பலன் — Mode 1 (category கொடுத்தால் அந்த ஒரு பிரிவு + நிகழ்வு காலம்) /
-// Mode 2 (எல்லா 18 பிரிவுகளும்; நிகழ்வு காலம் தவிர — செலவு). worker/src/integrate.js.
+// Mode 2 (எல்லா 18 பிரிவுகளும் + ஒவ்வொரு பிரிவின் நிகழ்வு காலம் + முழு வாழ்க்கைச் சுருக்கம் `overview`;
+// 8 timing scan ≈ 130 ms — அளந்தது 2026-12-01). worker/src/integrate.js.
 export function computeIntegrated(h, birth, category = null) {
   useZone(birth);
   const r = computeFullReport(h, birth);
   const { gochara, sadeSati } = todayContext(h, birth);
   let nakBhava = null;
   try { nakBhava = computeNakBhava(h, birth); } catch (_) { nakBhava = null; }
-  const eventTimingFor = category ? (evKey) => calcEventTiming(evKey, reportDeps(r, h, birth)) : null;
+  const deps = reportDeps(r, h, birth);
+  const etCache = new Map(); // business + career share the "career" topic
+  const eventTimingFor = (evKey) => { if (!etCache.has(evKey)) etCache.set(evKey, calcEventTiming(evKey, deps)); return etCache.get(evKey); };
   const out = buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor });
   // Mode 2 carries the relationship graph (structured links the categories were read from)
   if (!category) { try { out.graph = buildRelationshipGraph(h, r, { gochara }); } catch (_) { out.graph = null; } }

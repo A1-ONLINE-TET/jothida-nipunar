@@ -3412,9 +3412,42 @@ ${aiPart}
                 const TONE = { good:["#eaf5ef","#cfe6da","#2e7d5b"], caution:["#fbeeed","#f0d6d3","#c0564f"], neutral:["#f8f3e6","#e9dcc0","#7d6a3f"] };
                 const toneOf = (b) => b.tone || (/2e7d5b|1b5e20|green/i.test(b.verdictColor || "") ? "good" : /c0564f|a02020|red/i.test(b.verdictColor || "") ? "caution" : "neutral");
                 const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.55 };
+                const fmtMY = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year:"numeric", month:"short" }) : "");
+                const fmtRange = (w) => `${fmtMY(w.start)} — ${fmtMY(w.end)}`;
+                const ov = integratedData.overview;
+                const chip = (tone) => { const [bg, bd, fg] = TONE[tone] || TONE.neutral; return { fontSize:12, fontWeight:600, padding:"4px 11px", borderRadius:999, background:bg, border:`1px solid ${bd}`, color:fg, lineHeight:1.5 }; };
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
                     {integratedData.dasha && integratedData.dasha.md && <div style={{fontSize:12.5,color:"#4a5365"}}>{t("int.dasha")}: {integratedData.dasha.md} · {integratedData.dasha.ad}</div>}
+                    {/* முழு வாழ்க்கைச் சுருக்கம் — Mode 2 overview (பிரிவு block-களின் தொகுப்பு) */}
+                    {ov && (
+                      <div style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"12px 14px"}}>
+                        <div style={{fontSize:14,fontWeight:700,color:"#1f3f68",marginBottom:8}}>{t("int.overview")}</div>
+                        {ov.strong.length > 0 && <div style={{marginBottom:8}}><div style={{fontSize:12,fontWeight:700,color:"#2e7d5b",marginBottom:4}}>{t("int.strong")}</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{ov.strong.map(x=><span key={x.key} style={chip("good")}>{x.label}</span>)}</div></div>}
+                        {ov.care.length > 0 && <div style={{marginBottom:8}}><div style={{fontSize:12,fontWeight:700,color:"#c0564f",marginBottom:4}}>{t("int.care")}</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{ov.care.map(x=><span key={x.key} style={chip("caution")}>{x.label}</span>)}</div></div>}
+                        {ov.activates.length > 0 && <div style={{...line,marginBottom:8}}><b>{t("int.activates")}:</b> {ov.activates.map(x=>x.label).join(" · ")}</div>}
+                        {ov.doshas.length > 0 && <div style={{...line,color:"#c0564f",marginBottom:8}}><b>{t("int.doshas")}:</b> {ov.doshas.map(d=>`${d.name} (${d.status})`).join(", ")}</div>}
+                        {ov.upcoming.length > 0 && (
+                          <div style={{marginBottom:8}}>
+                            <div style={{fontSize:12,fontWeight:700,color:"#1f3f68",marginBottom:4}}>{t("int.upcoming")}</div>
+                            {ov.upcoming.slice(0,8).map((u,i)=>(
+                              <div key={i} style={{...line,display:"flex",gap:8,alignItems:"baseline",flexWrap:"wrap"}}>
+                                <span style={{fontVariantNumeric:"tabular-nums",color:u.mood==="caution"?"#c0564f":"#2e7d5b",fontWeight:600,minWidth:150}}>{fmtRange(u)}</span>
+                                <span>{u.label} · {u.md}–{u.ad}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {ov.reading.length > 0 && (
+                          <div>
+                            <div style={{fontSize:12,fontWeight:700,color:"#1f3f68",marginBottom:4}}>{t("int.reading")}</div>
+                            {ov.reading.map((r)=>(
+                              <div key={r.key} style={line}>• <b>{r.label}:</b> {noEmoji(r.verdict)}{r.next ? ` · ${r.mood==="caution"?t("int.timingCaution"):t("int.timing")} ${fmtRange(r.next)}` : ""}</div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {integratedData.categories.map((b) => {
                       const [bg, bd, fg] = TONE[toneOf(b)] || TONE.neutral;
                       return (
@@ -3435,6 +3468,19 @@ ${aiPart}
                                 </div>
                               )}
                               {b.doshas.length > 0 && <div style={{marginTop:6,fontSize:12.5,color:"#c0564f"}}>{t("int.doshas")}: {b.doshas.map(d=>`${d.name} (${d.status})`).join(", ")}</div>}
+                              {/* நிகழ்வு காலம் — சாதக / கவனக் காலங்கள் (engine calcEventTiming), நுண்-காலத்துடன் */}
+                              {b.timing && (
+                                <div style={{marginTop:8}}>
+                                  <div style={{fontSize:12,fontWeight:700,color:b.timing.mood==="caution"?"#c0564f":"#2e7d5b"}}>{b.timing.mood==="caution"?t("int.timingCaution"):t("int.timing")}</div>
+                                  {b.timing.windows.length === 0 && <div style={line}>{t("int.noTiming")}</div>}
+                                  {b.timing.windows.slice().sort((x,y)=>x.start-y.start).map((w,i)=>(
+                                    <div key={i} style={{...line,display:"flex",gap:8,alignItems:"baseline",flexWrap:"wrap"}}>
+                                      <span style={{fontVariantNumeric:"tabular-nums",fontWeight:600,minWidth:150}}>{fmtRange(w)}</span>
+                                      <span>{w.md}–{w.ad}{w.sub ? ` · ${t("int.sub")}: ${w.sub.name} ${fmtRange(w.sub)}` : ""}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                               {b.related.length > 0 && <div style={{marginTop:6,fontSize:12,color:"#55626f"}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
                             </>
                           )}

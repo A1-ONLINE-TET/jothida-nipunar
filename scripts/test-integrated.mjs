@@ -32,7 +32,7 @@ const full = c.computeIntegrated(h, birth, null);
 ok("mode full", full.mode === "full" && Array.isArray(full.categories) && full.categories.length === 18);
 ok("full: dasha context present", !!full.dasha && typeof full.dasha.md === "string");
 const texts = [];
-const walk = (v) => { if (typeof v === "string") texts.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (!["key","module","mode","kind","verdictSource","verdictColor","tone","endpoint","endpoints","yearly","daily","period","month","today","type"].includes(k)) walk(x); }); };
+const walk = (v) => { if (typeof v === "string") texts.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (!["key","module","mode","kind","verdictSource","verdictColor","tone","mood","endpoint","endpoints","yearly","daily","period","month","today","type"].includes(k)) walk(x); }); };
 for (const b of full.categories) {
   if (b.kind === "life") {
     ok(`${b.key}: factors are ±1 with Tamil text`, [...b.supporting, ...b.challenging].every((f) => Math.abs(f.weight) === 1 && typeof f.text === "string" && !LATIN.test(f.text)));
@@ -43,7 +43,17 @@ for (const b of full.categories) {
     ok(`${b.key}: conflicts resolved`, b.conflicts.every((cf) => cf.pro.length && cf.con.length && typeof cf.resolution === "string" && !LATIN.test(cf.resolution)));
     ok(`${b.key}: conflicts only where both sides exist`, b.conflicts.every((cf) => b.supporting.some((f) => f.subject === cf.subject) && b.challenging.some((f) => f.subject === cf.subject)));
     ok(`${b.key}: transit = slow planets`, b.transit.every((t) => ["குரு","சனி","ராகு","கேது"].includes(t.ta) && t.houseFromMoon >= 1 && t.houseFromMoon <= 12));
-    ok(`${b.key}: timing null in full mode`, b.timing === null);
+    const cat = CATEGORIES.find((x) => x.key === b.key);
+    if (cat.eventKey) {
+      ok(`${b.key}: timing in full mode`, b.timing && ["good","caution"].includes(b.timing.mood) && Array.isArray(b.timing.windows) && b.timing.windows.length <= 3);
+      ok(`${b.key}: timing mood`, b.timing && b.timing.mood === (cat.eventKey === "health" ? "caution" : "good"));
+      ok(`${b.key}: timing windows are dated`, b.timing && b.timing.windows.every((w) => w.start instanceof Date && w.end instanceof Date && w.start <= w.end && PLANETS.includes(w.md) && PLANETS.includes(w.ad) && ["உயர்","நடுத்தரம்","குறைவு"].includes(w.confidence)));
+      ok(`${b.key}: timing.next is the earliest usable window`, !b.timing || !b.timing.windows.length || (b.timing.next && b.timing.windows.includes(b.timing.next) && b.timing.windows.filter((w) => w.confidence !== "குறைவு").every((w) => w.start >= b.timing.next.start)));
+      ok(`${b.key}: sub window inside its window`, !b.timing || b.timing.windows.every((w) => !w.sub || (w.sub.start >= w.start && w.sub.end <= w.end && PLANETS.includes(w.sub.name))));
+    } else {
+      ok(`${b.key}: no timing topic → null`, b.timing === null);
+    }
+    ok(`${b.key}: tone`, ["good","caution","neutral"].includes(b.tone));
     walk(b);
   } else {
     ok(`${b.key}: module block`, typeof b.module === "string" && b.data && typeof b.data === "object");
@@ -51,6 +61,22 @@ for (const b of full.categories) {
 }
 ok("full: no Latin in user-facing text", texts.every((t) => !LATIN.test(t)) || (console.error("  latin in:", texts.filter((t) => LATIN.test(t)).slice(0, 5)), false));
 ok("deep verdict reused for marriage/health/career", full.categories.filter((b) => ["marriage","health","career"].includes(b.key)).every((b) => b.verdictSource === "deep"));
+ok("property has a timing topic", CATEGORIES.find((x) => x.key === "property").eventKey === "property" && !!full.categories.find((b) => b.key === "property").timing);
+
+// ── 2b. Mode 2 overview (முழு வாழ்க்கைச் சுருக்கம்) — derived only from the category blocks ──
+const ov = full.overview;
+const lifeKeys = new Set(LIFE_CATEGORIES.map((x) => x.key));
+ok("overview present", ov && ["strong","care","activates","upcoming","doshas","reading"].every((k) => Array.isArray(ov[k])));
+ok("overview: strong = good-tone blocks", ov.strong.every((x) => lifeKeys.has(x.key) && full.categories.find((b) => b.key === x.key).tone === "good") && ov.strong.length <= 5);
+ok("overview: care = caution-tone blocks", ov.care.every((x) => lifeKeys.has(x.key) && full.categories.find((b) => b.key === x.key).tone === "caution") && ov.care.length <= 5);
+ok("overview: strong/care disjoint", !ov.strong.some((x) => ov.care.some((y) => y.key === x.key)));
+ok("overview: strong sorted by score desc", ov.strong.every((x, i, arr) => i === 0 || full.categories.find((b) => b.key === arr[i-1].key).score >= full.categories.find((b) => b.key === x.key).score - 1));
+ok("overview: activates ⊆ blocks whose dasha lord owns a house / is karaka", ov.activates.every((x) => { const b = full.categories.find((y) => y.key === x.key); return [...(b.dasha.mdRelation||[]), ...(b.dasha.adRelation||[])].some((r) => /அதிபதி|காரகன்/.test(r)); }));
+ok("overview: upcoming = each timed block's next, sorted by start", ov.upcoming.every((u, i, arr) => lifeKeys.has(u.key) && u.start instanceof Date && (i === 0 || arr[i-1].start <= u.start)) && ov.upcoming.length === full.categories.filter((b) => b.kind === "life" && b.timing && b.timing.next).length);
+ok("overview: upcoming within 12 years", ov.upcoming.every((u) => u.end.getTime() - Date.now() < 12.1 * 365.25 * 86400e3));
+ok("overview: reading covers all 12 life areas", ov.reading.length === 12 && ov.reading.every((r) => lifeKeys.has(r.key) && typeof r.verdict === "string" && ["good","caution","neutral"].includes(r.tone)));
+ok("overview: doshas are present ones only", ov.doshas.every((d) => ["செவ்வாய் தோஷம்","கால சர்ப்ப தோஷம்","ஏழரைச் சனி"].includes(d.name) && typeof d.status === "string"));
+walk(ov);
 
 // Mode 1 with timing
 const one = c.computeIntegrated(h, birth, "marriage");
