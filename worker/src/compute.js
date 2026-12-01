@@ -90,7 +90,7 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
-import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan } from "../../src/engine.js";
+import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan, calcBirthTimeRectification } from "../../src/engine.js";
 import { buildIntegratedReport } from "./integrate.js";
 import { buildRelationshipGraph } from "./relgraph.js";
 import { categoryForAskTopic } from "./topics18.js";
@@ -354,6 +354,12 @@ export function computeRelGraph(h, birth) {
 }
 
 // பிறப்பு-சார்ந்த வார / மாத கோசார முன்னறிவிப்பு (engine calcPeriodForecast; structured).
+// பிறப்பு நேரத் திருத்தம் — நடந்த நிகழ்வுகளுடன் ±rangeMin நிமிட scan (engine; பரிந்துரை மட்டும்).
+export function computeRectification(birth, events, rangeMin = 60) {
+  useZone(birth);
+  return calcBirthTimeRectification(birth.dobISO, birth.time24, birth.lat, birth.lon, birth.ayanamsaKey, birth.tzOffset, events, { rangeMin });
+}
+
 // பிறப்பு நேர உறுதி — engine scan (±180 நிமிடம்; முடிவு மட்டும்: எந்தக் காரணி, எத்தனை நிமிடம், எதுவாக மாறும்).
 export function computeTimeSensitivity(birth) {
   useZone(birth);

@@ -123,5 +123,17 @@ for (const period of ["week", "month"]) {
   ok("alt-dashas: padaMargin agrees with the scan", ad.kalachakra.padaMargin.minutes === ts.padaMarginMinutes);
 }
 
+// ── 6. பிறப்பு நேரத் திருத்தம் — worker wiring + consistency with the backtest scorer at the given time ──
+{
+  const EV = [{ type: "marriage", dateISO: "2009-09-06" }, { type: "career", dateISO: "2004-06-01" }];
+  const r = c.computeRectification(birth, EV, 30);
+  ok("rectify: worker result shape", r && r.best && r.given && Array.isArray(r.segments) && r.events.length === 2 && r.rangeMin === 30);
+  // at offset 0 the per-event score (minus the varga bonus) equals calcBacktest's dScore + tScore for the same chart
+  const bt = c.computeBacktest(h, birth, "marriage", "2009-09-06");
+  const ev = r.events[0].atGiven;
+  ok("rectify: given-time event score = backtest dScore + tScore", Math.abs((ev.score - ev.vargaBonus) - (bt.dScore + bt.tScore)) < 0.11 || (console.error("  rectify", ev.score, ev.vargaBonus, "backtest", bt.dScore, bt.tScore), false));
+  ok("rectify: md/ad match backtest", ev.md === bt.md && ev.ad === bt.ad);
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

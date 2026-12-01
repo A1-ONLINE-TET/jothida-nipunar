@@ -44,7 +44,7 @@ const APP_VERSION = "1.0.0";
 import {
   apiCompute, apiPredict, apiDaily, apiBacktest, apiEventTiming,
   apiNakBhava, apiPorutham, apiEngine, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
-  apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph,
+  apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph, apiRectify,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
 } from "./api.js";
 import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser } from "./firebase.js";
@@ -727,7 +727,7 @@ const AREA_STYLE = {
 const DEEP_GROUPS = [
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","kalasarpa","chevvai"] },
-  { gkey: "charts", color: "#226b66", items: ["timesens","bhava","d10","divisional","shodashavarga","ashtakavarga","drishti","relgraph"] },
+  { gkey: "charts", color: "#226b66", items: ["timesens","rectify","bhava","d10","divisional","shodashavarga","ashtakavarga","drishti","relgraph"] },
   { gkey: "timing", color: "#9d5f38", items: ["integrated","periodforecast","eventtiming","sequence","nakbhava","transitoverlay","saniguru","varshaphala"] },
   { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
@@ -885,6 +885,41 @@ export default function AstrologyApp() {
   const [periodMode, setPeriodMode] = useState("week");
   const [timeSensData, setTimeSensData] = useState(null);     // பிறப்பு நேர உறுதி — /api/time-sensitivity, on demand
   const [relGraphData, setRelGraphData] = useState(null);     // கிரக உறவு வரைபடம் — /api/rel-graph, on demand
+  // பிறப்பு நேரத் திருத்தம் — நடந்த நிகழ்வுகள் (சாதனத்தில் மட்டும் சேமிப்பு, ஜாதகம் வாரியாக)
+  const RECT_KEY = "jn_rectify_events";
+  const rectKeyOf = () => `${formData.name}|${formData.dob}`;
+  const [rtEvents, setRtEvents] = useState(() => { try { const all = JSON.parse(localStorage.getItem(RECT_KEY) || "{}"); const a = all[`${formData.name}|${formData.dob}`]; return Array.isArray(a) && a.length ? a : [{ type: "marriage", dateStr: "" }]; } catch (e) { return [{ type: "marriage", dateStr: "" }]; } });
+  const [rtRange, setRtRange] = useState(60);
+  const [rtResult, setRtResult] = useState(null);             // null | "loading" | "error" | result
+  const pendingApplyRef = useRef(false);
+  const persistRtEvents = (list) => { try { const all = JSON.parse(localStorage.getItem(RECT_KEY) || "{}"); all[rectKeyOf()] = list; localStorage.setItem(RECT_KEY, JSON.stringify(all)); } catch (e) { /* skip */ } };
+  const runRectify = async () => {
+    if (!horoscope || !chartMeta) return;
+    const events = rtEvents.filter((e) => isValidDDMMYYYY(e.dateStr)).map((e) => ({ type: e.type, dateISO: parseDDMMYYYY(e.dateStr) }));
+    if (!events.length) return;
+    persistRtEvents(rtEvents);
+    setRtResult("loading");
+    try {
+      const geoR = chartMeta?.geo || resolveBirthGeo(formData);
+      setRtResult(await apiRectify(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoR), events, rtRange));
+    } catch (e) { setRtResult("error"); }
+  };
+  // பரிந்துரைத்த நேரத்தைப் படிவத்தில் வைத்து ஜாதகத்தை மீண்டும் கணக்கிடு (12h + காலை/மாலை + வினாடி)
+  const applyRectifiedTime = (time24) => {
+    const [h24, m, sec] = String(time24).split(":").map(Number);
+    if (!Number.isFinite(h24) || !Number.isFinite(m)) return;
+    const ampm = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    pendingApplyRef.current = true;
+    setFormData((d) => ({ ...d, tob: `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")}`, sec: Number.isFinite(sec) && sec > 0 ? String(sec) : "", ampm }));
+  };
+  useEffect(() => {
+    if (!pendingApplyRef.current) return;
+    pendingApplyRef.current = false;
+    setRtResult(null);
+    saveCurrentProfile();
+    openResultView("summary");
+  }, [formData.tob, formData.sec, formData.ampm]); // eslint-disable-line react-hooks/exhaustive-deps
   // PDF-க்காக: user இந்த ஜாதகத்தில் எந்த "மேலும் ஆழமான" பகுதிகளை திறந்து
   // பார்த்தார் — PDF-இல் அவை மட்டுமே இணைக்கப்படும் (select செய்து பார்த்தவை மட்டும்)
   const [viewedViews, setViewedViews] = useState(() => new Set());
@@ -3374,6 +3409,71 @@ ${aiPart}
           )}
 
           {/* ═══ வார / மாத கோசாரம் (பிறப்பு-சார்ந்தது) — /api/period-forecast ═══ */}
+          {/* ═══ பிறப்பு நேரத் திருத்தம் — /api/rectify: நடந்த நிகழ்வுகளுடன் ±N நிமிட candidate scan (பரிந்துரை) ═══ */}
+          {advancedView==="rectify" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#1f3f68",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
+                {t("deep.v.rectify")}
+              </div>
+              <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:10}}>{t("rt.hint")}</div>
+              <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                {rtEvents.map((ev, i) => (
+                  <div key={i} style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+                    <select value={ev.type} onChange={(e)=>setRtEvents(list=>list.map((x,j)=>j===i?{...x,type:e.target.value}:x))}
+                      style={{minHeight:40,flex:"1 1 140px",padding:"8px 10px",borderRadius:10,border:"1px solid #e3e8f2",background:"#fff",fontSize:13,color:"#27303f"}}>
+                      {["marriage","children","career","education","property","foreign","wealth","health"].map(k=><option key={k} value={k}>{t(`rt.t.${k}`)}</option>)}
+                    </select>
+                    <input type="text" inputMode="numeric" placeholder={t("rt.datePh")} value={ev.dateStr}
+                      onChange={(e)=>setRtEvents(list=>list.map((x,j)=>j===i?{...x,dateStr:e.target.value.replace(/[^\d.]/g,"").slice(0,10)}:x))}
+                      style={{minHeight:40,flex:"1 1 120px",padding:"8px 10px",borderRadius:10,border:`1px solid ${ev.dateStr && !isValidDDMMYYYY(ev.dateStr) ? "#c0564f" : "#e3e8f2"}`,fontSize:13,color:"#27303f",fontVariantNumeric:"tabular-nums"}}/>
+                    {rtEvents.length > 1 && <button type="button" onClick={()=>setRtEvents(list=>list.filter((_,j)=>j!==i))} style={{minHeight:40,padding:"6px 12px",borderRadius:10,border:"1px solid #e3e8f2",background:"#fff",color:"#c0564f",fontSize:12.5,cursor:"pointer"}}>{t("rt.remove")}</button>}
+                  </div>
+                ))}
+                <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+                  {rtEvents.length < 8 && <button type="button" onClick={()=>setRtEvents(list=>[...list,{type:"career",dateStr:""}])} style={{minHeight:38,padding:"6px 14px",borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",color:"#1f3f68",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("rt.add")}</button>}
+                  <select value={rtRange} onChange={(e)=>setRtRange(Number(e.target.value))} style={{minHeight:38,padding:"6px 10px",borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",fontSize:13,color:"#1f3f68"}}>
+                    {[30,60,120,180].map(n=><option key={n} value={n}>{t("rt.range",{n})}</option>)}
+                  </select>
+                  <button type="button" onClick={runRectify} disabled={rtResult==="loading" || !rtEvents.some(e=>isValidDDMMYYYY(e.dateStr))}
+                    style={{minHeight:38,padding:"6px 16px",borderRadius:999,border:"1px solid #1f3f68",background:"#1f3f68",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:rtEvents.some(e=>isValidDDMMYYYY(e.dateStr))?1:0.5}}>{t("rt.compute")}</button>
+                </div>
+              </div>
+              {rtResult==="loading" && <div style={{fontSize:13,color:"#55626f",marginTop:12}}>{t("common.computing")}</div>}
+              {rtResult==="error" && <div style={{fontSize:13,color:"#c0564f",marginTop:12}}>{t("common.fetchFail")}</div>}
+              {rtResult && typeof rtResult==="object" && rtResult.error && <div style={{fontSize:13,color:"#c0564f",marginTop:12}}>{t("rt.noEvents")}</div>}
+              {rtResult && typeof rtResult==="object" && rtResult.best && (() => {
+                const fit = rtResult.verdictKey === "fit";
+                const [bg, bd, fg] = fit ? ["#eaf5ef","#cfe6da","#2e7d5b"] : ["#f8f3e6","#e9dcc0","#7d6a3f"];
+                const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.6 };
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10,marginTop:14}}>
+                    <span style={{alignSelf:"flex-start",fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,background:bg,border:`1px solid ${bd}`,color:fg}}>{t(`rt.v.${rtResult.verdictKey}`)}</span>
+                    <div style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                      <div style={line}><b>{t("rt.given")}:</b> {to24h(rtResult.given.time24)} · {tRashi(rtResult.given.lagna)} · {rtResult.given.pct}%</div>
+                      <div style={line}><b>{t("rt.best")}:</b> {to24h(rtResult.best.time24)} · {tRashi(rtResult.best.lagna)} · {rtResult.best.pct}%</div>
+                      <div style={line}><b>{t("rt.zone")}:</b> {to24h(rtResult.best.zone.from)} – {to24h(rtResult.best.zone.to)}</div>
+                      {!fit && <button type="button" onClick={()=>applyRectifiedTime(rtResult.best.time24)} style={{marginTop:8,minHeight:38,padding:"6px 14px",borderRadius:999,border:"1px solid #1f3f68",background:"#fff",color:"#1f3f68",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("rt.apply",{time:to24h(rtResult.best.time24)})}</button>}
+                    </div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#226b66"}}>{t("rt.segments")}</div>
+                    {rtResult.segments.map((sg, i) => (
+                      <div key={i} style={{display:"flex",justifyContent:"space-between",gap:8,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40,alignItems:"center"}}>
+                        <div style={{fontSize:13,fontWeight:700,color:"#1f3f68"}}>{tRashi(sg.lagna)}</div>
+                        <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{to24h(sg.from)} – {to24h(sg.to)} · <b style={{color:sg.pct>=90?"#2e7d5b":"#7d6a3f"}}>{sg.pct}%</b></div>
+                      </div>
+                    ))}
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#226b66"}}>{t("rt.events")}</div>
+                    {rtResult.events.map((ev, i) => (
+                      <div key={i} style={{...line,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px"}}>
+                        <b>{t(`rt.t.${ev.type}`)}</b> · {ev.dateISO.split("-").reverse().join(".")} — {t("rt.atGiven")}: {tPlanet(ev.atGiven.md)}/{tPlanet(ev.atGiven.ad)} ({ev.atGiven.score}){!fit ? ` · ${t("rt.atBest")}: ${tPlanet(ev.atBest.md)}/${tPlanet(ev.atBest.ad)} (${ev.atBest.score})` : ""}
+                      </div>
+                    ))}
+                    {rtResult.skipped && rtResult.skipped.length > 0 && <div style={{fontSize:12,color:"#c0564f"}}>{rtResult.skipped.map(sk=>`${t(`rt.t.${sk.type}`)} ${sk.dateISO || ""}: ${sk.reason}`).join(" · ")}</div>}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           {/* ═══ பிறப்பு நேர உறுதி — /api/time-sensitivity: எந்தக் காரணி எத்தனை நிமிடத்தில் எதுவாக மாறும் ═══ */}
           {advancedView==="timesens" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>

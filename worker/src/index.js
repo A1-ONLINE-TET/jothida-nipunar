@@ -15,7 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
-import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph } from "./compute.js";
+import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
@@ -377,6 +377,16 @@ export default {
         const birth = normalizeBirth(body);
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computeRelGraph(h, birth) });
+      }
+
+      // ── /api/rectify — பிறப்பு நேரத் திருத்தம்: நடந்த நிகழ்வுகள் (≤8) → ±rangeMin நிமிட candidate scan ──
+      if (url.pathname === "/api/rectify") {
+        const birth = normalizeBirth(body);
+        const raw = Array.isArray(body?.events) ? body.events.slice(0, 8) : [];
+        const events = raw.map((e) => ({ type: clampStr(e?.type, 20), dateISO: clampStr(e?.dateISO, 10) })).filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.dateISO));
+        if (!events.length) return json(env, origin, { error: "no events" }, 400);
+        const rangeMin = Math.max(10, Math.min(180, Math.round(Number(body?.rangeMin) || 60)));
+        return json(env, origin, { result: computeRectification(birth, events, rangeMin) });
       }
 
       // ── /api/time-sensitivity — பிறப்பு நேர உறுதி: எந்தக் காரணி எத்தனை நிமிடத்தில் மாறும் (engine scan) ──

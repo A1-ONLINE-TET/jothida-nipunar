@@ -161,6 +161,11 @@ export async function apiRelGraph(birth) {
   const { result } = await post("/api/rel-graph", birth);
   return reviveDates(result);
 }
+// பிறப்பு நேரத் திருத்தம் — events: [{type, dateISO}] (≤8), rangeMin 10–180
+export async function apiRectify(birth, events, rangeMin = 60) {
+  const { result } = await post("/api/rectify", { ...birth, events, rangeMin });
+  return result;
+}
 export async function apiPorutham(bride, groom, ayanamsaKey) {
   const { result } = await post("/api/porutham", { bride, groom, ayanamsaKey });
   return reviveDates(result);

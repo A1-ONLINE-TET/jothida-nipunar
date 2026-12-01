@@ -194,6 +194,14 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   தசா tab காலசக்கரம்: `padaMargin` ≤15 நிமிடம் எனில் ஒரு வரிக் குறிப்பு (`dasha.kc.margin`). **வினாடி (2026-12-01):** பயனர் கொடுக்கும் வினாடி இப்போது
   client `finalTime` "HH:MM:SS" → `normalizeBirth` (`:SS` விருப்பம்) → `fetchSwiss` `second=` → backend `compute_horoscope(..., second)` → engine `generateHoroscope`/`jdUtOf`
   → தசை anchor Date வரை முழுப் பாதையிலும் பயன்படும் (முன்பு எங்கும் பயன்படாமல் இருந்தது). `birthKey`-இல் `sec` உள்ளது.
+- `/api/rectify` (2026-12-01) — **பிறப்பு நேரத் திருத்தம்** (`calcBirthTimeRectification`, engine.js): பயனரின் நடந்த நிகழ்வுகள் (≤8; வகை = `EVENT_TOPICS`
+  key, தேதி ISO) → ±rangeMin (10–180) நிமிடம் 1-நிமிட candidate scan. ஒவ்வொரு candidate-க்கும் backtest-இன் **அதே** விதி (`buildActivationWeights` →
+  தசை/புக்தி/பிரத்யந்தர எடை, குரு+சனி கோசாரம், குரு பெயர்ச்சி) + வர்க்க bonus 0.5 (திருமணம்: நவாம்ச 7-ஆம் அதிபதி; குழந்தை: நவாம்ச 5; தொழில்: தசாம்ச 10 = தசை/புக்தி
+  அதிபதி). தசை அதிபதிகள் `vimshottariLordsAt` (மரத்தைக் கட்டாமல் — `calculateDasha`-வுடன் சோதிக்கப்பட்டது). வெளியீடு: `given` (fits?), `best` + `zone`
+  (best−1 புள்ளிக்குள் தொடர்ச்சியான பகுதி, கொடுத்த நேரத்துக்கு அருகில்), `segments` (லக்னம் வாரியாக max %), `events` (atGiven/atBest md/ad/score), `skipped`
+  (பிறப்புக்கு முன்/எதிர்காலம்/அறியாத வகை/தேதி தவறு). **பரிந்துரை மட்டும்** — "கொடுத்த நேரம் பொருந்துகிறது" / "மாற்று நேரம் பரிந்துரை". "ஆழம்" → "பிறப்பு நேரத் திருத்தம்":
+  நிகழ்வு வரிசைகள் (சாதனத்தில் `jn_rectify_events`, ஜாதகம் வாரியாக), "{time} நேரத்தைப் பயன்படுத்து" → படிவ நேரம் மாற்றி (`applyRectifiedTime`, `pendingApplyRef` +
+  useEffect) ஜாதகம் மீண்டும் கணக்கு. நிகழ்வுத் தேதிகள் சேவையகத்தில் சேமிக்கப்படுவதில்லை. ⚠ Scan in-Worker engine-இல் (Swiss அல்ல — ≤0.05° வேறுபாடு பொருட்படாது).
 - **கிரக அட்ச ரேகை + வேகம் + நிலைத்த நிலை (2026-12-01):** ஒவ்வொரு placement-இலும் `lat` (°, Swiss அல்லது fallback: சந்திரன் Meeus 47.B 60-term, கிரகங்கள் Kepler,
   சூரியன்/ராகு/கேது 0), `speed` (°/நாள்; fallback = 24 மணி வேறுபாடு), `isStationary`, `motion` ("நேர்"/"வக்ரம்"/"நிலைத்த நிலை"). நிலைத்த நிலை = |speed| <
   `STATIONARY_FRACTION` (0.1) × `MEAN_DAILY_MOTION` — பாரம்பரிய நூல் வரம்பு இல்லை; செயலியின் வரையறை (station-க்கு சில நாள் உள்ளே). `enrichPlacementsWithStates`-இல்
@@ -284,9 +292,9 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 ## 🧪 Commands
 - `npm install` — dependencies (root: client; `worker/`: wrangler)
 - `npm run build` — client build (deploy முன் இதை pass செய்ய வேண்டும்)
-- `npm test` (2026-12-01 நிலை) — 59 precision + **186 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
+- `npm test` (2026-12-01 நிலை) — 59 precision + **204 engine golden** (வர்க்க விதிகள் D2–D60, அஷ்டகவர்க்க சோதனை, காலசக்கரம், வினாடி/அட்ச ரேகை/நிலைத்த நிலை/உணர்திறன் scan உட்பட)
   + 1080 ephemeris (astronomy-engine ref) + **20301 Swiss cross-checks** (`test-swiss-cross.mjs`: 303 பிறப்பு × கிரக/லக்ன/ராசி/நட்சத்திரம்/பாதம்/திதி/வக்ரம்/5 அயனாம்சம்/jdUt/அட்ச ரேகை/வேகம்)
-  + **219 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5074 மொழி.
+  + **222 integrated-report** (`test-integrated.mjs`, உறவு வரைபடம், நேரத் திருத்தம் உட்பட) + 144 பண்டிகை + 2121 விரதம் + 104 பாதுகாப்பு + 8840 பெயர் + 12 அறிவிப்பு + 5256 மொழி.
   engine.js / worker compute / festivals / vratham / safety / i18n எதை மாற்றினாலும் இதை ஓட்டு; green இல்லாமல் push இல்லை.
 - `python3 scripts/gen-swiss-ref.py` — Swiss fixture மீண்டும் உருவாக்க (pyswisseph==2.10.3.2 தேவை; seeded → ஒரே வெளியீடு). fixture-இல் ஒவ்வொரு உடலுக்கும் `<key>Speed`, `<key>Lat` (2026-12-01). வானியல்/அயனாம்ச
   மாற்றத்துக்குப் பிறகு regenerate செய்யத் தேவையில்லை — fixture = Swiss உண்மை; engine-ஐத்தான் அதற்குப் பொருத்த வேண்டும்.

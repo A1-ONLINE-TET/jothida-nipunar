@@ -6343,3 +6343,145 @@ function calcTimeSensitivityScan(dobISO, time24, lat = 13.0827, lon = 80.2707, a
   };
 }
 export { calcTimeSensitivityScan };
+
+// ═══════════════════════════════════════════════════════════════════
+// பிறப்பு நேரத் திருத்தம் (BIRTH-TIME RECTIFICATION) — 2026-12-01
+// Candidate birth times (±rangeMin, 1-minute steps) are scored against the user's own past
+// events with the SAME activation rule the backtest/event-timing engines use
+// (buildActivationWeights → dasha/bhukti/pratyantar weights, Jupiter+Saturn transit over the
+// event house/lord, Guru-peyarchi bonus), plus a small varga bonus (D9 7th/5th lord for
+// marriage/children, D10 10th lord for career) that resolves inside a rashi. The Moon-based
+// dasha lords are found analytically (vimshottariLordsAt — identical formulas to
+// calculateDasha, verified in test-engine.mjs) so a 241-point scan stays cheap.
+// Output = ranked candidate bands + the given time's standing; a suggestion, never a verdict.
+// ═══════════════════════════════════════════════════════════════════
+function vimshottariLordsAt(moonLongitude, birthDate, atDate) {
+  const YEAR_MS = 365.25 * 86400000;
+  const nakIdx = Math.floor(moonLongitude / (360 / 27)) % 27;
+  const lordIdx = NAK_DASHA_MAP[nakIdx], lord = DASHA_LORDS[lordIdx];
+  const posInNak = moonLongitude - nakIdx * (360 / 27);
+  const balanceYears = lord.years * (1 - posInNak / (360 / 27));
+  const notionalStart = birthDate.getTime() - (lord.years - balanceYears) * YEAR_MS;
+  let t = (atDate.getTime() - notionalStart) / YEAR_MS;
+  if (!(t >= 0)) return null;
+  let i = 0, idx = lordIdx;
+  while (i < 9 && t >= DASHA_LORDS[idx].years) { t -= DASHA_LORDS[idx].years; idx = (idx + 1) % 9; i++; }
+  if (i >= 9) return null;
+  const md = DASHA_LORDS[idx];
+  let j = 0, aIdx = idx;
+  while (j < 9 && t >= md.years * DASHA_LORDS[aIdx].years / 120) { t -= md.years * DASHA_LORDS[aIdx].years / 120; aIdx = (aIdx + 1) % 9; j++; }
+  const ad = DASHA_LORDS[aIdx], adYrs = md.years * ad.years / 120;
+  let k = 0, pIdx = aIdx;
+  while (k < 9 && t >= adYrs * DASHA_LORDS[pIdx].years / 120) { t -= adYrs * DASHA_LORDS[pIdx].years / 120; pIdx = (pIdx + 1) % 9; k++; }
+  return { md: md.name, ad: ad.name, pd: DASHA_LORDS[pIdx].name };
+}
+const RECT_MAX_EVENTS = 8;
+const RECT_SKIP = { unknown: "அறியாத நிகழ்வு வகை", beforeBirth: "பிறப்புக்கு முன் தேதி", future: "எதிர்காலத் தேதி", badDate: "தேதி தவறு" };
+function calcBirthTimeRectification(dobISO, time24, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri", tzOffset = undefined, events = [], opts = {}) {
+  const tz = Number.isFinite(tzOffset) ? tzOffset : _tz;
+  const rangeMin = Math.max(10, Math.min(180, Math.round(Number(opts.rangeMin) || 60)));
+  const [by, bm, bd] = String(dobISO).split("-").map(Number);
+  const [hh, mm, ss] = String(time24 || "06:00").split(":").map(Number);
+  const hasSec = Number.isFinite(ss) && ss > 0;
+  const birthMs = new Date(by, bm - 1, bd, Number.isFinite(hh) ? hh : 6, Number.isFinite(mm) ? mm : 0, Number.isFinite(ss) ? ss : 0).getTime();
+  const today = civilNow();
+  const evs = [], skipped = [];
+  for (const e of (Array.isArray(events) ? events : []).slice(0, RECT_MAX_EVENTS)) {
+    const topic = EVENT_TOPICS[e && e.type];
+    if (!topic) { skipped.push({ type: e && e.type, dateISO: e && e.dateISO, reason: RECT_SKIP.unknown }); continue; }
+    const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(e.dateISO || ""));
+    if (!mt) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.badDate }); continue; }
+    const date = new Date(Number(mt[1]), Number(mt[2]) - 1, Number(mt[3]), 12, 0, 0);
+    if (Number.isNaN(date.getTime()) || date.getDate() !== Number(mt[3])) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.badDate }); continue; }
+    if (date.getTime() <= birthMs) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.beforeBirth }); continue; }
+    if (date > today) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.future }); continue; }
+    // transit positions on the event day — independent of the candidate birth time
+    const th = generateHoroscope(e.dateISO, "12:00", lat, lon, true, ayanamsaKey);
+    evs.push({ type: e.type, label: topic.ta, dateISO: e.dateISO, date, topic,
+      tJup: th.placements.find((x) => x.ta === "குரு"), tSat: th.placements.find((x) => x.ta === "சனி") });
+  }
+  if (!evs.length) return { error: "no valid events", skipped, rangeMin };
+
+  const scoreCandidate = (offsetMin) => {
+    const { dob, tob } = _shiftedBirth(dobISO, time24, offsetMin * 60);
+    const h = generateHoroscope(dob, tob, lat, lon, true, ayanamsaKey, tz);
+    const lagna = h.lagna, fnat = calcFunctionalNature(lagna);
+    const moon = h.placements.find((p) => p.ta === "சந்திரன்");
+    const moonLong = moon.rashiIdx * 30 + moon.degExact;
+    const birthDt = new Date(birthMs + offsetMin * 60000);
+    const L = h.lagnaFullLong, r = Math.floor(L / 30), dg = L % 30;
+    const d9Lagna = (r * 9 + Math.min(8, Math.floor(dg / (30 / 9)))) % 12;
+    const d10Lagna = ((r % 2 === 0 ? r : (r + 8) % 12) + Math.min(9, Math.floor(dg / 3))) % 12;
+    let total = 0;
+    const per = evs.map((ev) => {
+      const act = buildActivationWeights(ev.type, h.placements, lagna, fnat);
+      const lords = vimshottariLordsAt(moonLong, birthDt, ev.date);
+      const w = (n) => (n && act.weights[n] ? act.weights[n].w : 0);
+      const mdW = lords ? w(lords.md) : 0, adW = lords ? w(lords.ad) : 0, pdW = lords ? w(lords.pd) : 0;
+      let dScore = mdW + adW * 1.6 + Math.min(1.5, pdW * 0.35);
+      if (mdW > 0 && adW > 0) dScore += 1;
+      let tScore = 0;
+      const targets = [act.pRashiIdx, act.pLord ? act.pLord.rashiIdx : act.pRashiIdx];
+      const jupHit = ev.tJup && targets.some((tg) => planetHitsRashi("குரு", ev.tJup.rashiIdx, tg));
+      const satHit = ev.tSat && targets.some((tg) => planetHitsRashi("சனி", ev.tSat.rashiIdx, tg));
+      tScore = jupHit && satHit ? 2 : jupHit ? 1 : satHit ? 0.5 : 0;
+      if (ev.topic.mood !== "caution" && ev.tJup) {
+        const gh = ((ev.tJup.rashiIdx - moon.rashiIdx + 12) % 12) + 1;
+        if (GOCHARA_RULES["குரு"].good.includes(gh)) tScore += 0.5;
+      }
+      // varga bonus — resolves inside a rashi (D9 lagna moves every ~13 min, D10 every ~12 min)
+      let vargaBonus = 0;
+      if (lords) {
+        const vLord = (vl, house) => RASHI_LORD_NAME[(vl + house - 1) % 12];
+        const hit = (name) => name === lords.md || name === lords.ad;
+        if (ev.type === "marriage" && hit(vLord(d9Lagna, 7))) vargaBonus = 0.5;
+        else if (ev.type === "children" && hit(vLord(d9Lagna, 5))) vargaBonus = 0.5;
+        else if (ev.type === "career" && hit(vLord(d10Lagna, 10))) vargaBonus = 0.5;
+      }
+      const score = Math.round((dScore + tScore + vargaBonus) * 10) / 10;
+      total += score;
+      return { type: ev.type, label: ev.label, dateISO: ev.dateISO, md: lords ? lords.md : null, ad: lords ? lords.ad : null, score, vargaBonus };
+    });
+    const tobOut = hasSec ? tob : tob.replace(/:00$/, "");
+    return { offsetMin, time24: tobOut, lagna: h.lagnaName, lagnaIdx: lagna, pada: `${moon.nakshatraTa} ${moon.pada}`, score: Math.round(total * 10) / 10, per };
+  };
+
+  const cands = [];
+  for (let off = -rangeMin; off <= rangeMin; off++) cands.push(scoreCandidate(off));
+  const given = cands.find((c) => c.offsetMin === 0);
+  const bestScore = Math.max(...cands.map((c) => c.score));
+  const TOL = 1.0; // scores within 1 point are equivalent (pratyantar/varga flips are fine structure, not evidence)
+  // lagna segments — contiguous runs of the same lagna with their best score
+  const segments = [];
+  for (const c of cands) {
+    const last = segments[segments.length - 1];
+    if (last && last.lagnaIdx === c.lagnaIdx) { last.toOffset = c.offsetMin; last.to = c.time24; last.maxScore = Math.max(last.maxScore, c.score); }
+    else segments.push({ lagna: c.lagna, lagnaIdx: c.lagnaIdx, from: c.time24, to: c.time24, fromOffset: c.offsetMin, toOffset: c.offsetMin, maxScore: c.score });
+  }
+  const pct = (sc) => (bestScore > 0 ? Math.round(100 * sc / bestScore) : 100);
+  // top zone — the contiguous run of near-best candidates nearest to the given time
+  const good = (c) => c.score >= bestScore - TOL;
+  const zones = [];
+  for (const c of cands) {
+    if (!good(c)) continue;
+    const last = zones[zones.length - 1];
+    if (last && last.toOffset === c.offsetMin - 1 && last.lagnaIdx === c.lagnaIdx) { last.toOffset = c.offsetMin; last.to = c.time24; }
+    else zones.push({ fromOffset: c.offsetMin, toOffset: c.offsetMin, from: c.time24, to: c.time24, lagnaIdx: c.lagnaIdx, lagna: c.lagna });
+  }
+  const dist = (z) => (z.fromOffset <= 0 && z.toOffset >= 0 ? 0 : Math.min(Math.abs(z.fromOffset), Math.abs(z.toOffset)));
+  const zone = zones.sort((a, b) => dist(a) - dist(b))[0];
+  const bestOffset = zone.fromOffset <= 0 && zone.toOffset >= 0 ? 0 : Math.abs(zone.fromOffset) < Math.abs(zone.toOffset) ? zone.fromOffset : zone.toOffset;
+  const best = cands.find((c) => c.offsetMin === bestOffset);
+  const fits = good(given);
+  return {
+    rangeMin, stepMin: 1, eventsUsed: evs.length, skipped,
+    given: { time24: given.time24, score: given.score, pct: pct(given.score), lagna: given.lagna, pada: given.pada, fits },
+    best: { time24: best.time24, offsetMin: best.offsetMin, score: best.score, pct: pct(best.score), lagna: best.lagna, pada: best.pada,
+      zone: { from: zone.from, to: zone.to, fromOffset: zone.fromOffset, toOffset: zone.toOffset } },
+    segments: segments.map((sg) => ({ lagna: sg.lagna, from: sg.from, to: sg.to, fromOffset: sg.fromOffset, toOffset: sg.toOffset, score: sg.maxScore, pct: pct(sg.maxScore) })),
+    // verdict: கொடுத்த நேரம் சிறந்த மண்டலத்திலேயே உள்ளதா
+    verdict: fits ? "கொடுத்த நேரம் பொருந்துகிறது" : "மாற்று நேரம் பரிந்துரை", verdictKey: fits ? "fit" : "suggest",
+    events: evs.map((ev, i) => ({ type: ev.type, label: ev.label, dateISO: ev.dateISO, atGiven: given.per[i], atBest: best.per[i] })),
+  };
+}
+export { vimshottariLordsAt, calcBirthTimeRectification };

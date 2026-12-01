@@ -391,5 +391,43 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("scan: Tamil-only labels and values", sc.factors.every((f) => !/[A-Za-z]/.test(f.label + f.now + (f.before ? f.before.value : "") + (f.after ? f.after.value : ""))));
 }
 
+// ── பிறப்பு நேரத் திருத்தம் (2026-12-01): analytic dasha lords = tree; rectification invariants ──
+{
+  const bd = new Date(1981, 0, 29, 10, 51);
+  for (const moonLong of [206.99, 0.5, 359.9, 93.333, 120.01, 266.6]) {
+    const tree = m.calculateDasha(moonLong, bd);
+    let agree = 0, total = 0;
+    for (let y = 1982; y <= 2080; y += 3) for (const mo of [1, 7]) {
+      const d = new Date(y, mo, 15);
+      const md = tree.dashas.find((x) => d >= x.startDate && d < x.endDate); if (!md) continue;
+      const ad = md.antardashas.find((x) => d >= x.startDate && d < x.endDate);
+      const pd = ad && ad.pratyantardashas.find((x) => d >= x.startDate && d < x.endDate);
+      const l = m.vimshottariLordsAt(moonLong, bd, d); total++;
+      if (l && l.md === md.name && l.ad === ad.name && (!pd || l.pd === pd.name)) agree++;
+    }
+    ok(`vimshottariLordsAt = calculateDasha tree (moon ${moonLong}°): ${agree}/${total}`, total > 30 && agree === total);
+  }
+  const EV = [{ type: "marriage", dateISO: "2009-09-06" }, { type: "children", dateISO: "2011-05-14" }, { type: "career", dateISO: "2004-06-01" }];
+  const r = m.calcBirthTimeRectification("1981-01-29", "10:51", 8.7642, 78.1348, "lahiri", 5.5, EV, { rangeMin: 60 });
+  ok("rectify: 3 events used, none skipped", r.eventsUsed === 3 && r.skipped.length === 0);
+  ok("rectify: some segment is 100%, best within 1 point of it, zone contains best", r.segments.some((sg) => sg.pct === 100) && r.best.pct >= 100 - Math.ceil(100 / r.best.score) && r.given.pct <= 100 && r.best.zone.fromOffset <= r.best.offsetMin && r.best.offsetMin <= r.best.zone.toOffset);
+  ok("rectify: segments cover the whole range in order", r.segments[0].fromOffset === -60 && r.segments[r.segments.length - 1].toOffset === 60 && r.segments.every((sg, i) => i === 0 || sg.fromOffset === r.segments[i - 1].toOffset + 1));
+  ok("rectify: segment lagnas are consecutive rashis", r.segments.every((sg, i) => i === 0 || (m.RASHIS.indexOf(sg.lagna) - m.RASHIS.indexOf(r.segments[i - 1].lagna) + 12) % 12 === 1));
+  ok("rectify: verdict key ↔ fits", (r.verdictKey === "fit") === r.given.fits && (r.given.fits ? r.best.offsetMin === 0 : r.best.offsetMin !== 0));
+  ok("rectify: event lines carry md/ad and scores", r.events.length === 3 && r.events.every((e) => e.atGiven.md && e.atGiven.ad && typeof e.atGiven.score === "number" && typeof e.atBest.score === "number"));
+  ok("rectify: times are HH:MM", /^\d{2}:\d{2}$/.test(r.best.time24) && /^\d{2}:\d{2}$/.test(r.given.time24) && r.segments.every((sg) => /^\d{2}:\d{2}$/.test(sg.from)));
+  ok("rectify: Tamil-only text", !/[A-Za-z]/.test(r.verdict + r.events.map((e) => e.label).join("") + r.skipped.map((x) => x.reason).join("")));
+  // skip rules
+  const r2 = m.calcBirthTimeRectification("1981-01-29", "10:51", 8.7642, 78.1348, "lahiri", 5.5,
+    [{ type: "marriage", dateISO: "1975-01-01" }, { type: "bogus", dateISO: "2001-01-01" }, { type: "career", dateISO: "2099-01-01" }, { type: "career", dateISO: "2001-02-30" }, { type: "career", dateISO: "2004-06-01" }], { rangeMin: 10 });
+  eq("rectify: skipped reasons", r2.skipped.map((x) => x.reason).join("|"), "பிறப்புக்கு முன் தேதி|அறியாத நிகழ்வு வகை|எதிர்காலத் தேதி|தேதி தவறு");
+  eq("rectify: no valid events → error", m.calcBirthTimeRectification("1981-01-29", "10:51", 8.7642, 78.1348, "lahiri", 5.5, [{ type: "bogus", dateISO: "2001-01-01" }]).error, "no valid events");
+  // a chart shifted by +25 min is "given" at the wrong time: the scan must rate the true time's zone at least as high
+  const rTrue = m.calcBirthTimeRectification("1981-01-29", "10:51", 8.7642, 78.1348, "lahiri", 5.5, EV, { rangeMin: 90 });
+  const rOff = m.calcBirthTimeRectification("1981-01-29", "11:16", 8.7642, 78.1348, "lahiri", 5.5, EV, { rangeMin: 90 });
+  ok("rectify: same best score from a shifted start (scan covers the same clock range)", Math.abs(rTrue.best.score - rOff.best.score) < 0.05 || rOff.best.score > rTrue.best.score);
+  ok("rectify: seconds in the given time are kept in candidate times", /^\d{2}:\d{2}:\d{2}$/.test(m.calcBirthTimeRectification("1981-01-29", "10:51:30", 8.7642, 78.1348, "lahiri", 5.5, EV, { rangeMin: 10 }).best.time24));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }
