@@ -856,7 +856,6 @@ export default function AstrologyApp() {
   const [mahapurushaYogas, setMahapurushaYogas] = useState([]);
   const [classicalYogas, setClassicalYogas] = useState([]);
   const [advancedView, setAdvancedView] = useState("");
-  const [omPlayed, setOmPlayed] = useState(false);
   const [ashtakavargaData, setAshtakavargaData] = useState(null);
   const [drishtiData, setDrishtiData] = useState([]);
   const [d10Data, setD10Data] = useState(null);
@@ -1257,94 +1256,8 @@ export default function AstrologyApp() {
   }, [screen, goTo]);
 
 
-  // ── ஓம் ஒலி (Om Sound) — synthesized, free, plays once on app open ──
-  const playOmSound = useCallback(() => {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return false;
-      const ctx = new Ctx();
-      if (ctx.state === "suspended") ctx.resume().catch(()=>{});
-      const now = ctx.currentTime;
-      const duration = 4.2;
-      // One octave above 136.1Hz — same "Om frequency" lineage, but audible on small phone speakers
-      // (most phone speakers roll off heavily below ~250Hz)
-      const baseFreq = 272.2;
+  // ஒலி எதுவும் இல்லை (உரிமையாளர் கோரிக்கை 2026-12-01): தொடக்கத் திரையின் ஓம் ஒலி நீக்கப்பட்டது; எந்த இடத்திலும் ஒலி சேர்க்காதே.
 
-      // Master envelope — slow devotional swell in, gentle sustain, long fade out
-      const master = ctx.createGain();
-      master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.45, now + 0.9);
-      master.gain.setValueAtTime(0.45, now + duration - 2.0);
-      master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      // Soft low-pass filter — warm chant-like tone, wide enough to stay clear on small speakers
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 2500;
-      filter.Q.value = 0.6;
-      master.connect(filter);
-      filter.connect(ctx.destination);
-
-      // Fundamental + harmonics — most energy sits where phone speakers reproduce well
-      const partials = [
-        { mult: 0.5, gain: 0.35, type: "sine" },     // 136.1 Hz — felt more than heard, adds depth
-        { mult: 1,   gain: 1.0,  type: "sine" },     // 272.2 Hz — main audible tone
-        { mult: 2,   gain: 0.5,  type: "sine" },     // 544.4 Hz
-        { mult: 3,   gain: 0.28, type: "sine" },     // 816.6 Hz — brightness, cuts through small speakers
-        { mult: 1.5, gain: 0.18, type: "triangle" }, // overtone warmth
-      ];
-      const oscillators = [];
-      partials.forEach(p => {
-        const osc = ctx.createOscillator();
-        osc.type = p.type;
-        osc.frequency.setValueAtTime(baseFreq * p.mult, now);
-        const g = ctx.createGain();
-        g.gain.value = p.gain;
-        osc.connect(g);
-        g.connect(master);
-        osc.start(now);
-        osc.stop(now + duration + 0.1);
-        oscillators.push(osc);
-      });
-
-      // Gentle vibrato on the fundamental — living, chant-like quality
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 3.2;
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.value = 2.5;
-      lfo.connect(lfoGain);
-      lfoGain.connect(oscillators[1].frequency); // vibrato on the main audible partial
-      lfo.start(now);
-      lfo.stop(now + duration + 0.1);
-
-      setTimeout(() => { try { ctx.close(); } catch(e){} }, (duration + 0.5) * 1000);
-      return true;
-    } catch (e) {
-      return false; // autoplay blocked or Web Audio unsupported — never interrupt the user
-    }
-  }, []);
-
-  useEffect(() => {
-    if (omPlayed) return;
-    // Best-effort immediate attempt (works if browser allows, or on repeat visits)
-    playOmSound();
-    // Guaranteed fallback: browsers require a user gesture for audio —
-    // play on the very first tap/click/key if the immediate attempt was silently blocked
-    const tryOnGesture = () => {
-      if (omPlayed) return;
-      const ok = playOmSound();
-      if (ok) setOmPlayed(true);
-    };
-    document.addEventListener("click", tryOnGesture);
-    document.addEventListener("touchstart", tryOnGesture);
-    document.addEventListener("keydown", tryOnGesture);
-    return () => {
-      document.removeEventListener("click", tryOnGesture);
-      document.removeEventListener("touchstart", tryOnGesture);
-      document.removeEventListener("keydown", tryOnGesture);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [omPlayed, playOmSound]);
 
   // ── Backend API (Swiss Ephemeris — deploy on Render.com) ──
   // After deploying, paste your Render URL here:
@@ -1897,8 +1810,8 @@ export default function AstrologyApp() {
         width:"min(110vw,520px)", height:"min(110vw,520px)", transform:"translate(-50%,-50%)", pointerEvents:"none",
         background:"radial-gradient(circle, rgba(235,241,252,0.55) 0%, transparent 60%)"}}/>
 
-      <div onClick={()=>{ const ok = playOmSound(); if(ok) setOmPlayed(true); }}
-        style={{display:"flex", flexDirection:"column", alignItems:"center", cursor:"pointer",
+      <div
+        style={{display:"flex", flexDirection:"column", alignItems:"center",
           animation:"splashIn 1.0s ease-out"}}>
 
         {/* புதிய சின்னம் (முகப்பின் தலைப்புப் படத்திலுள்ள அதே "Topper Astro") — விளிம்புகள் மெல்லக் கரையும் */}
