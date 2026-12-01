@@ -86,5 +86,16 @@ for (const period of ["week", "month"]) {
   ok("month: sign-change dates agree with the transit engine", chk);
 }
 
+// ── 4. chat answer carries the integrated section (Mode 1 → ask.js) ──
+{
+  const { buildAskAnswer } = await import("../worker/src/ask.js");
+  const career = c.computeConsultation(h, birth, "career");
+  const ans = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, category: "career", name: "" }).answer;
+  ok("chat: ஆதரவு / கவனம் section present", ans.includes("◆ ஆதரவு / கவனம்"));
+  ok("chat: factual lines (no Latin) in that section", !LATIN.test(ans.split("◆ ஆதரவு / கவனம்")[1].split("◆")[0]));
+  const noIg = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, integrated: null, category: "career", name: "" }).answer;
+  ok("chat: section omitted when no integrated block", !noIg.includes("◆ ஆதரவு / கவனம்"));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

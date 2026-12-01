@@ -260,6 +260,21 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   const timing = [];
   if (md) timing.push(`தற்போது ${md}${ad ? `-${ad}` : ""} தசை நடைபெறுகிறது.`);
   timing.push(...timingLines(et, isCaution));
+  // ◆ ஆதரவு / கவனம் — ஒருங்கிணைந்த பலன் (worker/src/integrate.js, Mode 1): இதே பிரிவின் வீடு / அதிபதி /
+  // காரகன் / தசை / கோசார உண்மைகள் (±1), முரண்பாடு இருந்தால் அதன் தீர்வு ஒரு வரி. மேலே உள்ள பகுதிகள் மாறவில்லை;
+  // AI நடை (engineFindings வழியே) இதையும் பயன்படுத்தும். விளக்க வரிகள் இல்லை — உண்மைகள் மட்டும்.
+  const ig = extras.integrated;
+  if (ig && Array.isArray(ig.supporting) && Array.isArray(ig.challenging)) {
+    const pro = ig.supporting.slice(0, 3).map((f) => `• ${f.text}`);
+    const con = ig.challenging.slice(0, 3).map((f) => `• ${f.text}`);
+    const sup = [];
+    if (pro.length) sup.push(`சாதகம்:\n${pro.join("\n")}`);
+    if (con.length) sup.push(`கவனம்:\n${con.join("\n")}`);
+    const cf = (ig.conflicts || [])[0];
+    if (cf && cf.resolution) sup.push(`${cf.subject}: ${cf.resolution}`);
+    if (ig.dasha && ig.dasha.md && Array.isArray(ig.dasha.mdRelation) && ig.dasha.mdRelation.length) sup.push(`நடப்பு தசை ${ig.dasha.md} — ${ig.dasha.mdRelation.join(", ")}`);
+    sec("◆ ஆதரவு / கவனம்", sup);
+  }
   sec(isCaution ? "◆ கவனம் தேவை காலம்" : "◆ எப்போது", timing);
 
   // ── கவனிக்க வேண்டியவை — தோஷம்/ஏழரைச் சனி/கால சர்ப்பம்/சந்ததி (ஒரே இடத்தில்) ──
