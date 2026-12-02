@@ -318,5 +318,27 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("full reading: Hindi general question", ask.isFullReadingQuestion("मेरा जीवन सामान्यतः कैसा रहेगा?") === true);
 }
 
+// ── நிகழ்வு வாரியான நல்ல நாள் (worker/src/muhurta-activities.js, 2026-12-02 — Raman + Kalaprakasika) ──
+{
+  const { activityFit, ACTIVITIES } = await import("../worker/src/muhurta-activities.js");
+  const base = { nakIdx: 3, nakshatra: "ரோகிணி", tithiIdx: 5, tithiName: "பஞ்சமி", weekday: 4, karanam: "பவம்", tamilMonthIdx: 9, panchaka: false, chandrashtama: false, taraMood: null };
+  const f = activityFit(base);
+  ok("muhurta: Rohini + Panchami + Thursday in Thai → marriage/house/vehicle/business/gold good", ["marriage", "house", "vehicle", "business", "gold"].every((k) => f[k].verdict === "good"));
+  ok("muhurta: Rohini is not a travel star → travel mid, not bad", f.travel.verdict === "mid");
+  ok("muhurta: Rikta tithi (chaturthi) → bad for all", ACTIVITIES.every((k) => activityFit({ ...base, tithiIdx: 4, tithiName: "சதுர்த்தி" })[k].verdict === "bad"));
+  ok("muhurta: Tuesday → marriage bad", activityFit({ ...base, weekday: 2 }).marriage.verdict === "bad");
+  ok("muhurta: Saturday → marriage still good (weekday middling does not downgrade), vehicle bad", activityFit({ ...base, weekday: 6 }).marriage.verdict === "good" && activityFit({ ...base, weekday: 6 }).vehicle.verdict === "bad");
+  ok("muhurta: Vishti karana → bad for all", ACTIVITIES.every((k) => activityFit({ ...base, karanam: "விஷ்டி" })[k].verdict === "bad"));
+  ok("muhurta: Aadi (Sun in Cancer) → marriage bad; Margazhi → marriage mid", activityFit({ ...base, tamilMonthIdx: 3 }).marriage.verdict === "bad" && activityFit({ ...base, tamilMonthIdx: 8 }).marriage.verdict === "mid");
+  ok("muhurta: panchaka → house bad, marriage unaffected", activityFit({ ...base, panchaka: true }).house.verdict === "bad" && activityFit({ ...base, panchaka: true }).marriage.verdict === "good");
+  ok("muhurta: chandrashtama → travel bad, others mid", activityFit({ ...base, chandrashtama: true }).travel.verdict === "bad" && activityFit({ ...base, chandrashtama: true }).marriage.verdict === "mid");
+  ok("muhurta: Bharani → travel & vehicle bad (avoid list)", activityFit({ ...base, nakIdx: 1, nakshatra: "பரணி" }).travel.verdict === "bad" && activityFit({ ...base, nakIdx: 1, nakshatra: "பரணி" }).vehicle.verdict === "bad");
+  ok("muhurta: Pournami → travel bad", activityFit({ ...base, tithiIdx: 15, tithiName: "பௌர்ணமி" }).travel.verdict === "bad");
+  ok("muhurta: reasons Tamil-only, ≤4", ACTIVITIES.every((k) => f[k].why.length <= 4 && f[k].why.every((w) => !/[A-Za-z]/.test(w))));
+  const mm = c.computeMonthMuhurta(2027, 1, 13.0827, 80.2707, null, null);
+  ok("month muhurta: every day carries fit for all 6 activities with a verdict", mm.every((d) => d.fit && ACTIVITIES.every((k) => ["good", "mid", "bad"].includes(d.fit[k].verdict))));
+  ok("month muhurta: Feb 2027 has at least one good marriage day", mm.some((d) => d.fit.marriage.verdict === "good"));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

@@ -224,6 +224,7 @@ import { buildIntegratedReport } from "./integrate.js";
 import { deepSoften, kindText } from "../../src/kind-tone.js";
 import { buildRelationshipGraph } from "./relgraph.js";
 import { categoryForAskTopic } from "./topics18.js";
+import { activityFit } from "./muhurta-activities.js";
 
 export function buildHoroscope(birth, swissJson) {
   useZone(birth);
@@ -783,8 +784,16 @@ export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, b
     const pk = m.nakIdx >= 0 ? checkPanchaka(m.nakIdx, dt.getDay(), _mT ? (_mT.fullLongExact ?? _mT.fullLong) : null) : null;
     let extra = {};
     try { const srs = calcSunriseSunset(dt, lat, lon, 5.5); extra = { brahma: brahmaMuhurtham(srs.sunrise), ...moonRiseSet(dt, lat, lon, "lahiri", 5.5) }; } catch (_) { extra = {}; }
+    // நிகழ்வு வாரியான பொருத்தம் (2026-12-02; worker/src/muhurta-activities.js — Raman + Kalaprakasika)
+    let fit = null;
+    try {
+      const tm = tamil[d - 1] || null;
+      fit = activityFit({ nakIdx: m.nakIdx, nakshatra: NAKSHATRAS[m.nakIdx] || "", tithiIdx: m.tithiIdx, tithiName: m.tithiName, weekday: dt.getDay(), karanam: h.karanam || "",
+        tamilMonthIdx: tm && typeof tm.monthIdx === "number" ? tm.monthIdx : null, panchaka: !!(pk && pk.active),
+        chandrashtama: birthMoonRashi != null && moonRashiIdx >= 0 ? (((moonRashiIdx - birthMoonRashi + 12) % 12) + 1) === 8 : false, taraMood: tara ? tara.mood : null });
+    } catch (_) { fit = null; }
     out.push({
-      ...extra,
+      ...extra, fit,
       d, score: m.score, verdict: m.verdict, vaaram: m.vaaram, tithiName: m.tithiName, tithiIdx: m.tithiIdx,
       paksham: m.tithiIdx <= 15 ? "வளர்பிறை" : "தேய்பிறை",
       nakIdx: m.nakIdx, nakshatra: NAKSHATRAS[m.nakIdx] || "", yogam: m.yogam, isYogaBad: !!m.isYogaBad,

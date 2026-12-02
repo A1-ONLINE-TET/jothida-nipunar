@@ -1217,6 +1217,7 @@ export default function AstrologyApp() {
   // தற்போதைய ஜாதகம் இருந்தால் அதன் நட்சத்திரம், ராசிக்கு ஏற்ப தனிப்பயன்.
   const [calMuhurta, setCalMuhurta] = useState({ key: "", days: null });
   const [calOpen, setCalOpen] = useState(() => new Set());
+  const [calActivity, setCalActivity] = useState(""); // நல்ல நாள் எதற்கு? "" = எல்லாம் | marriage | house | vehicle | travel | business | gold (2026-12-02)
   const [calFestivals, setCalFestivals] = useState({ year: 0, list: [] });
   const [calVratham, setCalVratham] = useState({ year: 0, map: {} });
   useEffect(() => {
@@ -6418,6 +6419,17 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
             <div style={{fontSize:12.5,color:"#55626f",marginTop:4,lineHeight:1.5}}>{t("cal.pageSub")}</div>
           </div>
 
+          {/* நல்ல நாள் எதற்கு? — நிகழ்வு வாரியான வடிகட்டி (2026-12-02); தேர்ந்தால் கட்டங்களில் பச்சை/சிவப்புக் குறி, நாள் விவரத்தில் காரணம் */}
+          <div data-cal-activity style={{marginBottom:10}}>
+            <div style={{fontSize:12.5,fontWeight:700,color:"#55626f",margin:"0 2px 6px"}}>{t("cal.forWhat")}</div>
+            <div className="jn-xscroll" style={{display:"flex",gap:6,overflowX:"auto",paddingBottom:2}}>
+              {[["",t("cal.actAll")],...["marriage","house","vehicle","travel","business","gold"].map((k)=>[k,t(`cal.act.${k}`)])].map(([k,label])=>(
+                <button key={k||"all"} data-cal-act={k||"all"} onClick={()=>setCalActivity(k)} style={{flexShrink:0,minHeight:36,padding:"6px 13px",borderRadius:999,fontSize:13,fontWeight:700,cursor:"pointer",
+                  border:`1px solid ${calActivity===k?"#e8641a":"#ffd6bc"}`,background:calActivity===k?"#e8641a":"#ffffff",color:calActivity===k?"#ffffff":"#c44f0e"}}>{label}</button>
+              ))}
+            </div>
+          </div>
+
           {/* Month Navigator — ஒட்டும் பட்டை */}
           <div style={{position:"sticky",top:0,zIndex:5,background:"#f5f6f8",margin:"0 -4px 12px",padding:"4px 4px 0"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 8px",
@@ -6449,11 +6461,13 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                 const isFest = calFestivals.year === calYear && calFestivals.list.some(f => f.iso === iso);
                 const vk = calVratham.year === calYear ? (calVratham.map[iso] || []).map(v => v.key) : null;
                 const mark = (key, flag) => (vk ? vk.includes(key) : flag);
+                const actFit = calActivity && calMuhurta.days ? (calMuhurta.days.find((x) => x.d === cd.d)?.fit?.[calActivity] || null) : null;
                 const dots = [mark("pournami", cd.isPournami) ? {c:"#b58a1e",shape:"circle"} : null, mark("amavasai", cd.isAmavasai) ? {c:"#27303f",shape:"ring"} : null, mark("ekadashi", cd.isEkadashi) ? {c:"#226b66",shape:"square"} : null, isFest ? {c:"#b04a69",shape:"diamond"} : null].filter(Boolean);
                 return(
-                  <button key={i} data-cal-day={cd.d} onClick={()=>setCalSelected(cd.d)} style={{
-                    background:isSelected?"#e8641a":cd.dayType==="good"?"#eef7f1":cd.dayType==="bad"?"#fbf1f0":"#ffffff",
-                    border:isSelected?"1px solid #e8641a":isTodayCell?"1.5px solid #c44f0e":"1px solid #fff2e8",
+                  <button key={i} data-cal-day={cd.d} data-act-fit={actFit ? actFit.verdict : undefined} onClick={()=>setCalSelected(cd.d)} style={{
+                    background:isSelected?"#e8641a":actFit?(actFit.verdict==="good"?"#dff2e6":actFit.verdict==="bad"?"#fbeeed":"#ffffff"):cd.dayType==="good"?"#eef7f1":cd.dayType==="bad"?"#fbf1f0":"#ffffff",
+                    border:isSelected?"1px solid #e8641a":isTodayCell?"1.5px solid #c44f0e":actFit?(actFit.verdict==="good"?"1.5px solid #58a97f":actFit.verdict==="bad"?"1px solid #f0d6d3":"1px solid #eef1f6"):"1px solid #fff2e8",
+                    opacity:actFit && actFit.verdict==="mid" && !isSelected ? 0.75 : 1,
                     borderRadius:10,padding:"6px 0 5px",minHeight:46,textAlign:"center",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:4
                   }}>
                     <span style={{fontSize:15,fontWeight:isSelected||isTodayCell?800:600,lineHeight:1.2,
@@ -6565,6 +6579,9 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                   md?.panchaka ? [t("cal.panchaka"), md.panchaka, "#c0564f"] : null,
                   md?.tara ? [t("cal.taraBala"), `${md.tara.name} — ${md.tara.desc}`, md.tara.mood === "good" ? "#2e7d5b" : md.tara.mood === "bad" ? "#c0564f" : "#4a5365"] : null,
                   md?.chandrashtama ? [t("cal.chandrashtama"), t("cal.chandrashtamaNote"), "#c0564f"] : null,
+                  // நிகழ்வு வாரியான பொருத்தம் (2026-12-02): தேர்ந்த நிகழ்வு → தீர்ப்பு + காரணம்; இல்லையேல் இந்நாள் எதற்கு நல்லது
+                  ...(calActivity && md?.fit?.[calActivity] ? [[t(`cal.act.${calActivity}`), `${md.fit[calActivity].verdict==="good"?t("cal.actGood"):md.fit[calActivity].verdict==="bad"?t("cal.actBad"):t("cal.actMid")} — ${md.fit[calActivity].why.join(", ")}`, md.fit[calActivity].verdict==="good"?"#2e7d5b":md.fit[calActivity].verdict==="bad"?"#c0564f":"#7d6a3f"]]
+                    : md?.fit ? (() => { const g = Object.keys(md.fit).filter((k) => md.fit[k].verdict === "good").map((k) => t(`cal.act.${k}`)); return g.length ? [[t("cal.goodFor"), g.join(" · "), "#2e7d5b"]] : []; })() : []),
                   md?.brahma ? [t("pan.brahma"), md.brahma, "#2e7d5b"] : null,
                   md && (md.moonrise || md.moonset) ? [`${t("pan.moonrise")} / ${t("pan.moonset")}`, `${md.moonrise || "—"} / ${md.moonset || "—"}`, "#4a5365"] : null,
                 ].filter(Boolean);
@@ -6707,12 +6724,21 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                     </>);
                   })()}
 
+                  {calActivity ? (<>
+                    <div data-act-days style={{fontSize: 12.5,fontWeight:700,color:"#53763c",margin:"14px 0 6px"}}>{t("cal.actDaysTitle",{a:t(`cal.act.${calActivity}`)})}</div>
+                    <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                      {days.filter(x => x.fit && x.fit[calActivity] && x.fit[calActivity].verdict === "good").map(x => dateChip(x, "#e9f5ee", "#2e7d5b"))}
+                      {days.filter(x => x.fit && x.fit[calActivity] && x.fit[calActivity].verdict === "good").length === 0 && <span style={{fontSize: 13,color:"#55626f"}}>{t("cal.actNone")}</span>}
+                    </div>
+                    <div style={{fontSize: 11.5,color:"#55626f",marginTop:6,lineHeight:1.6}}>{t("cal.actSource")}{calActivity==="marriage" ? ` ${t("cal.muhurtaNote")}` : ""}</div>
+                  </>) : (<>
                   <div style={{fontSize: 12.5,fontWeight:700,color:"#53763c",margin:"14px 0 6px"}}>{t("cal.goodDaysTitle")}</div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                     {days.filter(x => x.score >= 80 && !x.panchaka).map(x => dateChip(x, "#e9f5ee", "#2e7d5b"))}
                     {days.filter(x => x.score >= 80 && !x.panchaka).length === 0 && <span style={{fontSize: 13,color:"#55626f"}}>{t("cal.noBestDay")}</span>}
                   </div>
                   <div style={{fontSize: 11.5,color:"#55626f",marginTop:6,lineHeight:1.6}}>{t("cal.muhurtaNote")}</div>
+                  </>)}
 
                   <div style={{fontSize: 12.5,fontWeight:700,color:"#99496a",margin:"14px 0 6px"}}>{t("cal.chandrashtama")}</div>
                   {personal ? (
