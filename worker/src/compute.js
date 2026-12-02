@@ -908,7 +908,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const chevvaiMismatch = ctx.chevvai ? eff(ctx.chevvai.bride) !== eff(ctx.chevvai.groom) : false;
   const papaOk = ctx.papaSamyam ? ctx.papaSamyam.balanced !== false : true;
   const reasons = [];
-  reasons.push(`10 பொருத்தத்தில் ${score}/${max} — ${ten.grade}`);
+  reasons.push(`பத்துப் பொருத்தத்தில் ${score}/${max}`);
   if (miss("ரஜ்ஜு")) reasons.push("ரஜ்ஜுப் பொருத்தம் இல்லை — மரபில் முக்கியமாகப் பார்க்கப்படும் பொருத்தம்");
   if (miss("நாடி")) reasons.push("நாடிப் பொருத்தம் இல்லை — ஆரோக்கிய/சந்ததி விஷயத்தில் கவனம்");
   if (ctx.chevvai) reasons.push(chevvaiMismatch ? "செவ்வாய் தோஷம் ஒருவருக்கு மட்டும் — சமநிலை இல்லை" : eff(ctx.chevvai.bride) ? "இருவருக்கும் செவ்வாய் தோஷம் — சமநிலை" : "செவ்வாய் தோஷம் இருவருக்கும் தடை இல்லை");
@@ -919,7 +919,8 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const critical = (miss("ரஜ்ஜு") ? 1 : 0) + (miss("நாடி") ? 1 : 0);
   if (score < 5 || critical === 2) tone = "bad";
   else if (score < 7 || critical === 1 || chevvaiMismatch || !papaOk) tone = "care";
-  const label = tone === "good" ? "பொருந்தும்" : tone === "care" ? "கவனத்துடன் பொருந்தும்" : "பொருத்தம் குறைவு";
+  // ஒரே இறுதிச் சொல் (2026-12-02 — உரிமையாளர்: "7/11 என்றால் சிறப்பா, கவனமா, இல்லையா — ஏதாயினும் ஒன்று தானே"): மதிப்பெண்ணின் தனிப் பட்டப் பெயர் (நல்ல/நடுத்தர) திரையில் எங்கும் இல்லை; இந்த label மட்டும்.
+  const label = tone === "good" ? (score >= 9 ? "சிறப்பான பொருத்தம்" : "நல்ல பொருத்தம்") : tone === "care" ? "கவனத்துடன் பொருந்தும்" : "பொருத்தம் குறைவு";
   const advice = tone === "good" ? "இந்தப் பொருத்தம் மரபு விதிகளின்படி நன்றாக அமைகிறது. முகூர்த்த நாள் பார்த்து முன்னேறலாம்."
     : tone === "care" ? "பெரும்பாலானவை பொருந்துகின்றன; கவனம் தேவைப்படும் இடங்களை ஜோதிடரிடம் நேரில் இரு ஜாதகத்தையும் காட்டி உறுதி செய்த பின் முடிவெடுப்பது நல்லது."
     : "முக்கியப் பொருத்தங்கள் குறைவாக உள்ளன. அவசரப்பட வேண்டாம் — அனுபவமுள்ள ஜோதிடரிடம் இரு ஜாதகத்தையும் நேரில் காட்டி ஆலோசிக்கவும்.";
@@ -933,7 +934,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     good: [ `பத்தில் ${okNames.filter((n) => n !== "நாடி").length} பொருத்தங்கள்${okNames.length ? ` (${okNames.join(", ")})` : ""}`, ...good.slice(0, 3), ...(commonBhuktis.length ? [`${fmtMYs(commonBhuktis[0].start)} — ${fmtMYs(commonBhuktis[0].end)} இருவருக்கும் சாதகப் புக்தி இணைவு`] : []) ],
     care: [ ...(badNames.length ? [`${badNames.join(", ")} பொருந்தவில்லை`] : []), ...(chevvaiMismatch ? ["செவ்வாய் தோஷ சமநிலை முழுமையாக இல்லை"] : []), ...(!papaOk ? ["பாப சாம்யம் சமநிலை இல்லை"] : []), ...care.slice(0, 3) ],
   };
-  return { bride, groom, doshas, tenCalc, intro, summary, chevvaiDetail: { bride: cvDetail(ctx.chevvai && ctx.chevvai.bride, h1), groom: cvDetail(ctx.chevvai && ctx.chevvai.groom, h2) }, commonBhuktis: commonBhuktis.slice(0, 4), compare: { good: good.slice(0, 5), care: care.slice(0, 5), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, reasons, advice }, notes };
+  return { bride, groom, doshas, tenCalc, intro, summary, chevvaiDetail: { bride: cvDetail(ctx.chevvai && ctx.chevvai.bride, h1), groom: cvDetail(ctx.chevvai && ctx.chevvai.groom, h2) }, commonBhuktis: commonBhuktis.slice(0, 4), compare: { good: good.slice(0, 5), care: care.slice(0, 5), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, score, max, reasons, advice }, notes };
 }
 
 // ═══════════════════════════════════════════════════════════════════
