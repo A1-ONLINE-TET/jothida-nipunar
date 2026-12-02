@@ -97,12 +97,79 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
   }
   const luckyNums = calcDailyLuckyNumbers(birthMoonRashi, today.tithi, todayNakIdx >= 0 ? todayNakIdx : 0, today.dateObj.getDay());
 
-  return { today, gochara, remedy, muhurtham, sadeSati, guruPeyarchi, taraBala, currentDasha, luckyNums };
+  // ── 2026-12-02 ஆடிட்: இருந்த engine-கள், இப்போது இணைக்கப்பட்டவை ──
+  // குரு + சனி இரட்டைக் கோசாரம் — இருவரும் ஒரே சமயம் (இருப்பு + பார்வை) தூண்டும் வீடுகள் (லக்னம்/சந்திரனிலிருந்து)
+  let doubleTransit = [];
+  try {
+    if (jupiterToday && saturnToday && h.lagna != null) doubleTransit = calcDoubleTransit(birthMoonRashi, h.lagna, RASHIS.indexOf(jupiterToday.rashi), RASHIS.indexOf(saturnToday.rashi)) || [];
+  } catch (_) { doubleTransit = []; }
+  // ஒவ்வொரு கோசாரக் கிரகத்துக்கும் பிறப்பு அஷ்டகவர்க்கப் பிந்து (BAV/SAV) — கோசார ராசியில்
+  try {
+    const av = calcAshtakavarga(h.placements, h.lagna);
+    for (const g of gochara.results) {
+      const ri = RASHIS.indexOf(g.rashi);
+      g.av = ri >= 0 ? getAshtakavargaTransitScore(av.bav, av.sav, g.ta, ri) : null;
+    }
+  } catch (_) { /* optional */ }
+  // தியாஜ்ய காலம் — இன்றைய நட்சத்திரத்தின் (உதயத்திலிருந்து) + இன்று தொடங்கும் அடுத்த நட்சத்திரத்தின் தவிர்க்கும் காலம், இன்றைய நாளுக்குள் வருபவை மட்டும்
+  try { muhurtham.tyajya = tyajyaWindowsForDay(today.dateObj, lat, lon, ayanamsaKey, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5); } catch (_) { muhurtham.tyajya = []; }
+
+  return { today, gochara, remedy, muhurtham, sadeSati, guruPeyarchi, taraBala, currentDasha, luckyNums, doubleTransit };
+}
+
+// நாளின் தியாஜ்ய காலங்கள் — சந்திரனின் நட்சத்திர எல்லைகளை நிமிடத்துக்கு bisect செய்து (lightweight generateHoroscope),
+// engine-இன் calcTyajyaKalam அட்டவணை (கடி) கொண்டு உண்மை நேரம். வெளியீடு: [{nakshatra, start, end}] (HH:MM, நாளுக்குள் வருபவை)
+function tyajyaWindowsForDay(dateObj, lat, lon, ayanamsaKey, tz) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const moonLongAt = (ms) => {
+    const d = new Date(ms);
+    const hs = generateHoroscope(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`, lat, lon, true, ayanamsaKey, tz);
+    const m = hs.placements.find((p) => p.ta === "சந்திரன்");
+    return m ? (m.fullLongExact ?? m.fullLong ?? (m.rashiIdx * 30 + (m.degExact || 0))) : null;
+  };
+  const nakOf = (L) => Math.floor((((L % 360) + 360) % 360) / (360 / 27));
+  const MIN = 60000, HR = 3600000;
+  // nak boundary search: from `from` stepping `step` until nakshatra differs, then bisect to the minute
+  const boundary = (from, step, nak) => {
+    let t = from, last = from;
+    for (let i = 0; i < 40; i++) { t += step; const L = moonLongAt(t); if (L == null) return null; if (nakOf(L) !== nak) break; last = t; if (i === 39) return null; }
+    let lo = Math.min(last, t), hi = Math.max(last, t);
+    while (hi - lo > MIN) { const mid = (lo + hi) / 2; const inNak = nakOf(moonLongAt(mid)) === nak; if (step > 0 ? inNak : !inNak) lo = mid; else hi = mid; }
+    return step > 0 ? hi : lo;
+  };
+  const midnight = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()).getTime();
+  const sr = calcSunriseSunset(dateObj, lat, lon, tz).sunrise;
+  const t0 = midnight + (sr.h * 60 + sr.m) * MIN;
+  const out = [];
+  const seen = new Set();
+  const addFor = (nak, startMs, endMs) => {
+    if (nak == null || startMs == null || endMs == null || seen.has(nak)) return;
+    seen.add(nak);
+    const g = calcTyajyaKalam(nak, 0, 60); if (!g) return; // 1 கடி = 1 நிமிடம் என்று அழைத்து அட்டவணைக் கடிகளைப் பெறு
+    const toMin = (hm) => { const [hh, mm] = hm.split(":").map(Number); return hh * 60 + mm; };
+    const startG = toMin(g.start), endG = toMin(g.end);
+    const dur = endMs - startMs;
+    const a = startMs + (startG / 60) * dur, b = startMs + (endG / 60) * dur;
+    if (b <= midnight || a >= midnight + 24 * HR) return; // இன்றைக்குள் இல்லை
+    const f = (ms) => { const d = new Date(Math.max(midnight, Math.min(ms, midnight + 24 * HR - MIN))); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    out.push({ nakshatra: NAKSHATRAS[nak], start: f(a), end: f(b) });
+  };
+  const L0 = moonLongAt(t0); if (L0 == null) return out;
+  const nak0 = nakOf(L0);
+  const s0 = boundary(t0, -HR, nak0), e0 = boundary(t0, HR, nak0);
+  addFor(nak0, s0, e0);
+  if (e0 != null && e0 < midnight + 24 * HR) { // அடுத்த நட்சத்திரம் இன்று தொடங்குகிறது
+    const nak1 = (nak0 + 1) % 27;
+    const e1 = boundary(e0 + 2 * MIN, HR, nak1);
+    addFor(nak1, e0, e1);
+  }
+  return out;
 }
 
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
+import { calcPapaSamyam, checkPushkaraMrityu, calcDoubleTransit, getAshtakavargaTransitScore, calcTyajyaKalam } from "../../src/engine.js";
 import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, calcTimeSensitivityScan, calcBirthTimeRectification, calcHouseCusps, calcBhavaHouses, calcUpagrahas, calcSudarshanaChakra, calcParasaraCharaDasha, calcTransitTable } from "../../src/engine.js";
 import { subLordOf } from "../../src/precision.js";
 import { buildIntegratedReport } from "./integrate.js";
@@ -236,6 +303,8 @@ export function computeFullReport(h, birth) {
   R.marakaBadhaka = marakaBadhakaR;
   const ashtakavargaR = calcAshtakavarga(placements, lagnaIdx);
   R.ashtakavargaData = ashtakavargaR;
+  // புஷ்கர / மிருத்யு பாகை (2026-12-02 ஆடிட்: engine இருந்தது, இணைக்கப்படவில்லை) — கட்டம் tab-இல் "சிறப்பு பாகை"
+  try { R.pushkaraMrityu = checkPushkaraMrityu(placements); } catch (_) { R.pushkaraMrityu = []; }
   const bhavaBalaR = calcBhavaBala(placements, lagnaIdx, shadBalaR);
   R.bhavaBalaData = bhavaBalaR;
 
@@ -601,7 +670,10 @@ export function computePorutham(bride, groom, ayanamsaKey) {
       }
     }
   } catch (_) { /* optional */ }
-  return { ...calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0), bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat };
+  // பாப சாம்யம் (2026-12-02 ஆடிட்: engine இருந்தது, இணைக்கப்படவில்லை) — லக்னம்/சந்திரன்/சுக்கிரனிலிருந்து 1,2,4,7,8,12-இல் பாபர் எண்ணிக்கை இருவருக்கும்; மதிப்பெண்ணில் சேராது
+  let papaSamyam = null;
+  try { papaSamyam = calcPapaSamyam(h1.placements, h1.lagna, h2.placements, h2.lagna); } catch (_) { papaSamyam = null; }
+  return { ...calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0), bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam };
 }
 
 // ═══════════════════════════════════════════════════════════════════

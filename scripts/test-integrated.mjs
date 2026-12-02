@@ -278,5 +278,35 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("compare: moon/lagna distances 1–12 and consistent", cmp.moonDistance >= 1 && cmp.moonDistance <= 12 && cmp.lagnaDistance >= 1 && cmp.lagnaDistance <= 12 && cmp.sameMoonSign === (cmp.moonDistance === 1));
 }
 
+// ── 2026-12-02 ஆடிட்: முன்பு இணைக்கப்படாத 5 engine-கள் இப்போது வெளியீட்டில் (தினப்பலன் · கட்டம் · பொருத்தம்) ──
+{
+  const ask = await import("../worker/src/ask.js");
+  const HM = /^\d{2}:\d{2}$/;
+  const dd = c.computeDasha(h, birth);
+  const daily = c.computeDailyBundle(h, dd, birth, null);
+  ok("daily: doubleTransit array of houses 1–12", Array.isArray(daily.doubleTransit) && daily.doubleTransit.every((d) => d.houseFromLagna >= 1 && d.houseFromLagna <= 12 && d.houseFromMoon >= 1 && d.houseFromMoon <= 12 && typeof d.meaning === "string"));
+  ok("daily: tyajya windows HH:MM with nakshatra, inside the day", Array.isArray(daily.muhurtham.tyajya) && daily.muhurtham.tyajya.every((w) => HM.test(w.start) && HM.test(w.end) && w.start <= w.end && m.NAKSHATRAS.includes(w.nakshatra)));
+  ok("daily: every gochara planet carries an ashtakavarga transit score", daily.gochara.results.every((g) => g.av && typeof g.av.sav === "number" && typeof g.av.interpretation === "string" && /[\u0B80-\u0BFF]/.test(g.av.interpretation)));
+  const r = c.computeFullReport(h, birth);
+  ok("report: pushkaraMrityu list (each flagged planet has a status)", Array.isArray(r.pushkaraMrityu) && r.pushkaraMrityu.every((x) => (x.isPushkara || x.isMrityu) && typeof x.status === "string"));
+  const po = c.computePorutham({ dobISO: "1995-07-14", time24: "23:20", name: "அ" }, { dobISO: birth.dobISO, time24: birth.time24, name: "ஆ" }, "lahiri");
+  ok("porutham: papaSamyam counts + verdict", po.papaSamyam && Number.isInteger(po.papaSamyam.bridePapam) && Number.isInteger(po.papaSamyam.groomPapam) && typeof po.papaSamyam.balanced === "boolean" && /பாப/.test(po.papaSamyam.verdict));
+  // தனிப்பட்ட பரிகாரத் திட்டம் அரட்டைக்கு வருகிறது; காலம் இல்லாத பிரிவுகளுக்கு (குடும்பம்/சுயம்/ஆன்மீகம்) தசைத் தொடர்பு வரி
+  for (const cat of ["family", "general", "spirituality"]) {
+    const d = c.computeConsultation(h, birth, cat);
+    ok(`consultation ${cat}: remedyPlan + timingAvailable=false`, d.remedyPlan && Array.isArray(d.remedyPlan.items) && d.timingAvailable === false);
+    const a = ask.buildAskAnswer(h, d.dashaData, "?", { ...d, category: cat, name: "" }).answer;
+    ok(`answer ${cat}: ◆ எப்போது has dasha line + relation/explicit line`, /◆ எப்போது\nதற்போது[^\n]+\n[^\n]+/.test(a) && !/12 ஆண்டுகளில் வலுவான தசைத் தூண்டல் குறைவு/.test(a));
+  }
+  const dm = c.computeConsultation(h, birth, "marriage");
+  const am = ask.buildAskAnswer(h, dm.dashaData, "திருமணம் எப்போது?", { ...dm, category: "marriage", name: "" }).answer;
+  ok("answer marriage: ◆ பரிகாரம் present, no gem advice", /◆ பரிகாரம்/.test(am) && !/அணிய/.test(am));
+  // ஹிந்தி / யோகச் சொல் வகைப்பாடு
+  ok("classify: Hindi marriage question", ask.classifyQuestion("मेरा विवाह कब होगा?", "") === "marriage");
+  ok("classify: 'சந்ததி யோகம்' → children (not yogas)", ask.classifyQuestion("சந்ததி யோகம் எப்படி உள்ளது?", "") === "children");
+  ok("classify: generic yoga question stays yogas", ask.classifyQuestion("என் ஜாதகத்தில் என்ன யோகம் உள்ளது?", "") === "yogas");
+  ok("full reading: Hindi general question", ask.isFullReadingQuestion("मेरा जीवन सामान्यतः कैसा रहेगा?") === true);
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

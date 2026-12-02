@@ -1048,6 +1048,7 @@ export default function AstrologyApp() {
   const [avasthasData, setAvasthasData] = useState(null);
   const [bhavaBalaData, setBhavaBalaData] = useState(null);
   const [gulikaData, setGulikaData] = useState(null);
+  const [pushkaraMrityu, setPushkaraMrityu] = useState([]); // புஷ்கர / மிருத்யு பாகை (2026-12-02)
   const [houseSystems, setHouseSystems] = useState(null);   // ஸ்ரீபதி / பிளாசிடஸ் / சமபாவம் cusps (report.houseSystems)
   const [bhavaSys, setBhavaSys] = useState("sripati");
   const [upagrahas, setUpagrahas] = useState(null);         // உபக்கிரகங்கள் (report.upagrahas)
@@ -1380,7 +1381,7 @@ export default function AstrologyApp() {
     setBhavaPhalam(r.bhavaPhalam); setKeyAreas(r.keyAreas);
     setFamilyHealthData(r.familyHealthData); setPlanetContext(r.planetContext);
     setSequenceLinks(r.sequenceLinks); setRemediesData(r.remediesData);
-    setGulikaData(r.gulikaData); setBtSensitivity(r.btSensitivity);
+    setGulikaData(r.gulikaData); setBtSensitivity(r.btSensitivity); setPushkaraMrityu(Array.isArray(r.pushkaraMrityu) ? r.pushkaraMrityu : []);
     setHouseSystems(r.houseSystems || null); setUpagrahas(r.upagrahas || null); setSudarshana(r.sudarshana || null);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
@@ -3348,6 +3349,20 @@ ${aiPart}
             <TraditionalChart horoscope={horoscope} navamsaData={navamsaData} title="ராசி" showNavamsa={true} gulika={gulikaData?.rashiIdx ?? null} north={northChart}/>
             {northChart && <div style={{fontSize: 11.5,color:"#55626f",textAlign:"center",margin:"6px 8px 4px",lineHeight:1.5}}>{t("chart.northNote")}</div>}
           </div>
+
+          {/* சிறப்பு பாகை — புஷ்கர (சுபம்) / மிருத்யு (கவனம்) பாகையில் உள்ள கிரகங்கள் மட்டும் (2026-12-02 ஆடிட்) */}
+          {pushkaraMrityu.length > 0 && (
+            <div data-pushkara style={{...card,marginBottom:10,padding:"12px 14px"}}>
+              <div style={{...secTitle,marginBottom:6}}>{t("chart.specialDeg")}</div>
+              {pushkaraMrityu.map((x,i)=>(
+                <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 10px",marginBottom:6,borderRadius:12,fontSize:13,
+                  background:x.isPushkara?"#eaf5ef":"#fbeeed",border:`1px solid ${x.isPushkara?"#cfe6da":"#f0d6d3"}`,color:x.isPushkara?"#2e7d5b":"#c0564f"}}>
+                  <b>{tPlanet(x.ta)}</b><span style={{color:"#55626f"}}>{tRashi(x.rashi)} {x.degree}°</span>
+                  <span style={{marginLeft:"auto",fontWeight:700}}>{x.isPushkara?t("chart.pushkara"):t("chart.mrityu")}</span>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* ═══ 3. PLANETARY POSITIONS TABLE ═══ */}
           <div style={{...card,marginBottom:10,padding:"12px 14px"}}>
@@ -5830,6 +5845,21 @@ ${aiPart}
                   </div>
                 </div>
               )}
+              {/* பாப சாம்யம் — கூடுதல் தகவல் (10-பொருத்த மதிப்பெண்ணில் சேராது) — 2026-12-02 ஆடிட்டில் இணைக்கப்பட்டது */}
+              {poruthResult.papaSamyam && (
+                <div data-papa-samyam style={{...card,padding:"12px 16px",marginBottom:6,display:"flex",alignItems:"center",gap:12,
+                  borderLeft:`3px solid ${poruthResult.papaSamyam.balanced?"#58a97f":"#f58a45"}`,background:"#fdf8ec"}}>
+                  <div style={{flex:1}}>
+                    <div style={{display:"flex",justifyContent:"space-between"}}>
+                      <span style={{fontSize:13,fontWeight:600,color:"#27303f"}}>{t("porutham.papa")}</span>
+                      <span style={{fontSize:11.5,color:"#7d6a3f"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
+                    </div>
+                    <div style={{fontSize:12.5,color:"#c44f0e",marginTop:3,lineHeight:1.5}}>
+                      பெண்: {poruthResult.papaSamyam.bridePapam} • ஆண்: {poruthResult.papaSamyam.groomPapam} — {poruthResult.papaSamyam.verdict}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -5931,6 +5961,9 @@ ${aiPart}
               </div>
               <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fbeeed",border:"1px solid #f0d6d3",fontSize:13,lineHeight:1.7,color:"#2e3b4e"}}>
                 <b style={{color:"#c0564f"}}>{t("daily.avoid")}:</b> {t("pan.rahu")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.rahuKalam}</span> · {t("pan.yama")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.yamagandam}</span> · {t("pan.kuligai")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.kuligai}</span>
+                {Array.isArray(muhurtham.tyajya) && muhurtham.tyajya.length > 0 && (
+                  <span data-tyajya> · {t("daily.tyajya")} {muhurtham.tyajya.map((w,i)=>(<span key={i} style={{fontVariantNumeric:"tabular-nums"}}>{i?" · ":""}{w.start} – {w.end} ({tNak(w.nakshatra)})</span>))}</span>
+                )}
               </div>
             </>)}
           </div>
@@ -6116,6 +6149,11 @@ ${aiPart}
           )}
 
 
+                {Array.isArray(dailyData.doubleTransit) && dailyData.doubleTransit.length > 0 && (
+                  <div data-double-transit style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#eaf5ef",border:"1px solid #cfe6da",fontSize:13,lineHeight:1.6,color:"#2e3b4e"}}>
+                    <b style={{color:"#2e7d5b"}}>{t("daily.doubleTransit")}:</b> {dailyData.doubleTransit.map((d)=>`${t("house.n",{n:d.houseFromLagna})} (${tRashi(d.rashi)}) — ${d.meaning}`).join(" · ")}
+                  </div>
+                )}
                 <LinkRow dataKey="dasha" title={t("tab.dasha")} desc={t("tab.sub.dasha")} onClick={()=>openResultView("dasha")} />
                 <LinkRow dataKey="saniguru" title={t("deep.v.saniguru")} desc={t("deep.d.saniguru")} onClick={()=>openResultView("saniguru")} />
               </div>)}
@@ -6206,7 +6244,7 @@ ${aiPart}
                 borderBottom:i<gochara.results.length-1?"1px solid #e8641a08":"none",
                 borderLeft:`3px solid ${grahaCardBorder(p.ta)}`,marginBottom:2,borderRadius:4,
                 background:`${grahaCardBorder(p.ta)}08`}}>
-                <span style={{fontSize:12.5,color:T.text,flex:1,fontWeight:600}}>{tPlanet(p.ta)} — {tRashi(p.rashi)}</span>
+                <span style={{fontSize:12.5,color:T.text,flex:1,fontWeight:600}}>{tPlanet(p.ta)} — {tRashi(p.rashi)}{p.av && p.av.interpretation ? <span style={{display:"block",fontSize:11.5,fontWeight:500,color:T.textMuted}}>{t("daily.avShort")}: {p.av.interpretation}</span> : null}</span>
                 <span style={{fontSize:11.5,color:T.textMuted}}>{t("house.n",{n:p.houseFromMoon})}</span>
                 <span style={{
                   fontSize:11, fontWeight:700, padding:"2px 7px", borderRadius:5,
