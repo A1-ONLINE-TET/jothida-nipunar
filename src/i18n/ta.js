@@ -75,7 +75,7 @@ export default {
   // ── முகப்பு ──
   "home.start.title": "உங்கள் ஜாதகத்தை உருவாக்குங்கள்",
   "home.start.sub": "பிறந்த தேதி, நேரம், இடம் — ஒரு முறை உள்ளிட்டால் போதும்",
-  "home.today.title": "இன்று",
+  "home.today.title": "இன்றைய பஞ்சாங்கம்",
   "home.calendar": "நாட்காட்டி",
   "home.servicesAria": "சேவைகள்",
   "home.special.today": "இன்று: {list}",
@@ -899,6 +899,6 @@ export default {
   "need.askMore": "இதைப் பற்றி மேலும் கேட்கலாம்",
   "home.needs.title": "உங்கள் தேவைகள்",
   "home.services.title": "பொதுச் சேவைகள்",
-  "home.today.daily": "என் தினப்பலன்",
+  "home.today.daily": "என் இன்றைய பலன்",
   "home.today.full": "முழுப் பஞ்சாங்கம்",
 };

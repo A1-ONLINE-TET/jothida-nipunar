@@ -70,7 +70,7 @@ export default {
   // ── Home ──
   "home.start.title": "Create your horoscope",
   "home.start.sub": "Birth date, time and place — enter once, that's all",
-  "home.today.title": "Today",
+  "home.today.title": "Today's panchangam",
   "home.calendar": "Calendar",
   "home.servicesAria": "Services",
   "home.special.today": "Today: {list}",
@@ -881,6 +881,6 @@ export default {
   "need.askMore": "You can ask more about this",
   "home.needs.title": "Your needs",
   "home.services.title": "General services",
-  "home.today.daily": "My day",
+  "home.today.daily": "My reading for today",
   "home.today.full": "Full panchangam",
 };

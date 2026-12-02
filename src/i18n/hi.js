@@ -70,7 +70,7 @@ export default {
   // ── मुख्य पृष्ठ ──
   "home.start.title": "अपनी कुंडली बनाएँ",
   "home.start.sub": "जन्म तिथि, समय और स्थान — एक बार भरें, बस इतना ही",
-  "home.today.title": "आज",
+  "home.today.title": "आज का पंचांग",
   "home.calendar": "पंचांग",
   "home.servicesAria": "सेवाएँ",
   "home.special.today": "आज: {list}",
@@ -881,6 +881,6 @@ export default {
   "need.askMore": "इस बारे में और पूछ सकते हैं",
   "home.needs.title": "आपकी आवश्यकताएँ",
   "home.services.title": "सामान्य सेवाएँ",
-  "home.today.daily": "मेरा दिन",
+  "home.today.daily": "मेरा आज का फल",
   "home.today.full": "पूरा पंचांग",
 };

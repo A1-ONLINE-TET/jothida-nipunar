@@ -112,7 +112,7 @@
 .today-head { display: flex; align-items: center; gap: 10px; }
 .today-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: #d3f4eb; color: #0a5e5b; }
 .today-date { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.today-date b { font-size: clamp(14.5px, 3.9vw, 17px); font-weight: 800; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.today-date b { font-size: clamp(14.5px, 3.9vw, 17px); font-weight: 800; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
 .today-date small { font-size: 11.5px; color: var(--t-muted); line-height: 1.45; letter-spacing: -0.1px; }
 .today-more { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; min-height: 30px; padding: 0 9px 0 11px; border-radius: 999px; background: #fdefd4; color: var(--t-orange); }
 .today-more small { font-size: 11.5px; font-weight: 800; }

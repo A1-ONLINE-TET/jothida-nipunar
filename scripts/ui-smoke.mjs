@@ -70,6 +70,8 @@ try {
   await page.locator(".chat-back").click(); await page.waitForTimeout(500);
   await nav().nth(4).click(); await settled(); await bad("account");
   await nav().nth(0).click(); await page.locator(".home-v2").waitFor({ timeout: 30000 });
+  // இன்றைய பஞ்சாங்க அட்டை இயல்பில் மடங்கியது (2026-12-02) — முதலில் விரித்து, பின் நாட்காட்டிப் பொத்தான்
+  await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").waitFor({ timeout: 5000 });
   await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");
   const real = errors.filter((e) => !/ERR_FAILED/.test(e)); ok(real.length === 0, "no page/console errors" + (real.length ? " — " + real.slice(0, 3).join(" | ") : ""));
   await browser.close();

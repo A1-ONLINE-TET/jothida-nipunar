@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Heart, CalendarDays, ChevronRight, Hash, Baby, PartyPopper, Flame, LayoutGrid, Star, Sunrise, Moon, Sparkles,
-  CircleCheck, Ban, Compass, Clock, Bell,
+  CircleCheck, Ban, Compass, Clock, Bell, ChevronDown,
 } from "lucide-react";
 
 import "./home.css";
@@ -98,6 +98,9 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
   const { lang, t, tNak, tTithi, tYogam, tKaranam, tGowri, tRashi, tWeekday, tPhase, tDir, tMonth, tFestival } = useLang();
   // "இப்போது" பட்டை நிமிடத்துக்கு ஒரு முறை புதுப்பிக்கப்படும்
   const [now, setNow] = useState(() => new Date());
+  // இன்றைய பஞ்சாங்க அட்டை — முகப்பு நிரம்பாமல் இருக்க இயல்பில் மடங்கியது; தட்டினால் விரியும் (சாதனத்தில் நினைவு)
+  const [todayOpen, setTodayOpen] = useState(() => { try { return localStorage.getItem("jn_home_today_open") === "1"; } catch { return false; } });
+  const toggleToday = () => setTodayOpen((v) => { const n = !v; try { localStorage.setItem("jn_home_today_open", n ? "1" : "0"); } catch {} return n; });
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(t); }, []);
   const status = nowStatus(today, now, { t, tGowri });
   const paksha = today && today.tithi !== "பௌர்ணமி" && today.tithi !== "அமாவாசை" ? tPhase(today.waxing ? "வளர்பிறை" : "தேய்பிறை") : "";
@@ -122,18 +125,19 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
           </button>
         )}
 
-        {/* இன்று — சுருக்கமான அட்டை (2026-12-01): தேதி, விசேஷம், இப்போது, திதி · நட்சத்திரம், நல்ல நேரம் ஒரு வரி;
+        {/* இன்றைய பஞ்சாங்கம் — மடங்கிய அட்டை (2026-12-02): தலைப்பு + தேதி மட்டும்; தட்டினால் விசேஷம், இப்போது, திதி · நட்சத்திரம், நல்ல நேரம் ஒரு வரி;
             முழுப் பஞ்சாங்கம் → நாட்காட்டி, என் தினப்பலன் → தினப்பலன் (நாட்காட்டி · பஞ்சாங்கம் · தினப்பலன் ஒரே இடத்தில்) */}
         {today && (
           <div className="today-card today-compact" data-home-today>
-            <button className="today-head" data-home-today-head onClick={() => handle("calendar")}>
+            <button className="today-head" data-home-today-head aria-expanded={todayOpen} onClick={toggleToday}>
               <span className="today-icon"><CalendarDays size={25} strokeWidth={1.9} /></span>
               <span className="today-date">
                 <b>{t("home.today.title")}</b>
                 <small>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}</small>
               </span>
-              <span className="today-more" aria-hidden="true"><small>{t("home.calendar")}</small><ChevronRight size={16} strokeWidth={2.4} /></span>
+              <span className="today-more" aria-hidden="true"><small>{t(todayOpen ? "common.less" : "common.more")}</small><ChevronDown size={16} strokeWidth={2.4} style={{ transition: "transform .18s", transform: todayOpen ? "rotate(180deg)" : "none" }} /></span>
             </button>
+            {todayOpen && (<>
             {/* இன்றைய விசேஷம் + வரும் நாட்கள் (பட்டியல் கிடைத்திருந்தால் மட்டும்) */}
             {special && (special.today.length > 0 || special.upcoming.length > 0) && (
               <div className="today-special" data-home-special>
@@ -163,6 +167,7 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
               <button data-home-full-panchang onClick={() => handle("calendar")}><CalendarDays size={16} strokeWidth={2} />{t("home.today.full")}</button>
               <button data-home-daily onClick={() => handle("daily")}><Sunrise size={16} strokeWidth={2} />{t("home.today.daily")}</button>
             </div>
+            </>)}
           </div>
         )}
 
