@@ -26,6 +26,7 @@ const NameLettersScreen = toolScreen("NameLettersScreen");
 const FestivalsScreen = toolScreen("FestivalsScreen");
 const NavagrahaScreen = toolScreen("NavagrahaScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
+import { shareCardOrText } from "./share-card.js";
 import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane } from "lucide-react";
 import { apiAsk, apiAskAI, apiAskDeep } from "./api.js";
 import { payThenAskPremium } from "./components/razorpay.js";
@@ -5935,13 +5936,18 @@ ${aiPart}
           <div data-daily-card="today" style={{...card,position:"relative",marginBottom:12,padding:"14px 16px"}}>
             <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4,paddingRight:40}}>{t("daily.cardToday")}</div>
             <div style={{fontSize:15,fontWeight:700,color:moodColor,lineHeight:1.5}}>{moodText}</div>
-            <button data-share onClick={()=>shareOut(t("daily.titleToday"), [
-              `${formData.name} — ${today.dateStr} ${kizhamai(today.dayName)}`,
-              moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""),
-              currentDasha?.mahadasha ? `நடப்பு தசை: ${currentDasha.mahadasha.name}${currentDasha.bhukti ? " / " + currentDasha.bhukti.name : ""}` : "",
-              muhurtham ? `ராகு காலம்: ${muhurtham.rahuKalam}` : "",
-              "— ஜோதிட நிபுணர்",
-            ].filter(Boolean).join("\n"))} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#4a5365",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
+            <button data-share onClick={()=>{
+              // 2026-12-02: படமாகப் பகிர் (WhatsApp நிலை/அரட்டைக்கு) — முடியாவிட்டால் உரை
+              const dateLine = `${fmtDateTa(today.dateObj)} ${kizhamai(today.dayName)}`;
+              const rows = [
+                currentDasha?.mahadasha ? { label: t("daily.maha"), value: `${tPlanet(currentDasha.mahadasha.name)}${currentDasha.bhukti ? " / " + tPlanet(currentDasha.bhukti.name) : ""}` } : null,
+                { label: t("pan.tithi"), value: `${tTithi(today.tithi)} · ${tNak(today.nakshatra)}` },
+                muhurtham ? { label: t("daily.abhijit"), value: muhurtham.abhijit, tone: "good" } : null,
+                muhurtham ? { label: t("pan.rahu"), value: `${muhurtham.rahuKalam} · ${t("pan.yama")} ${muhurtham.yamagandam}`, tone: "bad" } : null,
+              ].filter(Boolean);
+              const text = [`${formData.name} — ${dateLine}`, moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
+              shareCardOrText({ title: t("daily.titleToday"), subtitle: `${formData.name} · ${dateLine}`, headline: moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), headlineTone: gochara.overallMood==="good" ? "good" : gochara.overallMood==="caution" ? "bad" : "", rows }, text);
+            }} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#4a5365",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
                         {gochara.isChandrashtama && (
               <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fbeeed",border:"1px solid #f0d6d3",fontSize:12.5,color:"#c0564f",fontWeight:600,lineHeight:1.5}}>
                 {t("daily.chandrashtamaWarn",{when:today.isOtherDate?t("daily.thatDayWord"):t("daily.todayWord")})}

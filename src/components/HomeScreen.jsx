@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   Heart, CalendarDays, ChevronRight, Hash, Baby, PartyPopper, Flame, LayoutGrid, Star, Sunrise, Moon, Sparkles,
-  CircleCheck, Ban, Compass, Clock, Bell, ChevronDown,
+  CircleCheck, Ban, Compass, Clock, Bell, ChevronDown, Share2,
 } from "lucide-react";
+import { shareCardOrText } from "../share-card.js";
 
 import "./home.css";
 import BottomNav from "./BottomNav.jsx";
@@ -137,6 +138,14 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
               </span>
               <span className="today-more" aria-hidden="true"><small>{t(todayOpen ? "common.less" : "common.more")}</small><ChevronDown size={16} strokeWidth={2.4} style={{ transition: "transform .18s", transform: todayOpen ? "rotate(180deg)" : "none" }} /></span>
             </button>
+            {/* மடங்கியிருக்கும்போதும் நாளின் சாரம் ஒரு வரி — நல்ல நேரம் · ராகு காலம் (2026-12-02) */}
+            {!todayOpen && (
+              <div className="today-brief" data-home-brief>
+                <span><b>{tTithi(today.tithi)}</b> · {tNak(today.nakshatra)}</span>
+                {today.gowri && <span className="good">{t("pan.goodTime")} <b>{goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai]).split(" · ")[0]}</b></span>}
+                <span className="bad">{t("pan.rahu")} <b>{spaced(today.rahuKalam)}</b></span>
+              </div>
+            )}
             {todayOpen && (<>
             {/* இன்றைய விசேஷம் + வரும் நாட்கள் (பட்டியல் கிடைத்திருந்தால் மட்டும்) */}
             {special && (special.today.length > 0 || special.upcoming.length > 0) && (
@@ -166,6 +175,18 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
             <div className="today-actions">
               <button data-home-full-panchang onClick={() => handle("calendar")}><CalendarDays size={16} strokeWidth={2} />{t("home.today.full")}</button>
               <button data-home-daily onClick={() => handle("daily")}><Sunrise size={16} strokeWidth={2} />{t("home.today.daily")}</button>
+              <button data-home-share className="today-share" aria-label={t("common.share")} onClick={() => {
+                // இன்றைய பஞ்சாங்கத்தைப் படமாகப் பகிர் (2026-12-02)
+                const dateLine = `${weekdayTxt}, ${today.greg}${today.tamil ? ` · ${tMonth(today.tamil.month)} ${today.tamil.day}` : ""}`;
+                const rows = [
+                  special && special.today.length > 0 ? { value: t("home.special.today", { list: special.today.map(tFestival).join(", ") }), tone: "good" } : null,
+                  { label: t("pan.tithi"), value: `${tTithi(today.tithi)}${paksha ? ` · ${paksha}` : ""} · ${tNak(today.nakshatra)}` },
+                  today.gowri ? { label: t("pan.goodTime"), value: goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai]), tone: "good" } : null,
+                  { label: t("pan.rahu"), value: `${spaced(today.rahuKalam)}${today.yamagandam ? ` · ${t("pan.yama")} ${spaced(today.yamagandam)}` : ""}`, tone: "bad" },
+                ].filter(Boolean);
+                const text = [`${t("home.today.title")} — ${dateLine}`, ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
+                shareCardOrText({ title: t("home.today.title"), subtitle: dateLine, rows }, text);
+              }}><Share2 size={16} strokeWidth={2} /></button>
             </div>
             </>)}
           </div>

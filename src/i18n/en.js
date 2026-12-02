@@ -13,7 +13,7 @@ export default {
   "ob.name.placeholder": "Type your name",
   "ob.name.err": "Please type your name (at least 2 letters).",
   "ob.phone.title": "Mobile number",
-  "ob.phone.hint": "10-digit number. Used only to contact you; never shared.",
+  "ob.phone.hint": "10-digit number. One free horoscope per number; used only to contact you, never shared.",
   "ob.phone.placeholder": "e.g. 98765 43210",
   "ob.phone.err": "Please enter a valid 10-digit mobile number.",
   "ob.gender.title": "You are",
