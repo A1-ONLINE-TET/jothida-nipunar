@@ -118,6 +118,29 @@ export async function saveProfilesCloud(list) {
   } catch (_) { return false; }
 }
 
+// உரிமங்கள் (அறிக்கை/ஆழ்பகுதி வாங்கியவை — token, product, key; பிறப்பு விவரம் இல்லை) — அதே users/{uid} ஆவணத்தில் `licenses`
+export async function saveLicensesCloud(list) {
+  if (!db || !Array.isArray(list)) return false;
+  const uid = await waitUid();
+  if (!uid) return false;
+  try {
+    const licenses = list.slice(0, 200).map((l) => ({ product: String(l.product || ""), key: String(l.key || "").slice(0, 120), token: String(l.token || "").slice(0, 600), paymentId: String(l.paymentId || "").slice(0, 64), at: l.at || "" }));
+    await setDoc(doc(db, "users", uid), { owner: uid, licenses, updatedAt: new Date().toISOString() }, { merge: true });
+    return true;
+  } catch (_) { return false; }
+}
+export async function loadLicensesCloud() {
+  if (!db) return null;
+  const uid = await waitUid();
+  if (!uid) return null;
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    if (!snap.exists()) return [];
+    const d = snap.data();
+    return Array.isArray(d.licenses) ? d.licenses.filter((l) => l && l.token && l.product && l.key) : [];
+  } catch (_) { return null; }
+}
+
 // Returns the saved list, [] when the user has none, or null when the cloud
 // could not be reached (callers must not treat that as "empty").
 export async function loadProfilesCloud() {

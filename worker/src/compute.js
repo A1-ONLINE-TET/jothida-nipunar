@@ -948,3 +948,32 @@ export function navagrahaReference() {
     weekdays: [0, 1, 2, 3, 4, 5, 6].map((i) => DAY_REMEDIES[i] || null),
   };
 }
+
+// ═══════════════════════════════════════════════════════════════════
+// ஆண்டுப் பலன் அறிக்கை (2026-12-02; கட்டணப் பொருள் `yearly`) — ஒரே அழைப்பில்:
+//   வர்ஷபலன் (அந்த ஆண்டின் சூரிய மீள் கணம்: வர்ஷ லக்னம், முந்தா, 9 கிரக வீடு) + 12 மாதங்களின் பிறப்பு-சார்ந்த கோசாரம் (calcPeriodForecast month ×12:
+//   ராசி மாற்றங்கள், தாரா நல்ல/கவன நாட்கள், சந்திராஷ்டமம், தசை/புக்தி) + ஒவ்வொரு மாதத் தொடக்கத்திலும் ஏழரைச் சனி / குரு பெயர்ச்சி நிலை.
+//   புதிய ஜோதிட விதி இல்லை — இருக்கும் engine மதிப்புகளின் தொகுப்பு. ≈12×75 ms.
+// ═══════════════════════════════════════════════════════════════════
+export function computeYearlyReport(h, birth, year) {
+  useZone(birth);
+  const y = Number.isInteger(year) ? year : civilNow().getFullYear();
+  const bmRaw = RASHIS.indexOf(h.moonRashi), birthMoonRashi = bmRaw >= 0 ? bmRaw : 0;
+  let varsha = null;
+  try { varsha = calcVarshaphala(h, birth.dobISO, birth.lat, birth.lon, y, birth.ayanamsaKey); } catch (_) { varsha = null; }
+  const months = [];
+  for (let m = 1; m <= 12; m++) {
+    const startISO = `${y}-${String(m).padStart(2, "0")}-01`;
+    let fc = null;
+    try { fc = computePeriodForecast(h, birth, "month", startISO); } catch (_) { fc = null; }
+    let sadeSati = null, guru = null;
+    try {
+      const t = getTodayTranist(birth.lat, birth.lon, new Date(y, m - 1, 1, 6, 0, 0), birth.ayanamsaKey);
+      const sat = t.placements.find((p) => p.ta === "சனி"), jup = t.placements.find((p) => p.ta === "குரு");
+      sadeSati = sat ? calcSadeSati(birthMoonRashi, RASHIS.indexOf(sat.rashi)) : null;
+      guru = jup ? calcGuruPeyarchi(birthMoonRashi, RASHIS.indexOf(jup.rashi)) : null;
+    } catch (_) { /* optional */ }
+    months.push({ month: m, startISO, forecast: fc, sadeSati, guru });
+  }
+  return deepSoften({ year: y, varsha, months, moonRashi: h.moonRashi, nakshatra: h.nakshatra, lagna: h.lagnaName });
+}

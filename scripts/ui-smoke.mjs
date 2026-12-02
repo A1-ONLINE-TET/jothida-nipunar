@@ -26,7 +26,8 @@ const handle = async (path, body) => {
     case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
     case "/api/ask": case "/api/ask-ai": case "/api/ask-deep": { const hh = h(); const ask = await import("../worker/src/ask.js"); const cat = ask.classifyQuestion(body.question || "", body.lastTopic || ""); const d = c.computeConsultation(hh, birth, cat); const r = ask.buildAskAnswer(hh, d.dashaData, body.question || "", { ...d, category: cat, name: birth.name }); return { category: r.category, label: r.label, answer: r.answer, ai: false }; }
     case "/api/festivals": case "/api/vratham": return { result: [] };
-    case "/api/pay/status": return { enabled: true, prices: { chat: 49, predict: 49, daily: 12 } }; // கட்டணப் பொத்தான்கள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
+    case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
+    case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
     default: return { result: null };
   }
 };
@@ -58,12 +59,15 @@ try {
   ok((await page.locator("[data-home-service]").count()) === 6, "home: 6 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
   await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); ok((await page.locator("[data-pay-daily]").count()) === 1, "daily: paid AI button"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
-  ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); await bad("summary");
-  for (const tab of ["palan", "dasha", "remedy", "chart"]) { await page.locator(`[data-tab=${tab}]`).click(); await settled(); await page.waitForTimeout(800); await bad(`tab ${tab}`); }
+  ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); ok((await page.locator("[data-report]").count()) === 8, "result: 8 report rows"); ok((await page.locator("[data-report-buy]").count()) === 8, "result: all reports locked (no licence)"); await bad("summary");
+  for (const tab of ["palan", "dasha", "remedy", "chart"]) { await page.locator(`[data-tab=${tab}]`).click(); await settled(); await page.waitForTimeout(800); await bad(`tab ${tab}`);
+    if (tab === "palan") ok((await page.locator("[data-lock]").count()) >= 12, "palan: area details locked");
+    if (tab === "dasha") { await page.locator("[data-dasha-system=yogini]").click(); await page.waitForTimeout(300); ok((await page.locator("[data-lock=full]").count()) === 1, "dasha: alt systems locked"); } }
   await page.locator("[data-tab=deep]").click(); await page.waitForTimeout(400);
   ok((await page.locator("[data-deep]").count()) >= 38, "tools: 38 entries");
   for (const k of ["integrated", "eventtiming", "periodforecast", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "muhurtha"]) {
     await page.locator(`[data-deep=${k}]`).click(); await settled(); await page.waitForTimeout(600); await bad(`tool ${k}`);
+    if (["integrated","eventtiming","periodforecast","timesens","unified","jaimini"].includes(k)) ok((await page.locator("[data-lock=full]").count()) === 1, `tool ${k}: locked`); else ok((await page.locator("[data-lock]").count()) === 0, `tool ${k}: free`);
     await page.locator("[data-deep-back]").first().click(); await page.waitForTimeout(300);
   }
   await nav().nth(3).click(); await settled(); ok((await page.locator("[data-adv-need]").count()) >= 14, "advisory: need tiles"); ok((await page.locator("[data-adv-ask]").count()) === 1, "advisory: free question"); ok((await page.locator("[data-ai-notice], .adv-ai-notice").count()) >= 0, "advisory ok");

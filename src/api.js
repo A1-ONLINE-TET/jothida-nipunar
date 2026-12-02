@@ -6,6 +6,7 @@
 // Date objects into ISO strings — we turn them back).
 // ═══════════════════════════════════════════════════════════════════
 import { getIdToken } from "./firebase.js";
+import { licenseTokens } from "./license.js";
 import { getLang } from "./i18n/index.js";
 
 const BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
@@ -46,6 +47,8 @@ export function reviveDates(v) {
 
 async function post(path, body) {
   const token = await getIdToken();
+  // 2026-12-02: வாங்கிய உரிமங்களின் token-கள் எல்லா அழைப்பிலும் `lic` ஆக — கட்டணப் பகுதிகளை சேவையகம் அதன் வழியே திறக்கும்
+  const lic = licenseTokens();
   const res = await fetch(BASE + path, {
     method: "POST",
     headers: {
@@ -53,12 +56,12 @@ async function post(path, body) {
       ...(token ? { Authorization: "Bearer " + token } : {}),
       "X-Access-Code": accessCode(),
     },
-    body: JSON.stringify(body || {}),
+    body: JSON.stringify({ ...(body || {}), ...(lic.length ? { lic } : {}) }),
   });
   if (res.status === 403) { onAccessDenied(); throw new Error("access denied"); }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `HTTP ${res.status}`);
+    const e = new Error(err.error || `HTTP ${res.status}`); e.status = res.status; e.locked = !!err.locked; throw e;
   }
   return res.json();
 }
@@ -104,6 +107,16 @@ export async function apiTranslate(texts, lang) {
     const { translations } = await post("/api/translate", { texts, lang });
     return Array.isArray(translations) && translations.length === texts.length ? translations : texts;
   } catch (_) { return texts; }
+}
+
+// உரிமம் வாங்கல் — கட்டணச் சான்றுடன் (kind = full | marriage | … | porutham | yearly | super; key = ஜாதகக் குறி / ஜோடி / ஆண்டு)
+export async function apiLicenseIssue(kind, key, pay) {
+  return post("/api/license/issue", { kind, key, ...pay });
+}
+// ஆண்டுப் பலன் அறிக்கை (உரிமம் தேவை — post() தானாக lic அனுப்பும்)
+export async function apiYearlyReport(birth, year) {
+  const { result } = await post("/api/report/yearly", { ...birth, year });
+  return reviveDates(result);
 }
 
 // கட்டணம் இயக்கத்தில் உள்ளதா + விலைகள் (ரூபாய்): { enabled, prices: {chat, predict, daily} }

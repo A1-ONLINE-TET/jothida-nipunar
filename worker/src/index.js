@@ -13,7 +13,7 @@ import { notifyOwner } from "./notify.js";
 import {
   buildHoroscope, computeFullReport, computeDasha, computeDailyBundle,
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
-  computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeRasiPeriod, navagrahaReference, computeConsultation,
+  computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeYearlyReport, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
 import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification, computeTransitTable, computeCompare } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
@@ -23,6 +23,8 @@ import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./pus
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
+import { signLicense, licensed, licenseEnabled } from "./license.js";
+import { chartKey, pairKey, yearlyKey, LICENSED, CAT_PRODUCT } from "../../src/products.js";
 import { buildGeminiAstrologerPrompt, isPersona } from "./gemini.js";
 import { callClaude } from "./claude.js";
 import { callGemini } from "./gemini.js";
@@ -367,8 +369,12 @@ export default {
       }
 
       // ── /api/event-timing — life-event timing windows for a topic ──
+      // ── கட்டணப் பகுதிகள் (2026-12-02): `lic` (உரிமத் token/பட்டியல்) இல்லாமல் 402 — முழு ஜாதக அறிக்கை (full/super) உரிமம் தேவை ──
+      const needFull = async (birth) => !(await licensed(env, body?.lic, "full", chartKey(birth)));
+      const LOCKED = { error: "license required", locked: true };
       if (url.pathname === "/api/event-timing") {
         const birth = normalizeBirth(body);
+        if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const topic = clampStr(body?.topic, 30) || "marriage";
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computeEventTiming(h, birth, topic) });
@@ -384,6 +390,7 @@ export default {
       // ── /api/period-forecast — பிறப்பு-சார்ந்த வார / மாத கோசாரம் (structured, no prose) ──
       if (url.pathname === "/api/period-forecast") {
         const birth = normalizeBirth(body);
+        if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const period = body?.period === "month" ? "month" : "week";
         const startISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.startISO || "") ? body.startISO : null;
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
@@ -400,6 +407,7 @@ export default {
       // ── /api/transit-table — ஒரு மாதத்தின் கோசார அட்டவணை (பிறப்பு சூழலுடன்) ──
       if (url.pathname === "/api/transit-table") {
         const birth = normalizeBirth(body);
+        if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const year = Number(body?.year), month = Number(body?.month);
         if (!Number.isInteger(year) || year < 1900 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) return json(env, origin, { error: "bad year/month" }, 400);
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
@@ -409,6 +417,7 @@ export default {
       // ── /api/compare — இரு ஜாதக ஒப்பீடு (a, b = பிறப்பு விவரங்கள்) ──
       if (url.pathname === "/api/compare") {
         const a = normalizeBirth(body?.a), b = normalizeBirth(body?.b);
+        if (await needFull(a)) return json(env, origin, LOCKED, 402);
         const [sa, sb] = await Promise.all([fetchSwiss(env, a), fetchSwiss(env, b)]);
         return json(env, origin, { result: computeCompare(buildHoroscope(a, sa), a, buildHoroscope(b, sb), b) });
       }
@@ -416,6 +425,7 @@ export default {
       // ── /api/rectify — பிறப்பு நேரத் திருத்தம்: நடந்த நிகழ்வுகள் (≤8) → ±rangeMin நிமிட candidate scan ──
       if (url.pathname === "/api/rectify") {
         const birth = normalizeBirth(body);
+        if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const raw = Array.isArray(body?.events) ? body.events.slice(0, 8) : [];
         const events = raw.map((e) => ({ type: clampStr(e?.type, 20), dateISO: clampStr(e?.dateISO, 10) })).filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.dateISO));
         if (!events.length) return json(env, origin, { error: "no events" }, 400);
@@ -426,6 +436,7 @@ export default {
       // ── /api/time-sensitivity — பிறப்பு நேர உறுதி: எந்தக் காரணி எத்தனை நிமிடத்தில் மாறும் (engine scan) ──
       if (url.pathname === "/api/time-sensitivity") {
         const birth = normalizeBirth(body);
+        if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         return json(env, origin, { result: computeTimeSensitivity(birth) });
       }
 
@@ -434,7 +445,22 @@ export default {
         const birth = normalizeBirth(body);
         const category = clampStr(body?.category, 20) || null;
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
-        return json(env, origin, { result: computeIntegrated(h, birth, category, { graph: body?.graph === true, nakBhava: body?.nakBhava === true }) });
+        const R = computeIntegrated(h, birth, category, { graph: body?.graph === true, nakBhava: body?.nakBhava === true });
+        // 2026-12-02: வாழ்க்கைப் பிரிவின் ஆழ்விவரம் (ஆதரவு/எதிர் காரணிகள், எல்லாக் காலங்கள், தசை தொடர்பு, கோசாரம், இணைப்புகள்) = உரிமம் (full / அந்தப் பிரிவின் அறிக்கை);
+        // இலவசம் = தீர்ப்பு, தொனி, அடுத்த காலம், முழு வாழ்க்கைச் சுருக்கம், 6 கருவி அட்டைகள், பரிகாரம், தோஷம்.
+        const ck = chartKey(birth);
+        const fullOk = await licensed(env, body?.lic, "full", ck);
+        const strip = async (b) => {
+          if (!b || b.kind !== "life") return b;
+          const prod = CAT_PRODUCT[b.key];
+          if (fullOk || (prod && (await licensed(env, body?.lic, prod, ck)))) return b;
+          return { ...b, locked: true, supporting: [], challenging: [], conflicts: [], transit: [], nakshatraLinks: null, related: [],
+            houses: null, karakas: null, timing: b.timing ? { ...b.timing, windows: [] } : b.timing,
+            dasha: b.dasha ? { ...b.dasha, mdRelation: null, adRelation: null } : b.dasha };
+        };
+        if (R && Array.isArray(R.categories)) R.categories = await Promise.all(R.categories.map(strip));
+        else if (R && R.kind === "life") Object.assign(R, await strip(R));
+        return json(env, origin, { result: R });
       }
 
       // ── /api/porutham — marriage matching (10 porutham + dasha compat) ──
@@ -446,7 +472,12 @@ export default {
         const bride = norm(body?.bride || {});
         const groom = norm(body?.groom || {});
         const ayanamsaKey = AYANAMSAS.has(body?.ayanamsaKey) ? body.ayanamsaKey : "lahiri";
-        return json(env, origin, { result: computePorutham(bride, groom, ayanamsaKey) });
+        const P = computePorutham(bride, groom, ayanamsaKey);
+        // 2026-12-02: இலவசம் = மதிப்பெண் + 10 பொருத்தம் பொருந்துமா; உரிமம் (porutham/super) = ஒவ்வொன்றின் விளக்கம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம்
+        if (!(await licensed(env, body?.lic, "porutham", pairKey(bride, groom)))) {
+          return json(env, origin, { result: { ...P, locked: true, results: (P.results || []).map((r) => ({ ...r, desc: "" })), dashaCompat: null, papaSamyam: null, chevvai: null } });
+        }
+        return json(env, origin, { result: P });
       }
 
       // ── /api/rasi-palan — 12 ராசி பலன் (பிறப்பு விவரம் தேவையில்லை) ──
@@ -525,8 +556,19 @@ export default {
       }
 
       // ── /api/alt-dashas — யோகினி + அஷ்டோத்தரி தசை ──
+      // ── /api/report/yearly {year} — ஆண்டுப் பலன் அறிக்கை (கட்டணம்: yearly/super உரிமம், key = ஜாதகக் குறி#ஆண்டு) ──
+      if (url.pathname === "/api/report/yearly") {
+        const birth = normalizeBirth(body);
+        const year = Number(body?.year);
+        if (!Number.isInteger(year) || year < 1950 || year > 2100) return json(env, origin, { error: "bad year" }, 400);
+        if (!(await licensed(env, body?.lic, "yearly", yearlyKey(birth, year)))) return json(env, origin, LOCKED, 402);
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { result: computeYearlyReport(h, birth, year) });
+      }
+
       if (url.pathname === "/api/alt-dashas") {
         const birth = normalizeBirth(body);
+        if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computeAltDashas(h, birth) });
       }
@@ -544,7 +586,7 @@ export default {
 
       // ── /api/pay/status — கட்டணம் இயக்கத்தில் உள்ளதா + விலைகள் (ரூபாய்) ──
       if (url.pathname === "/api/pay/status") {
-        return json(env, origin, { enabled: payEnabled(env), prices: priceTable(), currency: "INR" });
+        return json(env, origin, { enabled: payEnabled(env), prices: priceTable(), currency: "INR", licenses: licenseEnabled(env) });
       }
 
       // ── /api/order {kind} — Razorpay order (தொகை சேவையகத்தின் விலை அட்டவணையிலிருந்து மட்டும்) ──
@@ -556,6 +598,16 @@ export default {
         } catch (_) {
           return json(env, origin, { error: "payment not available" }, 503);
         }
+      }
+
+      // ── /api/license/issue {kind, key, razorpay_*} — அறிக்கை/ஆழ்பகுதி உரிமம் (2026-12-02): கட்டணச் சரிபார்ப்புக்குப் பின் கையொப்பமிட்ட token ──
+      if (url.pathname === "/api/license/issue") {
+        const kind = clampStr(body?.kind, 12), key = clampStr(body?.key, 120);
+        if (!LICENSED.includes(kind) || !key) return json(env, origin, { error: "bad kind/key" }, 400);
+        if (!(await verifyPaid(env, body, kind))) return json(env, origin, { error: "payment verification failed" }, 402);
+        const token = await signLicense(env, { product: kind, key, paymentId: body?.razorpay_payment_id });
+        if (!token) return json(env, origin, { error: "license unavailable" }, 503);
+        return json(env, origin, { token, product: kind, key });
       }
 
       // ── /api/ask-premium — AI விரிவான பதில், கட்டணச் சரிபார்ப்புக்குப் பின் மட்டும் (kind "chat") ──

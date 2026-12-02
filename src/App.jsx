@@ -21,9 +21,11 @@ const FestivalsScreen = toolScreen("FestivalsScreen");
 const NavagrahaScreen = toolScreen("NavagrahaScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
 import { shareCardOrText } from "./share-card.js";
-import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane } from "lucide-react";
-import { apiAsk, apiAskPremium } from "./api.js";
+import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane, Lock } from "lucide-react";
+import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport } from "./api.js";
 import { payStatus, payFor } from "./pay.js";
+import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED } from "./products.js";
+import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
 
 // ── FREE MODE ──────────────────────────────────────────────────────
 // இப்போது எல்லாம் இலவசம். ஆழமான AI பதிலுக்கு பணம் தேவையில்லை.
@@ -739,6 +741,31 @@ const chipSm = { fontSize: 11.5, fontWeight: 700, padding: "3px 9px", borderRadi
 // வாழ்க்கைப் பகுதி → icon + நிறம் (பலன்கள் / சுருக்கம் இரண்டிலும் ஒன்றே)
 // பலன்கள் tab பிரிவு key → ஒருங்கிணைந்த பலன் (topics18) பிரிவு key (மற்றவை ஒன்றே)
 const AREA_TO_CAT = { self: "personal", wealth: "finance" };
+// பூட்டிய பகுதி — வாங்கும் அட்டை (ஒரே தோற்றம் எல்லா இடத்திலும்): தலைப்பு, ஒரு வரி, விலை, பொத்தான்; விருப்பமாக "முழு அறிக்கை" இரண்டாம் பொத்தான்
+function LockCard({ product, price, onBuy, busy, alt, title, desc, compact }) {
+  if (compact) return ( // ஒரு வரி — பலன்கள் அட்டைகளுக்குள் (12 முறை வரும் இடத்தில் சிறியது)
+    <div data-lock={product} style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fff2e8",border:"1px solid #ffd6bc",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+      <Lock size={14} color="#c44f0e" style={{flexShrink:0}}/>
+      <span style={{flex:"1 1 120px",minWidth:0,fontSize:12.5,color:"#1e2a3b",lineHeight:1.4}}><b>{title}</b>{alt ? <span style={{display:"block",fontSize:11.5,color:"#55626f"}}>{alt.label}</span> : null}</span>
+      <button type="button" data-lock-buy={product} disabled={!!busy} onClick={onBuy} style={{minHeight:36,padding:"6px 12px",fontSize:12.5,fontWeight:700,color:"#ffffff",background:"linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e)",border:"none",borderRadius:10,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap",opacity:busy?0.6:1}}>{busy ? tt("lock.busy") : tt("lock.buy", { p: price })}</button>
+      {alt && <button type="button" data-lock-alt={alt.product} disabled={!!busy} onClick={alt.onBuy} style={{minHeight:36,padding:"6px 10px",fontSize:12,fontWeight:700,color:"#c44f0e",background:"#ffffff",border:"1px solid #ffd6bc",borderRadius:10,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>₹{alt.price}</button>}
+    </div>
+  );
+  return (
+    <div data-lock={product} style={{margin:"10px 0",padding:"14px 16px",borderRadius:14,background:"#fff2e8",border:"1px solid #ffd6bc"}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+        <Lock size={16} color="#c44f0e" style={{flexShrink:0}}/>
+        <b style={{fontSize:14,color:"#1e2a3b",lineHeight:1.4}}>{title}</b>
+      </div>
+      <div style={{fontSize:12.5,color:"#55626f",lineHeight:1.55,marginBottom:10}}>{desc}</div>
+      <button type="button" data-lock-buy={product} disabled={!!busy} onClick={onBuy} style={{width:"100%",minHeight:42,fontSize:14,fontWeight:700,color:"#ffffff",background:"linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e)",border:"none",borderRadius:12,cursor:"pointer",fontFamily:"inherit",opacity:busy?0.6:1}}>
+        {busy ? tt("lock.busy") : tt("lock.buy", { p: price })}
+      </button>
+      {alt && <button type="button" data-lock-alt={alt.product} disabled={!!busy} onClick={alt.onBuy} style={{width:"100%",minHeight:40,fontSize:13,fontWeight:700,color:"#c44f0e",background:"#ffffff",border:"1px solid #ffd6bc",borderRadius:12,cursor:"pointer",fontFamily:"inherit",marginTop:8}}>{alt.label}</button>}
+      <div style={{fontSize:11.5,color:"#76819a",lineHeight:1.5,marginTop:8}}>{tt("lock.note")}</div>
+    </div>
+  );
+}
 // வரிசை இணைப்பு: தலைப்பு + ஒரு வரி விளக்கம் + › (கருவிப் பட்டியல், தசை/கட்டம்/தினப்பலன் அடிக்குறிப்பு இணைப்புகள்)
 function LinkRow({ title, desc, onClick, dataKey }) {
   return (
@@ -810,6 +837,8 @@ const DEEP_GROUPS = [
   { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","compare"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
+// கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
+const FREE_TOOLS = new Set(DEEP_GROUPS.filter((g) => ["charts", "yogadosha", "dayremedy"].includes(g.gkey)).flatMap((g) => g.items));
 
 export default function AstrologyApp() {
   const { lang, t, tList, tNak, tRashi, tPlanet, tTithi, tYogam, tKaranam, tGowri, tWeekday, tDir, tPhase, tMonth, tGem, tColor, tFestival } = useLang();
@@ -867,6 +896,7 @@ export default function AstrologyApp() {
       if (!u) { cloudUidRef.current = null; return; }
       if (cloudUidRef.current === u.uid) return;
       cloudUidRef.current = null;
+      syncLicensesCloud().catch(() => {});
       const cloud = await loadProfilesCloud();
       if (!alive || cloud === null) return;
       const keyOf = (p) => `${p.name}|${p.dob}|${p.tob}|${p.ampm}`;
@@ -894,6 +924,23 @@ export default function AstrologyApp() {
   useEffect(() => { payStatus().then(setPay).catch(() => {}); }, []);
   const payOn = !!pay.enabled;
   const priceOf = (k) => pay.prices && pay.prices[k] != null ? pay.prices[k] : "";
+  // உரிமங்கள் (அறிக்கை/ஆழ்பகுதி) — 2026-12-02. பூட்டுகள் கட்டணம் இயக்கத்தில் இருக்கும்போது மட்டும் (`payLocks`); இல்லையேல் (சோதனைக் காலம்) எல்லாம் திறந்தே.
+  const [licVer, setLicVer] = useState(0);
+  useEffect(() => onLicenses(() => setLicVer((v) => v + 1)), []);
+  const payLocks = payOn && !!pay.licenses;
+  const unlocked = (want, key) => !payLocks || hasLic(want, key);
+  const [buying, setBuying] = useState("");
+  const buyLicense = async (kind, key, after) => {
+    if (buying || !key) return;
+    setBuying(kind);
+    try {
+      const proof = await payFor(kind, { name: formData.name, description: tt(`shop.${kind}.t`) });
+      const r = await apiLicenseIssue(kind, key, proof);
+      addLicense({ product: r.product, key: r.key, token: r.token, paymentId: proof.razorpay_payment_id });
+      if (after) after();
+    } catch (e) { if (String(e?.message) !== "cancelled") alert(tt("pay.failed")); }
+    finally { setBuying(""); }
+  };
   // ஜாதகம் தயாரானதும் PDF தலைப்புப் படத்தை முன்கூட்டியே ஏற்று — "PDF பதிவிறக்கு" தட்டும்போது காத்திருக்க வேண்டாம்.
   const [prediction, setPrediction] = useState("");
   const [predictionLoading, setPredictionLoading] = useState(false);
@@ -1087,7 +1134,7 @@ export default function AstrologyApp() {
   const [deepEmpty, setDeepEmpty] = useState(false);
   useEffect(() => {
     const el = deepBodyRef.current;
-    const empty = !!(resultTab === "deep" && advancedView && el && el.childElementCount === 0);
+    const empty = !!(resultTab === "deep" && advancedView && !String(advancedView).startsWith("lock:") && el && el.childElementCount === 0);
     if (empty !== deepEmpty) setDeepEmpty(empty);
   });
   const [sequenceLinks, setSequenceLinks] = useState(null);
@@ -1383,6 +1430,21 @@ export default function AstrologyApp() {
     name: formData.name, dob: formData.dob, tob: formData.tob || "",
     ampm: formData.ampm || "", pob: formData.pob || "",
   });
+  // நடப்பு ஜாதகத்தின் பிறப்பு விவரம் / ஜாதகக் குறி (உரிமத்துக்கு) — 2026-12-02
+  const chartBirthNow = () => buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", chartMeta?.geo || resolveBirthGeo(formData));
+  const curKey = () => (horoscope && chartMeta ? chartKey(chartBirthNow()) : "");
+  const poruthamBirths = () => {
+    const parseTob = (tob, ampm) => { const [hh, mm] = String(tob || "").split(":"); let h = parseInt(hh, 10), m = parseInt(mm, 10); if (!Number.isFinite(h)) h = 6; if (ampm === "PM" && h < 12) h += 12; if (ampm === "AM" && h === 12) h = 0; return `${String(h).padStart(2, "0")}:${String(Number.isFinite(m) ? m : 0).padStart(2, "0")}`; };
+    return { bride: { dobISO: parseDDMMYYYY(poruthBride.dob), time24: parseTob(poruthBride.tob, poruthBride.ampm), name: poruthBride.name }, groom: { dobISO: parseDDMMYYYY(poruthGroom.dob), time24: parseTob(poruthGroom.tob, poruthGroom.ampm), name: poruthGroom.name } };
+  };
+  // பூட்டிய பகுதிக்கான வாங்கும் அட்டை: want = பொருள், key = ஜாதகக் குறி/ஜோடி/ஆண்டு, after = வாங்கியதும் மீண்டும் ஏற்ற
+  const lockFor = (want, key, after, compact = false) => {
+    const isArea = AREA_PRODUCTS.includes(want);
+    return <LockCard product={want} price={priceOf(want)} busy={buying} compact={compact} title={compact ? t("lock.moreTitle") : t(`shop.${want}.t`)} desc={t(`shop.${want}.d`)}
+      onBuy={() => buyLicense(want, key, after)}
+      alt={isArea ? { product: "full", price: priceOf("full"), label: t("lock.orFull", { p: priceOf("full") }), onBuy: () => buyLicense("full", key, after) } : null} />;
+  };
+  const reloadIntegrated = () => { setIntegratedData(null); setTimeout(() => ensureIntegrated(), 0); };
 
   // Apply a full report returned by /api/compute to state — the server-side
   // equivalent of runAllEngines (which sets the same values from the local
@@ -2414,14 +2476,26 @@ export default function AstrologyApp() {
           <h2 style={{fontSize:22,fontWeight:700,margin:"0 0 6px",color:"#1e2a3b"}}>{t("prem.title")}</h2>
           <p style={{fontSize:13,color:"#55626f",margin:0}}>{t("prem.sub")}</p>
         </div>
-        <div style={{...card,marginBottom:14,padding:"4px 16px"}}>
-          {["chat","predict","daily"].map((k)=>(
-            <div key={k} data-pay-price={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"13px 0",borderBottom:k==="daily"?"none":"1px solid #eef1f6"}}>
-              <span style={{fontSize:14,fontWeight:600,color:"#27303f",lineHeight:1.4}}>{t(`pay.kind.${k}`)}</span>
-              <span style={{fontSize:16,fontWeight:800,color:"#c44f0e",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>₹{priceOf(k)}</span>
-            </div>
-          ))}
-        </div>
+        {[["prem.reports", LICENSED], ["prem.ai", ["chat","predict","daily"]]].map(([hd, keys]) => (
+          <div key={hd} style={{...card,marginBottom:14,padding:"10px 16px 4px"}}>
+            <div style={{fontSize:13,fontWeight:800,color:"#1e2a3b",marginBottom:4}}>{t(hd)}</div>
+            {keys.map((k, i)=>(
+              <div key={k} data-pay-price={k} style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,padding:"11px 0",borderBottom:i===keys.length-1?"none":"1px solid #eef1f6"}}>
+                <span style={{minWidth:0}}>
+                  <span style={{display:"block",fontSize:14,fontWeight:600,color:"#27303f",lineHeight:1.4}}>{LICENSED.includes(k) ? t(`shop.${k}.t`) : t(`pay.kind.${k}`)}</span>
+                  {LICENSED.includes(k) && <span style={{display:"block",fontSize:12,color:"#55626f",lineHeight:1.45,marginTop:2}}>{t(`shop.${k}.d`)}</span>}
+                </span>
+                <span style={{fontSize:16,fontWeight:800,color:"#c44f0e",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>₹{priceOf(k)}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+        {getLicenses().length > 0 && (
+          <div data-owned style={{...card,marginBottom:14,padding:"12px 16px"}}>
+            <div style={{fontSize:13,fontWeight:800,color:"#1e2a3b",marginBottom:6}}>{t("acct.owned")}</div>
+            {getLicenses().map((l, i) => <div key={i} style={{fontSize:13,color:"#27303f",lineHeight:1.6}}>{t(`shop.${l.product}.t`)} <span style={{color:"#76819a",fontSize:12}}>· {l.at ? new Date(l.at).toLocaleDateString("ta-IN") : ""}</span></div>)}
+          </div>
+        )}
         <div style={{fontSize:13,color:"#27303f",background:"#eaf5ef",border:"1px solid #cfe6da",borderRadius:14,padding:"12px 14px",lineHeight:1.7}}>{t("pay.note")}</div>
       </div>
       <BottomNav active="account" onNav={handleNav} />
@@ -2450,7 +2524,7 @@ export default function AstrologyApp() {
       // நன்கு தெரியும்படி பிரிந்து, நல்ல இடைவெளியுடன் அமையும்
       const sec = (icon, title, inner, cls) => `<div class="sec ${cls||"cMaroon"}"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;  // icon/lace நீக்கம் (emoji இல்லை)
       // PDF-இல் ஒரு "மேலும் ஆழமான" பகுதி சேர்வது: user அதை app-இல் திறந்து பார்த்திருந்தால் மட்டுமே
-      const ifViewed = (key, part) => viewedViews.has(key) ? part : "";
+      const ifViewed = (key, part) => (unlocked("full", curKey()) || viewedViews.has(key)) ? part : ""; // உரிமம் இருந்தால் எல்லாப் பகுதிகளும் (2026-12-02)
 
       // 1. நிராயண ஸ்புடங்கள்
       const pRows = h.placements.map((p,i)=>{
@@ -2664,7 +2738,9 @@ ${aiPart}
     };
 
     // ஆழ்பகுதி தேர்வு — PDF-க்காக பதிவு + நட்சத்திர-பாவக இணைப்பை முதல் தேர்விலேயே கணி
+    const toolLocked = (k) => !!k && !FREE_TOOLS.has(k) && !unlocked("full", curKey());
     const pickAdvancedView = (v) => {
+      if (v && toolLocked(v)) { setAdvancedView("lock:" + v); return; } // பூட்டிய கருவி — தரவு ஏற்றாமல் வாங்கும் அட்டை
       setAdvancedView(v);
       // திறந்து பார்த்த பகுதிகள் மட்டுமே PDF-இல் சேரும்
       if (v) setViewedViews(prev => { const n = new Set(prev); n.add(v); return n; });
@@ -2733,6 +2809,107 @@ ${aiPart}
     const catToArea = (k) => (k === "personal" ? "self" : k === "finance" ? "wealth" : k);
     const scrollToArea = (k) => { const el = document.querySelector(`[data-area="${k}"]`); if (el) { setOpenAreas(prev => { const n = new Set(prev); n.add(k === "family" ? "__family" : k); return n; }); el.scrollIntoView({ block:"start", behavior:"smooth" }); } };
     // ஒரே மடக்கு/விரி சொல் எல்லா அட்டைகளிலும்
+    // ── PDF அறிக்கைகள் (2026-12-02; Clickastro போல — அவர்களின் விலையில் ~1/7): பொது HTML → அச்சு window ──
+    const openPdfWindow = (html, title) => {
+      try {
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" }); const url = URL.createObjectURL(blob);
+        const opened = window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 10000);
+        if (!opened) throw new Error("popup-blocked");
+      } catch (e) { const w = window.open("", "_blank"); if (w) { w.document.write(html); w.document.close(); } else alert(title); }
+    };
+    const pdfShell = (title, name, bodyHtml) => `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${escapeHtml(name)} — ${title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
+<style>${PDF_BASE_CSS}</style></head><body><div class="page">
+<div class="hdr"><img src="${location.origin}/logo/sathya-astro.webp" alt=""/><h1>${title}</h1><div class="nm">${escapeHtml(name)}</div><div class="sub">ஜோதிட நிபுணர் · SATHYA ASTRO</div></div>
+<div class="body">${bodyHtml}</div>
+<div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${(AYANAMSA_SYSTEMS[ayanamsaKey]||AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம் • உருவாக்கம்: ${new Date().toLocaleDateString("ta-IN")}</div>
+</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
+    const pdfSec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;
+    const pdfLine = (txt) => `<div class="olabox">${escapeHtml(stripEmoji(String(txt)))}</div>`;
+    const pdfInfo = (h) => pdfSec("பிறப்பு விவரம்", `<table class="info-tbl"><tr><td>பெயர்</td><td>: ${escapeHtml(formData.name)}</td></tr><tr><td>பிறந்த நாள் / நேரம்</td><td>: ${formData.dob} • ${birthTime}</td></tr><tr><td>பிறந்த இடம்</td><td>: ${escapeHtml(formData.pob||"—")}</td></tr><tr><td>லக்னம்</td><td>: ${h.lagnaName}</td></tr><tr><td>ராசி / நட்சத்திரம்</td><td>: ${h.moonRashi} / ${h.nakshatra}, பாதம் ${h.nakshatraPada||1}</td></tr></table>`);
+    const pdfDasha = () => dashaData && dashaData.dashas ? pdfSec("விம்சோத்தரி தசை", `<table class="pt"><thead><tr><th>தசை</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${dashaData.dashas.map((d,i)=>`<tr${d.isCurrent?' style="background:#fff2e8;font-weight:700"':i%2?' class="alt"':''}><td>${d.name}</td><td>${d.startDate instanceof Date ? d.startDate.toLocaleDateString("ta-IN") : ""}</td><td>${d.endDate instanceof Date ? d.endDate.toLocaleDateString("ta-IN") : ""}</td></tr>`).join("")}</tbody></table>`) : "";
+    // ஒரு வாழ்க்கைப் பிரிவின் அறிக்கை — தீர்ப்பு, எல்லாக் காரணிகள், ஒருங்கிணைந்த ஆதரவு/கவனம், எல்லாக் காலங்கள், தசை/கோசாரம், தோஷம், பரிகாரம், engine விரிவுரை (அரட்டையின் அதே பதில்), தசை அட்டவணை
+    const downloadAreaPDF = async (areaKey) => {
+      const h = horoscope; if (!h) return;
+      const birth = chartBirthNow();
+      let ig = integratedData && typeof integratedData === "object" && Array.isArray(integratedData.categories) ? integratedData : null;
+      if (!ig) { try { ig = await apiIntegrated(birth, null); if (ig && Array.isArray(ig.categories)) setIntegratedData(ig); else ig = null; } catch (_) { ig = null; } }
+      const b = ig ? ig.categories.find((x) => x.key === (AREA_TO_CAT[areaKey] || areaKey)) : null;
+      const n = NEED_BY_KEY[areaKey]; let narrative = "";
+      if (n && n.q) { try { const r = await apiAsk(birth, n.q, "", n.persona || ""); narrative = stripEmoji(String(r.answer || "")); } catch (_) { narrative = ""; } }
+      const ka = keyAreas ? keyAreas[areaKey] : null;
+      const st = AREA_STYLE[areaKey] || {};
+      const fx = (f) => (typeof f === "string" ? f : (f && (f.text || f.desc)) || "");
+      const parts = [pdfInfo(h)];
+      if (ka) parts.push(pdfSec(`${st.short || areaKey} — தீர்ப்பு`, `<div class="olabox" style="font-weight:700">${escapeHtml(stripEmoji(ka.verdict || ""))}</div>${(ka.factors||[]).map((f)=>`<div class="olabox" style="border-left-color:${f.weight>0?"#2e7d5b":f.weight<0?"#c0564f":"#e8641a"}">${f.weight>0?"▲":f.weight<0?"▼":"•"} ${escapeHtml(stripEmoji(plainFactor(f.text)))}</div>`).join("")}`));
+      if (ka && ka.spouseProfile) parts.push(pdfSec("வாழ்க்கைத் துணை", ka.spouseProfile.traits.map((x)=>pdfLine(`${x.planet}: ${x.trait}`)).join("") + (ka.spouseProfile.direction ? pdfLine(`திசை: ${ka.spouseProfile.direction}${ka.spouseProfile.distance ? " · " + ka.spouseProfile.distance : ""}`) : "")));
+      if (b) {
+        const sup = (b.supporting||[]).map(fx).filter(Boolean), chal = (b.challenging||[]).map(fx).filter(Boolean);
+        if (sup.length || chal.length) parts.push(pdfSec("ஆதரவு · கவனம்", sup.map((x)=>`<div class="olabox" style="border-left-color:#2e7d5b">▲ ${escapeHtml(stripEmoji(x))}</div>`).join("") + chal.map((x)=>`<div class="olabox" style="border-left-color:#c0564f">▼ ${escapeHtml(stripEmoji(x))}</div>`).join("")));
+        const wins = (b.timing && b.timing.windows ? b.timing.windows.slice().sort((x,y)=>x.start-y.start) : []);
+        parts.push(pdfSec(b.timing && b.timing.mood === "caution" ? "கவனக் காலங்கள்" : "சாதக காலங்கள்", wins.length ? wins.map((w)=>pdfLine(`${fmtRange(w)} — ${w.md}–${w.ad}${w.sub ? ` · ${w.sub.name} ${fmtRange(w.sub)}` : ""}`)).join("") : pdfLine(t("int.noTiming"))));
+        const dl = []; if (b.dasha && b.dasha.md) dl.push(`${t("int.dasha")}: ${b.dasha.md}${(b.dasha.mdRelation||[]).length ? ` (${b.dasha.mdRelation.join(", ")})` : ""} · ${b.dasha.ad || "—"}${(b.dasha.adRelation||[]).length ? ` (${b.dasha.adRelation.join(", ")})` : ""}`);
+        if (b.transit && b.transit.length) dl.push(`${t("int.transit")}: ${b.transit.map((x)=>`${x.ta} ${x.houseFromMoon} — ${x.effect}`).join(" · ")}`);
+        if (b.doshas && b.doshas.length) dl.push(`${t("int.doshas")}: ${b.doshas.map((d)=>`${d.name} (${d.status})`).join(", ")}`);
+        if (dl.length) parts.push(pdfSec("தசை · கோசாரம் · தோஷம்", dl.map(pdfLine).join("")));
+        if (b.remedy) parts.push(pdfSec("பரிகாரம்", ((b.remedy.items||[]).length ? b.remedy.items.map((it)=>pdfLine(`${it.title}${it.approach ? " — " + it.approach : ""}${it.until ? ` · ${fmtMYta(it.until)} ${t("int.till")}` : ""}`)).join("") : pdfLine(t("int.none"))) + ((b.remedy.noNeed||[]).length ? pdfLine(`${t("int.noNeed")}: ${b.remedy.noNeed.join(" · ")}`) : "")));
+      }
+      if (narrative) parts.push(pdfSec("விரிவுரை", `<p style="font-size:11px;line-height:1.9;white-space:pre-wrap">${escapeHtml(narrative)}</p>`));
+      parts.push(pdfDasha());
+      openPdfWindow(pdfShell(`${st.short || areaKey} அறிக்கை`, formData.name, parts.join("")), "PDF");
+    };
+    // ஆண்டுப் பலன் அறிக்கை — /api/report/yearly (உரிமம்): வர்ஷபலன் + 12 மாதம்
+    const downloadYearlyPDF = async (year) => {
+      const h = horoscope; if (!h) return;
+      let Y = null; try { Y = await apiYearlyReport(chartBirthNow(), year); } catch (e) { alert(e && e.locked ? t("lock.locked") : t("common.fetchFail")); return; }
+      if (!Y) return;
+      const mName = (m) => new Date(year, m - 1, 1).toLocaleDateString("ta-IN", { month: "long" });
+      const parts = [pdfInfo(h)];
+      if (Y.varsha) parts.push(pdfSec(`${year} வர்ஷபலன்`, `<table class="info-tbl"><tr><td>வயது</td><td>: ${Y.varsha.age}</td></tr><tr><td>வர்ஷப் பிரவேசம்</td><td>: ${Y.varsha.praveshDate instanceof Date ? Y.varsha.praveshDate.toLocaleString("ta-IN") : ""}</td></tr><tr><td>வர்ஷ லக்னம்</td><td>: ${Y.varsha.varshaLagnaName}</td></tr><tr><td>முந்தா</td><td>: ${Y.varsha.munthaName} (${Y.varsha.munthaLord}) — ${Y.varsha.munthaHouse}ஆம் வீடு</td></tr></table><table class="pt" style="margin-top:6px"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>வீடு</th></tr></thead><tbody>${(Y.varsha.annualPlacements||[]).map((p,i)=>`<tr${i%2?' class="alt"':''}><td>${p.ta}</td><td>${p.rashi}</td><td>${p.house}</td></tr>`).join("")}</tbody></table>`));
+      for (const M of Y.months || []) {
+        const f = M.forecast; const rows = [];
+        if (M.sadeSati && M.sadeSati.active) rows.push(`${M.sadeSati.isEzharai ? "ஏழரைச் சனி" : "சனி"}: ${M.sadeSati.phase || ""}${M.sadeSati.stage ? ` (${M.sadeSati.stage})` : ""}`);
+        if (M.guru && M.guru.desc) rows.push(`குரு: ${M.guru.rashi || ""} — ${M.guru.desc}`);
+        if (f) {
+          if (f.dasha && f.dasha.md) rows.push(`தசை: ${f.dasha.md} · ${f.dasha.ad || "—"}${f.dasha.adChange ? ` (${t("int.till")} ${fmtDay(f.dasha.adEnd)})` : ""}`);
+          if (f.changes && f.changes.length) rows.push(`ராசி மாற்றம்: ${f.changes.map((c)=>`${c.ta} ${fmtDay(c.date)} ${c.to}`).join(" · ")}`);
+          if (f.goodDays && f.goodDays.length) rows.push(`நல்ல நாட்கள்: ${f.goodDays.slice(0, 10).map((g)=>fmtDay(g.date)).join(", ")}`);
+          if (f.cautionDays && f.cautionDays.length) rows.push(`கவன நாட்கள்: ${f.cautionDays.slice(0, 8).map((g)=>fmtDay(g.date)).join(", ")}`);
+          if (f.chandrashtama && f.chandrashtama.length) rows.push(`சந்திராஷ்டமம்: ${f.chandrashtama.map(fmtDay).join(", ")}`);
+          const pl = (f.planets||[]).map((p)=>`${p.ta} ${p.endRashi || p.startRashi} (${p.houseFromMoonEnd || p.houseFromMoonStart}) — ${p.effectEnd === "good" ? "சுபம்" : p.effectEnd === "bad" ? "கவனம்" : "நடுநிலை"}`).join(" · ");
+          if (pl) rows.push(`கோசாரம்: ${pl}`);
+        }
+        parts.push(pdfSec(`${mName(M.month)} ${year}`, rows.length ? rows.map(pdfLine).join("") : pdfLine("—")));
+      }
+      openPdfWindow(pdfShell(`${year} ஆண்டுப் பலன்`, formData.name, parts.join("")), "PDF");
+    };
+    // அறிக்கைகள் அட்டை (சுருக்கம் tab): ஒவ்வொரு அறிக்கையும் — உரிமம் இருந்தால் PDF, இல்லையேல் விலை/வாங்கு
+    const renderReportsCard = () => {
+      const ck = curKey(); const yr = new Date().getFullYear(); const yk = yearlyKey(chartBirthNow(), yr);
+      const rows = [
+        { k: "full", ok: unlocked("full", ck), key: ck, pdf: downloadPDF },
+        ...AREA_PRODUCTS.map((k) => ({ k, ok: unlocked(k, ck), key: ck, pdf: () => downloadAreaPDF(k === "wealth" ? "wealth" : k) })),
+        { k: "yearly", ok: unlocked("yearly", yk), key: yk, pdf: () => downloadYearlyPDF(yr), label: `${t("shop.yearly.t")} ${yr}` },
+        { k: "super", ok: unlocked("super", ck), key: ck, pdf: null },
+      ];
+      return (
+        <div data-reports style={{...card,marginTop:10,padding:"12px 16px 4px"}}>
+          <div style={{fontSize:15,fontWeight:700,color:"#1e2a3b",lineHeight:1.4}}>{t("reports.title")}</div>
+          <div style={{fontSize:12,color:"#55626f",lineHeight:1.5,marginBottom:4}}>{payLocks ? t("reports.sub") : t("reports.trial")}</div>
+          {rows.map((r, i) => (
+            <div key={r.k} data-report={r.k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 0",borderBottom:i===rows.length-1?"none":"1px solid #eef1f6"}}>
+              <span style={{minWidth:0,flex:1}}>
+                <span style={{display:"block",fontSize:13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{r.label || t(`shop.${r.k}.t`)}</span>
+                <span style={{display:"block",fontSize:11.5,color:"#55626f",lineHeight:1.45}}>{t(`shop.${r.k}.d`)}</span>
+              </span>
+              {r.ok ? (r.pdf ? <button type="button" data-report-pdf={r.k} onClick={r.pdf} style={{...btnOutline,width:"auto",minHeight:38,padding:"6px 12px",fontSize:12.5,display:"flex",alignItems:"center",gap:6,flexShrink:0}}><FileText size={15}/> PDF</button>
+                            : <span style={{fontSize:12.5,fontWeight:700,color:"#2e7d5b",flexShrink:0}}>{t("lock.owned")}</span>)
+                   : <button type="button" data-report-buy={r.k} disabled={!!buying} onClick={() => buyLicense(r.k, r.key, r.k === "full" || r.k === "super" || AREA_PRODUCTS.includes(r.k) ? reloadIntegrated : null)} style={{...btnGold,width:"auto",minHeight:38,padding:"6px 14px",fontSize:13,whiteSpace:"nowrap",flexShrink:0,fontVariantNumeric:"tabular-nums"}}>₹{priceOf(r.k)}</button>}
+            </div>
+          ))}
+        </div>
+      );
+    };
     const MoreToggle = ({ open, onClick, k }) => (
       <button type="button" data-area-toggle={k} onClick={onClick} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:"0",marginTop:6,minHeight:40,fontSize:13,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>
         {open ? t("common.less") : t("common.more")}
@@ -2985,9 +3162,10 @@ ${aiPart}
                   ))
                 )}
 
-                <MoreToggle k={area.key} open={open} onClick={()=>toggleArea(area.key)} />
+                {(() => { const prod = CAT_PRODUCT[AREA_TO_CAT[area.key] || area.key] || null; const ok = unlocked("full", curKey()) || (prod && unlocked(prod, curKey()));
+                  return ok ? <MoreToggle k={area.key} open={open} onClick={()=>toggleArea(area.key)} /> : lockFor(prod || "full", curKey(), reloadIntegrated, true); })()}
 
-                {open && (
+                {open && (unlocked("full", curKey()) || (CAT_PRODUCT[AREA_TO_CAT[area.key] || area.key] && unlocked(CAT_PRODUCT[AREA_TO_CAT[area.key] || area.key], curKey()))) && (
                   <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid #eef1f6"}}>
                     {renderIgLife(igBlock(area.key))}
                     {restFactors.length > 0 && (<>
@@ -3123,8 +3301,8 @@ ${aiPart}
                   <span style={lab}>குழந்தைகள்</span>
                   <b style={{fontWeight:600,color:fh.children.restriction?"#c0564f":"#2e7d5b"}}>{fh.children.restriction ? "சந்ததியில் தடை/குறைவு சாத்தியம் — கவனம்" : "பெரிய தடை இல்லை"}</b>
                 </div>
-                <MoreToggle k="family" open={open} onClick={()=>toggleArea("__family")} />
-                {open && (
+                {unlocked("full", curKey()) ? <MoreToggle k="family" open={open} onClick={()=>toggleArea("__family")} /> : lockFor("full", curKey(), reloadIntegrated, true)}
+                {open && unlocked("full", curKey()) && (
                   <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid #eef1f6",fontSize: 12.5,color:"#4a5365",lineHeight:1.7}}>
                     {renderIgLife(igBlock("family"))}
                     <div style={{marginBottom:8}}><b style={{color:"#27303f"}}>சகோதரர்கள் (3ஆம் வீடு):</b> {fh.siblings.lean}</div>
@@ -3253,8 +3431,8 @@ ${aiPart}
               <AiTextFooter onReport={(reason, comment) => sendReport({ kind: "answer", mode: "predict", question: "AI ஜோதிட பலன்", answer: prediction, reason, comment, app: APP_VERSION })} />
             </div>)}
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-              <button data-pdf onClick={downloadPDF} style={{...btnOutline,display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize: 13.5,padding:"13px 0"}}>
-                <FileText size={17}/> {t("result.pdf")}
+              <button data-pdf onClick={unlocked("full", curKey()) ? downloadPDF : () => buyLicense("full", curKey(), reloadIntegrated)} style={{...btnOutline,display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize: 13.5,padding:"13px 0"}}>
+                {unlocked("full", curKey()) ? <FileText size={17}/> : <Lock size={16}/>} {unlocked("full", curKey()) ? t("result.pdf") : t("result.pdfBuy", { p: priceOf("full") })}
               </button>
               <button data-share onClick={()=>shareOut(`${formData.name} — ஜாதகச் சுருக்கம்`, [
                 `${formData.name} — ஜாதகச் சுருக்கம்`,
@@ -3266,6 +3444,7 @@ ${aiPart}
                 <Share2 size={17}/> {t("common.share")}
               </button>
             </div>
+            {renderReportsCard()}
             
           </>)}
 
@@ -3473,7 +3652,7 @@ ${aiPart}
                       <button key={k} data-deep={k} onClick={()=>pickAdvancedView(k)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:52,
                         padding:"10px 14px",background:"#ffffff",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:i?"1px solid #eef1f6":"none",cursor:"pointer",textAlign:"left"}}>
                         <span style={{minWidth:0}}>
-                          <span style={{display:"block",fontSize:14,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t(`deep.v.${k}`)}</span>
+                          <span style={{display:"flex",alignItems:"center",gap:6,fontSize:14,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t(`deep.v.${k}`)}{toolLocked(k) && <Lock size={13} color="#c44f0e" aria-label={t("lock.locked")} />}</span>
                           <span style={{display:"block",fontSize:12,color:"#55626f",lineHeight:1.45,marginTop:2}}>{t(`deep.d.${k}`)}</span>
                         </span>
                         <ChevronRight size={16} color="#a3adc2" style={{flexShrink:0}}/>
@@ -3490,7 +3669,7 @@ ${aiPart}
               <div style={{display:"flex",alignItems:"center",gap:10}}>
                 <button data-deep-back onClick={()=>{ setAdvancedView(""); window.scrollTo({top:0}); }} style={{background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:999,color:"#e8641a",fontSize: 13,cursor:"pointer",padding:"9px 16px",minHeight:40,fontWeight:600,flexShrink:0}}>{t("deep.backList")}</button>
               </div>
-              <div data-deep-desc style={{fontSize:12.5,color:"#55626f",lineHeight:1.5,marginTop:8}}>{t(`deep.d.${advancedView}`)}</div>
+              <div data-deep-desc style={{fontSize:12.5,color:"#55626f",lineHeight:1.5,marginTop:8}}>{t(`deep.d.${String(advancedView).replace(/^lock:/, "")}`)}</div>
             </div>
           )}
 
@@ -3521,6 +3700,7 @@ ${aiPart}
           {advancedView && deepEmpty && (
             <div data-deep-empty style={{...card,marginBottom:12,padding:"16px",textAlign:"center",fontSize:13.5,color:"#7d6a3f"}}>{t("common.noData")}</div>
           )}
+          {String(advancedView).startsWith("lock:") && lockFor("full", curKey(), () => setAdvancedView(String(advancedView).slice(5)))}
           <div ref={deepBodyRef} data-deep-body>
           {/* ═══ 3.5 GRAHA BALA (Planet Strength) ═══ */}
           {advancedView==="grahabala" && grahaBala && grahaBala.length > 0 && (
@@ -5573,6 +5753,7 @@ ${aiPart}
             {[["vim",t("dasha.sys.vim")],["yogini",t("dasha.sys.yogini")],["ashtottari",t("dasha.sys.ashtottari")],["kalachakra",t("dasha.sys.kalachakra")],["parachara",t("dasha.sys.parachara")],["narayana",t("dasha.sys.narayana")]].map(([k,l])=>(
               <button key={k} data-dasha-system={k} onClick={()=>{
                 setDashaSystem(k);
+                if (k !== "vim" && !unlocked("full", curKey())) return; // பூட்டு — கீழே வாங்கும் அட்டை
                 if (k !== "vim" && (!altDashas || altDashas === "error")) {
                   setAltDashas("loading");
                   apiAltDashas(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", chartMeta?.geo || resolveBirthGeo(formData)))
@@ -5583,7 +5764,8 @@ ${aiPart}
             ))}
           </div>
           
-          {dashaSystem!=="vim" && (
+          {dashaSystem!=="vim" && !unlocked("full", curKey()) && lockFor("full", curKey(), () => setAltDashas(null))}
+          {dashaSystem!=="vim" && unlocked("full", curKey()) && (
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : dashaSystem==="narayana" ? t("dasha.narayanaTitle") : t("dasha.ashtottariTitle")}</div>
               {dashaSystem==="ashtottari" && altDashas && typeof altDashas==="object" && altDashas.ashtottari && typeof altDashas.ashtottari.applicable === "boolean" && (
@@ -5745,8 +5927,7 @@ ${aiPart}
       // Both charts + 10-porutham + dasha compatibility are computed in the
       // Worker (Chennai default geo, as before). Only the result returns.
       try {
-        const bride = { dobISO: parseDDMMYYYY(poruthBride.dob), time24: tob24Str(brideTob), name: poruthBride.name };
-        const groom = { dobISO: parseDDMMYYYY(poruthGroom.dob), time24: tob24Str(groomTob), name: poruthGroom.name };
+        const { bride, groom } = poruthamBirths();
         const res = await apiPorutham(bride, groom, ayanamsaKey);
         setPoruthResult(res);
       } catch (e) { /* leave previous result */ }
@@ -5892,7 +6073,7 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                   <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,fontSize:14,background:r.ok?"#58a97f20":"#d98aa320",color:r.ok?"#58a97f":"#c0564f",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700}}>{r.ok?"✓":"✗"}</div>
                   <div style={{flex:1}}>
                     <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:13,fontWeight:600,color:"#27303f"}}>{r.name}</span></div>
-                    <div style={{fontSize:12.5,color:"#c44f0e",marginTop:3,lineHeight:1.5}}>{r.desc}</div>
+                    {r.desc ? <div style={{fontSize:12.5,color:"#c44f0e",marginTop:3,lineHeight:1.5}}>{r.desc}</div> : null}
                   </div>
                 </div>
               ))}
@@ -5957,10 +6138,12 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                   </div>
                 );
               })()}
-              {/* பொருத்த PDF (2026-12-02) — முழு ஜாதக PDF-இன் அதே தோற்றம் */}
-              <button data-porutham-pdf onClick={downloadPoruthamPDF} style={{...btnOutline,width:"100%",minHeight:44,marginTop:10,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
-                <FileText size={16}/> பொருத்த அறிக்கை PDF
-              </button>
+              {/* பொருத்த அறிக்கை = கட்டணம் (porutham/super; 2026-12-02): விளக்கம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம், PDF */}
+              {poruthResult.locked ? (() => { const { bride, groom } = poruthamBirths(); return lockFor("porutham", pairKey(bride, groom), handlePorutham); })() : (
+                <button data-porutham-pdf onClick={downloadPoruthamPDF} style={{...btnOutline,width:"100%",minHeight:44,marginTop:10,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
+                  <FileText size={16}/> பொருத்த அறிக்கை PDF
+                </button>
+              )}
             </div>
           )}
         </div>
