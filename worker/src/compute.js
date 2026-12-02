@@ -673,7 +673,11 @@ export function computePorutham(bride, groom, ayanamsaKey) {
   // பாப சாம்யம் (2026-12-02 ஆடிட்: engine இருந்தது, இணைக்கப்படவில்லை) — லக்னம்/சந்திரன்/சுக்கிரனிலிருந்து 1,2,4,7,8,12-இல் பாபர் எண்ணிக்கை இருவருக்கும்; மதிப்பெண்ணில் சேராது
   let papaSamyam = null;
   try { papaSamyam = calcPapaSamyam(h1.placements, h1.lagna, h2.placements, h2.lagna); } catch (_) { papaSamyam = null; }
-  return { ...calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0), bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam };
+  // செவ்வாய் தோஷம் இருவருக்கும் பக்கம் பக்கமாக (2026-12-02) — பொருத்தத்தில் பிறந்த இடம் கேட்கப்படாததால் லக்னம் தோராயம்; சந்திரன்/சுக்கிரன் அடிப்படை துல்லியம்
+  let chevvai = null;
+  try { chevvai = { bride: detectChevvaiDosham(h1.placements, h1.lagna), groom: detectChevvaiDosham(h2.placements, h2.lagna) }; } catch (_) { chevvai = null; }
+  // deepSoften — "⚠" போன்ற குறிகள் / கடுஞ்சொற்கள் பொருத்த விவர வரிகளிலும் (desc) மென்மையாக (2026-12-02)
+  return deepSoften({ ...calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0), bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam, chevvai });
 }
 
 // ═══════════════════════════════════════════════════════════════════

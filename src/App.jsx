@@ -624,6 +624,33 @@ function plainLord(verdict) {
   if (/பலமாக|நல்ல நிலையில்/.test(v)) return { text: "இந்த வீட்டின் பலன் நல்ல நிலையில்", tone: "good" };
   return { text: "இந்த வீட்டின் பலன் நடுத்தர நிலை", tone: "mid" };
 }
+// PDF-களின் பொதுப் பாணி (முழு ஜாதகம் + பொருத்தம்) — செயலியின் காவித் தோற்றம்
+const PDF_BASE_CSS = `*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans Tamil',sans-serif;background:#f5f6f8;color:#1e2a3b;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:760px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.hdr{background:linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e);text-align:center;padding:20px 20px 16px;color:#ffffff}
+.hdr img{width:64px;height:64px;object-fit:contain;border-radius:50%;background:#ffffff;padding:4px;margin-bottom:8px}
+.hdr h1{font-size:20px;font-family:'Noto Serif Tamil',serif;letter-spacing:0.5px}
+.hdr .nm{font-size:17px;font-weight:700;margin-top:4px}
+.hdr .sub{font-size:11px;opacity:0.9;margin-top:4px}
+.body{padding:18px 22px}
+.sec{margin-bottom:22px;page-break-inside:avoid;border:1px solid #e3e8f2;border-radius:12px;overflow:hidden;background:#ffffff}
+.sec-hd{display:flex;align-items:center;gap:8px;background:#fff2e8;color:#1e2a3b;border-left:4px solid #e8641a;font-family:'Noto Serif Tamil',serif;font-size:13.5px;font-weight:700;padding:8px 12px}
+.sec-in{padding:10px 12px}
+.info-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.info-tbl td{padding:5px 8px;border-bottom:1px solid #eef1f6}.info-tbl td:first-child{color:#55626f;font-weight:600;width:38%}
+table.pt{width:100%;border-collapse:collapse;font-size:10px;border:1px solid #e3e8f2;background:#ffffff}
+table.pt th{background:#fff2e8;color:#1e2a3b;padding:5px 6px;text-align:left;font-size:9.5px;border-bottom:1px solid #ffd6bc}
+table.pt td{padding:4px 6px;border-bottom:1px solid #eef1f6}
+table.pt tr.alt td{background:#f5f7fb}
+.mono{font-variant-numeric:tabular-nums}
+.olabox{background:#f5f7fb;border:1px solid #e3e8f2;border-left:3px solid #e8641a;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:10.5px;page-break-inside:avoid}
+.olainote{background:#fff2e8;border:1px solid #ffd6bc;border-radius:8px;padding:5px 10px;margin:6px 0;font-size:9.5px;color:#4a5365}
+.charts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.charts>div{flex:1;min-width:280px;max-width:340px;background:#ffffff;border:1px solid #e3e8f2;border-radius:8px;padding:6px}
+.ftr{background:#f5f7fb;color:#55626f;text-align:center;padding:12px;font-size:9.5px;line-height:1.8;border-top:1px solid #e3e8f2}
+@media print{body{padding:0;background:#fff}.page{box-shadow:none;max-width:100%}.no-print{display:none!important}.sec{page-break-inside:avoid}}
+.btn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#f58a45,#e8641a);color:#ffffff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil',sans-serif;box-shadow:0 6px 16px rgba(232,100,26,0.28)}`;
 // பகிர் — கைபேசியில் system share sheet; இல்லையேல் WhatsApp
 const shareOut = (title, text) => {
   try {
@@ -2596,32 +2623,7 @@ export default function AstrologyApp() {
 
       const html = `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${escapeHtml(formData.name)} — முழு ஜாதகம்</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Noto Sans Tamil',sans-serif;background:#f5f6f8;color:#1e2a3b;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page{max-width:760px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
-.hdr{background:linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e);text-align:center;padding:20px 20px 16px;color:#ffffff}
-.hdr img{width:64px;height:64px;object-fit:contain;border-radius:50%;background:#ffffff;padding:4px;margin-bottom:8px}
-.hdr h1{font-size:20px;font-family:'Noto Serif Tamil',serif;letter-spacing:0.5px}
-.hdr .nm{font-size:17px;font-weight:700;margin-top:4px}
-.hdr .sub{font-size:11px;opacity:0.9;margin-top:4px}
-.body{padding:18px 22px}
-.sec{margin-bottom:22px;page-break-inside:avoid;border:1px solid #e3e8f2;border-radius:12px;overflow:hidden;background:#ffffff}
-.sec-hd{display:flex;align-items:center;gap:8px;background:#fff2e8;color:#1e2a3b;border-left:4px solid #e8641a;font-family:'Noto Serif Tamil',serif;font-size:13.5px;font-weight:700;padding:8px 12px}
-.sec-in{padding:10px 12px}
-.info-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-.info-tbl td{padding:5px 8px;border-bottom:1px solid #eef1f6}.info-tbl td:first-child{color:#55626f;font-weight:600;width:38%}
-table.pt{width:100%;border-collapse:collapse;font-size:10px;border:1px solid #e3e8f2;background:#ffffff}
-table.pt th{background:#fff2e8;color:#1e2a3b;padding:5px 6px;text-align:left;font-size:9.5px;border-bottom:1px solid #ffd6bc}
-table.pt td{padding:4px 6px;border-bottom:1px solid #eef1f6}
-table.pt tr.alt td{background:#f5f7fb}
-.mono{font-variant-numeric:tabular-nums}
-.olabox{background:#f5f7fb;border:1px solid #e3e8f2;border-left:3px solid #e8641a;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:10.5px;page-break-inside:avoid}
-.olainote{background:#fff2e8;border:1px solid #ffd6bc;border-radius:8px;padding:5px 10px;margin:6px 0;font-size:9.5px;color:#4a5365}
-.charts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.charts>div{flex:1;min-width:280px;max-width:340px;background:#ffffff;border:1px solid #e3e8f2;border-radius:8px;padding:6px}
-.ftr{background:#f5f7fb;color:#55626f;text-align:center;padding:12px;font-size:9.5px;line-height:1.8;border-top:1px solid #e3e8f2}
-@media print{body{padding:0;background:#fff}.page{box-shadow:none;max-width:100%}.no-print{display:none!important}.sec{page-break-inside:avoid}}
-.btn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#f58a45,#e8641a);color:#ffffff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil',sans-serif;box-shadow:0 6px 16px rgba(232,100,26,0.28)}
+<style>${PDF_BASE_CSS}
 </style></head><body><div class="page">
 <div class="hdr"><img src="${location.origin}/logo/sathya-astro.webp" alt=""/>
 <h1>முழு ஜாதகம்</h1><div class="nm">${escapeHtml(formData.name)}</div>
@@ -3277,7 +3279,7 @@ ${aiPart}
                 `லக்னம்: ${horoscope.lagnaName} · ராசி: ${horoscope.moonRashi} · நட்சத்திரம்: ${horoscope.nakshatra}`,
                 ...(keyAreas ? ["marriage","career","health","children","wealth","education","property","business","foreign","spirituality"].filter(k=>keyAreas[k] && AREA_STYLE[k]).map(k=>`${AREA_STYLE[k].short}: ${stripEmoji(keyAreas[k].verdict)}`) : []),
                 bhavaPhalam?.dashaContext ? `நடப்பு தசை: ${bhavaPhalam.dashaContext.mahaLord}${bhavaPhalam.dashaContext.antarLord ? " / " + bhavaPhalam.dashaContext.antarLord + " புக்தி" : ""}` : "",
-                "— ஜோதிட நிபுணர்",
+                "— Sathya Astro · www.sathyaastro.com",
               ].filter(Boolean).join("\n"))} style={{...btnOutline,display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize: 13.5,padding:"13px 0"}}>
                 <Share2 size={17}/> {t("common.share")}
               </button>
@@ -5720,6 +5722,41 @@ ${aiPart}
       setPoruthLoading(false);
     };
 
+    // பொருத்த அறிக்கை PDF — 10 பொருத்தம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம் (2026-12-02; முழு ஜாதக PDF-இன் அதே பாணி)
+    const downloadPoruthamPDF = () => {
+      const R = poruthResult; if (!R) return;
+      const sec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;
+      const who = (h, name, label) => `<table class="info-tbl"><tr><td>${label}</td><td>: ${escapeHtml(name || label)}</td></tr><tr><td>ராசி / நட்சத்திரம்</td><td>: ${h.moonRashi} / ${h.nakshatra}${h.nakshatraPada ? `, பாதம் ${h.nakshatraPada}` : ""}</td></tr><tr><td>லக்னம்</td><td>: ${h.lagnaName}</td></tr></table>`;
+      const rows = R.results.map((r, i) => `<tr${i % 2 ? ' class="alt"' : ''}><td>${r.name}</td><td style="font-weight:700;color:${r.ok ? "#1b5e20" : "#a02020"}">${r.ok ? "பொருந்தும்" : "பொருந்தாது"}</td><td>${escapeHtml(r.desc || "")}</td></tr>`).join("");
+      const cv = R.chevvai; const stT = (c) => !c || !c.present ? "இல்லை" : c.cancelled ? `உண்டு — நிவர்த்தி${c.cancelReason ? ` (${c.cancelReason})` : ""}` : (c.severityText || "உள்ளது");
+      const html = `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${escapeHtml(R.brideName || "பெண்")} — ${escapeHtml(R.groomName || "ஆண்")} பொருத்தம்</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
+<style>${PDF_BASE_CSS}</style></head><body><div class="page">
+<div class="hdr"><img src="${location.origin}/logo/sathya-astro.webp" alt=""/>
+<h1>திருமணப் பொருத்தம்</h1><div class="nm">${escapeHtml(R.brideName || "பெண்")} — ${escapeHtml(R.groomName || "ஆண்")}</div>
+<div class="sub">${R.totalScore}/${R.maxScore} · ${escapeHtml(R.grade || "")} · SATHYA ASTRO</div></div>
+<div class="body">
+${sec("பெண் விவரம்", who(R.bride, R.brideName, "பெண்"))}
+${sec("ஆண் விவரம்", who(R.groom, R.groomName, "ஆண்"))}
+${sec("10 பொருத்தம்", `<table class="pt"><thead><tr><th>பொருத்தம்</th><th>நிலை</th><th>விவரம்</th></tr></thead><tbody>${rows}</tbody></table><div class="olainote">மொத்தம் ${R.totalScore}/${R.maxScore} — ${escapeHtml(R.grade || "")}</div>`)}
+${R.dashaCompat ? sec("தசா-பொருத்தம்", `<div class="olabox">பெண்: ${R.dashaCompat.bride} தசை • ஆண்: ${R.dashaCompat.groom} தசை — ${escapeHtml(R.dashaCompat.text)}</div>`) : ""}
+${R.papaSamyam ? sec("பாப சாம்யம்", `<div class="olabox">பெண்: ${R.papaSamyam.bridePapam} • ஆண்: ${R.papaSamyam.groomPapam} — ${escapeHtml(R.papaSamyam.verdict)}</div>`) : ""}
+${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead><tr><th></th><th>பெண்</th><th>ஆண்</th></tr></thead><tbody><tr><td>நிலை</td><td>${stT(cv.bride)}</td><td>${stT(cv.groom)}</td></tr><tr class="alt"><td>செவ்வாய் லக்னத்திலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromLagna : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromLagna : "—"}</td></tr><tr><td>செவ்வாய் சந்திரனிலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromMoon : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromMoon : "—"}</td></tr></tbody></table><div class="olainote">பிறந்த இடம் இல்லாததால் லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம். தோஷ சமன் இல்லையெனில் ஜோதிடரிடம் ஆலோசிக்கவும்.</div>`) : ""}
+</div>
+<div class="ftr">Sathya Astro · www.sathyaastro.com<br/>இது கணக்கீட்டு அடிப்படையிலான ஒப்பீடு; இறுதி முடிவுக்கு ஜோதிடரின் நேரடி ஆலோசனை நல்லது.</div>
+</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`;
+      try {
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const opened = window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        if (!opened) throw new Error("popup-blocked");
+      } catch (e) {
+        const w = window.open('', '_blank');
+        if (w) { w.document.write(html); w.document.close(); }
+      }
+    };
+
     return(
       <div style={base}>
         <div style={{...container,paddingTop:24,paddingBottom:104}}>
@@ -5814,7 +5851,7 @@ ${aiPart}
                   `${poruthResult.totalScore}/${poruthResult.maxScore} — ${poruthResult.grade}`,
                   `பொருந்துபவை: ${poruthResult.results.filter(r=>r.ok).map(r=>r.name).join(", ") || "—"}`,
                   `பொருந்தாதவை: ${poruthResult.results.filter(r=>!r.ok).map(r=>r.name).join(", ") || "—"}`,
-                  "— ஜோதிட நிபுணர்",
+                  "— Sathya Astro · www.sathyaastro.com",
                 ].join("\n"))} style={{marginTop:12,background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:999,padding:"8px 18px",color:"#e8641a",fontSize: 13,fontWeight:600,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6}}>
                   <Share2 size={15}/> பகிர்
                 </button>
@@ -5861,6 +5898,38 @@ ${aiPart}
                   </div>
                 </div>
               )}
+              {/* செவ்வாய் தோஷம் — இருவருக்கும் பக்கம் பக்கமாக (2026-12-02) */}
+              {poruthResult.chevvai && (() => {
+                const cv = poruthResult.chevvai;
+                const st = (c) => !c || !c.present ? { t: "இல்லை", tone: "good" } : c.cancelled ? { t: "உண்டு — நிவர்த்தி", tone: "mid" } : { t: c.severityText || "உள்ளது", tone: "bad" };
+                const b = st(cv.bride), g = st(cv.groom);
+                const eff = (c) => !!(c && c.present && !c.cancelled);
+                const both = eff(cv.bride) === eff(cv.groom);
+                const verdict = both ? (eff(cv.bride) ? "இருவருக்கும் தோஷம் — சமநிலை" : "இருவருக்கும் தோஷம் இல்லை / நிவர்த்தி — சமநிலை") : `${eff(cv.bride) ? "பெண்" : "ஆண்"} ஜாதகத்தில் மட்டும் தோஷம் — சமன் இல்லை; ஜோதிடரிடம் ஆலோசிக்கவும்`;
+                const col = (x) => x.tone === "good" ? "#2e7d5b" : x.tone === "bad" ? "#c0564f" : "#7d6a3f";
+                const cell = (who, c, x) => (
+                  <div style={{flex:1,padding:"8px 10px",borderRadius:12,background:x.tone==="good"?"#eaf5ef":x.tone==="bad"?"#fbeeed":"#f8f3e6",border:`1px solid ${x.tone==="good"?"#cfe6da":x.tone==="bad"?"#f0d6d3":"#e9dcc0"}`}}>
+                    <div style={{fontSize:11.5,color:"#55626f"}}>{who}</div>
+                    <div style={{fontSize:13.5,fontWeight:700,color:col(x)}}>{x.t}</div>
+                    {c && c.present && <div style={{fontSize:11.5,color:"#4a5365",marginTop:2}}>செவ்வாய்: லக்னத்திலிருந்து {c.marsHouseFromLagna} · சந்திரனிலிருந்து {c.marsHouseFromMoon}{c.cancelled && c.cancelReason ? ` · ${c.cancelReason}` : ""}</div>}
+                  </div>
+                );
+                return (
+                  <div data-porutham-chevvai style={{...card,padding:"12px 16px",marginBottom:6,borderLeft:`3px solid ${both?"#58a97f":"#f58a45"}`,background:"#fdf8ec"}}>
+                    <div style={{display:"flex",justifyContent:"space-between"}}>
+                      <span style={{fontSize:13,fontWeight:600,color:"#27303f"}}>செவ்வாய் தோஷம்</span>
+                      <span style={{fontSize:11.5,color:"#7d6a3f"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
+                    </div>
+                    <div style={{display:"flex",gap:8,marginTop:8}}>{cell(poruthResult.brideName||"பெண்", cv.bride, b)}{cell(poruthResult.groomName||"ஆண்", cv.groom, g)}</div>
+                    <div style={{fontSize:12.5,color:both?"#2e7d5b":"#c44f0e",marginTop:8,lineHeight:1.5,fontWeight:600}}>{verdict}</div>
+                    <div style={{fontSize:11,color:"#55626f",marginTop:4}}>பிறந்த இடம் இல்லாததால் லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்.</div>
+                  </div>
+                );
+              })()}
+              {/* பொருத்த PDF (2026-12-02) — முழு ஜாதக PDF-இன் அதே தோற்றம் */}
+              <button data-porutham-pdf onClick={downloadPoruthamPDF} style={{...btnOutline,width:"100%",minHeight:44,marginTop:10,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
+                <FileText size={16}/> பொருத்த அறிக்கை PDF
+              </button>
             </div>
           )}
         </div>
