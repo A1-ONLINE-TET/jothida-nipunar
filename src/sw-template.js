@@ -89,3 +89,23 @@ self.addEventListener("fetch", (event) => {
   }
   // மற்ற எல்லாம் (கணக்கீட்டுச் சேவையகம், Firebase) — நேரடியாக இணையத்துக்கு.
 });
+
+// ── கைபேசி அறிவிப்புகள் (2026-12-02): சேவையகம் அனுப்பும் {title, body, url, tag} ──
+self.addEventListener("push", (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (_) { d = { title: "Sathya Astro", body: event.data ? event.data.text() : "" }; }
+  const title = d.title || "Sathya Astro";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png", tag: d.tag || "jn", renotify: false, lang: "ta",
+    data: { url: d.url || "/" },
+  }));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const w of wins) { if (w.url.startsWith(self.location.origin) && "focus" in w) { try { await w.navigate(url); } catch (_) {} return w.focus(); } }
+    return self.clients.openWindow(url);
+  })());
+});

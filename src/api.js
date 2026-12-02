@@ -209,6 +209,10 @@ export async function apiVratham(year) {
 }
 // கருத்து / புகார் பதிவானதும் உரிமையாளருக்கு அறிவிப்பு (சேவையகம் WhatsApp வழியாக அனுப்பும்; எண் அங்கேயே உள்ளது).
 // கருத்து உரையும் வகையும் மட்டும் செல்லும். தோல்வி அமைதியாக விடப்படும் — புகார் ஏற்கனவே Firestore-இல் பதிவாகிவிட்டது.
+// கைபேசி அறிவிப்புகள் (Web Push) — 2026-12-02
+export function apiPushStatus() { return post("/api/push/status", {}); }
+export function apiPushSubscribe(body) { return post("/api/push/subscribe", body); }
+export function apiPushUnsubscribe() { return post("/api/push/unsubscribe", {}); }
 export function apiNotifyReport(report) {
   return post("/api/report-notify", { kind: report?.kind || "answer", reason: report?.reason || "", comment: report?.comment || "" }).catch(() => null);
 }

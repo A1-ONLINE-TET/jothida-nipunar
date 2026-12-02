@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check } from "lucide-react";
+import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell } from "lucide-react";
+import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import {
   accountInfo, googleLinkAvailable, linkGoogle, signOutToAnonymous, deleteAccountData, onUser,
 } from "../firebase.js";
@@ -35,8 +36,25 @@ const LINK_ERR_KEY = {
   failed: "acct.err.failed",
 };
 
-export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {} }) {
+export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {}, pushExtra = null }) {
   const { lang, t, setLang } = useLang();
+  // கைபேசி அறிவிப்புகள் (2026-12-02): சேவையகம் enabled எனில் மட்டும் toggle-கள்; prefs சேவையகத்தில்
+  const [push, setPush] = useState({ loaded: false, enabled: false, publicKey: "", prefs: null });
+  const [pushMsg, setPushMsg] = useState(null);
+  useEffect(() => { let alive = true; pushStatus().then((st) => { if (alive) setPush({ loaded: true, enabled: !!st.enabled, publicKey: st.publicKey || "", prefs: st.prefs || null }); }); return () => { alive = false; }; }, []);
+  const togglePush = async (key) => {
+    if (busy) return;
+    const cur = push.prefs || { morning: false, evening: false };
+    const next = { ...cur, [key]: !cur[key] };
+    setBusy("push"); setPushMsg(null);
+    try {
+      if (!pushSupported()) { setPushMsg({ kind: "bad", text: t("acct.notif.unsupported") }); return; }
+      const r = next.morning || next.evening ? await enablePush(next, { lang, ...(pushExtra || {}) }, push.publicKey) : await disablePush();
+      if (r && r.ok) { setPush((p) => ({ ...p, prefs: next.morning || next.evening ? next : null })); setPushMsg({ kind: "good", text: t("acct.notif.saved") }); }
+      else setPushMsg({ kind: "bad", text: r && r.error === "denied" ? t("acct.notif.denied") : t("acct.notif.fail") });
+    } catch (_) { setPushMsg({ kind: "bad", text: t("acct.notif.fail") }); }
+    finally { setBusy(""); }
+  };
   const [info, setInfo] = useState(accountInfo);
   const [canLink, setCanLink] = useState(false);
   const [busy, setBusy] = useState("");
@@ -96,7 +114,32 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
 
       {(canLink || info.linked) && (
         <div data-sync-card style={{ ...card, marginTop: 14, padding: 16 }}>
-          <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><CloudUpload size={17} /> {t("acct.protect")}</div>
+          <div data-notif-card style={{ ...card, marginBottom: 12 }}>
+        <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Bell size={17} /> {t("acct.notif.title")}</div>
+        {!push.loaded ? null : !push.enabled ? (
+          <div style={note("")}>{t("acct.notif.soon")}</div>
+        ) : (
+          <>
+            {[["morning", t("acct.notif.morning"), t("acct.notif.morningSub")], ["evening", t("acct.notif.evening"), t("acct.notif.eveningSub")]].map(([k, title, sub]) => {
+              const on = !!(push.prefs && push.prefs[k]);
+              return (
+                <button key={k} data-notif-toggle={k} onClick={() => togglePush(k)} disabled={busy === "push"} aria-pressed={on} style={{ ...rowBtn, alignItems: "center" }}>
+                  <span style={{ flex: 1 }}>
+                    <span style={{ display: "block" }}>{title}</span>
+                    <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#55626f", lineHeight: 1.5 }}>{sub}</span>
+                  </span>
+                  <span aria-hidden="true" style={{ width: 44, height: 26, borderRadius: 999, flexShrink: 0, position: "relative", background: on ? "#e8641a" : "#d9e0ee", transition: "background .2s" }}>
+                    <span style={{ position: "absolute", top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "#fff", transition: "left .2s", boxShadow: "0 1px 2px rgba(0,0,0,.2)" }} />
+                  </span>
+                </button>
+              );
+            })}
+            {pushMsg && <div style={note(pushMsg.kind)}>{pushMsg.text}</div>}
+          </>
+        )}
+      </div>
+
+      <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><CloudUpload size={17} /> {t("acct.protect")}</div>
           {info.linked ? (
             <>
               <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#27303f" }}>

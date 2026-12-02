@@ -19,6 +19,7 @@ import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeS
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
+import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
 import { createOrder, verifyPayment } from "./pay.js";
@@ -507,6 +508,11 @@ export default {
         return json(env, origin, { result: computeMonthMuhurta(year, month, okGeo ? lat : 13.0827, okGeo ? lon : 80.2707, birthNakIdx, birthMoonRashi) });
       }
 
+      // ── /api/push/* — கைபேசி அறிவிப்புகள் (KV `RL` + VAPID தேவை; இல்லையெனில் enabled:false) ──
+      if (url.pathname === "/api/push/status") return json(env, origin, await pushStatus(env, user.sub));
+      if (url.pathname === "/api/push/subscribe") return json(env, origin, await pushSubscribe(env, user.sub, body || {}));
+      if (url.pathname === "/api/push/unsubscribe") return json(env, origin, await pushUnsubscribe(env, user.sub));
+
       // ── /api/remedy-plan — வேர்க் காரண அடிப்படைப் பரிகாரத் திட்டம் ──
       if (url.pathname === "/api/remedy-plan") {
         const birth = normalizeBirth(body);
@@ -589,6 +595,9 @@ export default {
   // silently fall back to the in-Worker engine. Pinging its unauthenticated
   // "/" health route every 10 min keeps it warm. No-op unless Swiss mode is on.
   async scheduled(event, env, ctx) {
+    // அறிவிப்பு cron-கள் (wrangler.toml): "30 0 * * *" = 06:00 IST காலைப் பஞ்சாங்கம்; "30 12 * * *" = 18:00 IST நாளைய விரதம்/பண்டிகை
+    if (event.cron === "30 0 * * *") { ctx.waitUntil(sendScheduled(env, "morning", ctx).catch(() => {})); return; }
+    if (event.cron === "30 12 * * *") { ctx.waitUntil(sendScheduled(env, "evening", ctx).catch(() => {})); return; }
     if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL) return;
     const url = env.SWISS_BACKEND_URL.replace(/\/$/, "") + "/";
     ctx.waitUntil(fetch(url, { method: "GET" }).catch(() => {}));

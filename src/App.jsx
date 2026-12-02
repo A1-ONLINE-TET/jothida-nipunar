@@ -1338,7 +1338,13 @@ export default function AstrologyApp() {
       // முதல்-முறை (விவரம்+மொழி இல்லை) → முழு நுழைவு; மொழி மட்டும் இல்லை (பழைய பயனர்) → மொழிப் படி மட்டும்; இல்லையேல் முகப்பு.
       if(!isOnboarded()) goTo(SCREEN.ONBOARD);
       else if(!hasLang()) goTo(SCREEN.ONBOARD);
-      else goTo(SCREEN.HOME);
+      else {
+        // அறிவிப்பைத் தட்டினால் (?open=daily|calendar) — அந்தப் பக்கம் நேரடியாக (2026-12-02); URL-இலிருந்து param நீக்கம்
+        let open = ""; try { open = new URLSearchParams(window.location.search).get("open") || ""; if (open) window.history.replaceState(null, "", window.location.pathname); } catch (_) { open = ""; }
+        goTo(SCREEN.HOME);
+        if (open === "daily") setTimeout(() => openDailyAuto(), 0);
+        else if (open === "calendar") setTimeout(() => handleNav("calendar"), 0);
+      }
     },5600); return()=>clearTimeout(t); }
   }, [screen, goTo]);
 
@@ -2128,6 +2134,7 @@ export default function AstrologyApp() {
           )}
 
           <AccountExtras card={card} cardTitle={cardTitle} profileCount={profiles.length}
+            pushExtra={(() => { const g = resolveBirthGeo(formData); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "" }; })()}
             onWiped={() => {
               try { ["jn_profiles_v2", "jn_backtests_v1", "jn_chart_style"].forEach((k) => localStorage.removeItem(k)); } catch (_) { /* ignore */ }
               cloudUidRef.current = null;

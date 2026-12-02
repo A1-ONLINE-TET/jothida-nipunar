@@ -340,5 +340,26 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("month muhurta: Feb 2027 has at least one good marriage day", mm.some((d) => d.fit.marriage.verdict === "good"));
 }
 
+// ── கைபேசி அறிவிப்புச் செய்திகள் (worker/src/push.js, 2026-12-02) ──
+{
+  const p = await import("../worker/src/push.js");
+  const mm = p.morningMessage({ geo: { lat: 13.08, lon: 80.27 }, nakIdx: 5, moonRashiIdx: 3 });
+  ok("push: morning message has title/body/url, Tamil-only, Rahu kalam present", /இன்றைய பஞ்சாங்கம்/.test(mm.title) && /ராகு காலம் \d{2}:\d{2}/.test(mm.body) && mm.url === "/?open=daily" && !/[A-Za-z]/.test(mm.title + mm.body));
+  const eve = p.eveningMessage(new Date(2027, 0, 13));
+  ok("push: evening before Pongal names போகி, links to calendar", !!eve && /போகி/.test(eve.body) && eve.url === "/?open=calendar");
+  ok("push: disabled without KV / keys", p.pushEnabled({ VAPID_PUBLIC_KEY: "x", VAPID_PRIVATE_KEY: "y" }) === false && p.pushEnabled({}) === false);
+  const st = await p.pushStatus({}, "u1"); ok("push: status reports enabled:false when not configured", st.enabled === false);
+  // KV போலி — subscribe/status/unsubscribe round trip
+  const store = new Map(); const RL = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); }, delete: async (k) => { store.delete(k); }, list: async () => ({ keys: [...store.keys()].map((name) => ({ name })), list_complete: true }) };
+  const env = { RL, VAPID_PUBLIC_KEY: "pub", VAPID_PRIVATE_KEY: "priv" };
+  const sub = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", keys: { p256dh: "k", auth: "a" } };
+  const r1 = await p.pushSubscribe(env, "u1", { subscription: sub, prefs: { morning: true, evening: false }, lang: "ta", geo: { lat: 9.9, lon: 78.1 }, nakIdx: 3, moonRashiIdx: 1, name: "அ" });
+  const s1 = await p.pushStatus(env, "u1");
+  ok("push: subscribe stores prefs; status returns them + public key", r1.ok && s1.enabled && s1.publicKey === "pub" && s1.prefs.morning === true && s1.prefs.evening === false);
+  ok("push: stored record keeps only coarse geo + indices, no birth details", (() => { const rec = JSON.parse(store.get("push:u1")); return rec.geo.lat === 9.9 && rec.nakIdx === 3 && !("dob" in rec) && !("tob" in rec); })());
+  ok("push: bad subscription rejected", (await p.pushSubscribe(env, "u2", { subscription: { endpoint: "http://x" }, prefs: { morning: true } })).ok === false);
+  ok("push: both prefs off removes the record", (await p.pushSubscribe(env, "u1", { subscription: sub, prefs: { morning: false, evening: false } })).ok && !store.has("push:u1"));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }
