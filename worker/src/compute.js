@@ -736,7 +736,7 @@ export function computePorutham(bride, groom, ayanamsaKey, opts = {}) {
   const ten = calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0);
   // ── முழு ஜாதகப் பொருத்தம் (2026-12-02) — இருவரின் 7-ஆம் வீடு/காரகன்/துணை இயல்பு, இருவருக்கும் சாதகக் காலம், ஜாதக ஒப்பீடு, ஒரே வரித் தீர்ப்பு ──
   let full = null;
-  if (opts.full !== false) { try { full = poruthamFull(h1, b1, h2, b2, { ten, chevvai, papaSamyam, dashaCompat, geo: { bride: geoOk(bride), groom: geoOk(groom) }, timeGiven: { bride: !!opts.brideTime, groom: !!opts.groomTime } }); } catch (e) { full = null; } }
+  if (opts.full !== false) { try { full = poruthamFull(h1, b1, h2, b2, { ten, chevvai, papaSamyam, dashaCompat, geo: { bride: geoOk(bride), groom: geoOk(groom) }, timeGiven: { bride: !!opts.brideTime, groom: !!opts.groomTime } }); } catch (e) { full = null; if (opts.debug) throw e; } }
   return deepSoften({ ...ten, bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam, chevvai, full });
 }
 
@@ -745,6 +745,8 @@ export function computePorutham(bride, groom, ayanamsaKey, opts = {}) {
 //   compare: சந்திரன்/லக்ன இடைவெளி + ஒருவரின் குரு/சுக்கிரன்/சனி/செவ்வாய்/ராகு-கேது மற்றவரின் எந்த வீட்டில் (3+3 வரி)
 //   commonWindows: இருவரின் சாதகக் காலங்கள் வெட்டும் பகுதி (≤3)
 //   verdict (ஒரே வரி): 10 பொருத்த மதிப்பெண் + ரஜ்ஜு/நாடி + செவ்வாய் சமநிலை + பாப சாம்யம் → good/care/bad (விதி கீழே)
+const TA_MONTHS_S = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
+const fmtMYs = (d) => { const x = d instanceof Date ? d : new Date(d); return isNaN(x) ? "" : `${TA_MONTHS_S[x.getMonth()]} ${x.getFullYear()}`; };
 function poruthamFull(h1, b1, h2, b2, ctx) {
   const each = (h, b, karakaName) => {
     useZone(b);
@@ -760,8 +762,44 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     const sani = R.planetTransitAnalysis ? R.planetTransitAnalysis.sani : null;
     let timing = null;
     try { const ig = computeIntegrated(h, b, "marriage"); const cat = ig.block || (ig.categories || []).find((c) => c.key === "marriage"); timing = cat && cat.timing ? cat.timing : null; } catch (_) { timing = null; }
+    const dms = (x) => { const d = Math.floor(x % 30); const m = Math.round(((x % 30) - d) * 60); return `${d}°${String(m).padStart(2, "0")}′`; };
+    const navOf = (ta) => { const n = (R.navamsaData || []).find((x) => x.ta === ta); return n ? (n.navRashi || n.rashi || "") : ""; };
+    const planets = h.placements.map((p) => {
+      const st = []; const g = gb(p.ta); if (g && g.status && !/^(ராகு|கேது)$/.test(p.ta)) st.push(g.status);
+      if (p.isCombust) st.push("அஸ்தங்கம்"); if (p.isRetrograde && !/^(ராகு|கேது)$/.test(p.ta)) st.push("வக்ரம்"); if (navOf(p.ta) === p.rashi) st.push("வர்கோத்தமம்");
+      return { ta: p.ta, rashi: p.rashi, deg: dms(p.fullLongExact ?? p.fullLong ?? 0), nakshatra: `${p.nakshatraTa || ""} ${p.pada || ""}`, house: p.house, navamsa: navOf(p.ta), state: st.join(", ") || "—" };
+    });
+    // தசை அட்டவணை + நடப்பு தசையின் புக்திகள்; "சாதகப் புக்தி" = அதிபதி 7-ஆம்/2-ஆம் வீட்டதிபதி அல்லது திருமண காரகன் (அச்சுத் தாள் மரபு — நிகழ்வு-காலக் கணிப்பு தனியே)
+    const lord2 = RASHI_LORD_NAME[(h.lagna + 1) % 12];
+    const favLords = new Set([lord, lord2, karakaName]);
+    const dd = R.dashaData || { dashas: [] };
+    const cur = (dd.dashas || []).find((d) => d.isCurrent) || null;
+    const dashas = (dd.dashas || []).map((d) => ({ name: d.name, start: d.startDate, end: d.endDate, isCurrent: !!d.isCurrent }));
+    const bhuktis = cur ? (cur.antardashas || []).map((a) => ({ md: cur.name, name: a.name, start: a.startDate, end: a.endDate, isCurrent: !!a.isCurrent, fav: favLords.has(a.name) })) : [];
+    const now = civilNow(); const next = cur ? (dd.dashas || []).find((d) => d.startDate > cur.startDate) : null;
+    const sandhi = cur && next && (next.startDate - now) < 365 * 86400000 && (next.startDate - now) > 0 ? { from: cur.name, to: next.name, at: next.startDate } : null;
+    // திருமண பாவ ஆய்வு — 6 புள்ளி (7-ஆம் வீடு, 7-ஆம் அதிபதி, காரகன், லக்னாதிபதி, சந்திரன், 2-ஆம் வீடு) — engine மதிப்புகளிலிருந்து
+    const hr7 = (R.bhavaPhalam?.areas || []).flatMap((a) => a.houseReadings || []).find((x) => x.houseNum === 7) || null;
+    const hr2 = (R.bhavaPhalam?.areas || []).flatMap((a) => a.houseReadings || []).find((x) => x.houseNum === 2) || null;
+    const aspOn = (ta) => (R.drishtiData || []).filter((d) => d.to === ta).map((d) => d.from);
+    const occ7 = h.placements.filter((p) => p.house === 7).map((p) => p.ta);
+    const asp7 = hr7 ? (hr7.aspectors || []).map((a) => a.planet) : [];
+    const lagnaLord = RASHI_LORD_NAME[h.lagna]; const llp = h.placements.find((p) => p.ta === lagnaLord);
+    const moonP = h.placements.find((p) => p.ta === "சந்திரன்");
+    const occ2 = h.placements.filter((p) => p.house === 2).map((p) => p.ta);
+    const conj = (p) => p ? h.placements.filter((q) => q.ta !== p.ta && q.rashiIdx === p.rashiIdx).map((q) => q.ta) : [];
+    const stOf = (ta) => (gb(ta) && gb(ta).status) || "";
+    const bullets = [
+      `7-ஆம் வீடு ${RASHIS[(h.lagna + 6) % 12]}. ${occ7.length ? `அதில் ${occ7.join(", ")}.` : "அதில் கிரகம் இல்லை."}${asp7.length ? ` ${asp7.join(", ")} பார்வை விழுகிறது.` : " பார்வையும் இல்லை."}`,
+      lp ? `7-ஆம் அதிபதி ${lord} ${lp.rashi}-இல், ${lp.house}-ஆம் இடத்தில்${[1, 4, 7, 10].includes(lp.house) ? " (கேந்திரம்)" : [5, 9].includes(lp.house) ? " (திரிகோணம்)" : [6, 8, 12].includes(lp.house) ? " (மறைவு)" : ""}${stOf(lord) ? ` — ${stOf(lord)}` : ""}${lp.isCombust ? ", அஸ்தங்கம்" : ""}${aspOn(lord).length ? `; ${aspOn(lord).join(", ")} பார்வை பெறுகிறார்` : ""}${conj(lp).length ? `; ${conj(lp).join(", ")} உடன் சேர்க்கை` : ""}.` : "",
+      kp ? `${karakaName === "குரு" ? "கணவன்" : "மனைவி"} காரகன் ${karakaName} ${kp.rashi}-இல், ${kp.house}-ஆம் இடத்தில்${stOf(karakaName) ? ` — ${stOf(karakaName)}` : ""}${kp.isCombust ? ", அஸ்தங்கம் — முதன்மைக் காரக பலம் குறைவு" : ""}${aspOn(karakaName).length ? `; ${aspOn(karakaName).join(", ")} பார்வை` : ""}.` : "",
+      llp ? `லக்னாதிபதி ${lagnaLord} ${llp.rashi}-இல், ${llp.house}-ஆம் இடத்தில்${stOf(lagnaLord) ? ` — ${stOf(lagnaLord)}` : ""}${[6, 8, 12].includes(llp.house) ? " (மறைவு)" : ""}${conj(llp).length ? `; ${conj(llp).join(", ")} உடன் சேர்க்கை` : ""}.` : "",
+      moonP ? `சந்திரன் ${moonP.rashi}-இல், ${moonP.house}-ஆம் இடத்தில்${stOf("சந்திரன்") ? ` — ${stOf("சந்திரன்")}` : ""}${conj(moonP).length ? `; ${conj(moonP).join(", ")} உடன்` : ""}.` : "",
+      `2-ஆம் இடம் (குடும்ப ஸ்தானம்) ${RASHIS[(h.lagna + 1) % 12]}${occ2.length ? ` — அதில் ${occ2.join(", ")}` : " — கிரகம் இல்லை"}; அதிபதி ${lord2}${h.placements.find((p) => p.ta === lord2) ? ` ${h.placements.find((p) => p.ta === lord2).house}-ஆம் இடத்தில்` : ""}.`,
+    ].filter(Boolean);
     return {
-      name: b.name || "", lagna: h.lagnaName, moonRashi: h.moonRashi, nakshatra: h.nakshatra, pada: h.nakshatraPada || 1,
+      name: b.name || "", lagna: h.lagnaName, lagnaDeg: dms(h.lagnaFullLong || 0), lagnaNak: `${h.lagnaNakshatra || ""} ${h.lagnaPada || ""}`, lagnaIdx: h.lagna, moonRashi: h.moonRashi, nakshatra: h.nakshatra, pada: h.nakshatraPada || 1,
+      planets, dashas, bhuktis, sandhi, currentDasha: cur ? { name: cur.name, start: cur.startDate, end: cur.endDate } : null, bullets, lagnaLord, moonHouse: moonP ? moonP.house : null, _R: R,
       verdict: ka ? ka.verdict : "", verdictColor: ka ? ka.verdictColor : "", summary: ka ? ka.summary : "",
       factors: ka ? (ka.factors || []).slice(0, 4).map((f) => (typeof f === "string" ? f : f.text || "")) : [],
       spouse: ka && ka.spouseProfile ? { traits: (ka.spouseProfile.traits || []).map((t) => t.trait), direction: ka.spouseProfile.direction || "", distance: ka.spouseProfile.distance || "" } : null,
@@ -774,6 +812,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   };
   const bride = each(h1, b1, "குரு");
   const groom = each(h2, b2, "சுக்கிரன்");
+  const R1 = bride._R, R2 = groom._R; delete bride._R; delete groom._R;
   // ── ஜாதக ஒப்பீடு ──
   const cmp = computeCompare(h1, b1, h2, b2);
   const good = [], care = [];
@@ -799,6 +838,34 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const nB = b1.name || "பெண்", nG = b2.name || "ஆண்";
   side(cmp.overlay.aInB, nB, nG);
   side(cmp.overlay.bInA, nG, nB);
+  // ── 10 பொருத்தம் — "கணக்கு" நெடுவரிசை (அச்சுப் பொருத்தத் தாள் மரபு; உரிமையாளர் 2026-12-02) ──
+  const ten = ctx.ten;
+  const nak1 = NAKSHATRAS.indexOf(h1.nakshatra), nak2 = NAKSHATRAS.indexOf(h2.nakshatra);
+  const r1 = RASHIS.indexOf(h1.moonRashi), r2 = RASHIS.indexOf(h2.moonRashi);
+  const cnt = ((nak2 - nak1 + 27) % 27) + 1; const rDiff = ((r2 - r1 + 12) % 12) + 1;
+  const lA = RASHI_LORD_NAME[r1], lB = RASHI_LORD_NAME[r2];
+  const rel = (a, c) => GRAHA_FRIENDSHIP[a]?.friends.includes(c) ? "நட்பு" : GRAHA_FRIENDSHIP[a]?.enemies.includes(c) ? "பகை" : "சமம்";
+  const VASIYA = { 0: [4, 7], 1: [3, 6], 2: [5], 3: [7, 8], 4: [9], 5: [1, 11], 6: [5, 9], 7: [3, 5], 8: [11], 9: [10], 10: [11], 11: [9] }; // engine calculate10Porutham அதே அட்டவணை
+  const head = (d) => String(d || "").split(" — ")[0];
+  const calcOf = {
+    "தினம்": `பெண் ${h1.nakshatra} முதல் ஆண் ${h2.nakshatra} வரை எண்ணிக்கை ${cnt}; ${cnt} ÷ 9 மீதி ${cnt % 9}`,
+    "கணம்": head(ten.results.find((r) => r.name === "கணம்")?.desc),
+    "யோனி": head(ten.results.find((r) => r.name === "யோனி")?.desc),
+    "ராசி": `பெண் ராசி ${h1.moonRashi}-இலிருந்து ஆண் ராசி ${h2.moonRashi} ${rDiff}-ஆவது`,
+    "ராசியாதிபதி": `${h1.moonRashi} அதிபதி ${lA}, ${h2.moonRashi} அதிபதி ${lB}; ${lA}-க்கு ${lB} ${rel(lA, lB)}, ${lB}-க்கு ${lA} ${rel(lB, lA)}`,
+    "ரஜ்ஜு": head(ten.results.find((r) => r.name === "ரஜ்ஜு")?.desc),
+    "வேதை": ten.results.find((r) => r.name === "வேதை")?.ok ? "இரு நட்சத்திரங்களும் வேதை ஜோடி அல்ல" : "இரு நட்சத்திரங்களும் வேதை ஜோடி",
+    "வசியம்": `${h1.moonRashi}-இன் வசிய ராசிகள்: ${(VASIYA[r1] || []).map((i) => RASHIS[i]).join(", ") || "—"}; ${h2.moonRashi}-இன்: ${(VASIYA[r2] || []).map((i) => RASHIS[i]).join(", ") || "—"}`,
+    "மகேந்திரம்": `எண்ணிக்கை ${cnt}; 4, 7, 10, 13, 16, 19, 22, 25 நல்லவை`,
+    "ஸ்திரீ தீர்க்கம்": `எண்ணிக்கை ${cnt}; 13-க்கு மேல் நல்லது`,
+    "நாடி": head(ten.results.find((r) => r.name === "நாடி")?.desc),
+  };
+  const MEANING = { "தினம்": "ஆரோக்கியம், நலம்", "கணம்": "குணம், மனப்போக்கு ஒற்றுமை", "யோனி": "தாம்பத்ய இணக்கம்", "ராசி": "குடும்ப வளர்ச்சி, செல்வம்", "ராசியாதிபதி": "உறவினர், மனப்பாங்குப் புரிதல்", "ரஜ்ஜு": "மாங்கல்ய பலம் — மிக முக்கியம்", "வேதை": "வாழ்வில் தடையின்மை", "வசியம்": "பரஸ்பர ஈர்ப்பு", "மகேந்திரம்": "சந்ததி, குடும்ப வளர்ச்சி", "ஸ்திரீ தீர்க்கம்": "நீண்ட மங்கள வாழ்வு, செல்வம்", "நாடி": "ஆரோக்கியம், சந்ததி (வட இந்திய முறை)" };
+  const tenCalc = ten.results.map((r) => ({ name: r.name, ok: r.ok, calc: calcOf[r.name] || "", meaning: MEANING[r.name] || "" }));
+  // ── செவ்வாய் தோஷ விரிவு — ஒவ்வொருவருக்கும் எங்கிருந்து, தோஷ இடமா, தணிப்பு ──
+  const DOSHA_H = new Set([2, 4, 7, 8, 12]);
+  const cvDetail = (c, h) => { if (!c) return null; const mars = h.placements.find((p) => p.ta === "செவ்வாய்"); const row = (n) => ({ h: n, dosha: DOSHA_H.has(n), soft: n === 1 });
+    return { rashi: c.marsRashi || (mars && mars.rashi) || "", fromLagna: row(c.marsHouseFromLagna), fromMoon: row(c.marsHouseFromMoon), fromVenus: row(c.marsHouseFromVenus), present: !!c.present, cancelled: !!c.cancelled, cancelReason: c.cancelReason || "", combust: !!(mars && mars.isCombust), aspectedBy: (((h === h1 ? R1 : R2) || {}).drishtiData || []).filter((d) => d.to === "செவ்வாய்").map((d) => d.from) }; };
   // ── தோஷ நிலைகள் — இருவருக்கும் பக்கம் பக்கமாக (செவ்வாய், கால சர்ப்பம், ஏழரைச் சனி இப்போது, நாடி/ரஜ்ஜு) ──
   const eff = (c) => !!(c && c.present && !c.cancelled);
   const cvT = (c) => !c ? { t: "—", tone: "mid" } : !c.present ? { t: "இல்லை", tone: "good" } : c.cancelled ? { t: "உண்டு — நிவர்த்தி", tone: "mid" } : { t: c.severityText || "உண்டு", tone: "care" };
@@ -813,6 +880,16 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     { name: "ரஜ்ஜு தோஷம்", bride: tenR("ரஜ்ஜு"), groom: tenR("ரஜ்ஜு"), note: "" },
     { name: "பாப சாம்யம்", bride: { t: ctx.papaSamyam ? String(ctx.papaSamyam.bridePapam) : "—", tone: "mid" }, groom: { t: ctx.papaSamyam ? String(ctx.papaSamyam.groomPapam) : "—", tone: "mid" }, note: ctx.papaSamyam ? (ctx.papaSamyam.balanced ? "சமநிலை" : "சமநிலை இல்லை") : "" },
   ];
+  // கூட்டு: ஒருவரின் ≥3 கிரகங்கள் மற்றவரின் ஒரே வீட்டில்
+  const stellium = (list, ownerName, otherName) => { const byH = {}; for (const p of list) (byH[p.house] = byH[p.house] || []).push(p.ta); for (const [hh, names] of Object.entries(byH)) if (names.length >= 3) { const n = Number(hh); (n === 2 || n === 7 || n === 5 || n === 11 || n === 1 ? good : care).push(`${ownerName}-இன் ${names.join(", ")} — ${names.length} கிரகங்களும் ${otherName}-இன் ${n}-ஆம் வீட்டில்${n === 2 ? " (குடும்பம், வாக்கு, செல்வம்) — குடும்ப ஈடுபாடு அதிகம்" : n === 7 ? " — துணை மீது கவனம் அதிகம்" : n === 8 || n === 12 || n === 6 ? " — புரிதலில் பொறுமை தேவை" : ""}.`); } };
+  stellium(cmp.overlay.aInB, nB, nG); stellium(cmp.overlay.bInA, nG, nB);
+  // ── இருவருக்கும் ஒரே நேரத்தில் வரும் சாதகப் புக்திகள் (≥ 60 நாள் வெட்டு) ──
+  const commonBhuktis = [];
+  for (const a of bride.bhuktis.filter((x) => x.fav)) for (const g of groom.bhuktis.filter((x) => x.fav)) {
+    const s0 = new Date(Math.max(+new Date(a.start), +new Date(g.start))), e0 = new Date(Math.min(+new Date(a.end), +new Date(g.end)));
+    if (e0 - s0 > 60 * 86400000 && e0 > civilNow()) commonBhuktis.push({ start: s0, end: e0, bride: `${a.md}–${a.name}`, groom: `${g.md}–${g.name}` });
+  }
+  commonBhuktis.sort((x, y) => x.start - y.start);
   // ── இருவருக்கும் சாதகமான காலம் (வெட்டும் பகுதி) ──
   const commonWindows = [];
   const w1 = bride.timing && bride.timing.mood !== "caution" ? bride.timing.windows : [];
@@ -826,7 +903,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   // விதி: மதிப்பெண் ≥7/10 + ரஜ்ஜு/நாடி பொருந்தும் + செவ்வாய் தோஷம் சமநிலை → "பொருந்தும்"; ரஜ்ஜு/நாடி ஒன்று பொருந்தாவிட்டால் அல்லது
   //       செவ்வாய்/பாப சாம்யம் சமநிலை இல்லையேல் அல்லது மதிப்பெண் 5–6 → "கவனத்துடன் பொருந்தும்"; மதிப்பெண் <5 அல்லது ரஜ்ஜு+நாடி இரண்டும்
   //       பொருந்தாவிட்டால் → "பொருத்தம் குறைவு". ஜோதிடரிடம் நேரில் என்ற குறிப்பு care/bad-இல்.
-  const ten = ctx.ten; const score = ten.totalScore, max = ten.maxScore || 10;
+  const score = ten.totalScore, max = ten.maxScore || 10;
   const miss = (n) => ten.results.some((r) => r.name === n && !r.ok);
   const chevvaiMismatch = ctx.chevvai ? eff(ctx.chevvai.bride) !== eff(ctx.chevvai.groom) : false;
   const papaOk = ctx.papaSamyam ? ctx.papaSamyam.balanced !== false : true;
@@ -849,7 +926,14 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const notes = [];
   if (!ctx.geo.bride || !ctx.geo.groom) notes.push("பிறந்த இடம் இல்லாதவருக்குச் சென்னை இடத்தில் லக்னம் கணக்கிடப்பட்டது — தோஷ/7-ஆம் வீட்டுப் பகுதிகள் தோராயம்.");
   if (!ctx.timeGiven.bride || !ctx.timeGiven.groom) notes.push("பிறந்த நேரம் இல்லாதவருக்கு காலை 6 மணி எனக் கொள்ளப்பட்டது — நட்சத்திரம் எல்லையில் இருந்தால் மாறலாம்; லக்னம் சார்ந்த பகுதிகள் தோராயம்.");
-  return { bride, groom, doshas, compare: { good: good.slice(0, 4), care: care.slice(0, 4), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, reasons, advice }, notes };
+  // ── ஒரு பத்தி சுருக்கம் + சாதகம்/கவனம் இரு பட்டியல் ──
+  const okNames = ten.results.filter((r) => r.ok).map((r) => r.name), badNames = ten.results.filter((r) => !r.ok).map((r) => r.name);
+  const intro = `தமிழ் முறைப் பத்துப் பொருத்தத்தில் ${okNames.filter((n) => n !== "நாடி").length} பொருந்துகின்றன, ${badNames.filter((n) => n !== "நாடி").length} பொருந்தவில்லை. ${!miss("ரஜ்ஜு") && !miss("வேதை") ? "முக்கியமாகக் கருதப்படும் ரஜ்ஜுவும் வேதையும் சரியாக உள்ளன." : miss("ரஜ்ஜு") ? "முக்கியமான ரஜ்ஜுப் பொருத்தம் இல்லை — கவனம் தேவை." : "வேதை உள்ளது — கவனம் தேவை."}${badNames.length ? ` பொருந்தாதவை: ${badNames.join(", ")}.` : ""}${ctx.chevvai ? ` செவ்வாய் தோஷம்: ${nB} — ${eff(ctx.chevvai.bride) ? "உண்டு" : ctx.chevvai.bride && ctx.chevvai.bride.present ? "அமைப்பு உண்டு, நிவர்த்தி" : "இல்லை"}; ${nG} — ${eff(ctx.chevvai.groom) ? "உண்டு" : ctx.chevvai.groom && ctx.chevvai.groom.present ? "அமைப்பு உண்டு, நிவர்த்தி" : "இல்லை"}.` : ""}`;
+  const summary = {
+    good: [ `பத்தில் ${okNames.filter((n) => n !== "நாடி").length} பொருத்தங்கள்${okNames.length ? ` (${okNames.join(", ")})` : ""}`, ...good.slice(0, 3), ...(commonBhuktis.length ? [`${fmtMYs(commonBhuktis[0].start)} — ${fmtMYs(commonBhuktis[0].end)} இருவருக்கும் சாதகப் புக்தி இணைவு`] : []) ],
+    care: [ ...(badNames.length ? [`${badNames.join(", ")} பொருந்தவில்லை`] : []), ...(chevvaiMismatch ? ["செவ்வாய் தோஷ சமநிலை முழுமையாக இல்லை"] : []), ...(!papaOk ? ["பாப சாம்யம் சமநிலை இல்லை"] : []), ...care.slice(0, 3) ],
+  };
+  return { bride, groom, doshas, tenCalc, intro, summary, chevvaiDetail: { bride: cvDetail(ctx.chevvai && ctx.chevvai.bride, h1), groom: cvDetail(ctx.chevvai && ctx.chevvai.groom, h2) }, commonBhuktis: commonBhuktis.slice(0, 4), compare: { good: good.slice(0, 5), care: care.slice(0, 5), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, reasons, advice }, notes };
 }
 
 // ═══════════════════════════════════════════════════════════════════
