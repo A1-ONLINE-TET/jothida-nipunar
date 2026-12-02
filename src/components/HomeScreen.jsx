@@ -1,43 +1,12 @@
 import { useEffect, useState } from "react";
-import {
-  Heart, CalendarDays, ChevronRight, Hash, Baby, PartyPopper, Flame, LayoutGrid, Star, Sunrise, Moon,
-  CircleCheck, Ban, Compass, Clock, Bell, ChevronDown, Share2,
-} from "lucide-react";
+import { CalendarDays, Moon, CircleCheck, Ban, Bell, ChevronDown, Share2, LayoutGrid, ChevronRight } from "lucide-react";
 import { shareCardOrText } from "../share-card.js";
 
 import "./home.css";
 import BottomNav from "./BottomNav.jsx";
 import { kizhamai } from "./tools-data.js";
 import { useLang } from "../i18n/index.js";
-
-// "12 ராசி பலன்" ஓட்டின் சின்னம்: 12 பிரிவுச் சக்கரம், நடுவில் சூரியன் (lucide-இல் இல்லாததால் இங்கே).
-function ZodiacIcon(props) {
-  const spokes = Array.from({ length: 12 }, (_, i) => {
-    const a = (i * Math.PI) / 6, c = Math.cos(a), s = Math.sin(a);
-    return <line key={i} x1={12 + 5.6 * c} y1={12 + 5.6 * s} x2={12 + 10 * c} y2={12 + 10 * s} />;
-  });
-  const rays = Array.from({ length: 8 }, (_, i) => {
-    const a = (i * Math.PI) / 4, c = Math.cos(a), s = Math.sin(a);
-    return <line key={i} x1={12 + 2.7 * c} y1={12 + 2.7 * s} x2={12 + 3.9 * c} y2={12 + 3.9 * s} />;
-  });
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.75" strokeLinecap="round" aria-hidden="true" {...props}>
-      <circle cx="12" cy="12" r="10" fill="#ffffff" />
-      <circle cx="12" cy="12" r="5.6" />
-      {spokes}
-      <g stroke="#e9962f"><circle cx="12" cy="12" r="1.5" fill="#f6b73c" />{rays}</g>
-    </svg>
-  );
-}
-
-// உதயம் – அஸ்தமனம்: பகல்/இரவைக் குறிக்கும் இரு பாதி வட்டம்.
-function DayNightIcon(props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" {...props}>
-      <circle cx="12" cy="12" r="9" /><line x1="12" y1="3" x2="12" y2="21" />
-    </svg>
-  );
-}
+import { ZodiacWheelArt, RingsArt, NumbersArt, BabyArt, TempleArt, NavagrahaArt, LampDeco, ZodiacRingDeco, BrandMark } from "./home-art.jsx";
 
 // ── நேர உதவிகள் ("HH:MM" → நிமிடம்) ──
 const toMin = (hm) => { const [h, m] = String(hm || "").split(":").map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : NaN; };
@@ -76,130 +45,169 @@ function nowStatus(today, now, L) {
   return null;
 }
 
-// முகப்பில் ஒவ்வொரு சேவையும் ஒரே ஒரு இடத்தில்:
-//   • கீழ்ப்பட்டை — தினப்பலன், ஜாதகம், ஆலோசனை, கணக்கு (இவை முகப்பில் மீண்டும் வராது)
-//   • "இன்று" அட்டை — பஞ்சாங்கத் தகவல்; தட்டினால் முழுப் பஞ்சாங்கம் (அதற்குத் தனி ஓடு இல்லை)
-//   • கீழுள்ள 6 ஓடுகள் — வேறெங்கும் இல்லாத சேவைகள்
-// ஓடு வரிசை — தலைப்பு/விளக்கம் t() வழியே (svc.<key>.t / .d)
+// பொதுச் சேவைகள் — 6 ஓடுகள் (ஒவ்வொன்றுக்கும் தனி ஓவியம் + மென்நிறப் பின்னணி). key-கள் App.jsx handleNav()-உடன் இணைகின்றன.
 const services = [
-  { key: "rasi",       icon: ZodiacIcon,  theme: "green", wide: true },
-  { key: "porutham",   icon: Heart,       theme: "rose" },
-  { key: "numerology", icon: Hash,        theme: "purple" },
-  { key: "names",      icon: Baby,        theme: "peach" },
-  { key: "festivals",  icon: PartyPopper, theme: "yellow" },
-  { key: "navagraha",  icon: Flame,       theme: "blue" },
+  { key: "rasi",       Art: ZodiacWheelArt, theme: "peach" },
+  { key: "porutham",   Art: RingsArt,       theme: "rose" },
+  { key: "numerology", Art: NumbersArt,     theme: "sky" },
+  { key: "names",      Art: BabyArt,        theme: "lilac" },
+  { key: "festivals",  Art: TempleArt,      theme: "mint" },
+  { key: "navagraha",  Art: NavagrahaArt,   theme: "ice" },
 ];
 
 const spaced = (s) => String(s || "").replace(/\s*[–—-]\s*/, " – ");
+const spacedAll = (s) => String(s || "").replace(/\s*[–—-]\s*/g, " – ");
 
-// வடிவமைப்பு: பயனர் கொடுத்த மாதிரிப் படம் (2026-11). மேலே தலைப்புப் படம் (/logo/home-banner.webp — சின்னமும் அதிலேயே),
-// பின் அட்டைகள், ஓடுகள், கீழே அலை. `name` இப்போது காட்டப்படுவதில்லை (மாதிரியில் வாழ்த்து வரி இல்லை).
+// வடிவமைப்பு: பயனர் கொடுத்த Sathya Astro மாதிரிப் படம் (2026-12-02) — தலைப்பு (சின்னம், பெயர், விளக்கு அலங்காரம்),
+// இன்றைய பஞ்சாங்க அட்டை (விசேஷம் · இப்போது · திதி · நல்ல நேரம் · ராகு/எமகண்டம் · 3 பொத்தான்கள்), பொதுச் சேவைகள் 3×2, கீழ்ப்பட்டை.
 export default function HomeScreen({ handle = () => {}, today = null, special = null, hasProfile = false }) {
   const { lang, t, tNak, tTithi, tYogam, tKaranam, tGowri, tRashi, tWeekday, tPhase, tDir, tMonth, tFestival } = useLang();
-  // "இப்போது" பட்டை நிமிடத்துக்கு ஒரு முறை புதுப்பிக்கப்படும்
   const [now, setNow] = useState(() => new Date());
-  // இன்றைய பஞ்சாங்க அட்டை — முகப்பு நிரம்பாமல் இருக்க இயல்பில் மடங்கியது; தட்டினால் விரியும் (சாதனத்தில் நினைவு)
-  const [todayOpen, setTodayOpen] = useState(() => { try { return localStorage.getItem("jn_home_today_open") === "1"; } catch { return false; } });
-  const toggleToday = () => setTodayOpen((v) => { const n = !v; try { localStorage.setItem("jn_home_today_open", n ? "1" : "0"); } catch {} return n; });
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(t); }, []);
+  // "மேலும்" — யோகம், கரணம், சந்திர ராசி, உதயம்/அஸ்தமனம், குளிகை, அபிஜித், சூலம், சந்திராஷ்டமம் (சாதனத்தில் நினைவு)
+  const [more, setMore] = useState(() => { try { return localStorage.getItem("jn_home_more") === "1"; } catch { return false; } });
+  const toggleMore = () => setMore((v) => { const n = !v; try { localStorage.setItem("jn_home_more", n ? "1" : "0"); } catch {} return n; });
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
+
   const status = nowStatus(today, now, { t, tGowri });
   const paksha = today && today.tithi !== "பௌர்ணமி" && today.tithi !== "அமாவாசை" ? tPhase(today.waxing ? "வளர்பிறை" : "தேய்பிறை") : "";
   const weekdayTxt = today ? (lang === "ta" ? kizhamai(today.weekday) : tWeekday(today.weekday)) : "";
+  const dateLine = today ? `${weekdayTxt}, ${today.greg}${today.tamil ? ` · ${tMonth(today.tamil.month)} ${today.tamil.day}` : ""}` : "";
+  const good = today?.gowri ? goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai]) : "";
+
+  const share = () => {
+    if (!today) return;
+    const rows = [
+      special && special.today.length > 0 ? { value: t("home.special.today", { list: special.today.map(tFestival).join(", ") }), tone: "good" } : null,
+      { label: t("pan.tithi"), value: `${tTithi(today.tithi)}${paksha ? ` · ${paksha}` : ""} · ${tNak(today.nakshatra)}` },
+      good ? { label: t("pan.goodTime"), value: good, tone: "good" } : null,
+      { label: t("pan.rahu"), value: `${spaced(today.rahuKalam)}${today.yamagandam ? ` · ${t("pan.yama")} ${spaced(today.yamagandam)}` : ""}`, tone: "bad" },
+    ].filter(Boolean);
+    const text = [`${t("home.today.title")} — ${dateLine}`, ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
+    shareCardOrText({ title: t("home.today.title"), subtitle: dateLine, rows }, text);
+  };
 
   return (
-    <main className="app-shell home-v2">
-      <header className="home-banner">
-        <img src="/logo/home-banner.webp" alt="SATHYA ASTRO" width="1038" height="362" fetchpriority="high" decoding="async" />
+    <main className="app-shell home-v3">
+      {/* ── தலைப்பு ── */}
+      <header className="sa-header">
+        <ZodiacRingDeco className="sa-deco-wheel" />
+        <LampDeco className="sa-deco-lamp" />
+        <button className="sa-brand" onClick={() => handle("home")} aria-label="Sathya Astro">
+          <span className="sa-brand-row">
+            <BrandMark className="sa-logo-mark" />
+            <span className="sa-brand-name">
+              <span className="n">Sathya</span> <span className="o">Astro</span>
+              <svg className="swoosh" viewBox="0 0 120 30" aria-hidden="true">
+                <path d="M4 26 C 40 6, 80 4, 112 10" fill="none" stroke="#f07a1f" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M112 4 l2.6 5.4 5.8.6-4.4 4 1.2 5.8-5.2-3-5.2 3 1.2-5.8-4.4-4 5.8-.6z" fill="#f07a1f" />
+              </svg>
+            </span>
+          </span>
+          <span className="sa-brand-sub"><i /> ஜோதிட நிபுணர் <i /></span>
+          <span className="sa-brand-tag">பாரம்பரிய வேத ஜோதிடம்</span>
+        </button>
       </header>
 
-      <div className="home-body">
-        {/* புதிய பயனருக்கு மட்டும்: பிறப்பு விவரம் உள்ளிட அழைப்பு (சுயவிவரம் வந்ததும் மறையும்) */}
+      <div className="sa-body">
+        {/* புதிய பயனருக்கு மட்டும்: பிறப்பு விவரம் உள்ளிட அழைப்பு */}
         {!hasProfile && (
           <button className="start-card" data-home-start onClick={() => handle("newchart")}>
             <span className="start-icon"><LayoutGrid size={24} strokeWidth={1.9} /></span>
-            <span className="start-copy">
-              <b>{t("home.start.title")}</b>
-              <small>{t("home.start.sub")}</small>
-            </span>
+            <span className="start-copy"><b>{t("home.start.title")}</b><small>{t("home.start.sub")}</small></span>
             <span className="start-go" aria-hidden="true"><ChevronRight size={19} strokeWidth={2.6} /></span>
           </button>
         )}
 
-        {/* இன்றைய பஞ்சாங்கம் — மடங்கிய அட்டை (2026-12-02): தலைப்பு + தேதி மட்டும்; தட்டினால் விசேஷம், இப்போது, திதி · நட்சத்திரம், நல்ல நேரம் ஒரு வரி;
-            முழுப் பஞ்சாங்கம் → நாட்காட்டி, என் தினப்பலன் → தினப்பலன் (நாட்காட்டி · பஞ்சாங்கம் · தினப்பலன் ஒரே இடத்தில்) */}
+        {/* ── இன்றைய பஞ்சாங்கம் ── */}
         {today && (
-          <div className="today-card today-compact" data-home-today>
-            <button className="today-head" data-home-today-head aria-expanded={todayOpen} onClick={toggleToday}>
-              <span className="today-icon"><CalendarDays size={25} strokeWidth={1.9} /></span>
-              <span className="today-date">
-                <b>{t("home.today.title")}</b>
-                <small>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}</small>
-              </span>
-              <span className="today-more" aria-hidden="true"><small>{t(todayOpen ? "common.less" : "common.more")}</small><ChevronDown size={16} strokeWidth={2.4} style={{ transition: "transform .18s", transform: todayOpen ? "rotate(180deg)" : "none" }} /></span>
-            </button>
-            {todayOpen && (<>
-            {/* இன்றைய விசேஷம் + வரும் நாட்கள் (பட்டியல் கிடைத்திருந்தால் மட்டும்) */}
+          <section className="sa-panchang" data-home-today aria-label={t("home.today.title")}>
+            <div className="sa-p-head">
+              <CalendarDays className="sa-p-cal" strokeWidth={2.2} />
+              <div className="sa-p-title">
+                <h2>{t("home.today.title")}</h2>
+                <p>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}</p>
+              </div>
+              <button className="sa-more" data-home-today-head onClick={toggleMore} aria-expanded={more}>
+                {t(more ? "common.less" : "common.more")} <ChevronDown size={18} strokeWidth={2.4} style={{ transition: "transform .18s", transform: more ? "rotate(180deg)" : "none" }} />
+              </button>
+            </div>
+
             {special && (special.today.length > 0 || special.upcoming.length > 0) && (
-              <div className="today-special" data-home-special>
-                <Bell size={17} strokeWidth={1.9} />
+              <div className="sa-bell" data-home-special>
+                <Bell size={18} strokeWidth={2.2} />
                 <span>
                   {special.today.length > 0 && <b>{t("home.special.today", { list: special.today.map(tFestival).join(", ") })}</b>}
-                  {special.upcoming.length > 0 && <i>{special.upcoming.map((u) => `${u.when} ${u.names.map(tFestival).join(", ")}`).join(" · ")}</i>}
+                  {special.today.length > 0 && special.upcoming.length > 0 && <span className="dot"> · </span>}
+                  {special.upcoming.map((u, i) => <span key={i}>{i > 0 && <span className="dot"> · </span>}{u.when} {u.names.map(tFestival).join(", ")}</span>)}
                 </span>
               </div>
             )}
 
-            {/* இப்போது நடப்பது */}
             {status && (
-              <div className={`today-now ${status.good ? "good" : "bad"}`} data-home-now>
-                {status.good ? <CircleCheck size={17} strokeWidth={2} /> : <Ban size={17} strokeWidth={2} />}
-                <b>{status.text}</b><i>{t("pan.until", { time: status.until })}</i>
+              <div className={`sa-now ${status.good ? "good" : "bad"}`} data-home-now>
+                {status.good ? <CircleCheck size={22} strokeWidth={2.4} /> : <Ban size={22} strokeWidth={2.4} />}
+                <strong>{status.text}</strong>
+                <span className="till">{t("pan.until", { time: status.until })}</span>
               </div>
             )}
 
-            {/* திதி · நட்சத்திரம் + நல்ல நேரம் · ராகு காலம் — ஒவ்வொன்றும் ஒரு வரி */}
-            <div className="today-lines">
-              <div><Moon size={16} strokeWidth={1.8} /><span><b>{tTithi(today.tithi)}</b>{paksha ? ` · ${paksha}` : ""} · <b>{tNak(today.nakshatra)}</b></span></div>
-              {today.gowri && <div className="good"><CircleCheck size={16} strokeWidth={2} /><span>{t("pan.goodTime")}: <b>{goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai])}</b></span></div>}
-              <div className="bad"><Ban size={16} strokeWidth={2} /><span>{t("pan.rahu")}: <b>{spaced(today.rahuKalam)}</b>{today.yamagandam ? <> · {t("pan.yama")}: <b>{spaced(today.yamagandam)}</b></> : null}</span></div>
+            <div className="sa-rows">
+              <div className="sa-row">
+                <Moon size={18} strokeWidth={2.2} className="ic moon" />
+                <span><b>{tTithi(today.tithi)}</b>{paksha ? <> · {paksha}</> : null} · <b>{tNak(today.nakshatra)}</b></span>
+              </div>
+              {good && (
+                <div className="sa-row">
+                  <CircleCheck size={18} strokeWidth={2.2} className="ic good" />
+                  <span>{t("pan.goodTime")} : {good.split(" · ").map((g, i) => <span key={i} className="t good">{i > 0 && <span className="sep"> · </span>}{spacedAll(g)}</span>)}</span>
+                </div>
+              )}
+              <div className="sa-row">
+                <Ban size={18} strokeWidth={2.2} className="ic bad" />
+                <span>{t("pan.rahu")} : <span className="t bad">{spaced(today.rahuKalam)}</span>
+                  {today.yamagandam ? <><span className="gap" />{t("pan.yama")} : <span className="t bad">{spaced(today.yamagandam)}</span></> : null}</span>
+              </div>
+
+              {more && (
+                <div className="sa-more-box">
+                  {[
+                    [t("pan.yogam"), tYogam(today.yogam)], [t("pan.karanam"), tKaranam(today.karanam)],
+                    [t("daily.moonRashiLabel"), tRashi(today.moonRashi)],
+                    [t("pan.sunriseSunset"), `${today.sunrise} – ${today.sunset}`],
+                    today.kuligai ? [t("pan.kuligai"), spaced(today.kuligai)] : null, today.abhijit ? [t("daily.abhijit"), spaced(today.abhijit)] : null,
+                    today.soolam ? [t("pan.soolam"), tDir(today.soolam)] : null,
+                    today.chandrashtama ? [t("pan.chandrashtama"), tRashi(today.chandrashtama)] : null,
+                  ].filter(Boolean).map(([l, v]) => <div key={l} className="kv"><span>{l}</span><b>{v}</b></div>)}
+                  {today.gowri && (<>
+                    <div className="kv-title">{t("pan.goodTime")} · {t("pan.day")}</div>
+                    <div className="gowri">{today.gowri.day.map((x, i) => <span key={i} className={x.good ? "g" : "b"}>{x.from} – {x.to} {tGowri(x.ta)}</span>)}</div>
+                    <div className="kv-title">{t("pan.goodTime")} · {t("pan.night")}</div>
+                    <div className="gowri">{today.gowri.night.map((x, i) => <span key={i} className={x.good ? "g" : "b"}>{x.from} – {x.to} {tGowri(x.ta)}</span>)}</div>
+                  </>)}
+                </div>
+              )}
             </div>
-            <div className="today-actions">
-              <button data-home-full-panchang onClick={() => handle("calendar")}><CalendarDays size={16} strokeWidth={2} />{t("home.today.full")}</button>
-              <button data-home-daily onClick={() => handle("daily")}><Sunrise size={16} strokeWidth={2} />{t("home.today.daily")}</button>
-              <button data-home-share className="today-share" aria-label={t("common.share")} onClick={() => {
-                // இன்றைய பஞ்சாங்கத்தைப் படமாகப் பகிர் (2026-12-02)
-                const dateLine = `${weekdayTxt}, ${today.greg}${today.tamil ? ` · ${tMonth(today.tamil.month)} ${today.tamil.day}` : ""}`;
-                const rows = [
-                  special && special.today.length > 0 ? { value: t("home.special.today", { list: special.today.map(tFestival).join(", ") }), tone: "good" } : null,
-                  { label: t("pan.tithi"), value: `${tTithi(today.tithi)}${paksha ? ` · ${paksha}` : ""} · ${tNak(today.nakshatra)}` },
-                  today.gowri ? { label: t("pan.goodTime"), value: goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai]), tone: "good" } : null,
-                  { label: t("pan.rahu"), value: `${spaced(today.rahuKalam)}${today.yamagandam ? ` · ${t("pan.yama")} ${spaced(today.yamagandam)}` : ""}`, tone: "bad" },
-                ].filter(Boolean);
-                const text = [`${t("home.today.title")} — ${dateLine}`, ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
-                shareCardOrText({ title: t("home.today.title"), subtitle: dateLine, rows }, text);
-              }}><Share2 size={16} strokeWidth={2} /></button>
+
+            <div className="sa-actions">
+              <button className="sa-btn" data-home-full-panchang onClick={() => handle("calendar")}><CalendarDays size={18} strokeWidth={2.2} /> {t("home.today.full")}</button>
+              <button className="sa-btn" data-home-daily onClick={() => handle("daily")}><span className="em" aria-hidden="true">🪔</span> {t("home.today.daily")}</button>
+              <button className="sa-btn sa-share" data-home-share aria-label={t("common.share")} onClick={share}><Share2 size={19} strokeWidth={2.2} /></button>
             </div>
-            </>)}
-          </div>
+          </section>
         )}
 
-        <div className="home-section-title"><b>{t("home.services.title")}</b></div>
-        <section className="services-grid" aria-label={t("home.servicesAria")}>
-          {services.map((service) => {
-            const Icon = service.icon;
-            return (
-              <button className={`service-card ${service.theme}`} key={service.key} data-home-service={service.key} onClick={() => handle(service.key)}>
-                <span className={`service-icon${service.wide ? " wide" : ""}`}>
-                  <Icon size={30} strokeWidth={1.8} />
-                </span>
-                <span className="service-title">{t(`svc.${service.key}.t`)}</span>
-                <span className="service-description">{t(`svc.${service.key}.d`)}</span>
-              </button>
-            );
-          })}
+        {/* ── பொதுச் சேவைகள் ── */}
+        <h2 className="sa-section"><i /><span className="lotus" aria-hidden="true">🪷</span>{t("home.services.title")}<span className="lotus" aria-hidden="true">🪷</span><i /></h2>
+        <section className="sa-services" aria-label={t("home.servicesAria")}>
+          {services.map(({ key, Art, theme }) => (
+            <button key={key} className={`sa-card ${theme}`} data-home-service={key} onClick={() => handle(key)}>
+              <Art className="sa-art" />
+              <span className="sa-card-title">{t(`svc.${key}.t`)}</span>
+              <span className="sa-card-bar" />
+            </button>
+          ))}
         </section>
       </div>
-
 
       <BottomNav active="home" onNav={handle} />
     </main>

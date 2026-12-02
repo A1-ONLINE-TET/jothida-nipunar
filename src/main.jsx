@@ -27,23 +27,23 @@ function AccessGate({ children }) {
     setOk(true); // the Worker validates it on the first API call
   };
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 24, background: "#ffffff", color: "#27303f", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", textAlign: "center" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 24, background: "#ffffff", color: "#1f2d4d", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", textAlign: "center" }}>
       <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" style={{ width: 280, maxWidth: "84vw", height: "auto" }} />
-      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "#1f3f68" }}>ஜோதிட நிபுணர்</h2>
-      <p style={{ margin: 0, fontSize: 14, color: "#4a5365", maxWidth: 300, lineHeight: 1.7 }}>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "#1b3a6b" }}>ஜோதிட நிபுணர்</h2>
+      <p style={{ margin: 0, fontSize: 14, color: "#3b4a66", maxWidth: 300, lineHeight: 1.7 }}>
         தொடர அணுகல் குறியீட்டை உள்ளிடுங்கள்.
       </p>
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%", maxWidth: 300 }}>
         <input
           type="password" value={code} onChange={(e) => setCode(e.target.value)}
           placeholder="அணுகல் குறியீடு" autoFocus
-          style={{ padding: "13px 16px", borderRadius: 12, border: "1.5px solid #d9e0ee", background: "#fcfdff", color: "#27303f", fontSize: 16, textAlign: "center", outline: "none" }}
+          style={{ padding: "13px 16px", borderRadius: 12, border: "1.5px solid #e8dccd", background: "#fffdfa", color: "#1f2d4d", fontSize: 16, textAlign: "center", outline: "none" }}
         />
-        <button type="submit" style={{ padding: "12px 26px", borderRadius: 999, border: "none", cursor: "pointer", background: "linear-gradient(135deg,#2a4d7e,#1f3f68 45%,#16304f)", color: "#f6f8fc", fontSize: 15, fontWeight: 700 }}>
+        <button type="submit" style={{ padding: "12px 26px", borderRadius: 999, border: "none", cursor: "pointer", background: "linear-gradient(135deg,#24497f,#1b3a6b 45%,#15305a)", color: "#f6f8fc", fontSize: 15, fontWeight: 700 }}>
           உள்நுழை
         </button>
       </form>
-      <p style={{ margin: 0, fontSize: 12, color: "#55626f", maxWidth: 300 }}>
+      <p style={{ margin: 0, fontSize: 12, color: "#5a6478", maxWidth: 300 }}>
         குறியீடு தவறெனில் மீண்டும் கேட்கும்.
       </p>
     </div>
@@ -67,13 +67,13 @@ class ErrorBoundary extends React.Component {
   render() {
     if (!this.state.err) return this.props.children;
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 24, background: "#ffffff", color: "#27303f", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", textAlign: "center" }}>
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 24, background: "#ffffff", color: "#1f2d4d", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", textAlign: "center" }}>
         <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" style={{ width: 280, maxWidth: "84vw", height: "auto" }} />
-        <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: "#1f3f68" }}>சிறிய இடையூறு ஏற்பட்டது</h2>
-        <p style={{ margin: 0, fontSize: 14, color: "#4a5365", maxWidth: 320, lineHeight: 1.7 }}>
+        <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: "#1b3a6b" }}>சிறிய இடையூறு ஏற்பட்டது</h2>
+        <p style={{ margin: 0, fontSize: 14, color: "#3b4a66", maxWidth: 320, lineHeight: 1.7 }}>
           பயன்பாட்டை மீண்டும் ஏற்றினால் சரியாகிவிடும். கீழே உள்ள பொத்தானை அழுத்துங்கள்.
         </p>
-        <button onClick={() => this.hardReload()} style={{ marginTop: 6, padding: "12px 26px", borderRadius: 999, border: "none", cursor: "pointer", background: "linear-gradient(135deg,#2a4d7e,#1f3f68 45%,#16304f)", color: "#f6f8fc", fontSize: 15, fontWeight: 700 }}>
+        <button onClick={() => this.hardReload()} style={{ marginTop: 6, padding: "12px 26px", borderRadius: 999, border: "none", cursor: "pointer", background: "linear-gradient(135deg,#24497f,#1b3a6b 45%,#15305a)", color: "#f6f8fc", fontSize: 15, fontWeight: 700 }}>
           மீண்டும் ஏற்று
         </button>
       </div>
@@ -93,7 +93,7 @@ function OfflineNotice() {
   if (!offline) return null;
   return (
     <div data-offline-notice role="status" style={{ position: "fixed", left: 0, right: 0, bottom: "calc(92px + env(safe-area-inset-bottom))", zIndex: 200, display: "flex", justifyContent: "center", pointerEvents: "none", padding: "0 16px" }}>
-      <div style={{ maxWidth: 420, padding: "9px 16px", borderRadius: 999, background: "#27303f", color: "#ffffff", fontSize: 12.5, fontWeight: 600, lineHeight: 1.5, textAlign: "center", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", boxShadow: "0 6px 20px rgba(0,0,0,0.18)" }}>
+      <div style={{ maxWidth: 420, padding: "9px 16px", borderRadius: 999, background: "#1f2d4d", color: "#ffffff", fontSize: 12.5, fontWeight: 600, lineHeight: 1.5, textAlign: "center", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", boxShadow: "0 6px 20px rgba(0,0,0,0.18)" }}>
         இணையம் இல்லை. பஞ்சாங்கம், நாட்காட்டி இயங்கும்; ஜாதகக் கணக்குக்கு இணையம் தேவை.
       </div>
     </div>

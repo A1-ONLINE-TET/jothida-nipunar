@@ -171,7 +171,7 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
       </div>
 
       {/* அறிவிப்பு — ஒரு வரி, கீழே (Play Store: தானியங்கி உதவியாளர் என்று தெரிய வேண்டும்) */}
-      <div className="chat-notice" data-ai-notice style={{ borderTop: "1px solid #e9dcc0", borderBottom: "none", fontSize: 11.5, padding: "6px 14px" }}>
+      <div className="chat-notice" data-ai-notice style={{ borderTop: "1px solid #f4dcc0", borderBottom: "none", fontSize: 11.5, padding: "6px 14px" }}>
         {t("chat.aiNotice")}
       </div>
 

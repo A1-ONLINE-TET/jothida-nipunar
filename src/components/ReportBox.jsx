@@ -54,8 +54,8 @@ export function ReportLink({ onReport, label = "தவறான பதிலா?
 // "தவறாக உள்ளதா? புகார் செய்" இணைப்பு உரிமையாளர் கோரிக்கையால் (2026-12-01) நீக்கப்பட்டது — புகார்/கருத்து கணக்குப் பக்கத்தில் மட்டும்.
 export function AiTextFooter() {
   return (
-    <div data-ai-footer style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid #e3e8f2" }}>
-      <div style={{ fontSize: 12, lineHeight: 1.55, color: "#55626f" }}>இந்த உரை AI உருவாக்கியது; வழிகாட்டலுக்கு மட்டும்.</div>
+    <div data-ai-footer style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid #efe4d6" }}>
+      <div style={{ fontSize: 12, lineHeight: 1.55, color: "#5a6478" }}>இந்த உரை AI உருவாக்கியது; வழிகாட்டலுக்கு மட்டும்.</div>
     </div>
   );
 }

@@ -65,7 +65,7 @@ const USE_API = true;
 // ═══════════════════════════════════════════════════════════════════
 function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
   const cx = 250, cy = 250;
-  const NAVA_COLORS = ["#e85d26","#c0c0c0","#c0564f","#22c55e","#eab308","#ec4899","#1e3a5f","#6366f1","#a78bfa"];
+  const NAVA_COLORS = ["#e85d26","#c0c0c0","#d32f2f","#22c55e","#eab308","#ec4899","#1e3a5f","#6366f1","#a78bfa"];
 
   const petals = (count, r, petalW, petalH) => {
     const paths = [];
@@ -118,10 +118,10 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
       }}>
         <defs>
           <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#1e2a3b"/><stop offset="100%" stopColor="#c44f0e"/>
+            <stop offset="0%" stopColor="#1b3a6b"/><stop offset="100%" stopColor="#d9610e"/>
           </linearGradient>
           <linearGradient id="cg2" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#c0564f"/><stop offset="100%" stopColor="#6366f1"/>
+            <stop offset="0%" stopColor="#d32f2f"/><stop offset="100%" stopColor="#6366f1"/>
           </linearGradient>
           <filter id="chakraGlow">
             <feGaussianBlur stdDeviation="1.5" result="g"/>
@@ -129,13 +129,13 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
           </filter>
         </defs>
 
-        <circle cx={cx} cy={cy} r="246" fill="none" stroke="#e8641a" strokeWidth="2" opacity="0.6" />
-        <circle cx={cx} cy={cy} r="242" fill="none" stroke="#c44f0e" strokeWidth="1" opacity="0.5" />
+        <circle cx={cx} cy={cy} r="246" fill="none" stroke="#f07a1f" strokeWidth="2" opacity="0.6" />
+        <circle cx={cx} cy={cy} r="242" fill="none" stroke="#d9610e" strokeWidth="1" opacity="0.5" />
         <circle cx={cx} cy={cy} r="238" fill="none" stroke="#1e3a5f" strokeWidth="0.8" strokeDasharray="3 5" opacity="0.4" />
 
         {zodiacSymbols.map((z, i) => {
           const a = (i/12)*Math.PI*2 - Math.PI/2;
-          const col = ["#1e2a3b","#c44f0e","#c0564f","#22c55e","#eab308","#6366f1","#ec4899","#1e3a5f","#e85d26","#22c55e","#6366f1","#c44f0e"][i];
+          const col = ["#1b3a6b","#d9610e","#d32f2f","#22c55e","#eab308","#6366f1","#ec4899","#1e3a5f","#e85d26","#22c55e","#6366f1","#d9610e"][i];
           return (
             <text key={i} x={cx+Math.cos(a)*228} y={cy+Math.sin(a)*228+5}
               textAnchor="middle" fill={col} fontSize="16" opacity="0.85"
@@ -143,13 +143,13 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
           );
         })}
 
-        <circle cx={cx} cy={cy} r="215" fill="none" stroke="#e8641a" strokeWidth="0.6" strokeDasharray="2 6" opacity="0.35" />
+        <circle cx={cx} cy={cy} r="215" fill="none" stroke="#f07a1f" strokeWidth="0.6" strokeDasharray="2 6" opacity="0.35" />
 
         {petals(16, 172, 0.12, 32).map((d, i) => (
           <path key={`p1${i}`} d={d} fill="none" stroke={NAVA_COLORS[i%9]} strokeWidth="1.4" opacity="0.5" />
         ))}
 
-        <circle cx={cx} cy={cy} r="172" fill="none" stroke="#e8641a" strokeWidth="1" opacity="0.4" />
+        <circle cx={cx} cy={cy} r="172" fill="none" stroke="#f07a1f" strokeWidth="1" opacity="0.4" />
 
         {petals(8, 132, 0.2, 36).map((d, i) => (
           <path key={`p2${i}`} d={d} fill="none" stroke="url(#cg2)" strokeWidth="1.5" opacity="0.5" />
@@ -159,25 +159,25 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
           const a = (i/12)*Math.PI*2 - Math.PI/2;
           return (
             <text key={`sc${i}`} x={cx+Math.cos(a)*157} y={cy+Math.sin(a)*157+4}
-              textAnchor="middle" fill="#e8641a" fontSize="11" opacity="0.5"
+              textAnchor="middle" fill="#f07a1f" fontSize="11" opacity="0.5"
               fontFamily="serif" fontWeight="bold">{ch}</text>
           );
         })}
 
         {[192, 172, 132, 100, 70, 45, 25].map((r, i) => (
           <circle key={r} cx={cx} cy={cy} r={r} fill="none"
-            stroke={["#e8641a","#c44f0e","#c0564f","#1e3a5f","#6366f1","#22c55e","#eab308"][i]} strokeWidth={i<2?"1":"0.7"}
+            stroke={["#f07a1f","#d9610e","#d32f2f","#1e3a5f","#6366f1","#22c55e","#eab308"][i]} strokeWidth={i<2?"1":"0.7"}
             opacity={0.35-i*0.03} />
         ))}
 
-        <polygon points={hexagon(150)} fill="none" stroke="#c44f0e" strokeWidth="0.8" opacity="0.35" />
-        <polygon points={hexagon(100)} fill="none" stroke="#e8641a" strokeWidth="0.7" opacity="0.3" />
+        <polygon points={hexagon(150)} fill="none" stroke="#d9610e" strokeWidth="0.8" opacity="0.35" />
+        <polygon points={hexagon(100)} fill="none" stroke="#f07a1f" strokeWidth="0.7" opacity="0.3" />
 
-        <polygon points={triangle(118, true)} fill="none" stroke="#e8641a" strokeWidth="1.8" opacity="0.6" filter="url(#chakraGlow)" />
+        <polygon points={triangle(118, true)} fill="none" stroke="#f07a1f" strokeWidth="1.8" opacity="0.6" filter="url(#chakraGlow)" />
         <polygon points={triangle(118, false)} fill="none" stroke="#1e3a5f" strokeWidth="1.8" opacity="0.55" filter="url(#chakraGlow)" />
-        <polygon points={triangle(90, true)} fill="none" stroke="#c0564f" strokeWidth="1.4" opacity="0.45" />
+        <polygon points={triangle(90, true)} fill="none" stroke="#d32f2f" strokeWidth="1.4" opacity="0.45" />
         <polygon points={triangle(90, false)} fill="none" stroke="#6366f1" strokeWidth="1.4" opacity="0.45" />
-        <polygon points={triangle(62, true)} fill="none" stroke="#c44f0e" strokeWidth="1.2" opacity="0.4" />
+        <polygon points={triangle(62, true)} fill="none" stroke="#d9610e" strokeWidth="1.2" opacity="0.4" />
         <polygon points={triangle(62, false)} fill="none" stroke="#22c55e" strokeWidth="1.2" opacity="0.4" />
 
         {Array.from({ length: 36 }, (_, i) => {
@@ -200,10 +200,10 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
           );
         })}
 
-        <circle cx={cx} cy={cy} r="8" fill="#c44f0e" opacity="0.5" filter="url(#chakraGlow)">
+        <circle cx={cx} cy={cy} r="8" fill="#d9610e" opacity="0.5" filter="url(#chakraGlow)">
           <animate attributeName="opacity" values="0.3;0.6;0.3" dur="4s" repeatCount="indefinite" />
         </circle>
-        <circle cx={cx} cy={cy} r="4" fill="#e8641a" opacity="0.8">
+        <circle cx={cx} cy={cy} r="4" fill="#f07a1f" opacity="0.8">
           <animate attributeName="opacity" values="0.5;0.9;0.5" dur="3s" repeatCount="indefinite" />
         </circle>
         <circle cx={cx} cy={cy} r="1.5" fill="#fff" opacity="0.9" />
@@ -228,7 +228,7 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
           const a = (i/8)*Math.PI*2 - Math.PI/2;
           return (
             <text key={`ts${i}`} x={cx+Math.cos(a)*78} y={cy+Math.sin(a)*78+4}
-              textAnchor="middle" fill="#e8641a" fontSize="10" opacity="0.5"
+              textAnchor="middle" fill="#f07a1f" fontSize="10" opacity="0.5"
               fontFamily="'Noto Sans Tamil',sans-serif">{ch}</text>
           );
         })}
@@ -238,7 +238,7 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
         width:"100%", height:"100%", position:"absolute", top:0, left:0,
         animation:`chakraSpin ${speed*0.4}s linear infinite`
       }}>
-        <circle cx={cx} cy={cy} r="18" fill="none" stroke="#e8641a" strokeWidth="0.6"
+        <circle cx={cx} cy={cy} r="18" fill="none" stroke="#f07a1f" strokeWidth="0.6"
           strokeDasharray="2 3" opacity="0.4" />
         {Array.from({ length: 9 }, (_, i) => {
           const a = (i/9)*Math.PI*2;
@@ -305,10 +305,10 @@ function TraditionalChart({ horoscope, navamsaData, title="ராசி", showNa
     const kendra = (n) => n === 1 || n === 4 || n === 7 || n === 10;
     return (
       <svg data-north-chart viewBox={`-2 -2 ${S+4} ${S+24}`} style={{width:"100%",maxWidth:340,background:"#fff",borderRadius:4}}>
-        <rect x="0" y="0" width={S} height={S} fill="none" stroke="#f58a45" strokeWidth="2.5"/>
-        <line x1="0" y1="0" x2={S} y2={S} stroke="#f58a45" strokeWidth="1.2"/>
-        <line x1={S} y1="0" x2="0" y2={S} stroke="#f58a45" strokeWidth="1.2"/>
-        <polygon points={`${h},0 ${S},${h} ${h},${S} 0,${h}`} fill="none" stroke="#f58a45" strokeWidth="1.2"/>
+        <rect x="0" y="0" width={S} height={S} fill="none" stroke="#ff9a3c" strokeWidth="2.5"/>
+        <line x1="0" y1="0" x2={S} y2={S} stroke="#ff9a3c" strokeWidth="1.2"/>
+        <line x1={S} y1="0" x2="0" y2={S} stroke="#ff9a3c" strokeWidth="1.2"/>
+        <polygon points={`${h},0 ${S},${h} ${h},${S} 0,${h}`} fill="none" stroke="#ff9a3c" strokeWidth="1.2"/>
         {POS.map((ps, n) => {
           if (!ps) return null;
           const [px, py, nx, ny] = ps;
@@ -318,15 +318,15 @@ function TraditionalChart({ horoscope, navamsaData, title="ராசி", showNa
           const lh = 11, y0 = py - ((lines.length - 1) * lh) / 2 + 3;
           return (
             <g key={n}>
-              <text x={nx} y={ny} textAnchor="middle" fill="#c44f0e" fontSize="10" fontWeight="700" fontFamily="sans-serif">{((lagnaIdx + n - 1) % 12) + 1}</text>
+              <text x={nx} y={ny} textAnchor="middle" fill="#d9610e" fontSize="10" fontWeight="700" fontFamily="sans-serif">{((lagnaIdx + n - 1) % 12) + 1}</text>
               {lines.map((t, i) => (
                 <text key={i} x={px} y={y0 + i*lh} textAnchor="middle" fill="#000" fontSize={lines.length > 3 ? 9.8 : 10.5} fontWeight="700" fontFamily="'Noto Sans Tamil',sans-serif">{t}</text>
               ))}
-              {n === 1 && <text x={h} y={q - 28} textAnchor="middle" fill="#c0564f" fontSize="10" fontWeight="900" fontFamily="'Noto Sans Tamil',sans-serif">{lagTxt}</text>}
+              {n === 1 && <text x={h} y={q - 28} textAnchor="middle" fill="#d32f2f" fontSize="10" fontWeight="900" fontFamily="'Noto Sans Tamil',sans-serif">{lagTxt}</text>}
             </g>
           );
         })}
-        <text x={h} y={S + 16} textAnchor="middle" fill="#e8641a" fontSize="11" fontWeight="700" fontFamily="'Noto Sans Tamil',sans-serif">{titleTxt(chartTitle)} — {tt("result.lagna")} {term.rashi(RASHIS[lagnaIdx])} ({lagnaIdx + 1})</text>
+        <text x={h} y={S + 16} textAnchor="middle" fill="#f07a1f" fontSize="11" fontWeight="700" fontFamily="'Noto Sans Tamil',sans-serif">{titleTxt(chartTitle)} — {tt("result.lagna")} {term.rashi(RASHIS[lagnaIdx])} ({lagnaIdx + 1})</text>
       </svg>
     );
   };
@@ -350,15 +350,15 @@ function TraditionalChart({ horoscope, navamsaData, title="ராசி", showNa
 
     return (
       <svg viewBox={`-2 -2 ${W+4} ${H+4}`} style={{width:"100%",maxWidth:340,background:"#fff",borderRadius:4}}>
-        <rect x="-1" y="-1" width={W+2} height={H+2} fill="none" stroke="#f58a45" strokeWidth="3"/>
-        <rect x="2" y="2" width={W-4} height={H-4} fill="none" stroke="#f58a45" strokeWidth="1"/>
+        <rect x="-1" y="-1" width={W+2} height={H+2} fill="none" stroke="#ff9a3c" strokeWidth="3"/>
+        <rect x="2" y="2" width={W-4} height={H-4} fill="none" stroke="#ff9a3c" strokeWidth="1"/>
         {[1,2,3].map(i=>(
           <g key={i}>
-            <line x1={cW*i} y1={0} x2={cW*i} y2={H} stroke="#f58a45" strokeWidth="1.5"/>
-            <line x1={0} y1={cH*i} x2={W} y2={cH*i} stroke="#f58a45" strokeWidth="1.5"/>
+            <line x1={cW*i} y1={0} x2={cW*i} y2={H} stroke="#ff9a3c" strokeWidth="1.5"/>
+            <line x1={0} y1={cH*i} x2={W} y2={cH*i} stroke="#ff9a3c" strokeWidth="1.5"/>
           </g>
         ))}
-        <rect x={cW} y={cH} width={cW*2} height={cH*2} fill="#fff" stroke="#f58a45" strokeWidth="1.5"/>
+        <rect x={cW} y={cH} width={cW*2} height={cH*2} fill="#fff" stroke="#ff9a3c" strokeWidth="1.5"/>
         <text x={W/2} y={H/2-8} textAnchor="middle" fill="#000" fontSize="12" fontWeight="700"
           fontFamily="'Noto Sans Tamil',sans-serif">{titleTxt(chartTitle)}</text>
         <text x={W/2} y={H/2+8} textAnchor="middle" fill="#000" fontSize="14" fontWeight="900"
@@ -384,7 +384,7 @@ function TraditionalChart({ horoscope, navamsaData, title="ராசி", showNa
                     x={x + cW/2}
                     y={startY + pi*rowH + 10}
                     textAnchor="middle"
-                    fill="#c44f0e" fontSize={planets.length > 4 ? 10 : 11} fontWeight="700"
+                    fill="#d9610e" fontSize={planets.length > 4 ? 10 : 11} fontWeight="700"
                     fontFamily="'Noto Sans Tamil',sans-serif">
                     {shortN}
                   </text>
@@ -392,13 +392,13 @@ function TraditionalChart({ horoscope, navamsaData, title="ராசி", showNa
               })}
               {isL && (
                 <text x={x+cW/2} y={y+cH-4} textAnchor="middle"
-                  fill="#c0564f" fontSize="10.5" fontWeight="900"
+                  fill="#d32f2f" fontSize="10.5" fontWeight="900"
                   fontFamily="'Noto Sans Tamil',sans-serif">{lagTxt}</text>
               )}
               {/* குளிகன் — சனியின் காலப்பகுதி லக்னம் (ராசி chart மட்டும்) */}
               {!isNavamsa && gulika != null && rashi === gulika && (
                 <text x={x+4} y={y+12} textAnchor="start"
-                  fill="#55626f" fontSize="9.8" fontWeight="700"
+                  fill="#5a6478" fontSize="9.8" fontWeight="700"
                   fontFamily="'Noto Sans Tamil',sans-serif">{tt("chart.gulikaShort")}</text>
               )}
             </g>
@@ -580,7 +580,7 @@ const shareOut = (title, text) => {
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 };
 // engine தரும் கடும் நிறங்களை அமைதியான மூன்று பொருள்-நிறங்களாக்கு
-const calmTone = (c) => { const k = String(c || "").toLowerCase(); return k === "#0d7a30" ? "#2e7d5b" : k === "#cc1a1a" ? "#c0564f" : k === "#b8860b" ? "#c44f0e" : (c || "#27303f"); };
+const calmTone = (c) => { const k = String(c || "").toLowerCase(); return k === "#0d7a30" ? "#1e7d32" : k === "#cc1a1a" ? "#d32f2f" : k === "#b8860b" ? "#d9610e" : (c || "#1f2d4d"); };
 // தேதி — தேர்ந்த மொழியின் locale-இல் (மாதப் பெயர் தானாக மொழிபெயர்ப்பாகும்: ஜூன்/Jun/जून)
 const DATE_LOCALE = { ta: "ta-IN", en: "en-GB", hi: "hi-IN" };
 const fmtDateTa = (d) => d ? new Date(d).toLocaleDateString(DATE_LOCALE[getLang()] || "ta-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
@@ -624,21 +624,21 @@ const VargaGrid = ({ names, cols }) => (
     <table data-varga-grid style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed",minWidth:300}}>
       <colgroup><col style={{width:"26%"}}/>{cols.map((c,k)=>(<col key={k}/>))}</colgroup>
       <thead>
-        <tr style={{borderBottom:"1px solid #e3e8f2"}}>
-          <th style={{padding:"6px 2px",textAlign:"left",fontSize:12,fontWeight:700,color:"#55626f"}}>கிரகம்</th>
+        <tr style={{borderBottom:"1px solid #efe4d6"}}>
+          <th style={{padding:"6px 2px",textAlign:"left",fontSize:12,fontWeight:700,color:"#5a6478"}}>கிரகம்</th>
           {cols.map(([code, sub],k)=>(
             <th key={k} style={{padding:"6px 1px",textAlign:"center",lineHeight:1.3}}>
-              <span title={sub} style={{display:"block",fontSize:11.5,fontWeight:700,color:"#1e2a3b",overflowWrap:"anywhere"}}>{code}</span>
+              <span title={sub} style={{display:"block",fontSize:11.5,fontWeight:700,color:"#1b3a6b",overflowWrap:"anywhere"}}>{code}</span>
             </th>
           ))}
         </tr>
       </thead>
       <tbody>
         {names.map((ta,i)=>(
-          <tr key={ta} style={{borderTop:i?"1px solid #eef1f6":"none"}}>
-            <td style={{padding:"8px 2px",fontSize:12.5,fontWeight:700,color:"#27303f",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{ta}</td>
+          <tr key={ta} style={{borderTop:i?"1px solid #f6efe6":"none"}}>
+            <td style={{padding:"8px 2px",fontSize:12.5,fontWeight:700,color:"#1f2d4d",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{ta}</td>
             {cols.map(([,,get,tone],k)=>(
-              <td key={k} style={{padding:"8px 1px",textAlign:"center",fontSize:12.5,fontWeight:600,color:(tone && tone(i)) || "#27303f"}}>{rashiShort(get(i)) || "—"}</td>
+              <td key={k} style={{padding:"8px 1px",textAlign:"center",fontSize:12.5,fontWeight:600,color:(tone && tone(i)) || "#1f2d4d"}}>{rashiShort(get(i)) || "—"}</td>
             ))}
           </tr>
         ))}
@@ -650,7 +650,7 @@ const VargaGrid = ({ names, cols }) => (
 // துணைப் பக்கங்களின் "பின்" பொத்தான் — எல்லா இடத்திலும் ஒரே தோற்றம், 40px தொடு இலக்கு.
 // மேல் பட்டை (AstroSage போன்று): துணைப் பக்கங்களில் சாஃப்ரன் நிறப் பட்டை + "பின்"; container-இன் 20px இடைவெளியைத் தாண்டி முழு அகலம்
 const BackLink = ({ onClick, label = "பின்" }) => (
-  <div style={{position:"sticky",top:0,zIndex:6,margin:"0 -20px 14px",background:"#e8641a",boxShadow:"0 2px 8px rgba(232,100,26,0.25)"}}>
+  <div style={{position:"sticky",top:0,zIndex:6,margin:"0 -20px 14px",background:"#f07a1f",boxShadow:"0 2px 8px rgba(232,100,26,0.25)"}}>
     <button data-back onClick={onClick} style={{display:"inline-flex",alignItems:"center",gap:6,minHeight:48,padding:"0 16px 0 10px",
       background:"transparent",border:"none",color:"#ffffff",fontSize: 15,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
       <ChevronLeft size={22}/>{label}
@@ -671,25 +671,25 @@ const AREA_TO_CAT = { self: "personal", wealth: "finance" };
 // பூட்டிய பகுதி — வாங்கும் அட்டை (ஒரே தோற்றம் எல்லா இடத்திலும்): தலைப்பு, ஒரு வரி, விலை, பொத்தான்; விருப்பமாக "முழு அறிக்கை" இரண்டாம் பொத்தான்
 function LockCard({ product, price, onBuy, busy, alt, title, desc, compact }) {
   if (compact) return ( // ஒரு வரி — பலன்கள் அட்டைகளுக்குள் (12 முறை வரும் இடத்தில் சிறியது)
-    <div data-lock={product} style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fff2e8",border:"1px solid #ffd6bc",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-      <Lock size={14} color="#c44f0e" style={{flexShrink:0}}/>
-      <span style={{flex:"1 1 120px",minWidth:0,fontSize:12.5,color:"#1e2a3b",lineHeight:1.4}}><b>{title}</b>{alt ? <span style={{display:"block",fontSize:11.5,color:"#55626f"}}>{alt.label}</span> : null}</span>
-      <button type="button" data-lock-buy={product} disabled={!!busy} onClick={onBuy} style={{minHeight:36,padding:"6px 12px",fontSize:12.5,fontWeight:700,color:"#ffffff",background:"linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e)",border:"none",borderRadius:10,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap",opacity:busy?0.6:1}}>{busy ? tt("lock.busy") : tt("lock.buy", { p: price })}</button>
-      {alt && <button type="button" data-lock-alt={alt.product} disabled={!!busy} onClick={alt.onBuy} style={{minHeight:36,padding:"6px 10px",fontSize:12,fontWeight:700,color:"#c44f0e",background:"#ffffff",border:"1px solid #ffd6bc",borderRadius:10,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>₹{alt.price}</button>}
+    <div data-lock={product} style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fff7ec",border:"1px solid #f6c99c",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+      <Lock size={14} color="#d9610e" style={{flexShrink:0}}/>
+      <span style={{flex:"1 1 120px",minWidth:0,fontSize:12.5,color:"#1b3a6b",lineHeight:1.4}}><b>{title}</b>{alt ? <span style={{display:"block",fontSize:11.5,color:"#5a6478"}}>{alt.label}</span> : null}</span>
+      <button type="button" data-lock-buy={product} disabled={!!busy} onClick={onBuy} style={{minHeight:36,padding:"6px 12px",fontSize:12.5,fontWeight:700,color:"#ffffff",background:"linear-gradient(135deg,#ff9a3c,#f07a1f 55%,#d9610e)",border:"none",borderRadius:10,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap",opacity:busy?0.6:1}}>{busy ? tt("lock.busy") : tt("lock.buy", { p: price })}</button>
+      {alt && <button type="button" data-lock-alt={alt.product} disabled={!!busy} onClick={alt.onBuy} style={{minHeight:36,padding:"6px 10px",fontSize:12,fontWeight:700,color:"#d9610e",background:"#ffffff",border:"1px solid #f6c99c",borderRadius:10,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>₹{alt.price}</button>}
     </div>
   );
   return (
-    <div data-lock={product} style={{margin:"10px 0",padding:"14px 16px",borderRadius:14,background:"#fff2e8",border:"1px solid #ffd6bc"}}>
+    <div data-lock={product} style={{margin:"10px 0",padding:"14px 16px",borderRadius:14,background:"#fff7ec",border:"1px solid #f6c99c"}}>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
-        <Lock size={16} color="#c44f0e" style={{flexShrink:0}}/>
-        <b style={{fontSize:14,color:"#1e2a3b",lineHeight:1.4}}>{title}</b>
+        <Lock size={16} color="#d9610e" style={{flexShrink:0}}/>
+        <b style={{fontSize:14,color:"#1b3a6b",lineHeight:1.4}}>{title}</b>
       </div>
-      <div style={{fontSize:12.5,color:"#55626f",lineHeight:1.55,marginBottom:10}}>{desc}</div>
-      <button type="button" data-lock-buy={product} disabled={!!busy} onClick={onBuy} style={{width:"100%",minHeight:42,fontSize:14,fontWeight:700,color:"#ffffff",background:"linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e)",border:"none",borderRadius:12,cursor:"pointer",fontFamily:"inherit",opacity:busy?0.6:1}}>
+      <div style={{fontSize:12.5,color:"#5a6478",lineHeight:1.55,marginBottom:10}}>{desc}</div>
+      <button type="button" data-lock-buy={product} disabled={!!busy} onClick={onBuy} style={{width:"100%",minHeight:42,fontSize:14,fontWeight:700,color:"#ffffff",background:"linear-gradient(135deg,#ff9a3c,#f07a1f 55%,#d9610e)",border:"none",borderRadius:12,cursor:"pointer",fontFamily:"inherit",opacity:busy?0.6:1}}>
         {busy ? tt("lock.busy") : tt("lock.buy", { p: price })}
       </button>
-      {alt && <button type="button" data-lock-alt={alt.product} disabled={!!busy} onClick={alt.onBuy} style={{width:"100%",minHeight:40,fontSize:13,fontWeight:700,color:"#c44f0e",background:"#ffffff",border:"1px solid #ffd6bc",borderRadius:12,cursor:"pointer",fontFamily:"inherit",marginTop:8}}>{alt.label}</button>}
-      <div style={{fontSize:11.5,color:"#76819a",lineHeight:1.5,marginTop:8}}>{tt("lock.note")}</div>
+      {alt && <button type="button" data-lock-alt={alt.product} disabled={!!busy} onClick={alt.onBuy} style={{width:"100%",minHeight:40,fontSize:13,fontWeight:700,color:"#d9610e",background:"#ffffff",border:"1px solid #f6c99c",borderRadius:12,cursor:"pointer",fontFamily:"inherit",marginTop:8}}>{alt.label}</button>}
+      <div style={{fontSize:11.5,color:"#6b7a94",lineHeight:1.5,marginTop:8}}>{tt("lock.note")}</div>
     </div>
   );
 }
@@ -697,12 +697,12 @@ function LockCard({ product, price, onBuy, busy, alt, title, desc, compact }) {
 function LinkRow({ title, desc, onClick, dataKey }) {
   return (
     <button type="button" data-link={dataKey} onClick={onClick} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:52,
-      padding:"10px 14px",background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:14,cursor:"pointer",textAlign:"left",marginTop:8}}>
+      padding:"10px 14px",background:"#ffffff",border:"1px solid #efe4d6",borderRadius:14,cursor:"pointer",textAlign:"left",marginTop:8}}>
       <span style={{minWidth:0}}>
-        <span style={{display:"block",fontSize:14,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{title}</span>
-        {desc && <span style={{display:"block",fontSize:12,color:"#55626f",lineHeight:1.45,marginTop:2}}>{desc}</span>}
+        <span style={{display:"block",fontSize:14,fontWeight:700,color:"#1f2d4d",lineHeight:1.4}}>{title}</span>
+        {desc && <span style={{display:"block",fontSize:12,color:"#5a6478",lineHeight:1.45,marginTop:2}}>{desc}</span>}
       </span>
-      <ChevronRight size={16} color="#a3adc2" style={{flexShrink:0}}/>
+      <ChevronRight size={16} color="#9aa0ad" style={{flexShrink:0}}/>
     </button>
   );
 }
@@ -710,7 +710,7 @@ function LinkRow({ title, desc, onClick, dataKey }) {
 function MoreBtn({ open, onClick, dataKey }) {
   const { t } = useLang();
   return (
-    <button type="button" data-more={dataKey} onClick={onClick} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:"0",marginTop:6,minHeight:40,fontSize:13,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>
+    <button type="button" data-more={dataKey} onClick={onClick} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:"0",marginTop:6,minHeight:40,fontSize:13,fontWeight:600,color:"#f07a1f",cursor:"pointer"}}>
       {open ? t("common.less") : t("common.more")}
       <ChevronDown size={16} style={{transform:open?"rotate(180deg)":"none",transition:"transform .2s"}}/>
     </button>
@@ -720,17 +720,17 @@ function MoreBtn({ open, onClick, dataKey }) {
 const AREA_ORDER = ["marriage","career","health","wealth","education","children","family","property","business","foreign","self","spirituality"];
 const fmtMYta = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year: "numeric", month: "long" }) : "");
 const AREA_STYLE = {
-  self:      { icon: UserRound,     color: "#5565b8", tint: "#fff2e8", short: "குணநலன்" },
-  wealth:    { icon: Coins,         color: "#c07a4a", tint: "#faf0e8", short: "தனம்" },
+  self:      { icon: UserRound,     color: "#5565b8", tint: "#fff7ec", short: "குணநலன்" },
+  wealth:    { icon: Coins,         color: "#d9610e", tint: "#fff7ec", short: "தனம்" },
   education: { icon: GraduationCap, color: "#8a62b0", tint: "#f4eefa", short: "கல்வி" },
   health:    { icon: HeartPulse,    color: "#2e8b84", tint: "#e9f5f4", short: "ஆரோக்கியம்" },
   marriage:  { icon: Heart,         color: "#b86084", tint: "#faeef3", short: "திருமணம்" },
   career:    { icon: Briefcase,     color: "#6b9150", tint: "#f0f6ea", short: "தொழில்" },
-  children:  { icon: Baby,          color: "#b5683a", tint: "#faf0e8", short: "குழந்தை" },
+  children:  { icon: Baby,          color: "#d9610e", tint: "#fff7ec", short: "குழந்தை" },
   property:  { icon: Home,          color: "#2e8b84", tint: "#e9f5f4", short: "சொத்து" },
-  business:  { icon: Store,         color: "#c07a4a", tint: "#faf0e8", short: "வணிகம்" },
-  foreign:   { icon: Plane,         color: "#5565b8", tint: "#fff2e8", short: "வெளிநாடு" },
-  spirituality: { icon: Sparkles,   color: "#7d6a3f", tint: "#f8f3e6", short: "ஆன்மீகம்" },
+  business:  { icon: Store,         color: "#d9610e", tint: "#fff7ec", short: "வணிகம்" },
+  foreign:   { icon: Plane,         color: "#5565b8", tint: "#fff7ec", short: "வெளிநாடு" },
+  spirituality: { icon: Sparkles,   color: "#c2580c", tint: "#fff7ec", short: "ஆன்மீகம்" },
   family:    { icon: Users,         color: "#8a62b0", tint: "#f4eefa", short: "குடும்பம்" },
 };
 // "ஆழம்" tab — 29 பகுப்பாய்வுகள், வகை வாரியாக (key = advancedView). தலைப்புகள் i18n வழியே:
@@ -755,8 +755,8 @@ const RELATED_TOOLS = {
 };
 // பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
 const DEEP_GROUPS = [
-  { gkey: "full", color: "#9d5f38", items: ["integrated"] },
-  { gkey: "timing", color: "#9d5f38", items: ["eventtiming","periodforecast","transitoverlay","transittable","saniguru","varshaphala","sudarshana","nakbhava","sequence","backtest"] },
+  { gkey: "full", color: "#c2580c", items: ["integrated"] },
+  { gkey: "timing", color: "#c2580c", items: ["eventtiming","periodforecast","transitoverlay","transittable","saniguru","varshaphala","sudarshana","nakbhava","sequence","backtest"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","chevvai","kalasarpa"] },
   { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext","drishti","relgraph"] },
@@ -774,19 +774,19 @@ function PoruthPerson({ who, accent, tint, value, onChange, profiles, inputStyle
   const set = (patch) => onChange({ ...value, ...patch });
   const pick = (p) => onChange({ name: p.name || "", dob: p.dob || "", tob: p.tob || "", ampm: p.ampm || "AM", pob: p.pob || "", pobLat: p.pobLat ?? null, pobLon: p.pobLon ?? null, pobTz: p.pobTz || "", fromProfile: p.id });
   const list = (profiles || []).filter((p) => p && p.dob && (!p.gender || p.gender === who));
-  const chip = (on) => ({ padding: "8px 12px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", minHeight: 36, border: `1px solid ${on ? accent : "#e3e8f2"}`, background: on ? tint : "#ffffff", color: on ? accent : "#55626f", fontWeight: 600 });
+  const chip = (on) => ({ padding: "8px 12px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", minHeight: 36, border: `1px solid ${on ? accent : "#efe4d6"}`, background: on ? tint : "#ffffff", color: on ? accent : "#5a6478", fontWeight: 600 });
   const geoOk = value.pobLat != null && value.pobLon != null;
-  const label = { fontSize: 11.5, color: "#55626f", fontWeight: 600, marginBottom: 4 };
+  const label = { fontSize: 11.5, color: "#5a6478", fontWeight: 600, marginBottom: 4 };
   const geoHint = () => {
-    if (geoOk) return <div style={{ fontSize: 12, marginTop: 4, color: "#2e7d5b" }}>இடம் உறுதி</div>;
-    if (value.pob.trim() && !searching) { const g = geocodeCity(value.pob); return <div style={{ fontSize: 12, marginTop: 4, color: g.matched ? "#7d6a3f" : "#c0564f" }}>{g.matched ? "தோராய இடம் — பட்டியலிலிருந்து தேர்ந்தெடுத்தால் துல்லியம் கூடும்" : "ஊர் கண்டறியப்படவில்லை — பட்டியலிலிருந்து தேர்ந்தெடுக்கவும்"}</div>; }
-    return <div style={{ fontSize: 12, marginTop: 4, color: "#55626f" }}>இடம் இல்லாவிட்டால் நட்சத்திரப் பொருத்தம் மட்டும் துல்லியம்; தோஷம், 7-ஆம் வீடு தோராயம்</div>;
+    if (geoOk) return <div style={{ fontSize: 12, marginTop: 4, color: "#1e7d32" }}>இடம் உறுதி</div>;
+    if (value.pob.trim() && !searching) { const g = geocodeCity(value.pob); return <div style={{ fontSize: 12, marginTop: 4, color: g.matched ? "#c2580c" : "#d32f2f" }}>{g.matched ? "தோராய இடம் — பட்டியலிலிருந்து தேர்ந்தெடுத்தால் துல்லியம் கூடும்" : "ஊர் கண்டறியப்படவில்லை — பட்டியலிலிருந்து தேர்ந்தெடுக்கவும்"}</div>; }
+    return <div style={{ fontSize: 12, marginTop: 4, color: "#5a6478" }}>இடம் இல்லாவிட்டால் நட்சத்திரப் பொருத்தம் மட்டும் துல்லியம்; தோஷம், 7-ஆம் வீடு தோராயம்</div>;
   };
   return (
-    <div data-poruth-person={who} style={{ background: "#ffffff", border: "1px solid #e6e8ec", borderLeft: `4px solid ${accent}`, borderRadius: 12, padding: 16, marginBottom: 12, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
+    <div data-poruth-person={who} style={{ background: "#ffffff", border: "1px solid #ece6de", borderLeft: `4px solid ${accent}`, borderRadius: 12, padding: 16, marginBottom: 12, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
         <span style={{ width: 36, height: 36, borderRadius: "50%", background: tint, color: accent, display: "grid", placeItems: "center", flexShrink: 0 }}><UserRound size={18} /></span>
-        <div style={{ fontSize: 14.5, fontWeight: 700, color: "#1e2a3b" }}>{who === "பெண்" ? "பெண் விவரம்" : "ஆண் விவரம்"}</div>
+        <div style={{ fontSize: 14.5, fontWeight: 700, color: "#1b3a6b" }}>{who === "பெண்" ? "பெண் விவரம்" : "ஆண் விவரம்"}</div>
       </div>
       {list.length > 0 && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
@@ -814,13 +814,13 @@ function PoruthPerson({ who, accent, tint, value, onChange, profiles, inputStyle
               timer.current = setTimeout(async () => { try { const r = await searchPlacesOSM(val); setResults(r); setOpen(r.length > 0); } catch (_) { setResults([]); } setSearching(false); }, 500);
             }}
             onBlur={() => setTimeout(() => setOpen(false), 200)} onFocus={() => { if (results.length) setOpen(true); }} />
-          {searching && <div style={{ fontSize: 12, marginTop: 4, color: "#4a5365" }}>தேடுகிறது…</div>}
+          {searching && <div style={{ fontSize: 12, marginTop: 4, color: "#3b4a66" }}>தேடுகிறது…</div>}
           {open && results.length > 0 && (
-            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 20, marginTop: 4, background: "#ffffff", border: "1px solid #e3e8f2", borderRadius: 12, boxShadow: "0 8px 32px rgba(0,0,0,0.15)", maxHeight: 220, overflowY: "auto" }}>
+            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 20, marginTop: 4, background: "#ffffff", border: "1px solid #efe4d6", borderRadius: 12, boxShadow: "0 8px 32px rgba(0,0,0,0.15)", maxHeight: 220, overflowY: "auto" }}>
               {results.map((r, i) => (
-                <div key={i} data-place-result onMouseDown={() => { set({ pob: r.shortLabel, pobLat: r.lat, pobLon: r.lon, pobTz: guessBirthZone(r.countryCode, r.lat, r.lon) }); setOpen(false); setResults([]); }} style={{ padding: "10px 14px", cursor: "pointer", borderBottom: i < results.length - 1 ? "1px solid #eef1f6" : "none" }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#1e2a3b" }}>{r.shortLabel}</div>
-                  <div style={{ fontSize: 11.5, color: "#4a5365", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.displayName}</div>
+                <div key={i} data-place-result onMouseDown={() => { set({ pob: r.shortLabel, pobLat: r.lat, pobLon: r.lon, pobTz: guessBirthZone(r.countryCode, r.lat, r.lon) }); setOpen(false); setResults([]); }} style={{ padding: "10px 14px", cursor: "pointer", borderBottom: i < results.length - 1 ? "1px solid #f6efe6" : "none" }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#1b3a6b" }}>{r.shortLabel}</div>
+                  <div style={{ fontSize: 11.5, color: "#3b4a66", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.displayName}</div>
                 </div>
               ))}
             </div>
@@ -1640,17 +1640,17 @@ export default function AstrologyApp() {
 
   // ─── NAVAGRAHA COLORS ───
   const GRAHA_COLORS = {
-    "சூரியன்":"#e85d26","சந்திரன்":"#c0c0c0","செவ்வாய்":"#c0564f","புதன்":"#22c55e",
-    "குரு":"#eab308","சுக்கிரன்":"#ec4899","சனி":"#1e3a5f","ராகு":"#6366f1","கேது":"#c44f0e"
+    "சூரியன்":"#e85d26","சந்திரன்":"#c0c0c0","செவ்வாய்":"#d32f2f","புதன்":"#22c55e",
+    "குரு":"#eab308","சுக்கிரன்":"#ec4899","சனி":"#1e3a5f","ராகு":"#6366f1","கேது":"#d9610e"
   };
-  const grahaCardBorder = (planetTa) => GRAHA_COLORS[planetTa] || "#c44f0e";
+  const grahaCardBorder = (planetTa) => GRAHA_COLORS[planetTa] || "#d9610e";
 
   // ─── SACRED-LUXE HINDU LIGHT THEME (World No.1 design system) ───
   const base = {
     minHeight:"100vh",
     background:"transparent",           // lets the body's fixed warm gradient show through every screen
     fontFamily:"'Noto Sans Tamil','Segoe UI',system-ui,sans-serif",
-    color:"#27303f", position:"relative", overflow:"hidden"
+    color:"#1f2d4d", position:"relative", overflow:"hidden"
   };
   const container = {
     maxWidth:430, margin:"0 auto", padding:"0 20px",
@@ -1659,50 +1659,50 @@ export default function AstrologyApp() {
     transition:"opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.5s cubic-bezier(0.22,1,0.36,1)"
   };
   const T = {
-    gold: "#1e2a3b",
-    goldBg: "#fff2e8",
-    accent: "#7d6a3f",
-    accentSoft: "#c44f0e",
-    text: "#27303f",
-    textSoft: "#4a5365",
-    textMuted: "#55626f",
-    bg: "#fcfdff",
+    gold: "#1b3a6b",
+    goldBg: "#fff7ec",
+    accent: "#c2580c",
+    accentSoft: "#d9610e",
+    text: "#1f2d4d",
+    textSoft: "#3b4a66",
+    textMuted: "#5a6478",
+    bg: "#fffdfa",
     cardBg: "rgba(251,252,255,0.92)",
-    cardBorder: "1px solid #e3e8f2",
-    inputBg: "#fcfdff",
-    inputBorder: "1.5px solid #d9e0ee",
-    inputColor: "#27303f",
-    good: "#2e7d5b",
-    bad: "#c0564f",
-    neutral: "#7d6a3f",
-    shadow: "0 10px 34px -12px rgba(35,55,95,0.18), 0 2px 8px rgba(35,55,95,0.05)",
-    pink: "#1e2a3b",
-    roseGold: "#c44f0e",
+    cardBorder: "1px solid #efe4d6",
+    inputBg: "#fffdfa",
+    inputBorder: "1.5px solid #e8dccd",
+    inputColor: "#1f2d4d",
+    good: "#1e7d32",
+    bad: "#d32f2f",
+    neutral: "#c2580c",
+    shadow: "0 10px 34px -12px rgba(27,58,107,0.18), 0 2px 8px rgba(27,58,107,0.05)",
+    pink: "#1b3a6b",
+    roseGold: "#d9610e",
   };
   const btnGold = {
-    background:"linear-gradient(135deg, #f58a45 0%, #e8641a 55%, #c44f0e 100%)",
+    background:"linear-gradient(135deg, #ff9a3c 0%, #f07a1f 55%, #d9610e 100%)",
     color:"#ffffff", border:"none", borderRadius:10, padding:"15px 0",
     width:"100%", fontSize:16, fontWeight:700, cursor:"pointer", letterSpacing:0.3,
-    boxShadow:"0 10px 26px -8px rgba(31,63,104,0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
+    boxShadow:"0 10px 26px -8px rgba(27,58,107,0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
     position:"relative", overflow:"hidden"
   };
   const btnOutline = {
-    background:"#ffffff", color:"#e8641a",
-    border:"1.5px solid #ffd6bc", borderRadius:10,
+    background:"#ffffff", color:"#f07a1f",
+    border:"1.5px solid #f6c99c", borderRadius:10,
     padding:"13px 0", width:"100%", fontSize:15, fontWeight:600, cursor:"pointer",
-    backdropFilter:"blur(6px)", boxShadow:"0 2px 10px rgba(35,55,95,0.05)"
+    backdropFilter:"blur(6px)", boxShadow:"0 2px 10px rgba(27,58,107,0.05)"
   };
   const inputStyle = {
     width:"100%", padding:"14px 16px",
-    background:"#fcfdff", border:"1.5px solid #c2cfca",
-    borderRadius:12, color:"#27303f", fontSize:16, outline:"none",
+    background:"#fffdfa", border:"1.5px solid #e0d4c4",
+    borderRadius:12, color:"#1f2d4d", fontSize:16, outline:"none",
     boxSizing:"border-box"
   };
-  const labelStyle = { display:"block", marginBottom:7, fontSize:12.5, color:"#7d6a3f", fontWeight:700, letterSpacing:0.3, textTransform:"uppercase" };
+  const labelStyle = { display:"block", marginBottom:7, fontSize:12.5, color:"#c2580c", fontWeight:700, letterSpacing:0.3, textTransform:"uppercase" };
   // 2026-12-01 வடிவம்: AstroSage Kundli போன்ற சாஃப்ரன்–வெள்ளை தோற்றம் — வெள்ளை தட்டையான அட்டை, மென் நிழல், radius 12
   const card = {
     background:"#ffffff",
-    border:"1px solid #e6e8ec",
+    border:"1px solid #ece6de",
     borderRadius:12, padding:20,
     boxShadow:"0 1px 3px rgba(0,0,0,0.06)"
   };
@@ -1938,7 +1938,7 @@ export default function AstrologyApp() {
             <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254" style={{position:"relative", width:300, maxWidth:"80vw", height:"auto", objectFit:"contain"}}/>
           </div>
           <h1 className="jn-serif" style={{fontSize:30, fontWeight:700, margin:"0 0 6px", letterSpacing:1,
-            background:"linear-gradient(180deg,#f58a45,#e8641a 60%,#c44f0e)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text"}}>ஜோதிட நிபுணர்</h1>
+            background:"linear-gradient(180deg,#ff9a3c,#f07a1f 60%,#d9610e)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text"}}>ஜோதிட நிபுணர்</h1>
           <p style={{fontSize:13, color:T.accent, margin:"0 0 4px", lineHeight:1.6, maxWidth:320}}>
             வேத ஜோதிடத்தின் ஆழமும், நவீன துல்லியமும் இணைந்த உங்கள் சொந்த ஜோதிட வழிகாட்டி.
           </p>
@@ -1947,14 +1947,14 @@ export default function AstrologyApp() {
           <div style={{display:"flex", flexDirection:"column", gap:11, width:"100%", maxWidth:340, margin:"26px 0 30px"}}>
             {POINTS.map((p,i)=>(
               <div key={i} style={{display:"flex", alignItems:"center", gap:13, textAlign:"left",
-                background:"linear-gradient(180deg,#ffffff,#fffaf0)", border:"1px solid #e3e8f2",
-                borderRadius:14, padding:"13px 15px", boxShadow:"0 4px 14px -8px rgba(35,55,95,0.14)"}}>
+                background:"linear-gradient(180deg,#ffffff,#fffaf0)", border:"1px solid #efe4d6",
+                borderRadius:14, padding:"13px 15px", boxShadow:"0 4px 14px -8px rgba(27,58,107,0.14)"}}>
                 <div style={{width:40, height:40, flexShrink:0, borderRadius:11, fontSize:19,
                   display:"flex", alignItems:"center", justifyContent:"center",
                   background:"radial-gradient(circle at 35% 30%, #e7edf8, #d8e2f2)"}}>{p.icon}</div>
                 <div style={{lineHeight:1.35}}>
-                  <div style={{fontSize:13.5, fontWeight:700, color:"#27303f"}}>{p.t}</div>
-                  <div style={{fontSize:12.5, color:"#55626f"}}>{p.s}</div>
+                  <div style={{fontSize:13.5, fontWeight:700, color:"#1f2d4d"}}>{p.t}</div>
+                  <div style={{fontSize:12.5, color:"#5a6478"}}>{p.s}</div>
                 </div>
               </div>
             ))}
@@ -1995,15 +1995,15 @@ export default function AstrologyApp() {
       {/* tagline + loader */}
       <div style={{textAlign:"center", zIndex:3, marginTop:20, animation:"splashIn 1.5s ease-out"}}>
         <div style={{display:"flex", alignItems:"center", justifyContent:"center", gap:12, margin:"0 0 8px"}}>
-          <span style={{width:30, height:1, background:"linear-gradient(90deg,transparent,#f58a45)"}}/>
-          <p className="jn-serif" style={{fontSize:15, color:"#1e2a3b", letterSpacing:2, fontWeight:700, margin:0}}>ஜோதிட நிபுணர்</p>
-          <span style={{width:30, height:1, background:"linear-gradient(90deg,#f58a45,transparent)"}}/>
+          <span style={{width:30, height:1, background:"linear-gradient(90deg,transparent,#ff9a3c)"}}/>
+          <p className="jn-serif" style={{fontSize:15, color:"#1b3a6b", letterSpacing:2, fontWeight:700, margin:0}}>ஜோதிட நிபுணர்</p>
+          <span style={{width:30, height:1, background:"linear-gradient(90deg,#ff9a3c,transparent)"}}/>
         </div>
-        <p style={{fontSize:12, color:"#76819a", letterSpacing:2.4, margin:0, textTransform:"uppercase"}}>பாரம்பரிய வேத ஜோதிடம்</p>
-        <div style={{width:148, height:3, borderRadius:3, background:"rgba(170,140,85,0.15)",
+        <p style={{fontSize:12, color:"#6b7a94", letterSpacing:2.4, margin:0, textTransform:"uppercase"}}>பாரம்பரிய வேத ஜோதிடம்</p>
+        <div style={{width:148, height:3, borderRadius:3, background:"rgba(240,122,31,0.15)",
           overflow:"hidden", margin:"18px auto 0"}}>
           <div className="jn-load-bar" style={{height:"100%", width:"42%", borderRadius:3,
-            background:"linear-gradient(90deg,#ffd6bc,#c44f0e)"}}/>
+            background:"linear-gradient(90deg,#f6c99c,#d9610e)"}}/>
         </div>
       </div>
       <style>{`
@@ -2029,21 +2029,21 @@ export default function AstrologyApp() {
         <div style={{textAlign:"center", marginBottom:36}}>
           <div style={{
             width:64, height:64, margin:"0 auto 16px", borderRadius:"50%",
-            background:"radial-gradient(circle at 35% 35%, #f58a45, #c44f0e)",
-            boxShadow:"0 0 30px #c44f0e20",
+            background:"radial-gradient(circle at 35% 35%, #ff9a3c, #d9610e)",
+            boxShadow:"0 0 30px #d9610e20",
             display:"flex", alignItems:"center", justifyContent:"center", fontSize:30
           }}>☉</div>
-          <h1 style={{fontSize:22, fontWeight:700, margin:"0 0 4px", color:"#1e2a3b"}}>ஜோதிட நிபுணர்</h1>
-          <p style={{fontSize:12, color:"#c44f0e", margin:0}}>
+          <h1 style={{fontSize:22, fontWeight:700, margin:"0 0 4px", color:"#1b3a6b"}}>ஜோதிட நிபுணர்</h1>
+          <p style={{fontSize:12, color:"#d9610e", margin:0}}>
             {authMode==="login"?"உங்கள் கணக்கில் உள்நுழையுங்கள்":"புதிய கணக்கு உருவாக்குங்கள்"}
           </p>
         </div>
-        <div style={{display:"flex",gap:0,marginBottom:28,background:"#fff2e8",borderRadius:12,padding:3}}>
+        <div style={{display:"flex",gap:0,marginBottom:28,background:"#fff7ec",borderRadius:12,padding:3}}>
           {["login","register"].map(m=>(
             <button key={m} onClick={()=>setAuthMode(m)} style={{
               flex:1,padding:"10px 0",border:"none",borderRadius:10,
-              background:authMode===m?"#e8641a":"transparent",
-              color:authMode===m?"#fafbfe":"#4a5365",fontSize:14,fontWeight:600,cursor:"pointer",transition:"all 0.25s"
+              background:authMode===m?"#f07a1f":"transparent",
+              color:authMode===m?"#fffcf7":"#3b4a66",fontSize:14,fontWeight:600,cursor:"pointer",transition:"all 0.25s"
             }}>{m==="login"?"உள்நுழைவு":"பதிவு"}</button>
           ))}
         </div>
@@ -2067,7 +2067,7 @@ export default function AstrologyApp() {
             </button>
           </div>
         </div>
-        <p style={{textAlign:"center",marginTop:20,fontSize:12,color:"#55626f"}}>பாதுகாப்பான உள்நுழைவு</p>
+        <p style={{textAlign:"center",marginTop:20,fontSize:12,color:"#5a6478"}}>பாதுகாப்பான உள்நுழைவு</p>
       </div>
     </div>
   );
@@ -2100,17 +2100,17 @@ export default function AstrologyApp() {
     const isActive = (p) => p.name===formData.name && p.dob===formData.dob && p.tob===formData.tob && p.ampm===formData.ampm;
     const hasBirth = !!(formData.name && isValidDDMMYYYY(formData.dob));
     const blank = { name:"", phone:"", dob:"", tob:"", sec:"", pob:"", ampm:"AM", gender:"", pobLat:null, pobLon:null, pobSource:null, pobTz:"" };
-    const cardTitle = { fontSize: 15, fontWeight:700, color:"#1e2a3b", marginBottom:10 };
+    const cardTitle = { fontSize: 15, fontWeight:700, color:"#1b3a6b", marginBottom:10 };
     return (
       <div style={base}>
         <div style={{...container,paddingTop:22,paddingBottom:104}}>
-          <h2 style={{fontSize: 20,fontWeight:700,margin:"0 0 2px",color:"#1e2a3b"}}>{t("acct.title")}</h2>
-          <p style={{fontSize: 13,color:"#55626f",margin:"0 0 18px"}}>{t("acct.sub")}</p>
+          <h2 style={{fontSize: 20,fontWeight:700,margin:"0 0 2px",color:"#1b3a6b"}}>{t("acct.title")}</h2>
+          <p style={{fontSize: 13,color:"#5a6478",margin:"0 0 18px"}}>{t("acct.sub")}</p>
 
           <div style={{...card,marginBottom:14,padding:"16px"}}>
             <div style={cardTitle}>{t("acct.savedCharts")}</div>
             {profiles.length===0 && (
-              <div style={{fontSize: 13,color:"#55626f",lineHeight:1.7,marginBottom:10}}>{t("acct.empty")}</div>
+              <div style={{fontSize: 13,color:"#5a6478",lineHeight:1.7,marginBottom:10}}>{t("acct.empty")}</div>
             )}
             {profiles.length > 5 && (
               <input data-profile-search value={profileQuery} onChange={e=>setProfileQuery(e.target.value)} placeholder={t("acct.searchProfile")}
@@ -2121,32 +2121,32 @@ export default function AstrologyApp() {
               const editing = noteEditId === p.id;
               const saveNote = (text) => setProfiles(prev => { const next = prev.map(x => x.id === p.id ? { ...x, notes: text.slice(0, 600) } : x); persistProfiles(next); return next; });
               return (
-                <div key={p.id} style={{marginBottom:8,borderRadius:14,background:on?"#fff2e8":"#ffffff",border:on?"1px solid #ffd6bc":"1px solid #e3e8f2"}}>
+                <div key={p.id} style={{marginBottom:8,borderRadius:14,background:on?"#fff7ec":"#ffffff",border:on?"1px solid #f6c99c":"1px solid #efe4d6"}}>
                   <div data-profile={p.name} onClick={()=>{ loadProfile(p); setProfiles(prev => { const next = [p, ...prev.filter(x => x.id !== p.id)]; persistProfiles(next); return next; }); }}
                     style={{display:"flex",alignItems:"center",gap:10,padding:"11px 12px",cursor:"pointer"}}>
-                    <span style={{width:36,height:36,borderRadius:"50%",background:on?"#e8641a":"#f3f5f9",color:on?"#ffffff":"#55626f",display:"grid",placeItems:"center",flexShrink:0}}><UserRound size={18}/></span>
+                    <span style={{width:36,height:36,borderRadius:"50%",background:on?"#f07a1f":"#faf6f0",color:on?"#ffffff":"#5a6478",display:"grid",placeItems:"center",flexShrink:0}}><UserRound size={18}/></span>
                     <div style={{flex:1,minWidth:0}}>
-                      <div style={{fontSize: 14,fontWeight:700,color:"#27303f",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+                      <div style={{fontSize: 14,fontWeight:700,color:"#1f2d4d",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
                         {p.name}{on && <span style={{fontSize: 11,fontWeight:700,color:"#3e4c99",background:"#dfe5f6",borderRadius:999,padding:"2px 8px",marginLeft:8}}>{t("acct.current")}</span>}
                       </div>
-                      <div style={{fontSize: 12,color:"#55626f",marginTop:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+                      <div style={{fontSize: 12,color:"#5a6478",marginTop:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
                         {p.dob}{p.tob ? ` · ${p.tob} ${p.ampm === "AM" ? t("ob.time.am") : t("ob.time.pm")}` : ""}{p.pob ? ` · ${p.pob}` : ""}
                       </div>
                     </div>
                     <button aria-label={t("acct.noteAria",{name:p.name})} data-note-btn onClick={(e)=>{ e.stopPropagation(); setNoteEditId(editing ? null : p.id); }}
-                      style={{background:"none",border:"none",color:p.notes?"#c44f0e":"#55626f",cursor:"pointer",padding:8,flexShrink:0,display:"grid",placeItems:"center"}}><NotebookPen size={17}/></button>
+                      style={{background:"none",border:"none",color:p.notes?"#d9610e":"#5a6478",cursor:"pointer",padding:8,flexShrink:0,display:"grid",placeItems:"center"}}><NotebookPen size={17}/></button>
                     <button aria-label={t("acct.deleteAria",{name:p.name})} onClick={(e)=>{ e.stopPropagation(); if (window.confirm(t("acct.deleteProfileConfirm",{name:p.name}))) deleteProfile(p.id); }}
-                      style={{background:"none",border:"none",color:"#c0564f",cursor:"pointer",padding:8,flexShrink:0,display:"grid",placeItems:"center"}}><Trash2 size={17}/></button>
+                      style={{background:"none",border:"none",color:"#d32f2f",cursor:"pointer",padding:8,flexShrink:0,display:"grid",placeItems:"center"}}><Trash2 size={17}/></button>
                   </div>
                   {!editing && p.notes && (
-                    <div data-note-preview style={{fontSize: 12.5,color:"#4a5365",lineHeight:1.6,padding:"0 12px 10px 58px",whiteSpace:"pre-wrap"}}>{p.notes}</div>
+                    <div data-note-preview style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.6,padding:"0 12px 10px 58px",whiteSpace:"pre-wrap"}}>{p.notes}</div>
                   )}
                   {editing && (
                     <div style={{padding:"0 12px 12px"}}>
                       <textarea data-note-input defaultValue={p.notes || ""} rows={3} maxLength={600} placeholder={t("acct.notePlaceholder")}
                         onBlur={(e)=>saveNote(e.target.value)}
                         style={{...inputStyle,fontSize: 13.5,padding:"10px 12px",resize:"vertical",lineHeight:1.6}}/>
-                      <button data-note-save onClick={()=>setNoteEditId(null)} style={{marginTop:6,background:"#e8641a",border:"none",borderRadius:999,color:"#ffffff",fontSize: 12.5,fontWeight:600,padding:"7px 16px",cursor:"pointer"}}>{t("acct.noteSave")}</button>
+                      <button data-note-save onClick={()=>setNoteEditId(null)} style={{marginTop:6,background:"#f07a1f",border:"none",borderRadius:999,color:"#ffffff",fontSize: 12.5,fontWeight:600,padding:"7px 16px",cursor:"pointer"}}>{t("acct.noteSave")}</button>
                     </div>
                   )}
                 </div>
@@ -2157,7 +2157,7 @@ export default function AstrologyApp() {
                 onClick={()=>{ setFormData(blank); setHomeQuestion(null); goTo(SCREEN.FORM); }}><Plus size={16}/> {t("form.newChart")}</button>
             </div>
             {hasBirth && (
-              <button data-edit-birth onClick={()=>{ setHomeQuestion(null); goTo(SCREEN.FORM); }} style={{background:"none",border:"none",padding:0,marginTop:6,minHeight:40,fontSize: 13,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>
+              <button data-edit-birth onClick={()=>{ setHomeQuestion(null); goTo(SCREEN.FORM); }} style={{background:"none",border:"none",padding:0,marginTop:6,minHeight:40,fontSize: 13,fontWeight:600,color:"#f07a1f",cursor:"pointer"}}>
                 {t("acct.editBirthOf",{name:formData.name})}
               </button>
             )}
@@ -2165,14 +2165,14 @@ export default function AstrologyApp() {
 
           <div style={{...card,marginBottom:14,padding:"16px"}}>
             <div style={{...cardTitle,display:"flex",alignItems:"center",gap:8}}><Settings size={17}/> {t("acct.settings")}</div>
-            <label style={{fontSize: 13,fontWeight:600,color:"#4a5365",display:"block",marginBottom:6}}>{t("acct.ayanamsa")}</label>
+            <label style={{fontSize: 13,fontWeight:600,color:"#3b4a66",display:"block",marginBottom:6}}>{t("acct.ayanamsa")}</label>
             <select value={ayanamsaKey} onChange={e=>setAyanamsaKey(e.target.value)}
               style={{...inputStyle,fontSize: 16,padding:"12px 14px",cursor:"pointer"}}>
               {Object.entries(AYANAMSA_SYSTEMS).map(([k,v])=>(
                 <option key={k} value={k}>{v.name}</option>
               ))}
             </select>
-            <div style={{fontSize: 12.5,marginTop:8,color:"#55626f",lineHeight:1.6}}>
+            <div style={{fontSize: 12.5,marginTop:8,color:"#5a6478",lineHeight:1.6}}>
 {t("acct.ayanamsaNote")}
             </div>
           </div>
@@ -2180,17 +2180,17 @@ export default function AstrologyApp() {
           {/* கட்டணத் திட்டங்கள் இயக்கத்தில் இருக்கும்போது மட்டும் Premium பக்கத்துக்கான இணைப்பு (விலை காட்டி "விரைவில்" என்று சொல்லும் பக்கம் வேண்டாம்) */}
           {payOn ? (
           <button data-premium-link onClick={()=>goTo(SCREEN.PREMIUM)} style={{...card,display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",padding:"14px 16px",cursor:"pointer",marginBottom:14}}>
-            <span style={{width:40,height:40,borderRadius:12,background:"#f6f1e4",color:"#c44f0e",display:"grid",placeItems:"center",flexShrink:0}}><Star size={20} strokeWidth={1.8}/></span>
+            <span style={{width:40,height:40,borderRadius:12,background:"#fff3e3",color:"#d9610e",display:"grid",placeItems:"center",flexShrink:0}}><Star size={20} strokeWidth={1.8}/></span>
             <span style={{flex:1,minWidth:0}}>
-              <span style={{display:"block",fontSize: 14.5,fontWeight:700,color:"#1e2a3b"}}>{t("prem.title")}</span>
-              <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{t("acct.payLine", { p: priceOf("chat") })}</span>
+              <span style={{display:"block",fontSize: 14.5,fontWeight:700,color:"#1b3a6b"}}>{t("prem.title")}</span>
+              <span style={{display:"block",fontSize: 12,color:"#5a6478"}}>{t("acct.payLine", { p: priceOf("chat") })}</span>
             </span>
-            <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
+            <ChevronRight size={18} color="#9aa0ad" style={{flexShrink:0}}/>
           </button>
           ) : (
-            <div data-free-note style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",borderRadius:14,background:"#eaf5ef",border:"1px solid #cfe6da"}}>
-              <ShieldCheck size={18} color="#2e7d5b" style={{flexShrink:0}}/>
-              <span style={{fontSize: 13,lineHeight:1.6,color:"#27303f"}}>{t("acct.allFree")}</span>
+            <div data-free-note style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",borderRadius:14,background:"#e6f5e8",border:"1px solid #cfead3"}}>
+              <ShieldCheck size={18} color="#1e7d32" style={{flexShrink:0}}/>
+              <span style={{fontSize: 13,lineHeight:1.6,color:"#1f2d4d"}}>{t("acct.allFree")}</span>
             </div>
           )}
 
@@ -2203,7 +2203,7 @@ export default function AstrologyApp() {
               goTo(SCREEN.HOME);
             }} />
 
-          <p style={{textAlign:"center",fontSize: 11.5,color:"#a3adc2",margin:"14px 0 0"}}>{t("acct.footer",{v:APP_VERSION})}</p>
+          <p style={{textAlign:"center",fontSize: 11.5,color:"#9aa0ad",margin:"14px 0 0"}}>{t("acct.footer",{v:APP_VERSION})}</p>
         </div>
         <BottomNav active="account" onNav={handleNav} />
       </div>
@@ -2218,24 +2218,24 @@ export default function AstrologyApp() {
         {/* தேர்ந்த கேள்வி banner — முகப்பிலிருந்து வந்தால் */}
         {homeQuestion && (
           <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14,padding:"10px 14px",
-            background:"linear-gradient(135deg,#f2f5fb,#e8edf7)",border:"1px solid #d7dfee",borderRadius:12}}>
+            background:"linear-gradient(135deg,#faf6f0,#e8edf7)",border:"1px solid #d7dfee",borderRadius:12}}>
             <span style={{fontSize:22}}>{homeQuestion.icon}</span>
             <div style={{lineHeight:1.3}}>
-              <div style={{fontSize:11.5,color:"#7d6a3f",fontWeight:600}}>உங்கள் கேள்வி</div>
-              <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>{homeQuestion.q}</div>
+              <div style={{fontSize:11.5,color:"#c2580c",fontWeight:600}}>உங்கள் கேள்வி</div>
+              <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>{homeQuestion.q}</div>
             </div>
-            <span style={{marginLeft:"auto",fontSize:11.5,color:"#7d6a3f",textAlign:"right",maxWidth:110}}>{t("form.fillHint")}</span>
+            <span style={{marginLeft:"auto",fontSize:11.5,color:"#c2580c",textAlign:"right",maxWidth:110}}>{t("form.fillHint")}</span>
           </div>
         )}
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}>
           <div>
-            <h2 style={{fontSize:20,fontWeight:700,margin:"0 0 2px",color:"#1e2a3b",letterSpacing:0.5}}>{t("form.title")}</h2>
+            <h2 style={{fontSize:20,fontWeight:700,margin:"0 0 2px",color:"#1b3a6b",letterSpacing:0.5}}>{t("form.title")}</h2>
             <p style={{fontSize:12,color:T.accent,margin:0,fontWeight:500}}>{t("form.sub")}</p>
           </div>
           {profiles.length > 0 && (
             <button data-saved-link onClick={()=>goTo(SCREEN.ACCOUNT)} style={{
-              background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:999,padding:"8px 14px",
-              color:"#1e2a3b",fontSize: 12.5,fontWeight:600,cursor:"pointer",flexShrink:0
+              background:"#ffffff",border:"1px solid #efe4d6",borderRadius:999,padding:"8px 14px",
+              color:"#1b3a6b",fontSize: 12.5,fontWeight:600,cursor:"pointer",flexShrink:0
             }}>{t("form.saved",{n:profiles.length})}</button>
           )}
         </div>
@@ -2245,7 +2245,7 @@ export default function AstrologyApp() {
             <div><label style={labelStyle}>{t("birth.name")} *</label>
             <input style={inputStyle} placeholder={t("ob.name.placeholder")} value={formData.name} maxLength={60}
               onChange={e=>setFormData(d=>({...d,name:e.target.value}))}/></div>
-            <div><label style={labelStyle}>{t("birth.dob")} * <span style={{fontSize:12,color:"#4a5365",fontWeight:400}}>({t("form.dobHint")})</span></label>
+            <div><label style={labelStyle}>{t("birth.dob")} * <span style={{fontSize:12,color:"#3b4a66",fontWeight:400}}>({t("form.dobHint")})</span></label>
             <input type="text" inputMode="numeric" maxLength={10}
               style={{...inputStyle,letterSpacing:2,fontFamily:"monospace",fontSize:16}}
               placeholder={t("form.dobHint")} value={formData.dob}
@@ -2254,13 +2254,13 @@ export default function AstrologyApp() {
                 setFormData(d=>({...d,dob:formatted}));
               }}/>
             {formData.dob && formData.dob.length === 10 && (
-              <div style={{fontSize:12,marginTop:4,color:isValidDDMMYYYY(formData.dob)?"#58a97f":"#c0564f"}}>
+              <div style={{fontSize:12,marginTop:4,color:isValidDDMMYYYY(formData.dob)?"#2e9e4a":"#d32f2f"}}>
                 {isValidDDMMYYYY(formData.dob)
                   ? `${formData.dob}`
                   : t("form.dobBad")}
               </div>
             )}</div>
-            <div><label style={labelStyle}>{t("birth.tob")} * <span style={{fontSize:12,color:"#4a5365",fontWeight:400}}>({t("form.tobHint")})</span></label>
+            <div><label style={labelStyle}>{t("birth.tob")} * <span style={{fontSize:12,color:"#3b4a66",fontWeight:400}}>({t("form.tobHint")})</span></label>
             <div style={{display:"flex",gap:8,alignItems:"center"}}>
               <input type="text" inputMode="numeric" maxLength={5}
                 style={{...inputStyle, width:"46%", textAlign:"center", padding:"13px 8px", letterSpacing:2, fontFamily:"monospace", fontSize:16}}
@@ -2268,20 +2268,20 @@ export default function AstrologyApp() {
                 value={formData.tob}
                 onChange={e=>setFormData(d=>({...d, tob: formatTimeInput(e.target.value)}))}/>
               {/^\d{2}:\d{2}$/.test(formData.tob) && (
-                <span style={{fontSize:16,color:"#58a97f"}}>✓</span>
+                <span style={{fontSize:16,color:"#2e9e4a"}}>✓</span>
               )}
               {/* AM/PM Toggle */}
-              <div style={{display:"flex",borderRadius:10,overflow:"hidden",border:"1.5px solid #f58a4530",flexShrink:0,flex:1}}>
+              <div style={{display:"flex",borderRadius:10,overflow:"hidden",border:"1.5px solid #ff9a3c30",flexShrink:0,flex:1}}>
                 {["AM","PM"].map(p=>(
                   <button key={p} onClick={()=>setFormData(d=>({...d,ampm:p}))} style={{
                     flex:1,padding:"12px 10px",border:"none",cursor:"pointer",fontSize:13,fontWeight:700,
                     transition:"all 0.2s",
                     background:formData.ampm===p
                       ? (p==="AM"
-                        ? "linear-gradient(135deg,#f58a45,#c44f0e)"
-                        : "linear-gradient(135deg,#e8641a,#f58a45)")
+                        ? "linear-gradient(135deg,#ff9a3c,#d9610e)"
+                        : "linear-gradient(135deg,#f07a1f,#ff9a3c)")
                       : "rgba(255,255,255,0.5)",
-                    color:formData.ampm===p ? "#fafbfe" : "#4a5365"
+                    color:formData.ampm===p ? "#fffcf7" : "#3b4a66"
                   }}>
                     {p==="AM"?t("ob.time.am"):t("ob.time.pm")}
                   </button>
@@ -2295,29 +2295,29 @@ export default function AstrologyApp() {
                 placeholder={t("ob.time.second")}
                 value={formData.sec}
                 onChange={e=>setFormData(d=>({...d, sec: e.target.value.replace(/\D/g,'').slice(0,2)}))}/>
-              <span style={{fontSize:12,color:"#55626f"}}>{t("form.secHint")}</span>
+              <span style={{fontSize:12,color:"#5a6478"}}>{t("form.secHint")}</span>
             </div>
-            <div style={{fontSize:12,color:"#4a5365",marginTop:5}}>
+            <div style={{fontSize:12,color:"#3b4a66",marginTop:5}}>
               {formData.ampm==="AM"?t("form.amRange"):t("form.pmRange")}
             </div>
             </div>
             {/* பாலினம் — ஆண்→சுக்கிரன் / பெண்→குரு காரக வேறுபாடு + மாங்கல்யக் கணிப்புக்கு */}
             <div>
-              <label style={labelStyle}>{t("form.gender")} <span style={{fontSize:12,color:"#4a5365",fontWeight:400}}>({t("common.optional")})</span></label>
+              <label style={labelStyle}>{t("form.gender")} <span style={{fontSize:12,color:"#3b4a66",fontWeight:400}}>({t("common.optional")})</span></label>
               <div style={{display:"flex",gap:8}}>
                 {[["ஆண்",t("ob.gender.male")],["பெண்",t("ob.gender.female")]].map(([g,gl])=>(
                   <button key={g} type="button" onClick={()=>setFormData(d=>({...d,gender:d.gender===g?"":g}))} style={{
                     flex:1,padding:"11px 0",borderRadius:10,fontSize:13,fontWeight:600,cursor:"pointer",
-                    border:`1.5px solid ${formData.gender===g?"#e8641a":"#d9e0ee"}`,
-                    background:formData.gender===g?"linear-gradient(135deg,#e8641a15,#c44f0e15)":"transparent",
-                    color:formData.gender===g?"#1e2a3b":"#55626f"}}>
+                    border:`1.5px solid ${formData.gender===g?"#f07a1f":"#e8dccd"}`,
+                    background:formData.gender===g?"linear-gradient(135deg,#f07a1f15,#d9610e15)":"transparent",
+                    color:formData.gender===g?"#1b3a6b":"#5a6478"}}>
                     {gl}
                   </button>
                 ))}
               </div>
             </div>
             <div style={{position:"relative"}}>
-              <label style={labelStyle}>{t("birth.pob")} <span style={{fontSize:12,color:"#4a5365",fontWeight:400}}>({t("form.placeHint")})</span></label>
+              <label style={labelStyle}>{t("birth.pob")} <span style={{fontSize:12,color:"#3b4a66",fontWeight:400}}>({t("form.placeHint")})</span></label>
               <input style={inputStyle} placeholder={t("form.placePlaceholder")}
                 value={formData.pob}
                 onChange={e=>{
@@ -2339,7 +2339,7 @@ export default function AstrologyApp() {
                 onFocus={()=>{ if(placeResults.length>0) setPlaceDropdownOpen(true); }}/>
 
               {placeSearching && (
-                <div style={{fontSize:12,marginTop:5,color:"#4a5365"}}>தேடுகிறது…</div>
+                <div style={{fontSize:12,marginTop:5,color:"#3b4a66"}}>தேடுகிறது…</div>
               )}
 
               {/* Search results dropdown */}
@@ -2357,8 +2357,8 @@ export default function AstrologyApp() {
                         setPlaceResults([]);
                       }}
                       style={{padding:"10px 14px",cursor:"pointer",borderBottom:i<placeResults.length-1?"1px solid #e0e0e0":"none"}}>
-                      <div style={{fontSize:12,fontWeight:600,color:"#1e2a3b"}}>{r.shortLabel}</div>
-                      <div style={{fontSize:11.5,color:"#4a5365",marginTop:1,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{r.displayName}</div>
+                      <div style={{fontSize:12,fontWeight:600,color:"#1b3a6b"}}>{r.shortLabel}</div>
+                      <div style={{fontSize:11.5,color:"#3b4a66",marginTop:1,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{r.displayName}</div>
                     </div>
                   ))}
                 </div>
@@ -2366,13 +2366,13 @@ export default function AstrologyApp() {
 
               {/* Status indicator */}
               {formData.pobLat != null && formData.pobLon != null ? (
-                <div style={{fontSize:12,marginTop:5,color:"#58a97f"}}>
+                <div style={{fontSize:12,marginTop:5,color:"#2e9e4a"}}>
                   சரியான இடம் தேர்ந்தெடுக்கப்பட்டது
                 </div>
               ) : formData.pob && formData.pob.trim() && !placeSearching && (() => {
                 const geo = geocodeCity(formData.pob);
                 return (
-                  <div style={{fontSize:12,marginTop:5,color:geo.matched?"#1e2a3b":"#c0564f"}}>
+                  <div style={{fontSize:12,marginTop:5,color:geo.matched?"#1b3a6b":"#d32f2f"}}>
                     {geo.matched
                       ? `தோராயமான இடம் — பட்டியலில் இருந்து ஊரைத் தேர்ந்தெடுத்தால் துல்லியம் கூடும்`
                       : `இந்த ஊர் கண்டறியப்படவில்லை — சென்னை இடமாகக் கொள்ளப்படும். பட்டியலில் இருந்து தேர்ந்தெடுக்கவும் அல்லது கீழே அட்சரேகை/தீர்க்கரேகை உள்ளிடவும்`}
@@ -2388,7 +2388,7 @@ export default function AstrologyApp() {
                     style={{...inputStyle,fontSize:13,padding:"10px 10px",appearance:"auto"}}>
                     {BIRTH_ZONES.map(([v,l])=>(<option key={v} value={v}>{l}</option>))}
                   </select>
-                  <div style={{fontSize:12,marginTop:4,color:tzUnknown?"#c0564f":"#55626f",lineHeight:1.6}}>
+                  <div style={{fontSize:12,marginTop:4,color:tzUnknown?"#d32f2f":"#5a6478",lineHeight:1.6}}>
                     {tzUnknown ? "இந்த இடம் இந்தியாவுக்கு வெளியே — சரியான நேர மண்டலத்தைத் தேர்ந்தெடுக்கவும்; இல்லையேல் லக்னம் தவறும்."
                       : "பிறந்த நேரம் அந்த ஊரின் கடிகார நேரமாகவே உள்ளிடவும். கோடைக்கால நேர மாற்றம் தானாகக் கணக்கிடப்படும்."}
                   </div>
@@ -2397,7 +2397,7 @@ export default function AstrologyApp() {
 
               {/* Manual precise lat/lon entry — for advanced users who already know exact coordinates */}
               <button type="button" onClick={()=>setShowManualGeo(v=>!v)} style={{
-                background:"none",border:"none",color:"#4a5365",fontSize:12.5,cursor:"pointer",
+                background:"none",border:"none",color:"#3b4a66",fontSize:12.5,cursor:"pointer",
                 padding:0,marginTop:4,minHeight:36,textDecoration:"underline"
               }}>{showManualGeo?"அட்சரேகை/தீர்க்கரேகை மறை":"அட்சரேகை/தீர்க்கரேகை நேரடியாக உள்ளிட"}</button>
 
@@ -2444,22 +2444,22 @@ export default function AstrologyApp() {
       <div style={{textAlign:"center",zIndex:3}}>
         <div style={{position:"relative",width:120,height:120,margin:"0 auto 28px"}}>
           <svg viewBox="0 0 120 120" style={{width:120,height:120,animation:"spin 2s linear infinite"}}>
-            <circle cx="60" cy="60" r="54" fill="none" stroke="#f58a4520" strokeWidth="2.5"/>
-            <circle cx="60" cy="60" r="54" fill="none" stroke="#f58a45" strokeWidth="2.5"
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#ff9a3c20" strokeWidth="2.5"/>
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#ff9a3c" strokeWidth="2.5"
               strokeDasharray="60 280" strokeLinecap="round"/>
           </svg>
           <svg viewBox="0 0 120 120" style={{width:90,height:90,position:"absolute",top:15,left:15,animation:"spinR 3s linear infinite"}}>
-            <circle cx="60" cy="60" r="40" fill="none" stroke="#c44f0e30" strokeWidth="1.5"/>
-            <circle cx="60" cy="60" r="40" fill="none" stroke="#c44f0e" strokeWidth="1.5"
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#d9610e30" strokeWidth="1.5"/>
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#d9610e" strokeWidth="1.5"
               strokeDasharray="40 210" strokeLinecap="round"/>
           </svg>
           <div style={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",fontSize:36}}>☉</div>
         </div>
-        <p style={{color:"#1e2a3b",fontSize:15,fontWeight:500}}>உங்கள் ஜாதகம் தயாராகிறது…</p>
+        <p style={{color:"#1b3a6b",fontSize:15,fontWeight:500}}>உங்கள் ஜாதகம் தயாராகிறது…</p>
         
         <div style={{display:"flex",justifyContent:"center",gap:6,marginTop:20}}>
           {[0,1,2,3,4].map(i=>(
-            <div key={i} style={{width:6,height:6,borderRadius:"50%",background:"#f58a45",
+            <div key={i} style={{width:6,height:6,borderRadius:"50%",background:"#ff9a3c",
               animation:`dotP 1.2s ease-in-out ${i*0.15}s infinite`}}/>
           ))}
         </div>
@@ -2478,31 +2478,31 @@ export default function AstrologyApp() {
       <div style={{...container,paddingTop:24,paddingBottom:104}}>
         <BackLink onClick={()=>goTo(SCREEN.ACCOUNT)} label={t("acct.title")} />
         <div style={{textAlign:"center",marginBottom:22}}>
-          <div style={{width:56,height:56,borderRadius:18,background:"#fff2e8",color:"#c44f0e",display:"grid",placeItems:"center",margin:"0 auto 10px"}}><Star size={28} strokeWidth={1.7}/></div>
-          <h2 style={{fontSize:22,fontWeight:700,margin:"0 0 6px",color:"#1e2a3b"}}>{t("prem.title")}</h2>
-          <p style={{fontSize:13,color:"#55626f",margin:0}}>{t("prem.sub")}</p>
+          <div style={{width:56,height:56,borderRadius:18,background:"#fff7ec",color:"#d9610e",display:"grid",placeItems:"center",margin:"0 auto 10px"}}><Star size={28} strokeWidth={1.7}/></div>
+          <h2 style={{fontSize:22,fontWeight:700,margin:"0 0 6px",color:"#1b3a6b"}}>{t("prem.title")}</h2>
+          <p style={{fontSize:13,color:"#5a6478",margin:0}}>{t("prem.sub")}</p>
         </div>
         {[["prem.reports", LICENSED], ["prem.ai", ["chat","predict","daily"]]].map(([hd, keys]) => (
           <div key={hd} style={{...card,marginBottom:14,padding:"10px 16px 4px"}}>
-            <div style={{fontSize:13,fontWeight:800,color:"#1e2a3b",marginBottom:4}}>{t(hd)}</div>
+            <div style={{fontSize:13,fontWeight:800,color:"#1b3a6b",marginBottom:4}}>{t(hd)}</div>
             {keys.map((k, i)=>(
-              <div key={k} data-pay-price={k} style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,padding:"11px 0",borderBottom:i===keys.length-1?"none":"1px solid #eef1f6"}}>
+              <div key={k} data-pay-price={k} style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,padding:"11px 0",borderBottom:i===keys.length-1?"none":"1px solid #f6efe6"}}>
                 <span style={{minWidth:0}}>
-                  <span style={{display:"block",fontSize:14,fontWeight:600,color:"#27303f",lineHeight:1.4}}>{LICENSED.includes(k) ? t(`shop.${k}.t`) : t(`pay.kind.${k}`)}</span>
-                  {LICENSED.includes(k) && <span style={{display:"block",fontSize:12,color:"#55626f",lineHeight:1.45,marginTop:2}}>{t(`shop.${k}.d`)}</span>}
+                  <span style={{display:"block",fontSize:14,fontWeight:600,color:"#1f2d4d",lineHeight:1.4}}>{LICENSED.includes(k) ? t(`shop.${k}.t`) : t(`pay.kind.${k}`)}</span>
+                  {LICENSED.includes(k) && <span style={{display:"block",fontSize:12,color:"#5a6478",lineHeight:1.45,marginTop:2}}>{t(`shop.${k}.d`)}</span>}
                 </span>
-                <span style={{fontSize:16,fontWeight:800,color:"#c44f0e",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>₹{priceOf(k)}</span>
+                <span style={{fontSize:16,fontWeight:800,color:"#d9610e",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>₹{priceOf(k)}</span>
               </div>
             ))}
           </div>
         ))}
         {getLicenses().length > 0 && (
           <div data-owned style={{...card,marginBottom:14,padding:"12px 16px"}}>
-            <div style={{fontSize:13,fontWeight:800,color:"#1e2a3b",marginBottom:6}}>{t("acct.owned")}</div>
-            {getLicenses().map((l, i) => <div key={i} style={{fontSize:13,color:"#27303f",lineHeight:1.6}}>{t(`shop.${l.product}.t`)} <span style={{color:"#76819a",fontSize:12}}>· {l.at ? new Date(l.at).toLocaleDateString("ta-IN") : ""}</span></div>)}
+            <div style={{fontSize:13,fontWeight:800,color:"#1b3a6b",marginBottom:6}}>{t("acct.owned")}</div>
+            {getLicenses().map((l, i) => <div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.6}}>{t(`shop.${l.product}.t`)} <span style={{color:"#6b7a94",fontSize:12}}>· {l.at ? new Date(l.at).toLocaleDateString("ta-IN") : ""}</span></div>)}
           </div>
         )}
-        <div style={{fontSize:13,color:"#27303f",background:"#eaf5ef",border:"1px solid #cfe6da",borderRadius:14,padding:"12px 14px",lineHeight:1.7}}>{t("pay.note")}</div>
+        <div style={{fontSize:13,color:"#1f2d4d",background:"#e6f5e8",border:"1px solid #cfead3",borderRadius:14,padding:"12px 14px",lineHeight:1.7}}>{t("pay.note")}</div>
       </div>
       <BottomNav active="account" onNav={handleNav} />
     </div>
@@ -2590,15 +2590,15 @@ export default function AstrologyApp() {
         } catch (e) { setPeriodData("error"); }
       })();
     };
-    const secTitle = { fontSize: 15, fontWeight:700, color:"#1e2a3b", marginBottom:10 };
+    const secTitle = { fontSize: 15, fontWeight:700, color:"#1b3a6b", marginBottom:10 };
     const chipBase = { fontSize: 12, fontWeight:600, padding:"4px 11px", borderRadius:999, lineHeight:1.5 };
     const toggleArea = (k) => setOpenAreas(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
     // ═══ பலன்கள் / முழுப் பலன் பக்கங்களுக்குப் பொதுவான காட்சி உறுப்புகள் (2026-12-01 மறுவடிவமைப்பு) ═══
     const IG = integratedData && typeof integratedData === "object" && Array.isArray(integratedData.categories) ? integratedData : null;
     const igBlock = (areaKey) => IG ? IG.categories.find((b) => b.key === (AREA_TO_CAT[areaKey] || areaKey)) || null : null;
-    const igLine = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.55 };
-    const TONE3 = { good:["#eaf5ef","#cfe6da","#2e7d5b"], caution:["#fbeeed","#f0d6d3","#c0564f"], neutral:["#f8f3e6","#e9dcc0","#7d6a3f"] };
+    const igLine = { fontSize:12.5, color:"#24497f", lineHeight:1.55 };
+    const TONE3 = { good:["#e6f5e8","#cfead3","#1e7d32"], caution:["#fdecea","#f8d2cf","#d32f2f"], neutral:["#fff7ec","#f4dcc0","#c2580c"] };
     const toneChip = (tone) => { const [bg, bd, fg] = TONE3[tone] || TONE3.neutral; return { fontSize:12, fontWeight:600, padding:"4px 11px", borderRadius:999, background:bg, border:`1px solid ${bd}`, color:fg, lineHeight:1.5 }; };
     const fmtRange = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
     const fmtDay = (iso) => { const [y,m,dd] = String(iso).split("-").map(Number); return y && m ? new Date(y, m-1, dd||1).toLocaleDateString("ta-IN", { day:"numeric", month:"long" }) : String(iso); };
@@ -2618,7 +2618,7 @@ export default function AstrologyApp() {
     const pdfSec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;
     const pdfLine = (txt) => `<div class="olabox">${escapeHtml(stripEmoji(String(txt)))}</div>`;
     const pdfInfo = (h) => givenBoxHtml({ name: formData.name, dob: formData.dob, tob: formData.tob, ampm: formData.ampm, pob: formData.pob, gender: formData.gender }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]]);
-    const pdfDasha = () => dashaData && dashaData.dashas ? pdfSec("விம்சோத்தரி தசை", `<table class="pt"><thead><tr><th>தசை</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${dashaData.dashas.map((d,i)=>`<tr${d.isCurrent?' style="background:#fff2e8;font-weight:700"':i%2?' class="alt"':''}><td>${d.name}</td><td>${d.startDate instanceof Date ? d.startDate.toLocaleDateString("ta-IN") : ""}</td><td>${d.endDate instanceof Date ? d.endDate.toLocaleDateString("ta-IN") : ""}</td></tr>`).join("")}</tbody></table>`) : "";
+    const pdfDasha = () => dashaData && dashaData.dashas ? pdfSec("விம்சோத்தரி தசை", `<table class="pt"><thead><tr><th>தசை</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${dashaData.dashas.map((d,i)=>`<tr${d.isCurrent?' style="background:#fff7ec;font-weight:700"':i%2?' class="alt"':''}><td>${d.name}</td><td>${d.startDate instanceof Date ? d.startDate.toLocaleDateString("ta-IN") : ""}</td><td>${d.endDate instanceof Date ? d.endDate.toLocaleDateString("ta-IN") : ""}</td></tr>`).join("")}</tbody></table>`) : "";
     // ஒரு வாழ்க்கைப் பிரிவின் அறிக்கை — தீர்ப்பு, எல்லாக் காரணிகள், ஒருங்கிணைந்த ஆதரவு/கவனம், எல்லாக் காலங்கள், தசை/கோசாரம், தோஷம், பரிகாரம், engine விரிவுரை (அரட்டையின் அதே பதில்), தசை அட்டவணை
     const downloadAreaPDF = async (areaKey) => {
       const h = horoscope; if (!h) return;
@@ -2632,11 +2632,11 @@ export default function AstrologyApp() {
       const st = AREA_STYLE[areaKey] || {};
       const fx = (f) => (typeof f === "string" ? f : (f && (f.text || f.desc)) || "");
       const parts = [pdfInfo(h)];
-      if (ka) parts.push(pdfSec(`${st.short || areaKey} — தீர்ப்பு`, `<div class="olabox" style="font-weight:700">${escapeHtml(stripEmoji(ka.verdict || ""))}</div>${(ka.factors||[]).map((f)=>`<div class="olabox" style="border-left-color:${f.weight>0?"#2e7d5b":f.weight<0?"#c0564f":"#e8641a"}">${f.weight>0?"▲":f.weight<0?"▼":"•"} ${escapeHtml(stripEmoji(plainFactor(f.text)))}</div>`).join("")}`));
+      if (ka) parts.push(pdfSec(`${st.short || areaKey} — தீர்ப்பு`, `<div class="olabox" style="font-weight:700">${escapeHtml(stripEmoji(ka.verdict || ""))}</div>${(ka.factors||[]).map((f)=>`<div class="olabox" style="border-left-color:${f.weight>0?"#1e7d32":f.weight<0?"#d32f2f":"#f07a1f"}">${f.weight>0?"▲":f.weight<0?"▼":"•"} ${escapeHtml(stripEmoji(plainFactor(f.text)))}</div>`).join("")}`));
       if (ka && ka.spouseProfile) parts.push(pdfSec("வாழ்க்கைத் துணை", ka.spouseProfile.traits.map((x)=>pdfLine(`${x.planet}: ${x.trait}`)).join("") + (ka.spouseProfile.direction ? pdfLine(`திசை: ${ka.spouseProfile.direction}${ka.spouseProfile.distance ? " · " + ka.spouseProfile.distance : ""}`) : "")));
       if (b) {
         const sup = (b.supporting||[]).map(fx).filter(Boolean), chal = (b.challenging||[]).map(fx).filter(Boolean);
-        if (sup.length || chal.length) parts.push(pdfSec("ஆதரவு · கவனம்", sup.map((x)=>`<div class="olabox" style="border-left-color:#2e7d5b">▲ ${escapeHtml(stripEmoji(x))}</div>`).join("") + chal.map((x)=>`<div class="olabox" style="border-left-color:#c0564f">▼ ${escapeHtml(stripEmoji(x))}</div>`).join("")));
+        if (sup.length || chal.length) parts.push(pdfSec("ஆதரவு · கவனம்", sup.map((x)=>`<div class="olabox" style="border-left-color:#1e7d32">▲ ${escapeHtml(stripEmoji(x))}</div>`).join("") + chal.map((x)=>`<div class="olabox" style="border-left-color:#d32f2f">▼ ${escapeHtml(stripEmoji(x))}</div>`).join("")));
         const wins = (b.timing && b.timing.windows ? b.timing.windows.slice().sort((x,y)=>x.start-y.start) : []);
         parts.push(pdfSec(b.timing && b.timing.mood === "caution" ? "கவனக் காலங்கள்" : "சாதக காலங்கள்", wins.length ? wins.map((w)=>pdfLine(`${fmtRange(w)} — ${w.md}–${w.ad}${w.sub ? ` · ${w.sub.name} ${fmtRange(w.sub)}` : ""}`)).join("") : pdfLine(t("int.noTiming"))));
         const dl = []; if (b.dasha && b.dasha.md) dl.push(`${t("int.dasha")}: ${b.dasha.md}${(b.dasha.mdRelation||[]).length ? ` (${b.dasha.mdRelation.join(", ")})` : ""} · ${b.dasha.ad || "—"}${(b.dasha.adRelation||[]).length ? ` (${b.dasha.adRelation.join(", ")})` : ""}`);
@@ -2685,16 +2685,16 @@ export default function AstrologyApp() {
       ];
       return (
         <div data-reports style={{...card,marginTop:10,padding:"12px 16px 4px"}}>
-          <div style={{fontSize:15,fontWeight:700,color:"#1e2a3b",lineHeight:1.4}}>{t("reports.title")}</div>
-          <div style={{fontSize:12,color:"#55626f",lineHeight:1.5,marginBottom:4}}>{payLocks ? t("reports.sub") : t("reports.trial")}</div>
+          <div style={{fontSize:15,fontWeight:700,color:"#1b3a6b",lineHeight:1.4}}>{t("reports.title")}</div>
+          <div style={{fontSize:12,color:"#5a6478",lineHeight:1.5,marginBottom:4}}>{payLocks ? t("reports.sub") : t("reports.trial")}</div>
           {rows.map((r, i) => (
-            <div key={r.k} data-report={r.k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 0",borderBottom:i===rows.length-1?"none":"1px solid #eef1f6"}}>
+            <div key={r.k} data-report={r.k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 0",borderBottom:i===rows.length-1?"none":"1px solid #f6efe6"}}>
               <span style={{minWidth:0,flex:1}}>
-                <span style={{display:"block",fontSize:13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{r.label || t(`shop.${r.k}.t`)}</span>
-                <span style={{display:"block",fontSize:11.5,color:"#55626f",lineHeight:1.45}}>{t(`shop.${r.k}.d`)}</span>
+                <span style={{display:"block",fontSize:13.5,fontWeight:700,color:"#1f2d4d",lineHeight:1.4}}>{r.label || t(`shop.${r.k}.t`)}</span>
+                <span style={{display:"block",fontSize:11.5,color:"#5a6478",lineHeight:1.45}}>{t(`shop.${r.k}.d`)}</span>
               </span>
               {r.ok ? (r.pdf ? <button type="button" data-report-pdf={r.k} onClick={r.pdf} style={{...btnOutline,width:"auto",minHeight:38,padding:"6px 12px",fontSize:12.5,display:"flex",alignItems:"center",gap:6,flexShrink:0}}><FileText size={15}/> PDF</button>
-                            : <span style={{fontSize:12.5,fontWeight:700,color:"#2e7d5b",flexShrink:0}}>{t("lock.owned")}</span>)
+                            : <span style={{fontSize:12.5,fontWeight:700,color:"#1e7d32",flexShrink:0}}>{t("lock.owned")}</span>)
                    : <button type="button" data-report-buy={r.k} disabled={!!buying} onClick={() => buyLicense(r.k, r.key, r.k === "full" || r.k === "super" || AREA_PRODUCTS.includes(r.k) ? reloadIntegrated : null)} style={{...btnGold,width:"auto",minHeight:38,padding:"6px 14px",fontSize:13,whiteSpace:"nowrap",flexShrink:0,fontVariantNumeric:"tabular-nums"}}>₹{priceOf(r.k)}</button>}
             </div>
           ))}
@@ -2702,14 +2702,14 @@ export default function AstrologyApp() {
       );
     };
     const MoreToggle = ({ open, onClick, k }) => (
-      <button type="button" data-area-toggle={k} onClick={onClick} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:"0",marginTop:6,minHeight:40,fontSize:13,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>
+      <button type="button" data-area-toggle={k} onClick={onClick} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:"0",marginTop:6,minHeight:40,fontSize:13,fontWeight:600,color:"#f07a1f",cursor:"pointer"}}>
         {open ? t("common.less") : t("common.more")}
         <ChevronDown size={16} style={{transform:open?"rotate(180deg)":"none",transition:"transform .2s"}}/>
       </button>
     );
     // கருவி அட்டையிலிருந்து அந்தக் கருவியின் முழுப் பக்கத்துக்கு
     const OpenBtn = ({ onClick }) => (
-      <button type="button" data-int-open onClick={onClick} style={{marginTop:8,minHeight:40,padding:"6px 14px",borderRadius:999,border:"1px solid #e8641a",background:"#fff",color:"#e8641a",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("int.open")}</button>
+      <button type="button" data-int-open onClick={onClick} style={{marginTop:8,minHeight:40,padding:"6px 14px",borderRadius:999,border:"1px solid #f07a1f",background:"#fff",color:"#f07a1f",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("int.open")}</button>
     );
     // முழு வாழ்க்கைச் சுருக்கம் — Mode 2 overview (பிரிவு block-களின் தொகுப்பு). expanded=false → வரும் காலங்கள் + ஒரு வரிப் பட்டியல் மடங்கியிருக்கும்
     const renderOverview = (expanded) => {
@@ -2720,21 +2720,21 @@ export default function AstrologyApp() {
       );
       return (
         <div data-overview style={{...card,marginBottom:10,padding:"16px"}}>
-          <div style={{fontSize:15,fontWeight:700,color:"#1e2a3b",marginBottom:8,lineHeight:1.4}}>{t("int.overview")}</div>
+          <div style={{fontSize:15,fontWeight:700,color:"#1b3a6b",marginBottom:8,lineHeight:1.4}}>{t("int.overview")}</div>
           {IG.dasha && IG.dasha.md && <div style={{...igLine,marginBottom:8}}>{t("int.dasha")}: {IG.dasha.md} · {IG.dasha.ad}</div>}
-          {ov.strong.length > 0 && <div style={{marginBottom:8}}><div style={{fontSize:12,fontWeight:700,color:"#2e7d5b",marginBottom:4}}>{t("int.strong")}</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{ov.strong.map(x=>chipBtn(x,"good"))}</div></div>}
-          {ov.care.length > 0 && <div style={{marginBottom:8}}><div style={{fontSize:12,fontWeight:700,color:"#c0564f",marginBottom:4}}>{t("int.care")}</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{ov.care.map(x=>chipBtn(x,"caution"))}</div></div>}
+          {ov.strong.length > 0 && <div style={{marginBottom:8}}><div style={{fontSize:12,fontWeight:700,color:"#1e7d32",marginBottom:4}}>{t("int.strong")}</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{ov.strong.map(x=>chipBtn(x,"good"))}</div></div>}
+          {ov.care.length > 0 && <div style={{marginBottom:8}}><div style={{fontSize:12,fontWeight:700,color:"#d32f2f",marginBottom:4}}>{t("int.care")}</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{ov.care.map(x=>chipBtn(x,"caution"))}</div></div>}
           {ov.activates.length > 0 && <div style={{...igLine,marginBottom:6}}><b>{t("int.activates")}:</b> {ov.activates.map(x=>x.label).join(" · ")}</div>}
-          {ov.doshas.length > 0 && <div style={{...igLine,color:"#c0564f",marginBottom:6}}><b>{t("int.doshas")}:</b> {ov.doshas.map(d=>`${d.name} (${d.status})`).join(", ")}</div>}
+          {ov.doshas.length > 0 && <div style={{...igLine,color:"#d32f2f",marginBottom:6}}><b>{t("int.doshas")}:</b> {ov.doshas.map(d=>`${d.name} (${d.status})`).join(", ")}</div>}
           {!expanded && <MoreToggle k="__overview" open={open} onClick={()=>toggleArea("__overview")} />}
           {open && (
-            <div style={{marginTop:8,paddingTop:10,borderTop:"1px solid #eef1f6"}}>
+            <div style={{marginTop:8,paddingTop:10,borderTop:"1px solid #f6efe6"}}>
               {ov.upcoming.length > 0 && (
                 <div style={{marginBottom:8}}>
-                  <div style={{fontSize:12,fontWeight:700,color:"#1e2a3b",marginBottom:4}}>{t("int.upcoming")}</div>
+                  <div style={{fontSize:12,fontWeight:700,color:"#1b3a6b",marginBottom:4}}>{t("int.upcoming")}</div>
                   {ov.upcoming.slice(0,8).map((u,i)=>(
                     <div key={i} style={{...igLine,display:"flex",gap:8,alignItems:"baseline",flexWrap:"wrap"}}>
-                      <span style={{fontVariantNumeric:"tabular-nums",color:u.mood==="caution"?"#c0564f":"#2e7d5b",fontWeight:600,minWidth:150}}>{fmtRange(u)}</span>
+                      <span style={{fontVariantNumeric:"tabular-nums",color:u.mood==="caution"?"#d32f2f":"#1e7d32",fontWeight:600,minWidth:150}}>{fmtRange(u)}</span>
                       <span>{u.label} · {u.md}–{u.ad}</span>
                     </div>
                   ))}
@@ -2742,7 +2742,7 @@ export default function AstrologyApp() {
               )}
               {ov.reading.length > 0 && (
                 <div>
-                  <div style={{fontSize:12,fontWeight:700,color:"#1e2a3b",marginBottom:4}}>{t("int.reading")}</div>
+                  <div style={{fontSize:12,fontWeight:700,color:"#1b3a6b",marginBottom:4}}>{t("int.reading")}</div>
                   {ov.reading.map((r)=>(
                     <div key={r.key} style={igLine}>• <b>{r.label}:</b> {stripEmoji(r.verdict)}{r.next ? ` · ${r.mood==="caution"?t("int.timingCaution"):t("int.timing")} ${fmtRange(r.next)}` : ""}</div>
                   ))}
@@ -2758,18 +2758,18 @@ export default function AstrologyApp() {
       if (!b || b.kind !== "life") return null;
       return (
         <div data-ig-detail style={{marginTop:10}}>
-          {b.supporting.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#2e7d5b"}}>{t("int.support")}</div>{b.supporting.slice(0,4).map((f,i)=><div key={i} style={igLine}>• {f.text}</div>)}</div>}
-          {b.challenging.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#c0564f"}}>{t("int.challenge")}</div>{b.challenging.slice(0,4).map((f,i)=><div key={i} style={igLine}>• {f.text}</div>)}</div>}
+          {b.supporting.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#1e7d32"}}>{t("int.support")}</div>{b.supporting.slice(0,4).map((f,i)=><div key={i} style={igLine}>• {f.text}</div>)}</div>}
+          {b.challenging.length > 0 && <div style={{marginTop:8}}><div style={{fontSize:12,fontWeight:700,color:"#d32f2f"}}>{t("int.challenge")}</div>{b.challenging.slice(0,4).map((f,i)=><div key={i} style={igLine}>• {f.text}</div>)}</div>}
           {(b.dasha.md || b.transit.length > 0) && (
-            <div style={{marginTop:8,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
+            <div style={{marginTop:8,fontSize:12.5,color:"#3b4a66",lineHeight:1.55}}>
               {b.dasha.md && <div>{t("int.dasha")}: {b.dasha.md}{b.dasha.mdRelation.length ? ` (${b.dasha.mdRelation.join(", ")})` : ""} · {b.dasha.ad || "—"}{b.dasha.adRelation.length ? ` (${b.dasha.adRelation.join(", ")})` : ""}</div>}
               {b.transit.length > 0 && <div>{t("int.transit")}: {b.transit.map(x=>`${x.ta} ${x.houseFromMoon} — ${x.effect}`).join(" · ")}</div>}
             </div>
           )}
-          {b.doshas.length > 0 && <div style={{marginTop:6,fontSize:12.5,color:"#c0564f"}}>{t("int.doshas")}: {b.doshas.map(d=>`${d.name} (${d.status})`).join(", ")}</div>}
+          {b.doshas.length > 0 && <div style={{marginTop:6,fontSize:12.5,color:"#d32f2f"}}>{t("int.doshas")}: {b.doshas.map(d=>`${d.name} (${d.status})`).join(", ")}</div>}
           {b.timing && (
             <div style={{marginTop:8}}>
-              <div style={{fontSize:12,fontWeight:700,color:b.timing.mood==="caution"?"#c0564f":"#2e7d5b"}}>{b.timing.mood==="caution"?t("int.timingCaution"):t("int.timing")}</div>
+              <div style={{fontSize:12,fontWeight:700,color:b.timing.mood==="caution"?"#d32f2f":"#1e7d32"}}>{b.timing.mood==="caution"?t("int.timingCaution"):t("int.timing")}</div>
               {b.timing.windows.length === 0 && <div style={igLine}>{t("int.noTiming")}</div>}
               {b.timing.windows.slice().sort((x,y)=>x.start-y.start).map((w,i)=>(
                 <div key={i} style={{...igLine,display:"flex",gap:8,alignItems:"baseline",flexWrap:"wrap"}}>
@@ -2780,17 +2780,17 @@ export default function AstrologyApp() {
             </div>
           )}
           {b.related.length > 0 && (
-            <div style={{marginTop:6,fontSize:12,color:"#55626f",display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
-              {t("int.related")}: {b.related.map(r=><button key={r.key} type="button" onClick={()=>scrollToArea(catToArea(r.key))} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:999,padding:"4px 10px",minHeight:32,fontSize:12,color:"#e8641a",cursor:"pointer"}}>{r.label}</button>)}
+            <div style={{marginTop:6,fontSize:12,color:"#5a6478",display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
+              {t("int.related")}: {b.related.map(r=><button key={r.key} type="button" onClick={()=>scrollToArea(catToArea(r.key))} style={{background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:999,padding:"4px 10px",minHeight:32,fontSize:12,color:"#f07a1f",cursor:"pointer"}}>{r.label}</button>)}
             </div>
           )}
           {b.remedy && (
             <div style={{marginTop:8}}>
-              <div style={{fontSize:12,fontWeight:700,color:"#1e2a3b"}}>{t("int.remedyPlan")}</div>
+              <div style={{fontSize:12,fontWeight:700,color:"#1b3a6b"}}>{t("int.remedyPlan")}</div>
               {b.remedy.items.length === 0 && <div style={igLine}>{t("int.none")}</div>}
               {b.remedy.items.map((it,i)=><div key={i} style={igLine}>• <b>{it.title}</b>{it.approach ? ` — ${it.approach}` : ""}{it.until ? ` · ${fmtMYta(it.until)} ${t("int.till")}` : ""}{it.root.length ? ` · ${it.root.join("; ")}` : ""}</div>)}
               {b.remedy.today && <div style={igLine}>{t("int.remedyToday")}: {b.remedy.today.weekday} — {b.remedy.today.remedy}</div>}
-              {b.remedy.noNeed.length > 0 && <div style={{...igLine,color:"#55626f"}}>{t("int.noNeed")}: {b.remedy.noNeed.join(" · ")}</div>}
+              {b.remedy.noNeed.length > 0 && <div style={{...igLine,color:"#5a6478"}}>{t("int.noNeed")}: {b.remedy.noNeed.join(" · ")}</div>}
               <OpenBtn onClick={()=>{ setResultTab("remedy"); setAdvancedView(""); window.scrollTo({top:0}); }} />
             </div>
           )}
@@ -2810,23 +2810,23 @@ export default function AstrologyApp() {
     };
     const renderModuleBody = (b) => {
       const d = b.data; if (!d) return null;
-      const sub = (txt) => <div style={{fontSize:12,fontWeight:700,color:"#1e2a3b",marginTop:8}}>{txt}</div>;
+      const sub = (txt) => <div style={{fontSize:12,fontWeight:700,color:"#1b3a6b",marginTop:8}}>{txt}</div>;
       const line = igLine;
       return (
-        <div style={{marginTop:2,fontSize:12.5,color:"#4a5365",lineHeight:1.55}}>
+        <div style={{marginTop:2,fontSize:12.5,color:"#3b4a66",lineHeight:1.55}}>
           {b.module==="muhurtha" && (<>
             {sub(t("int.goodDays"))}
             {d.good.length === 0 && <div style={line}>{t("int.noGoodDay")}</div>}
             {d.good.map((g,i)=><div key={i} style={line}>• <span style={{fontVariantNumeric:"tabular-nums"}}>{fmtDay(g.date)}</span> {g.vaaram} · {g.tithi} · {g.nakshatra}{g.tara ? ` · ${g.tara}` : ""} — {g.verdict}</div>)}
-            {d.avoid.length > 0 && <>{sub(t("int.avoidDays"))}<div style={{...line,color:"#c0564f"}}>{d.avoid.map((a)=>`${fmtDay(a.date)} (${a.reason})`).join(" · ")}</div></>}
-            <div style={{...line,color:"#55626f"}}>{t("int.todayInDaily")}</div>
+            {d.avoid.length > 0 && <>{sub(t("int.avoidDays"))}<div style={{...line,color:"#d32f2f"}}>{d.avoid.map((a)=>`${fmtDay(a.date)} (${a.reason})`).join(" · ")}</div></>}
+            <div style={{...line,color:"#5a6478"}}>{t("int.todayInDaily")}</div>
             <OpenBtn onClick={()=>handleNav("calendar")} />
           </>)}
           {b.module==="yogas" && (<>
             {sub(t("int.yogaList"))}
             {d.yogas.filter(y=>y.type!=="dosha").length === 0 && <div style={line}>{t("int.noYoga")}</div>}
             {d.yogas.filter(y=>y.type!=="dosha").map((y,i)=><div key={i} style={line}>• <b>{y.name}</b>{y.desc ? ` — ${y.desc}` : ""}</div>)}
-            {d.yogas.some(y=>y.type==="dosha") && <>{sub(t("int.doshaList"))}{d.yogas.filter(y=>y.type==="dosha").map((y,i)=><div key={i} style={{...line,color:"#c0564f"}}>• <b>{y.name}</b>{y.desc ? ` — ${y.desc}` : ""}</div>)}</>}
+            {d.yogas.some(y=>y.type==="dosha") && <>{sub(t("int.doshaList"))}{d.yogas.filter(y=>y.type==="dosha").map((y,i)=><div key={i} style={{...line,color:"#d32f2f"}}>• <b>{y.name}</b>{y.desc ? ` — ${y.desc}` : ""}</div>)}</>}
             <OpenBtn onClick={()=>{ setResultTab("deep"); pickAdvancedView("yogas"); window.scrollTo({top:0}); }} />
           </>)}
           {b.module==="doshas" && (<>
@@ -2838,28 +2838,28 @@ export default function AstrologyApp() {
           {b.module==="predictions" && (<>
             {d.month && <>{sub(t("int.month"))}
               {d.month.changes.length > 0 && <div style={line}>{t("int.signChanges")}: {d.month.changes.map(c=>`${c.ta} ${fmtDay(c.date)} ${c.from}→${c.to}`).join(" · ")}</div>}
-              {d.month.chandrashtama.length > 0 && <div style={{...line,color:"#c0564f"}}>{t("int.chandrashtama")}: {d.month.chandrashtama.map(fmtDay).join(", ")}</div>}
+              {d.month.chandrashtama.length > 0 && <div style={{...line,color:"#d32f2f"}}>{t("int.chandrashtama")}: {d.month.chandrashtama.map(fmtDay).join(", ")}</div>}
               {d.month.dasha && d.month.dasha.md && <div style={line}>{t("int.dasha")}: {d.month.dasha.md} · {d.month.dasha.ad}{d.month.dasha.adEnd ? ` (${fmtDay(d.month.dasha.adEnd)} ${t("int.till")})` : ""}</div>}
             </>}
             {d.year && <>{sub(`${t("int.year")} ${d.year.year}`)}<div style={line}>{t("int.varshaLagna")}: {d.year.varshaLagna || "—"}{d.year.pravesh ? ` · ${fmtMYta(d.year.pravesh)}` : ""}</div>
               <div style={line}>{d.year.placements.map(p=>`${p.ta} ${p.house}`).join(" · ")}</div></>}
-            <div style={{...line,color:"#55626f"}}>{t("int.todayInDaily")}</div>
+            <div style={{...line,color:"#5a6478"}}>{t("int.todayInDaily")}</div>
             <OpenBtn onClick={()=>handleNav("daily")} />
           </>)}
           {b.module==="porutham" && (<>
             {d.profile && <div style={{...line,marginTop:6}}>{d.profile.nakshatra} · {d.profile.rashi} · {t("int.ganam")}: {d.profile.ganam} · {t("int.yoni")}: {d.profile.yoni} · {t("int.nadi")}: {d.profile.nadi} · {t("int.rajju")}: {d.profile.rajju}{d.profile.chevvai ? ` · ${t("int.chevvai")}: ${d.profile.chevvai.present ? (d.profile.chevvai.cancelled ? t("int.cancelled") : (d.profile.chevvai.severity || t("int.present"))) : t("int.absent")}` : ""}</div>}
-            <div style={{...line,color:"#55626f"}}>{t("int.poruthamHint")}</div>
+            <div style={{...line,color:"#5a6478"}}>{t("int.poruthamHint")}</div>
             <OpenBtn onClick={()=>handleNav("porutham")} />
           </>)}
           {b.module==="advanced" && (<>
             {d.dasha && <div style={{...line,marginTop:6}}>{t("int.dasha")}: {d.dasha.md ? `${d.dasha.md.name} (${fmtMYta(d.dasha.md.end)} ${t("int.till")})` : "—"} · {d.dasha.ad ? `${d.dasha.ad.name} (${fmtMYta(d.dasha.ad.end)} ${t("int.till")})` : "—"}{d.dasha.nextAd ? ` · ${t("int.nextAd")}: ${d.dasha.nextAd.name} ${fmtMYta(d.dasha.nextAd.start)}` : ""}</div>}
             {d.transit && d.transit.length > 0 && <div style={line}>{t("int.transit")}: {d.transit.map(x=>`${x.ta} ${x.rashi ? x.rashi + " " : ""}${x.houseFromMoon} — ${x.effect}`).join(" · ")}</div>}
             {Array.isArray(d.vargottama) && <div style={line}>{t("int.vargottama")}: {d.vargottama.length ? d.vargottama.join(", ") : t("int.none")}</div>}
-            {d.savStrong && d.savStrong.length > 0 && <div style={{...line,color:"#2e7d5b"}}>{t("int.savStrong")}: {d.savStrong.map(x=>`${x.house} (${x.rashi}) ${x.sav}`).join(" · ")}</div>}
-            {d.savWeak && d.savWeak.length > 0 && <div style={{...line,color:"#c0564f"}}>{t("int.savWeak")}: {d.savWeak.map(x=>`${x.house} (${x.rashi}) ${x.sav}`).join(" · ")}</div>}
+            {d.savStrong && d.savStrong.length > 0 && <div style={{...line,color:"#1e7d32"}}>{t("int.savStrong")}: {d.savStrong.map(x=>`${x.house} (${x.rashi}) ${x.sav}`).join(" · ")}</div>}
+            {d.savWeak && d.savWeak.length > 0 && <div style={{...line,color:"#d32f2f"}}>{t("int.savWeak")}: {d.savWeak.map(x=>`${x.house} (${x.rashi}) ${x.sav}`).join(" · ")}</div>}
             <OpenBtn onClick={()=>{ setResultTab("dasha"); setAdvancedView(""); window.scrollTo({top:0}); }} />
           </>)}
-          {b.related.length > 0 && <div style={{fontSize:12,color:"#55626f",marginTop:6}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
+          {b.related.length > 0 && <div style={{fontSize:12,color:"#5a6478",marginTop:6}}>{t("int.related")}: {b.related.map(r=>r.label).join(" · ")}</div>}
         </div>
       );
     };
@@ -2867,7 +2867,7 @@ export default function AstrologyApp() {
       const k = `__mod_${b.module}`; const open = expanded || openAreas.has(k);
       return (
         <div key={b.key} data-module={b.module} style={{...card,marginBottom:10,padding:"16px"}}>
-          <div style={{fontSize:15,fontWeight:700,color:"#1e2a3b",lineHeight:1.4}}>{b.n}. {b.label}</div>
+          <div style={{fontSize:15,fontWeight:700,color:"#1b3a6b",lineHeight:1.4}}>{b.n}. {b.label}</div>
           {!open && <div style={{...igLine,marginTop:6}}>{moduleLead(b)}</div>}
           {!expanded && <MoreToggle k={k} open={open} onClick={()=>toggleArea(k)} />}
           {open && renderModuleBody(b)}
@@ -2892,21 +2892,21 @@ export default function AstrologyApp() {
             const seenF = new Set(topFactors.map(f=>pr(plainFactor(f.text))));
             const restFactors = ka ? ka.factors.filter(f=>{ if (topFactors.includes(f)) return false; const k = pr(plainFactor(f.text)); if (seenF.has(k)) return false; seenF.add(k); return true; }) : [];
             const factorRow = (f, fi) => (
-              <div key={fi} style={{fontSize: 13,color:"#4a5365",marginBottom:6,lineHeight:1.6,display:"flex",gap:8}}>
-                <span style={{color:f.weight>0?"#2e7d5b":f.weight<0?"#c0564f":"#a3adc2",fontWeight:700,flexShrink:0,fontSize: 11,paddingTop:3}}>{f.weight>0?"▲":f.weight<0?"▼":"•"}</span>
+              <div key={fi} style={{fontSize: 13,color:"#3b4a66",marginBottom:6,lineHeight:1.6,display:"flex",gap:8}}>
+                <span style={{color:f.weight>0?"#1e7d32":f.weight<0?"#d32f2f":"#9aa0ad",fontWeight:700,flexShrink:0,fontSize: 11,paddingTop:3}}>{f.weight>0?"▲":f.weight<0?"▼":"•"}</span>
                 <span>{pr(plainFactor(f.text))}</span>
               </div>
             );
             const lordLine = (hr) => { if (!hr.lordInfo.lordHouse || !hr.lordVerdict) return null;
               const pl = plainLord(hr.lordVerdict);
               return (
-                <div style={{fontSize: 12.5,color: pl.tone==="good"?"#2e7d5b":pl.tone==="bad"?"#c0564f":"#4a5365",lineHeight:1.6}}>{pl.text}</div>
+                <div style={{fontSize: 12.5,color: pl.tone==="good"?"#1e7d32":pl.tone==="bad"?"#d32f2f":"#3b4a66",lineHeight:1.6}}>{pl.text}</div>
               ); };
             return (
               <div key={ai} data-area={area.key} style={{...card,marginBottom:10,padding:"16px"}}>
                 <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
                   <span style={{width:36,height:36,borderRadius:11,background:st.tint,color:st.color,display:"grid",placeItems:"center",flexShrink:0}}><Icon size={18} strokeWidth={1.8}/></span>
-                  <div style={{fontSize: 15,fontWeight:700,color:"#1e2a3b",flex:1,lineHeight:1.4}}>{pr(area.ta)}</div>
+                  <div style={{fontSize: 15,fontWeight:700,color:"#1b3a6b",flex:1,lineHeight:1.4}}>{pr(area.ta)}</div>
                 </div>
 
                 {ka ? (<>
@@ -2915,12 +2915,12 @@ export default function AstrologyApp() {
                     <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}}>
                       {ka.chips.map((c,ci)=>(
                         <span key={ci} style={{...chipBase,
-                          background:c.tone==="bad"?"#fbeeed":c.tone==="warn"?"#f6f1e4":c.tone==="good"?"#e9f5ee":"#fff2e8",
-                          color:c.tone==="bad"?"#c0564f":c.tone==="warn"?"#7d6a3f":c.tone==="good"?"#2e7d5b":"#3e4c99"}}>{pr(stripEmoji(c.label).replace(/\s*\d\s*-\s*\d\s*/g," ").replace(/\s{2,}/g," ").trim())}</span>
+                          background:c.tone==="bad"?"#fdecea":c.tone==="warn"?"#fff3e3":c.tone==="good"?"#e6f5e8":"#fff7ec",
+                          color:c.tone==="bad"?"#d32f2f":c.tone==="warn"?"#c2580c":c.tone==="good"?"#1e7d32":"#3e4c99"}}>{pr(stripEmoji(c.label).replace(/\s*\d\s*-\s*\d\s*/g," ").replace(/\s{2,}/g," ").trim())}</span>
                       ))}
                     </div>
                   )}
-                  <div style={{fontSize: 13,color:"#4a5365",lineHeight:1.7,whiteSpace:"pre-line",marginBottom:10}}>{pr(taText(String(ka.summary||"").split(" (குறிப்பு:")[0]))}</div>
+                  <div style={{fontSize: 13,color:"#3b4a66",lineHeight:1.7,whiteSpace:"pre-line",marginBottom:10}}>{pr(taText(String(ka.summary||"").split(" (குறிப்பு:")[0]))}</div>
                   {topFactors.map(factorRow)}
                   {/* எப்போது — ஒருங்கிணைந்த பலனின் (Mode 2) இந்தப் பிரிவின் அடுத்த சாதக / கவனக் காலம் */}
                   {(() => {
@@ -2930,23 +2930,23 @@ export default function AstrologyApp() {
                     const caution = ig.timing.mood === "caution";
                     const w = ig.timing.next;
                     return (
-                      <div data-area-timing style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:caution?"#fbeeed":"#eaf5ef",border:`1px solid ${caution?"#f0d6d3":"#cfe6da"}`,fontSize:13,lineHeight:1.6,color:"#2e3b4e"}}>
-                        <b style={{color:caution?"#c0564f":"#2e7d5b"}}>{caution ? t("int.timingCaution") : t("int.timing")}:</b>{" "}
+                      <div data-area-timing style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:caution?"#fdecea":"#e6f5e8",border:`1px solid ${caution?"#f8d2cf":"#cfead3"}`,fontSize:13,lineHeight:1.6,color:"#24497f"}}>
+                        <b style={{color:caution?"#d32f2f":"#1e7d32"}}>{caution ? t("int.timingCaution") : t("int.timing")}:</b>{" "}
                         {w ? <span style={{fontVariantNumeric:"tabular-nums"}}>{fmtMYta(w.start)} — {fmtMYta(w.end)} · {w.md}–{w.ad}</span> : t("int.noTiming")}
                         {(() => { const tone = ig && ig.tone ? ig.tone : (ka ? (ka.score < -1 ? "caution" : ka.score >= 1 ? "good" : "neutral") : "neutral");
                           const fav = w && !caution ? fmtRange(w) : null;
                           const line = tone === "caution" ? (fav ? t("palan.kindCaution", { range: fav }) : t("palan.kindPatience")) : tone === "good" && fav ? t("palan.kindGood", { range: fav }) : null;
-                          return line ? <div data-kind-line style={{marginTop:4,color:"#2e3b4e"}}>{line}</div> : null; })()}
+                          return line ? <div data-kind-line style={{marginTop:4,color:"#24497f"}}>{line}</div> : null; })()}
                       </div>
                     );
                   })()}
                 </>) : (
                   area.houseReadings.map((hr, hi) => (
                     <div key={hi} style={{marginBottom:8}}>
-                      <div style={{fontSize: 12,color:"#55626f",marginBottom:3}}>{hr.houseNum}ஆம் வீடு · {hr.houseRashi}</div>
+                      <div style={{fontSize: 12,color:"#5a6478",marginBottom:3}}>{hr.houseNum}ஆம் வீடு · {hr.houseRashi}</div>
                       {hr.occupants.length > 0 ? hr.occupants.map((occ, oi) => (
-                        <div key={oi} style={{fontSize: 13,color:"#4a5365",marginBottom:4,lineHeight:1.65}}>
-                          <b style={{color:"#27303f"}}>{occ.planet}</b> — {pr(taText(occ.effect))}
+                        <div key={oi} style={{fontSize: 13,color:"#3b4a66",marginBottom:4,lineHeight:1.65}}>
+                          <b style={{color:"#1f2d4d"}}>{occ.planet}</b> — {pr(taText(occ.effect))}
                         </div>
                       )) : lordLine(hr)}
                     </div>
@@ -2957,65 +2957,65 @@ export default function AstrologyApp() {
                   return ok ? <MoreToggle k={area.key} open={open} onClick={()=>toggleArea(area.key)} /> : lockFor(prod || "full", curKey(), reloadIntegrated, true); })()}
 
                 {open && (unlocked("full", curKey()) || (CAT_PRODUCT[AREA_TO_CAT[area.key] || area.key] && unlocked(CAT_PRODUCT[AREA_TO_CAT[area.key] || area.key], curKey()))) && (
-                  <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid #eef1f6"}}>
+                  <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid #f6efe6"}}>
                     {renderIgLife(igBlock(area.key))}
                     {restFactors.length > 0 && (<>
-                      <div style={{fontSize: 12,fontWeight:700,color:"#55626f",marginBottom:8}}>{t("palan.otherFactors")}</div>
+                      <div style={{fontSize: 12,fontWeight:700,color:"#5a6478",marginBottom:8}}>{t("palan.otherFactors")}</div>
                       {restFactors.map(factorRow)}
                     </>)}
 
                     {/* வாழ்க்கைத் துணை விவரம் (திருமணம் மட்டும்) */}
                     {ka?.spouseProfile && (
-                      <div style={{margin:"10px 0",padding:"12px",background:"#f8f9fc",borderRadius:12}}>
-                        <div style={{fontSize: 13,fontWeight:700,color:"#27303f",marginBottom:6}}>வாழ்க்கைத் துணை</div>
+                      <div style={{margin:"10px 0",padding:"12px",background:"#fffcf7",borderRadius:12}}>
+                        <div style={{fontSize: 13,fontWeight:700,color:"#1f2d4d",marginBottom:6}}>வாழ்க்கைத் துணை</div>
                         {ka.spouseProfile.traits.map((t,ti)=>(
-                          <div key={ti} style={{fontSize: 12.5,color:"#4a5365",lineHeight:1.7}}><b>{t.planet}</b>: {t.trait}</div>
+                          <div key={ti} style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.7}}><b>{t.planet}</b>: {t.trait}</div>
                         ))}
-                        <div style={{fontSize: 12.5,color:"#4a5365",lineHeight:1.7,marginTop:2}}>
+                        <div style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.7,marginTop:2}}>
                           திசை: <b>{ka.spouseProfile.direction||"—"}</b>{ka.spouseProfile.distance ? ` · ${ka.spouseProfile.distance}` : ""}
                         </div>
                       </div>
                     )}
                     {/* திரிதோஷம் (ஆரோக்கியம் மட்டும்) */}
                     {ka?.tridosha && (
-                      <div style={{margin:"10px 0",padding:"12px",background:"#f8f9fc",borderRadius:12}}>
-                        <div style={{fontSize: 13,fontWeight:700,color:"#27303f",marginBottom:6}}>
-                          உடலியல் தோஷக் கணிப்பு: <span style={{color:"#c0564f"}}>{ka.tridosha.dominant} மிகுதி</span>{ka.tridosha.close ? ` (இணை: ${ka.tridosha.close})` : ""}
+                      <div style={{margin:"10px 0",padding:"12px",background:"#fffcf7",borderRadius:12}}>
+                        <div style={{fontSize: 13,fontWeight:700,color:"#1f2d4d",marginBottom:6}}>
+                          உடலியல் தோஷக் கணிப்பு: <span style={{color:"#d32f2f"}}>{ka.tridosha.dominant} மிகுதி</span>{ka.tridosha.close ? ` (இணை: ${ka.tridosha.close})` : ""}
                         </div>
-                        <div style={{fontSize: 12.5,color:"#4a5365",lineHeight:1.7}}>சாத்தியப் பாதிப்புகள்: {ka.tridosha.effects}</div>
+                        <div style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.7}}>சாத்தியப் பாதிப்புகள்: {ka.tridosha.effects}</div>
                         {ka.healthMeta && (
-                          <div style={{fontSize: 12.5,color:"#4a5365",lineHeight:1.7,marginTop:2}}>
+                          <div style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.7,marginTop:2}}>
                             மூலம்: {ka.healthMeta.origin}<br/>காலத் தன்மை: {pr(taText(ka.healthMeta.chronicity))}
                           </div>
                         )}
-                        <div style={{fontSize: 11.5,color:"#55626f",marginTop:4}}>இது ஜோதிடக் குறியீடு — மருத்துவ ஆலோசனைக்கு மாற்று அல்ல.</div>
+                        <div style={{fontSize: 11.5,color:"#5a6478",marginTop:4}}>இது ஜோதிடக் குறியீடு — மருத்துவ ஆலோசனைக்கு மாற்று அல்ல.</div>
                       </div>
                     )}
 
-                    <div style={{fontSize: 12,fontWeight:700,color:"#55626f",margin:"12px 0 8px"}}>{t("palan.houseNotes")}</div>
+                    <div style={{fontSize: 12,fontWeight:700,color:"#5a6478",margin:"12px 0 8px"}}>{t("palan.houseNotes")}</div>
                     {area.houseReadings.map((hr, hi) => (
                       <div key={hi} style={{marginBottom:12}}>
-                        <div style={{fontSize: 13,color:"#27303f",fontWeight:700,marginBottom:4}}>
+                        <div style={{fontSize: 13,color:"#1f2d4d",fontWeight:700,marginBottom:4}}>
                           {hr.houseNum}ஆம் வீடு ({hr.houseTheme.ta}) · {hr.houseRashi}
                         </div>
                         {/* இவ்வீட்டில் உள்ள கிரகங்கள் — பாரம்பரியப் பலன் */}
                         {hr.occupants.length > 0 ? hr.occupants.map((occ, oi) => {
                           const pc = planetContext?.find(x => x.ta === occ.planet);
                           return (
-                            <div key={oi} style={{fontSize: 12.5,color:"#4a5365",marginBottom:5,lineHeight:1.65}}>
-                              <b style={{color:"#27303f"}}>{occ.planet}</b>
-                              {occ.condition && <span style={{color:/நீசம்|பகை|அஸ்தங்கம்/.test(occ.condition)?"#c0564f":/உச்சம்|சொந்த|ஆட்சி|மூலத்திரிகோண/.test(occ.condition)?"#2e7d5b":"#55626f"}}> ({occ.condition})</span>}
+                            <div key={oi} style={{fontSize: 12.5,color:"#3b4a66",marginBottom:5,lineHeight:1.65}}>
+                              <b style={{color:"#1f2d4d"}}>{occ.planet}</b>
+                              {occ.condition && <span style={{color:/நீசம்|பகை|அஸ்தங்கம்/.test(occ.condition)?"#d32f2f":/உச்சம்|சொந்த|ஆட்சி|மூலத்திரிகோண/.test(occ.condition)?"#1e7d32":"#5a6478"}}> ({occ.condition})</span>}
                               {ka && <span> — {pr(taText(occ.effect))}</span>}
                             </div>
                           );
                         }) : (
-                          <div style={{fontSize: 12.5,color:"#55626f",marginBottom:4}}>இந்த வீட்டில் கிரகம் இல்லை.</div>
+                          <div style={{fontSize: 12.5,color:"#5a6478",marginBottom:4}}>இந்த வீட்டில் கிரகம் இல்லை.</div>
                         )}
                         {/* இவ்வீட்டின் மீது விழும் கிரகப் பார்வைகள் */}
                         {hr.aspectors && hr.aspectors.length > 0 && hr.aspectors.map((asp, api) => (
-                          <div key={api} style={{fontSize: 12.5,color:"#4a5365",lineHeight:1.65,display:"flex",gap:8,marginBottom:3}}>
-                            <span style={{color:asp.tone==="benefic"?"#2e7d5b":asp.tone==="malefic"?"#c0564f":"#a3adc2",fontSize: 9,paddingTop:5,flexShrink:0}}>●</span>
-                            <span><b style={{color:"#27303f"}}>{asp.planet}</b> பார்வை ({asp.fromHouse}ஆம் வீட்டிலிருந்து) — {pr(taText(asp.text))}</span>
+                          <div key={api} style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.65,display:"flex",gap:8,marginBottom:3}}>
+                            <span style={{color:asp.tone==="benefic"?"#1e7d32":asp.tone==="malefic"?"#d32f2f":"#9aa0ad",fontSize: 9,paddingTop:5,flexShrink:0}}>●</span>
+                            <span><b style={{color:"#1f2d4d"}}>{asp.planet}</b> பார்வை ({asp.fromHouse}ஆம் வீட்டிலிருந்து) — {pr(taText(asp.text))}</span>
                           </div>
                         ))}
                         {lordLine(hr)}
@@ -3023,12 +3023,12 @@ export default function AstrologyApp() {
                         {(hr.savVerdict || hr.bhavaBala) && (
                           <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:6}}>
                             {hr.savVerdict && (
-                              <span style={{...chipBase,fontSize: 11.5,background:hr.savPoints>=30?"#e9f5ee":hr.savPoints<=24?"#fbeeed":"#f3f5f9",
-                                color:hr.savPoints>=30?"#2e7d5b":hr.savPoints<=24?"#c0564f":"#4a5365"}}>கிரக ஆதரவு: {hr.savPoints>=30?"வலு":hr.savPoints<=24?"குறைவு":"நடுத்தரம்"}</span>
+                              <span style={{...chipBase,fontSize: 11.5,background:hr.savPoints>=30?"#e6f5e8":hr.savPoints<=24?"#fdecea":"#faf6f0",
+                                color:hr.savPoints>=30?"#1e7d32":hr.savPoints<=24?"#d32f2f":"#3b4a66"}}>கிரக ஆதரவு: {hr.savPoints>=30?"வலு":hr.savPoints<=24?"குறைவு":"நடுத்தரம்"}</span>
                             )}
                             {hr.bhavaBala && (
-                              <span style={{...chipBase,fontSize: 11.5,background:hr.bhavaBala.verdict==="பலமுள்ளது"?"#e9f5ee":hr.bhavaBala.verdict==="பலவீனம்"?"#fbeeed":"#f3f5f9",
-                                color:hr.bhavaBala.verdict==="பலமுள்ளது"?"#2e7d5b":hr.bhavaBala.verdict==="பலவீனம்"?"#c0564f":"#4a5365"}}>வீட்டு பலம்: {hr.bhavaBala.verdict}</span>
+                              <span style={{...chipBase,fontSize: 11.5,background:hr.bhavaBala.verdict==="பலமுள்ளது"?"#e6f5e8":hr.bhavaBala.verdict==="பலவீனம்"?"#fdecea":"#faf6f0",
+                                color:hr.bhavaBala.verdict==="பலமுள்ளது"?"#1e7d32":hr.bhavaBala.verdict==="பலவீனம்"?"#d32f2f":"#3b4a66"}}>வீட்டு பலம்: {hr.bhavaBala.verdict}</span>
                             )}
                           </div>
                         )}
@@ -3037,7 +3037,7 @@ export default function AstrologyApp() {
 
                     {/* சிறப்புக் குறிப்பு (எ.கா. செவ்வாய் தோஷம்) — நடுநிலை நிறத்தில் */}
                     {area.specialNote && (
-                      <div style={{fontSize: 12.5,color:area.specialNote.includes("⚠")?"#c0564f":"#4a5365",background:area.specialNote.includes("⚠")?"#fbeeed":"#f8f9fc",padding:"10px 12px",borderRadius:12,lineHeight:1.65}}>
+                      <div style={{fontSize: 12.5,color:area.specialNote.includes("⚠")?"#d32f2f":"#3b4a66",background:area.specialNote.includes("⚠")?"#fdecea":"#fffcf7",padding:"10px 12px",borderRadius:12,lineHeight:1.65}}>
                         {stripEmoji(area.specialNote)}
                       </div>
                     )}
@@ -3050,12 +3050,12 @@ export default function AstrologyApp() {
                   return (
                     <button data-area-ask={ps.key} onClick={()=>openNeed(area.key, "result")}
                       style={{display:"flex",alignItems:"center",gap:10,width:"100%",marginTop:10,padding:"9px 10px",minHeight:56,textAlign:"left",cursor:"pointer",
-                        background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,fontFamily:"inherit"}}>
+                        background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,fontFamily:"inherit"}}>
                       <img src={ps.image} alt="" width="38" height="38" loading="lazy" style={{width:38,height:38,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                       <span style={{flex:1,minWidth:0}}>
-                        <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t("need.readingBtn")}</span>
+                        <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#1f2d4d",lineHeight:1.4}}>{t("need.readingBtn")}</span>
                       </span>
-                      <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
+                      <ChevronRight size={18} color="#9aa0ad" style={{flexShrink:0}}/>
                     </button>
                   );
                 })()}
@@ -3066,50 +3066,50 @@ export default function AstrologyApp() {
             if (!familyHealthData) return null;
             const fh = familyHealthData;
             const open = openAreas.has("__family");
-            const row = { display:"flex", gap: 12, padding:"9px 0", borderTop:"1px solid #eef1f6", fontSize: 13, lineHeight: 1.6 };
-            const lab = { width: 96, flexShrink: 0, color:"#55626f" };
+            const row = { display:"flex", gap: 12, padding:"9px 0", borderTop:"1px solid #f6efe6", fontSize: 13, lineHeight: 1.6 };
+            const lab = { width: 96, flexShrink: 0, color:"#5a6478" };
             return (
               <div data-area="family" style={{...card,marginBottom:10,padding:"16px"}}>
                 <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
-                  <span style={{width:36,height:36,borderRadius:11,background:"#fff2e8",color:"#5565b8",display:"grid",placeItems:"center",flexShrink:0}}><Users size={18} strokeWidth={1.8}/></span>
-                  <div style={{fontSize: 15,fontWeight:700,color:"#1e2a3b",flex:1,lineHeight:1.4}}>குடும்பம் & உடல்நலக் குறியீடுகள்</div>
+                  <span style={{width:36,height:36,borderRadius:11,background:"#fff7ec",color:"#5565b8",display:"grid",placeItems:"center",flexShrink:0}}><Users size={18} strokeWidth={1.8}/></span>
+                  <div style={{fontSize: 15,fontWeight:700,color:"#1b3a6b",flex:1,lineHeight:1.4}}>குடும்பம் & உடல்நலக் குறியீடுகள்</div>
                 </div>
                 {keyAreas && keyAreas.family && (<>
                   <div style={{fontSize: 14.5,fontWeight:700,color:calmTone(keyAreas.family.verdictColor),marginBottom:6,lineHeight:1.5}}>{pr(stripEmoji(keyAreas.family.verdict))}</div>
-                  <div style={{fontSize: 13,color:"#4a5365",lineHeight:1.7,whiteSpace:"pre-line",marginBottom:8}}>{pr(taText(String(keyAreas.family.summary||"").split(" (குறிப்பு:")[0]))}</div>
+                  <div style={{fontSize: 13,color:"#3b4a66",lineHeight:1.7,whiteSpace:"pre-line",marginBottom:8}}>{pr(taText(String(keyAreas.family.summary||"").split(" (குறிப்பு:")[0]))}</div>
                   {[...(keyAreas.family.factors||[])].filter(f=>f.weight).sort((x,y)=>Math.abs(y.weight)-Math.abs(x.weight)).slice(0,3).map((f,fi)=>(
-                    <div key={fi} style={{fontSize: 13,color:"#4a5365",marginBottom:6,lineHeight:1.6,display:"flex",gap:8}}>
-                      <span style={{color:f.weight>0?"#2e7d5b":"#c0564f",fontWeight:700,flexShrink:0,fontSize: 11,paddingTop:3}}>{f.weight>0?"▲":"▼"}</span>
+                    <div key={fi} style={{fontSize: 13,color:"#3b4a66",marginBottom:6,lineHeight:1.6,display:"flex",gap:8}}>
+                      <span style={{color:f.weight>0?"#1e7d32":"#d32f2f",fontWeight:700,flexShrink:0,fontSize: 11,paddingTop:3}}>{f.weight>0?"▲":"▼"}</span>
                       <span>{pr(plainFactor(f.text))}</span>
                     </div>
                   ))}
                 </>)}
                 <div style={{...row,borderTop:"none"}}>
                   <span style={lab}>சகோதரர்கள்</span>
-                  <b style={{color:"#27303f",fontWeight:600}}>{fh.siblings.lean}</b>
+                  <b style={{color:"#1f2d4d",fontWeight:600}}>{fh.siblings.lean}</b>
                 </div>
                 <div style={row}>
                   <span style={lab}>குழந்தைகள்</span>
-                  <b style={{fontWeight:600,color:fh.children.restriction?"#c0564f":"#2e7d5b"}}>{fh.children.restriction ? "சந்ததியில் தடை/குறைவு சாத்தியம் — கவனம்" : "பெரிய தடை இல்லை"}</b>
+                  <b style={{fontWeight:600,color:fh.children.restriction?"#d32f2f":"#1e7d32"}}>{fh.children.restriction ? "சந்ததியில் தடை/குறைவு சாத்தியம் — கவனம்" : "பெரிய தடை இல்லை"}</b>
                 </div>
                 {unlocked("full", curKey()) ? <MoreToggle k="family" open={open} onClick={()=>toggleArea("__family")} /> : lockFor("full", curKey(), reloadIntegrated, true)}
                 {open && unlocked("full", curKey()) && (
-                  <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid #eef1f6",fontSize: 12.5,color:"#4a5365",lineHeight:1.7}}>
+                  <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid #f6efe6",fontSize: 12.5,color:"#3b4a66",lineHeight:1.7}}>
                     {renderIgLife(igBlock("family"))}
-                    <div style={{marginBottom:8}}><b style={{color:"#27303f"}}>சகோதரர்கள் (3ஆம் வீடு):</b> {fh.siblings.lean}</div>
-                    <div style={{marginBottom:8}}><b style={{color:"#27303f"}}>குழந்தைகள் (5ஆம் வீடு):</b> {fh.children.detail}</div>
-                    <div style={{fontSize: 11.5,color:"#55626f"}}>இவை பாரம்பரியக் குறியீடுகள் மட்டுமே — சரியான எண்ணிக்கை/பாலினம் அல்ல; மருத்துவப் பரிசோதனைக்கு மாற்று அல்ல.</div>
+                    <div style={{marginBottom:8}}><b style={{color:"#1f2d4d"}}>சகோதரர்கள் (3ஆம் வீடு):</b> {fh.siblings.lean}</div>
+                    <div style={{marginBottom:8}}><b style={{color:"#1f2d4d"}}>குழந்தைகள் (5ஆம் வீடு):</b> {fh.children.detail}</div>
+                    <div style={{fontSize: 11.5,color:"#5a6478"}}>இவை பாரம்பரியக் குறியீடுகள் மட்டுமே — சரியான எண்ணிக்கை/பாலினம் அல்ல; மருத்துவப் பரிசோதனைக்கு மாற்று அல்ல.</div>
                   </div>
                 )}
                 {(()=>{ const ps = localizePersona(personaFor(PERSONA_FOR_AREA.family), lang); return (
                   <button data-area-ask="family" onClick={()=>openNeed("family", "result")}
                     style={{display:"flex",alignItems:"center",gap:10,width:"100%",marginTop:10,padding:"9px 10px",minHeight:56,textAlign:"left",cursor:"pointer",
-                      background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,fontFamily:"inherit"}}>
+                      background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,fontFamily:"inherit"}}>
                     <img src={ps.image} alt="" width="38" height="38" loading="lazy" style={{width:38,height:38,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>
                     <span style={{flex:1,minWidth:0}}>
-                      <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t("need.readingBtn")}</span>
+                      <span style={{display:"block",fontSize: 13.5,fontWeight:700,color:"#1f2d4d",lineHeight:1.4}}>{t("need.readingBtn")}</span>
                     </span>
-                    <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
+                    <ChevronRight size={18} color="#9aa0ad" style={{flexShrink:0}}/>
                   </button>
                 ); })()}
               </div>
@@ -3124,17 +3124,17 @@ export default function AstrologyApp() {
           <div style={{
             position:"relative", overflow:"hidden", borderRadius:20, marginBottom:14,
             padding:"22px 20px", textAlign:"center",
-            background:"linear-gradient(135deg, #f58a45 0%, #e8641a 48%, #c44f0e 100%)",
-            boxShadow:"0 14px 34px -12px rgba(31,63,104,0.55)"
+            background:"linear-gradient(135deg, #ff9a3c 0%, #f07a1f 48%, #d9610e 100%)",
+            boxShadow:"0 14px 34px -12px rgba(27,58,107,0.55)"
           }}>
             <div style={{position:"absolute",inset:0,opacity:0.16,pointerEvents:"none",
-              background:"radial-gradient(120px 120px at 85% 15%, #f7e2a6, transparent), radial-gradient(160px 160px at 10% 110%, #ffd6bc, transparent)"}}/>
+              background:"radial-gradient(120px 120px at 85% 15%, #f7e2a6, transparent), radial-gradient(160px 160px at 10% 110%, #f6c99c, transparent)"}}/>
             <div style={{position:"relative",zIndex:1}}>
               <div style={{fontSize:12.5,letterSpacing:4,color:"#f7e2a6",fontWeight:600,marginBottom:6}}>{t("result.title")}</div>
               <h2 className="jn-serif" style={{fontSize:26,fontWeight:700,margin:"0 0 8px",color:"#f6f8fc",letterSpacing:0.5}}>{formData.name}</h2>
               <div style={{display:"inline-flex",gap:8,flexWrap:"wrap",justifyContent:"center"}}>
                 {[`${tRashi(horoscope.lagnaName)} ${t("result.lagna")}`, `${tRashi(horoscope.moonRashi)} ${t("result.rashi")}`, tNak(horoscope.nakshatra)].map((chip,i)=>(
-                  <span key={i} style={{fontSize:12.5,fontWeight:600,color:"#c44f0e",background:"linear-gradient(180deg,#f7e2a6,#ffd6bc)",
+                  <span key={i} style={{fontSize:12.5,fontWeight:600,color:"#d9610e",background:"linear-gradient(180deg,#f7e2a6,#f6c99c)",
                     padding:"4px 11px",borderRadius:20,boxShadow:"0 2px 6px rgba(0,0,0,0.12)"}}>{chip}</span>
                 ))}
               </div>
@@ -3142,16 +3142,16 @@ export default function AstrologyApp() {
           </div>
 
           {/* ═══ உள்-tabs: சுருக்கம் | பலன்கள் | தசை | பரிகாரம் | கட்டம் | கருவிகள் — படிக்கும் வரிசை (என்ன → எப்போது → என்ன செய்ய); பட்டை ஒட்டும்; கீழே ஒரு வரி விளக்கம் ═══ */}
-          <div className="jn-tabs-wrap" style={{position:"sticky",top:0,zIndex:5,background:"#f5f6f8",margin:"0 -4px 12px",padding:"6px 4px 0"}}>
+          <div className="jn-tabs-wrap" style={{position:"sticky",top:0,zIndex:5,background:"#fdf9f3",margin:"0 -4px 12px",padding:"6px 4px 0"}}>
             <div className="jn-tabs" style={{display:"flex",gap:3,overflowX:"auto",scrollbarWidth:"none"}}>
               {[["summary","tab.summary"],["palan","tab.palan"],["dasha","tab.dasha"],["remedy","tab.remedy"],["chart","tab.chart"],["deep","tab.deep"]].map(([k,lk])=>{ const l=t(lk); return (
                 <button key={k} data-tab={k} onClick={()=>{ setResultTab(k); window.scrollTo({top:0}); }} style={{
                   flex:"1 0 auto",minHeight:44,padding:"10px 6px",borderRadius:0,fontSize:"clamp(12px, 3.2vw, 13px)",fontWeight:resultTab===k?800:600,cursor:"pointer",whiteSpace:"nowrap",
-                  border:"none",borderBottom:resultTab===k?"3px solid #e8641a":"3px solid transparent",
-                  background:"transparent",color:resultTab===k?"#e8641a":"#4a5365"}}>{l}</button>
+                  border:"none",borderBottom:resultTab===k?"3px solid #f07a1f":"3px solid transparent",
+                  background:"transparent",color:resultTab===k?"#f07a1f":"#3b4a66"}}>{l}</button>
               ); })}
             </div>
-            <div data-tab-hint style={{fontSize:12.5,color:"#55626f",lineHeight:1.5,padding:"8px 6px 8px"}}>{t(`tab.sub.${resultTab}`)}</div>
+            <div data-tab-hint style={{fontSize:12.5,color:"#5a6478",lineHeight:1.5,padding:"8px 6px 8px"}}>{t(`tab.sub.${resultTab}`)}</div>
           </div>
 
           {/* ═══ சுருக்கம் — முக்கிய முடிவுகள் மட்டும்; விவரம் அந்தந்த tab-இல் ═══ */}
@@ -3166,13 +3166,13 @@ export default function AstrologyApp() {
                   return (
                     <button key={k} data-summary-area={k} onClick={()=>{ setOpenAreas(new Set([k === "family" ? "__family" : k])); setResultTab("palan"); window.scrollTo({top:0}); setTimeout(()=>{ const el=document.querySelector(`[data-area="${k}"]`); if(el) el.scrollIntoView({block:"start"}); }, 60); }} style={{
                       display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",background:"none",borderTop:"none",borderLeft:"none",borderRight:"none",
-                      borderBottom:i<arr.length-1?"1px solid #eef1f6":"none",padding:"10px 0",minHeight:56,cursor:"pointer"}}>
+                      borderBottom:i<arr.length-1?"1px solid #f6efe6":"none",padding:"10px 0",minHeight:56,cursor:"pointer"}}>
                       <span style={{width:36,height:36,borderRadius:11,background:st.tint,color:st.color,display:"grid",placeItems:"center",flexShrink:0}}><Icon size={18} strokeWidth={1.8}/></span>
                       <span style={{flex:1,minWidth:0}}>
-                        <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{t(`area.${k}`)}</span>
+                        <span style={{display:"block",fontSize: 12,color:"#5a6478"}}>{t(`area.${k}`)}</span>
                         <span style={{display:"block",fontSize: 14,fontWeight:700,color:calmTone(a.verdictColor),lineHeight:1.4}}>{pr(stripEmoji(a.verdict))}</span>
                       </span>
-                      <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
+                      <ChevronRight size={18} color="#9aa0ad" style={{flexShrink:0}}/>
                     </button>
                   );
                 })}
@@ -3184,13 +3184,13 @@ export default function AstrologyApp() {
               const md = dashaData?.dashas?.find(d=>d.isCurrent);
               return (
                 <button onClick={()=>{ setResultTab("dasha"); window.scrollTo({top:0}); }} style={{...card,display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",marginBottom:12,padding:"14px 16px",cursor:"pointer"}}>
-                  <span style={{width:40,height:40,borderRadius:12,background:"#f6f1e4",color:"#c44f0e",display:"grid",placeItems:"center",flexShrink:0}}><Hourglass size={20} strokeWidth={1.8}/></span>
+                  <span style={{width:40,height:40,borderRadius:12,background:"#fff3e3",color:"#d9610e",display:"grid",placeItems:"center",flexShrink:0}}><Hourglass size={20} strokeWidth={1.8}/></span>
                   <span style={{flex:1,minWidth:0}}>
-                    <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{t("dasha.current")}</span>
-                    <span style={{display:"block",fontSize: 14.5,fontWeight:700,color:"#1e2a3b",lineHeight:1.45}}>{tPlanet(dc.mahaLord)} {t("dasha.word")}{dc.antarLord ? ` · ${tPlanet(dc.antarLord)} ${t("dasha.bhukti")}` : ""}</span>
-                    {md && <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{t("result.untilDate",{date:fmtDateTa(md.endDate)})}</span>}
+                    <span style={{display:"block",fontSize: 12,color:"#5a6478"}}>{t("dasha.current")}</span>
+                    <span style={{display:"block",fontSize: 14.5,fontWeight:700,color:"#1b3a6b",lineHeight:1.45}}>{tPlanet(dc.mahaLord)} {t("dasha.word")}{dc.antarLord ? ` · ${tPlanet(dc.antarLord)} ${t("dasha.bhukti")}` : ""}</span>
+                    {md && <span style={{display:"block",fontSize: 12,color:"#5a6478"}}>{t("result.untilDate",{date:fmtDateTa(md.endDate)})}</span>}
                   </span>
-                  <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
+                  <ChevronRight size={18} color="#9aa0ad" style={{flexShrink:0}}/>
                 </button>
               );
             })()}
@@ -3199,10 +3199,10 @@ export default function AstrologyApp() {
               <div style={{...card,marginBottom:12,padding:"16px"}}>
                 <div style={secTitle}>{t("result.yogaDosha")}</div>
                 <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-                  {bhavaPhalam.yogaList.map((y,i)=>(<span key={"y"+i} style={{...chipBase,background:"#e9f5ee",color:"#2e7d5b"}}>{stripEmoji(y)}</span>))}
-                  {bhavaPhalam.doshaList.map((y,i)=>(<span key={"d"+i} style={{...chipBase,background:"#fbeeed",color:"#c0564f"}}>{stripEmoji(y)}</span>))}
+                  {bhavaPhalam.yogaList.map((y,i)=>(<span key={"y"+i} style={{...chipBase,background:"#e6f5e8",color:"#1e7d32"}}>{stripEmoji(y)}</span>))}
+                  {bhavaPhalam.doshaList.map((y,i)=>(<span key={"d"+i} style={{...chipBase,background:"#fdecea",color:"#d32f2f"}}>{stripEmoji(y)}</span>))}
                 </div>
-                <button onClick={()=>{ setResultTab("deep"); pickAdvancedView("yogas"); }} style={{background:"none",border:"none",padding:0,marginTop:4,minHeight:40,fontSize: 13,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>{t("result.seeDetail")}</button>
+                <button onClick={()=>{ setResultTab("deep"); pickAdvancedView("yogas"); }} style={{background:"none",border:"none",padding:0,marginTop:4,minHeight:40,fontSize: 13,fontWeight:600,color:"#f07a1f",cursor:"pointer"}}>{t("result.seeDetail")}</button>
               </div>
             )}
 
@@ -3212,13 +3212,13 @@ export default function AstrologyApp() {
                 onClick={fetchAIPrediction}><Sparkles size={18}/> {t("pay.predictBtn", { p: priceOf("predict") })}</button>
             )}
             {predictionLoading&&(<div style={{...card,marginBottom:10,textAlign:"center",padding:16}}>
-              <div style={{width:24,height:24,margin:"0 auto 8px",border:"2px solid #f58a4520",borderTop:"2px solid #f58a45",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
-              <div style={{fontSize: 12,color:"#55626f"}}>{t("result.aiLoading")}</div>
+              <div style={{width:24,height:24,margin:"0 auto 8px",border:"2px solid #ff9a3c20",borderTop:"2px solid #ff9a3c",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
+              <div style={{fontSize: 12,color:"#5a6478"}}>{t("result.aiLoading")}</div>
               <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
             </div>)}
             {prediction&&(<div style={{...card,marginBottom:10,padding:"16px"}}>
               <div style={secTitle}>{t("result.aiTitle")}</div>
-              <div style={{fontSize: 14,lineHeight:1.85,color:"#27303f",whiteSpace:"pre-wrap"}}>{prediction}</div>
+              <div style={{fontSize: 14,lineHeight:1.85,color:"#1f2d4d",whiteSpace:"pre-wrap"}}>{prediction}</div>
               <AiTextFooter onReport={(reason, comment) => sendReport({ kind: "answer", mode: "predict", question: "AI ஜோதிட பலன்", answer: prediction, reason, comment, app: APP_VERSION })} />
             </div>)}
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
@@ -3254,10 +3254,10 @@ export default function AstrologyApp() {
                   [t("birth.karanam"),tKaranam(horoscope.karanam)||"—"],[t("birth.yogam"),tYogam(horoscope.yogam)||"—"],
                   ...(gulikaData ? [[t("birth.gulika"),`${tRashi(gulikaData.rashi)} ${gulikaData.degInSign}° — ${tNak(gulikaData.nakshatra)} (${gulikaData.timeLabel})`]] : []),
                 ].map(([l,v],i)=>(
-                  <tr key={i} style={{borderBottom:"1px solid #eef1f6"}}>
-                    <td style={{padding:"4px 0",color:"#c44f0e",width:"42%",fontWeight:600,fontSize:12.5}}>{l}</td>
-                    <td style={{padding:"4px 0",color:"#55626f",width:10}}>:</td>
-                    <td style={{padding:"4px 6px",color:"#27303f",fontWeight:600,fontSize:12.5}}>{v}</td>
+                  <tr key={i} style={{borderBottom:"1px solid #f6efe6"}}>
+                    <td style={{padding:"4px 0",color:"#d9610e",width:"42%",fontWeight:600,fontSize:12.5}}>{l}</td>
+                    <td style={{padding:"4px 0",color:"#5a6478",width:10}}>:</td>
+                    <td style={{padding:"4px 6px",color:"#1f2d4d",fontWeight:600,fontSize:12.5}}>{v}</td>
                   </tr>
                 ))}
               </tbody>
@@ -3267,7 +3267,7 @@ export default function AstrologyApp() {
               <div key={wi} style={{marginTop:8,padding:"7px 10px",borderRadius:6,fontSize:12,lineHeight:1.6,
                 background:w.level==="high"?"#fde8e8":"#fff8e1",
                 border:`1px solid ${w.level==="high"?"#f5c6c6":"#ffe082"}`,
-                color:w.level==="high"?"#c0564f":"#7d6a3f"}}>
+                color:w.level==="high"?"#d32f2f":"#c2580c"}}>
                 ⚠ {w.text}
               </div>
             ))}
@@ -3275,22 +3275,22 @@ export default function AstrologyApp() {
               <LinkRow dataKey="timesens" title={t("deep.v.timesens")} desc={t("deep.d.timesens")} onClick={()=>{ setResultTab("deep"); pickAdvancedView("timesens"); window.scrollTo({top:0}); }} />
             )}
             {/* தமிழ் தேதி — optional toggle */}
-            <div style={{marginTop:8,paddingTop:8,borderTop:"1px dashed #f58a4550"}}>
+            <div style={{marginTop:8,paddingTop:8,borderTop:"1px dashed #ff9a3c50"}}>
               <label style={{display:"flex",alignItems:"center",gap:10,cursor:"pointer",fontSize:13,minHeight:40}}>
-                <input type="checkbox" checked={showTamilDate} onChange={e=>setShowTamilDate(e.target.checked)} style={{cursor:"pointer",width:20,height:20,accentColor:"#e8641a",flexShrink:0}}/>
-                <span style={{color:"#1e2a3b",fontWeight:600}}>{t("birth.tamilDateToggle")}</span>
+                <input type="checkbox" checked={showTamilDate} onChange={e=>setShowTamilDate(e.target.checked)} style={{cursor:"pointer",width:20,height:20,accentColor:"#f07a1f",flexShrink:0}}/>
+                <span style={{color:"#1b3a6b",fontWeight:600}}>{t("birth.tamilDateToggle")}</span>
               </label>
               {showTamilDate && tamilDate && (
                 <div style={{marginTop:6,padding:"6px 10px",background:"#fff8e8",borderRadius:6,fontSize:12}}>
-                  <span style={{color:"#c44f0e",fontWeight:600}}>{t("birth.tamilDate")}</span>{" "}
-                  <span style={{color:"#1e2a3b",fontWeight:700}}>{tMonth(tamilDate.month)} {tamilDate.day}</span>
-                  <div style={{fontSize:11.5,color:"#55626f",marginTop:2,fontStyle:"italic"}}>
+                  <span style={{color:"#d9610e",fontWeight:600}}>{t("birth.tamilDate")}</span>{" "}
+                  <span style={{color:"#1b3a6b",fontWeight:700}}>{tMonth(tamilDate.month)} {tamilDate.day}</span>
+                  <div style={{fontSize:11.5,color:"#5a6478",marginTop:2,fontStyle:"italic"}}>
                     சூரியன் {RASHIS[tamilDate.monthIdx]} ராசியில் — திருக்கணித சௌர மான முறை
                   </div>
                 </div>
               )}
               {showTamilDate && !tamilDate && (
-                <div style={{marginTop:6,fontSize:12,color:"#55626f"}}>{t("birth.tamilDateFail")}</div>
+                <div style={{marginTop:6,fontSize:12,color:"#5a6478"}}>{t("birth.tamilDateFail")}</div>
               )}
             </div>
           </div>
@@ -3298,11 +3298,11 @@ export default function AstrologyApp() {
             <div style={{display:"flex",gap:6,justifyContent:"center",margin:"4px 0 10px"}}>
               {[[false,t("chart.south")],[true,t("chart.north")]].map(([v,l])=>(
                 <button key={l} data-chart-style={v?"north":"south"} onClick={()=>pickChartStyle(v)} style={{minHeight:38,padding:"0 16px",borderRadius:999,fontSize: 12.5,fontWeight:northChart===v?700:500,cursor:"pointer",
-                  border:northChart===v?"1px solid #c44f0e":"1px solid #e3e8f2",background:northChart===v?"#f6f1e4":"#ffffff",color:northChart===v?"#7d6a3f":"#4a5365"}}>{l}</button>
+                  border:northChart===v?"1px solid #d9610e":"1px solid #efe4d6",background:northChart===v?"#fff3e3":"#ffffff",color:northChart===v?"#c2580c":"#3b4a66"}}>{l}</button>
               ))}
             </div>
             <TraditionalChart horoscope={horoscope} navamsaData={navamsaData} title="ராசி" showNavamsa={true} gulika={gulikaData?.rashiIdx ?? null} north={northChart}/>
-            {northChart && <div style={{fontSize: 11.5,color:"#55626f",textAlign:"center",margin:"6px 8px 4px",lineHeight:1.5}}>{t("chart.northNote")}</div>}
+            {northChart && <div style={{fontSize: 11.5,color:"#5a6478",textAlign:"center",margin:"6px 8px 4px",lineHeight:1.5}}>{t("chart.northNote")}</div>}
           </div>
 
           {/* சிறப்பு பாகை — புஷ்கர (சுபம்) / மிருத்யு (கவனம்) பாகையில் உள்ள கிரகங்கள் மட்டும் (2026-12-02 ஆடிட்) */}
@@ -3311,8 +3311,8 @@ export default function AstrologyApp() {
               <div style={{...secTitle,marginBottom:6}}>{t("chart.specialDeg")}</div>
               {pushkaraMrityu.map((x,i)=>(
                 <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 10px",marginBottom:6,borderRadius:12,fontSize:13,
-                  background:x.isPushkara?"#eaf5ef":"#fbeeed",border:`1px solid ${x.isPushkara?"#cfe6da":"#f0d6d3"}`,color:x.isPushkara?"#2e7d5b":"#c0564f"}}>
-                  <b>{tPlanet(x.ta)}</b><span style={{color:"#55626f"}}>{tRashi(x.rashi)} {x.degree}°</span>
+                  background:x.isPushkara?"#e6f5e8":"#fdecea",border:`1px solid ${x.isPushkara?"#cfead3":"#f8d2cf"}`,color:x.isPushkara?"#1e7d32":"#d32f2f"}}>
+                  <b>{tPlanet(x.ta)}</b><span style={{color:"#5a6478"}}>{tRashi(x.rashi)} {x.degree}°</span>
                   <span style={{marginLeft:"auto",fontWeight:700}}>{x.isPushkara?t("chart.pushkara"):t("chart.mrityu")}</span>
                 </div>
               ))}
@@ -3325,12 +3325,12 @@ export default function AstrologyApp() {
             <div className="jn-xscroll" style={{overflowX:"auto"}}>
               <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5,tableLayout:"fixed"}}>
                 <colgroup><col style={{width:"21%"}}/><col style={{width:"20%"}}/><col style={{width:"17%"}}/><col style={{width:"25%"}}/><col style={{width:"17%"}}/></colgroup>
-                <thead><tr style={{borderBottom:"1.5px solid #f58a4540"}}>
-                  <th style={{padding:"5px 2px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>{t("pos.planet")}</th>
-                  <th style={{padding:"5px 2px",color:"#c44f0e",fontWeight:700,textAlign:"center"}}>{t("pos.deg")}</th>
-                  <th style={{padding:"5px 2px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>{t("pos.rashi")}</th>
-                  <th style={{padding:"5px 2px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>{t("pos.nakshatra")}</th>
-                  <th style={{padding:"5px 2px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>{t("pos.lord")}</th>
+                <thead><tr style={{borderBottom:"1.5px solid #ff9a3c40"}}>
+                  <th style={{padding:"5px 2px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>{t("pos.planet")}</th>
+                  <th style={{padding:"5px 2px",color:"#d9610e",fontWeight:700,textAlign:"center"}}>{t("pos.deg")}</th>
+                  <th style={{padding:"5px 2px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>{t("pos.rashi")}</th>
+                  <th style={{padding:"5px 2px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>{t("pos.nakshatra")}</th>
+                  <th style={{padding:"5px 2px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>{t("pos.lord")}</th>
                 </tr></thead>
                 <tbody>
                   {(()=>{
@@ -3338,36 +3338,36 @@ export default function AstrologyApp() {
                     const lagnaLord = getNakshatraLord(lagnaNakIdx);
                     return (
                       <tr style={{borderBottom:"1px solid #e0e0e0",background:"#f1f4fa"}}>
-                        <td style={{padding:"5px 2px",fontWeight:700,color:"#1e2a3b"}}>{t("result.lagna")}</td>
-                        <td style={{padding:"5px 2px",textAlign:"center",color:"#27303f",fontVariantNumeric:"tabular-nums",fontSize:12}}>{horoscope.lagnaDMS}</td>
-                        <td style={{padding:"5px 2px",color:"#1e2a3b"}}>{tRashi(horoscope.lagnaName)}</td>
-                        <td style={{padding:"5px 2px",color:"#27303f"}}>{tNak(horoscope.lagnaNakshatra)} - {horoscope.lagnaPada}</td>
-                        <td style={{padding:"5px 2px",color:"#7d6a3f",fontWeight:600}}>{tPlanet(lagnaLord.name)}</td>
+                        <td style={{padding:"5px 2px",fontWeight:700,color:"#1b3a6b"}}>{t("result.lagna")}</td>
+                        <td style={{padding:"5px 2px",textAlign:"center",color:"#1f2d4d",fontVariantNumeric:"tabular-nums",fontSize:12}}>{horoscope.lagnaDMS}</td>
+                        <td style={{padding:"5px 2px",color:"#1b3a6b"}}>{tRashi(horoscope.lagnaName)}</td>
+                        <td style={{padding:"5px 2px",color:"#1f2d4d"}}>{tNak(horoscope.lagnaNakshatra)} - {horoscope.lagnaPada}</td>
+                        <td style={{padding:"5px 2px",color:"#c2580c",fontWeight:600}}>{tPlanet(lagnaLord.name)}</td>
                       </tr>
                     );
                   })()}
                   {horoscope.placements.map((p,i)=>{
                     const lord = getNakshatraLord(p.nakIdx);
                     return (
-                      <tr key={i} style={{borderBottom:"1px solid #eef1f6",background:i%2?"#f6f8fc":"transparent"}}>
-                        <td style={{padding:"5px 2px",color:"#27303f",fontWeight:600}}>
+                      <tr key={i} style={{borderBottom:"1px solid #f6efe6",background:i%2?"#f6f8fc":"transparent"}}>
+                        <td style={{padding:"5px 2px",color:"#1f2d4d",fontWeight:600}}>
                           {tPlanet(p.ta)}
-                          {p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" && <span style={{color:"#c0564f",fontSize:11.5,marginLeft:2}} title="வக்ரம்">℞</span>}
-                          {p.isStationary && <span style={{color:"#7d6a3f",fontSize:11,marginLeft:2,fontWeight:700}} title={t("chart.stationary")}>{t("chart.stationaryShort")}</span>}
+                          {p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" && <span style={{color:"#d32f2f",fontSize:11.5,marginLeft:2}} title="வக்ரம்">℞</span>}
+                          {p.isStationary && <span style={{color:"#c2580c",fontSize:11,marginLeft:2,fontWeight:700}} title={t("chart.stationary")}>{t("chart.stationaryShort")}</span>}
                           {p.isCombust && <span style={{color:"#fff",background:"#d98a4a",fontSize:11,marginLeft:2,padding:"0 3px",borderRadius:2,fontWeight:700}} title="அஸ்தங்கம்">அ</span>}
-                          {p.isMoolaTri && <span style={{color:"#2e7d5b",fontSize:11,marginLeft:2}} title="மூலத்திரிகோணம்">மூ</span>}
+                          {p.isMoolaTri && <span style={{color:"#1e7d32",fontSize:11,marginLeft:2}} title="மூலத்திரிகோணம்">மூ</span>}
                         </td>
-                        <td style={{padding:"5px 2px",textAlign:"center",color:"#27303f",fontVariantNumeric:"tabular-nums",fontSize:12}}>{p.dms}</td>
-                        <td style={{padding:"5px 2px",color:"#1e2a3b",fontWeight:600}}>{tRashi(p.rashi)}</td>
-                        <td style={{padding:"5px 2px",color:"#27303f"}}>{tNak(p.nakshatraTa)} - {p.pada}</td>
-                        <td style={{padding:"5px 2px",color:"#7d6a3f",fontWeight:600}}>{tPlanet(lord.name)}</td>
+                        <td style={{padding:"5px 2px",textAlign:"center",color:"#1f2d4d",fontVariantNumeric:"tabular-nums",fontSize:12}}>{p.dms}</td>
+                        <td style={{padding:"5px 2px",color:"#1b3a6b",fontWeight:600}}>{tRashi(p.rashi)}</td>
+                        <td style={{padding:"5px 2px",color:"#1f2d4d"}}>{tNak(p.nakshatraTa)} - {p.pada}</td>
+                        <td style={{padding:"5px 2px",color:"#c2580c",fontWeight:600}}>{tPlanet(lord.name)}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-            {dashaData&&(<div style={{marginTop:8,padding:"6px 8px",background:"#fff2e8",borderRadius:6,borderLeft:"3px solid #2e8b84",fontSize:12.5,color:"#226b66",fontWeight:600}}>
+            {dashaData&&(<div style={{marginTop:8,padding:"6px 8px",background:"#fff7ec",borderRadius:6,borderLeft:"3px solid #2e8b84",fontSize:12.5,color:"#226b66",fontWeight:600}}>
               {t("dasha.balance",{lord:tPlanet(dashaData.birthLord.name),years:dashaData.dashas[0]?.years})}
             </div>)}
           </div>
@@ -3380,44 +3380,44 @@ export default function AstrologyApp() {
             const nakLord = getNakshatraLord(nakIdx);
             return (
               <div style={{...card,marginBottom:10,padding:"12px 14px"}}>
-                <div style={{fontSize:13,fontWeight:700,color:"#9d5f38",marginBottom:10,borderBottom:"2px solid #c07a4a30",borderLeft:"3px solid #c07a4a",paddingBottom:4,paddingLeft:8,letterSpacing:0.5}}>
+                <div style={{fontSize:13,fontWeight:700,color:"#c2580c",marginBottom:10,borderBottom:"2px solid #d9610e30",borderLeft:"3px solid #d9610e",paddingBottom:4,paddingLeft:8,letterSpacing:0.5}}>
                   {t("lucky.title")}
                 </div>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
-                  <div style={{background:"#ffd6bc08",borderRadius:8,padding:"8px 10px"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:2}}>{t("lucky.numbers")}</div>
-                    <div style={{fontSize:18,fontWeight:800,color:"#1e2a3b",letterSpacing:4}}>
+                  <div style={{background:"#f6c99c08",borderRadius:8,padding:"8px 10px"}}>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:2}}>{t("lucky.numbers")}</div>
+                    <div style={{fontSize:18,fontWeight:800,color:"#1b3a6b",letterSpacing:4}}>
                       {lucky.nums.join("  ")}
                     </div>
-                    <div style={{fontSize:11,color:"#4a5365",marginTop:2}}>{t("lucky.rashiBased")}</div>
+                    <div style={{fontSize:11,color:"#3b4a66",marginTop:2}}>{t("lucky.rashiBased")}</div>
                   </div>
                   <div style={{background:"#eceff7",borderRadius:8,padding:"8px 10px"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:2}}>{t("lucky.dir")}</div>
-                    <div style={{fontSize:14,fontWeight:700,color:"#c44f0e"}}>{tDir(lucky.dir)}</div>
-                    <div style={{fontSize:11,color:"#4a5365",marginTop:2}}>{t("lucky.dirSub")}</div>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:2}}>{t("lucky.dir")}</div>
+                    <div style={{fontSize:14,fontWeight:700,color:"#d9610e"}}>{tDir(lucky.dir)}</div>
+                    <div style={{fontSize:11,color:"#3b4a66",marginTop:2}}>{t("lucky.dirSub")}</div>
                   </div>
                 </div>
                 <MoreToggle k="__lucky" open={openAreas.has("__lucky")} onClick={()=>toggleArea("__lucky")} />
                 {openAreas.has("__lucky") && (<>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10,marginTop:8}}>
-                  <div style={{background:"linear-gradient(135deg,#f58a4508,#c44f0e10)",borderRadius:8,padding:"8px 10px",border:"1px solid #f58a4518"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:2}}>{t("lucky.gem")}</div>
-                    <div style={{fontSize:12.5,fontWeight:700,color:"#1e2a3b"}}>{tGem(lucky.gem)}</div>
+                  <div style={{background:"linear-gradient(135deg,#ff9a3c08,#d9610e10)",borderRadius:8,padding:"8px 10px",border:"1px solid #ff9a3c18"}}>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:2}}>{t("lucky.gem")}</div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#1b3a6b"}}>{tGem(lucky.gem)}</div>
                   </div>
-                  <div style={{background:"linear-gradient(135deg,#c44f0e10,#f58a4508)",borderRadius:8,padding:"8px 10px",border:"1px solid #c44f0e25"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:2}}>{t("lucky.subGem")}</div>
-                    <div style={{fontSize:12.5,fontWeight:700,color:"#c44f0e"}}>{tGem(lucky.subGem)}</div>
+                  <div style={{background:"linear-gradient(135deg,#d9610e10,#ff9a3c08)",borderRadius:8,padding:"8px 10px",border:"1px solid #d9610e25"}}>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:2}}>{t("lucky.subGem")}</div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#d9610e"}}>{tGem(lucky.subGem)}</div>
                   </div>
                 </div>
-                <div style={{fontSize:11.5,color:"#55626f",lineHeight:1.6,margin:"-4px 0 10px"}}>{t("lucky.gemNote")}</div>
+                <div style={{fontSize:11.5,color:"#5a6478",lineHeight:1.6,margin:"-4px 0 10px"}}>{t("lucky.gemNote")}</div>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-                  <div style={{background:"#58a97f08",borderRadius:8,padding:"8px 10px"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:2}}>{t("lucky.color")}</div>
-                    <div style={{fontSize:12.5,fontWeight:700,color:"#58a97f"}}>{tColor(lucky.color)}</div>
+                  <div style={{background:"#2e9e4a08",borderRadius:8,padding:"8px 10px"}}>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:2}}>{t("lucky.color")}</div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#2e9e4a"}}>{tColor(lucky.color)}</div>
                   </div>
-                  <div style={{background:"#ffd6bc08",borderRadius:8,padding:"8px 10px"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:2}}>{t("lucky.nakLord")}</div>
-                    <div style={{fontSize:12.5,fontWeight:700,color:"#1e2a3b"}}>{tPlanet(nakLord.name)}</div>
+                  <div style={{background:"#f6c99c08",borderRadius:8,padding:"8px 10px"}}>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:2}}>{t("lucky.nakLord")}</div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#1b3a6b"}}>{tPlanet(nakLord.name)}</div>
                   </div>
                 </div>
                 </>)}
@@ -3438,15 +3438,15 @@ export default function AstrologyApp() {
               {DEEP_GROUPS.map(g=>(
                 <div key={g.gkey} style={{marginBottom:16}}>
                   <div style={{fontSize: 13,fontWeight:700,color:g.color,marginBottom:7}}>{t(`deep.grp.${g.gkey}`)}</div>
-                  <div style={{border:"1px solid #e3e8f2",borderRadius:14,overflow:"hidden"}}>
+                  <div style={{border:"1px solid #efe4d6",borderRadius:14,overflow:"hidden"}}>
                     {g.items.map((k,i)=>(
                       <button key={k} data-deep={k} onClick={()=>pickAdvancedView(k)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:52,
-                        padding:"10px 14px",background:"#ffffff",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:i?"1px solid #eef1f6":"none",cursor:"pointer",textAlign:"left"}}>
+                        padding:"10px 14px",background:"#ffffff",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:i?"1px solid #f6efe6":"none",cursor:"pointer",textAlign:"left"}}>
                         <span style={{minWidth:0}}>
-                          <span style={{display:"flex",alignItems:"center",gap:6,fontSize:14,fontWeight:700,color:"#27303f",lineHeight:1.4}}>{t(`deep.v.${k}`)}{toolLocked(k) && <Lock size={13} color="#c44f0e" aria-label={t("lock.locked")} />}</span>
-                          <span style={{display:"block",fontSize:12,color:"#55626f",lineHeight:1.45,marginTop:2}}>{t(`deep.d.${k}`)}</span>
+                          <span style={{display:"flex",alignItems:"center",gap:6,fontSize:14,fontWeight:700,color:"#1f2d4d",lineHeight:1.4}}>{t(`deep.v.${k}`)}{toolLocked(k) && <Lock size={13} color="#d9610e" aria-label={t("lock.locked")} />}</span>
+                          <span style={{display:"block",fontSize:12,color:"#5a6478",lineHeight:1.45,marginTop:2}}>{t(`deep.d.${k}`)}</span>
                         </span>
-                        <ChevronRight size={16} color="#a3adc2" style={{flexShrink:0}}/>
+                        <ChevronRight size={16} color="#9aa0ad" style={{flexShrink:0}}/>
                       </button>
                     ))}
                   </div>
@@ -3458,9 +3458,9 @@ export default function AstrologyApp() {
           {resultTab==="deep" && advancedView && (
             <div style={{marginBottom:12}}>
               <div style={{display:"flex",alignItems:"center",gap:10}}>
-                <button data-deep-back onClick={()=>{ setAdvancedView(""); window.scrollTo({top:0}); }} style={{background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:999,color:"#e8641a",fontSize: 13,cursor:"pointer",padding:"9px 16px",minHeight:40,fontWeight:600,flexShrink:0}}>{t("deep.backList")}</button>
+                <button data-deep-back onClick={()=>{ setAdvancedView(""); window.scrollTo({top:0}); }} style={{background:"#ffffff",border:"1px solid #efe4d6",borderRadius:999,color:"#f07a1f",fontSize: 13,cursor:"pointer",padding:"9px 16px",minHeight:40,fontWeight:600,flexShrink:0}}>{t("deep.backList")}</button>
               </div>
-              <div data-deep-desc style={{fontSize:12.5,color:"#55626f",lineHeight:1.5,marginTop:8}}>{t(`deep.d.${String(advancedView).replace(/^lock:/, "")}`)}</div>
+              <div data-deep-desc style={{fontSize:12.5,color:"#5a6478",lineHeight:1.5,marginTop:8}}>{t(`deep.d.${String(advancedView).replace(/^lock:/, "")}`)}</div>
             </div>
           )}
 
@@ -3468,8 +3468,8 @@ export default function AstrologyApp() {
           {resultTab==="palan" && (<>
           {/* ═══ பலன்கள் = THE reading (2026-12-01 மறுவடிவமைப்பு): முழு வாழ்க்கைச் சுருக்கம் → 12 பிரிவு அட்டைகள் (அதிகம் கேட்கப்படும் வரிசை; ஒவ்வொன்றின்
               "மேலும்"-இல் ஒருங்கிணைந்த விவரம்) → மற்ற 6 பகுதிகள் (கருவி அட்டைகள்) → அச்சுப் பக்க இணைப்பு ═══ */}
-          {integratedData==="loading" && <div style={{fontSize:13,color:"#55626f",marginBottom:10}}>{t("common.computing")}</div>}
-          {integratedData==="error" && <div style={{fontSize:13,color:"#c0564f",marginBottom:10}}>{t("common.fetchFail")}</div>}
+          {integratedData==="loading" && <div style={{fontSize:13,color:"#5a6478",marginBottom:10}}>{t("common.computing")}</div>}
+          {integratedData==="error" && <div style={{fontSize:13,color:"#d32f2f",marginBottom:10}}>{t("common.fetchFail")}</div>}
           {renderOverview(false)}
           {bhavaPhalam && AREA_ORDER.map((k, ai) => {
             if (k === "family") return <div key="family">{renderFamilyCard()}</div>;
@@ -3477,11 +3477,11 @@ export default function AstrologyApp() {
             return renderAreaCard(area, ai);
           })}
           {IG && IG.categories.some((b) => b.kind === "module") && (<>
-            <div style={{fontSize:15,fontWeight:700,color:"#e8641a",margin:"14px 0 8px",paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>{t("palan.otherSections")}</div>
+            <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",margin:"14px 0 8px",paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>{t("palan.otherSections")}</div>
             {IG.categories.filter((b) => b.kind === "module").map((b) => renderModuleCard(b, false))}
           </>)}
-          <button type="button" data-print-view onClick={()=>{ setResultTab("deep"); pickAdvancedView("integrated"); window.scrollTo({top:0}); }} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:48,padding:"10px 14px",background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:14,cursor:"pointer",textAlign:"left",fontSize:13.5,fontWeight:600,color:"#e8641a",marginBottom:12}}>
-            <span>{t("palan.printView")}</span><ChevronRight size={16} color="#a3adc2"/>
+          <button type="button" data-print-view onClick={()=>{ setResultTab("deep"); pickAdvancedView("integrated"); window.scrollTo({top:0}); }} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:48,padding:"10px 14px",background:"#ffffff",border:"1px solid #efe4d6",borderRadius:14,cursor:"pointer",textAlign:"left",fontSize:13.5,fontWeight:600,color:"#f07a1f",marginBottom:12}}>
+            <span>{t("palan.printView")}</span><ChevronRight size={16} color="#9aa0ad"/>
           </button>
           </>)}
 
@@ -3489,25 +3489,25 @@ export default function AstrologyApp() {
           {resultTab==="deep" && (<>
           {/* 2026-12-02 ஆடிட்: 20 கருவிகள் தரவு இல்லாதபோது வெற்றுப் பக்கம் காட்டின → எல்லாக் கருவிப் பக்கங்களுக்கும் பொது "தரவு இல்லை" (deepEmpty) */}
           {advancedView && deepEmpty && (
-            <div data-deep-empty style={{...card,marginBottom:12,padding:"16px",textAlign:"center",fontSize:13.5,color:"#7d6a3f"}}>{t("common.noData")}</div>
+            <div data-deep-empty style={{...card,marginBottom:12,padding:"16px",textAlign:"center",fontSize:13.5,color:"#c2580c"}}>{t("common.noData")}</div>
           )}
           {String(advancedView).startsWith("lock:") && lockFor("full", curKey(), () => setAdvancedView(String(advancedView).slice(5)))}
           <div ref={deepBodyRef} data-deep-body>
           {/* ═══ 3.5 GRAHA BALA (Planet Strength) ═══ */}
           {advancedView==="grahabala" && grahaBala && grahaBala.length > 0 && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c07a4a",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #d9610e",lineHeight:1.4}}>
                 கிரக பலம்
               </div>
               {grahaBala.map((g,i) => {
-                const statusColor = g.status==="உச்சம்"||g.status==="சொந்த வீடு" ? "#2e7d5b"
-                  : g.status==="நீசம்" ? "#c0564f"
-                  : g.status==="நட்பு வீடு" ? "#c44f0e" : "#27303f";
+                const statusColor = g.status==="உச்சம்"||g.status==="சொந்த வீடு" ? "#1e7d32"
+                  : g.status==="நீசம்" ? "#d32f2f"
+                  : g.status==="நட்பு வீடு" ? "#d9610e" : "#1f2d4d";
                 return (
                   <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 0",
-                    borderBottom:i<grahaBala.length-1?"1px solid #eef1f6":"none"}}>
-                    <span style={{fontSize:13.5,fontWeight:700,color:"#27303f",width:74,flexShrink:0}}>{g.ta}</span>
-                    <div style={{flex:1,background:"#fff2e8",borderRadius:10,height:6,overflow:"hidden"}}>
+                    borderBottom:i<grahaBala.length-1?"1px solid #f6efe6":"none"}}>
+                    <span style={{fontSize:13.5,fontWeight:700,color:"#1f2d4d",width:74,flexShrink:0}}>{g.ta}</span>
+                    <div style={{flex:1,background:"#fff7ec",borderRadius:10,height:6,overflow:"hidden"}}>
                       <div style={{width:`${g.score*10}%`,height:"100%",background:statusColor,borderRadius:10}}/>
                     </div>
                     <span style={{fontSize:12.5,fontWeight:700,color:statusColor,width:44,textAlign:"right",flexShrink:0,fontVariantNumeric:"tabular-nums"}}>{g.score}/10</span>
@@ -3522,7 +3522,7 @@ export default function AstrologyApp() {
           {advancedView==="yogas" && (
             <>
               {mahapurushaYogas && mahapurushaYogas.length > 0 && (
-                <div style={{...card,marginBottom:12,padding:"16px",border:"1px solid #ffd6bc40",
+                <div style={{...card,marginBottom:12,padding:"16px",border:"1px solid #f6c99c40",
                   background:"linear-gradient(135deg,rgba(212,168,83,0.08),rgba(167,139,250,0.04))"}}>
                   <div style={{fontSize:14,fontWeight:700,color:"#99496a",marginBottom:8,borderLeft:"3px solid #b86084",paddingLeft:8,letterSpacing:0.5}}>
                     பஞ்ச மகாபுருஷ யோகம்
@@ -3530,22 +3530,22 @@ export default function AstrologyApp() {
                   {mahapurushaYogas.map((y,i) => (
                     <div key={i} style={{marginBottom:i<mahapurushaYogas.length-1?10:0}}>
                       <div style={{display:"flex",alignItems:"center",gap:8}}>
-                        <span style={{fontSize:14,fontWeight:700,color:"#1e2a3b"}}>{y.name}</span>
-                        <span style={{fontSize:12.5,color:"#4a5365"}}>({y.house}ஆம் வீடு)</span>
+                        <span style={{fontSize:14,fontWeight:700,color:"#1b3a6b"}}>{y.name}</span>
+                        <span style={{fontSize:12.5,color:"#3b4a66"}}>({y.house}ஆம் வீடு)</span>
                       </div>
-                      <div style={{fontSize:13.5,color:"#27303f",marginTop:3,lineHeight:1.5}}>{y.effect}</div>
+                      <div style={{fontSize:13.5,color:"#1f2d4d",marginTop:3,lineHeight:1.5}}>{y.effect}</div>
                     </div>
                   ))}
                 </div>
               )}
               {classicalYogas && classicalYogas.length > 0 && (
                 <div style={{...card,marginBottom:12,padding:"16px"}}>
-                  <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
+                  <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
                     யோகங்கள் ({classicalYogas.length})
                   </div>
                   {classicalYogas.map((y,i) => {
                     const isDosha = y.type === "dosha";
-                    const col = isDosha ? "#c0564f" : "#1e2a3b";
+                    const col = isDosha ? "#d32f2f" : "#1b3a6b";
                     return (
                       <div key={i} style={{
                         marginBottom:i<classicalYogas.length-1?10:0, padding:"8px 10px",
@@ -3553,17 +3553,17 @@ export default function AstrologyApp() {
                       }}>
                         <div style={{display:"flex",alignItems:"center",gap:8}}>
                           <span style={{fontSize:13,fontWeight:700,color:col}}>{y.name}</span>
-                          {y.group && <span style={{fontSize:11.5,background:"#fff2e8",color:"#c44f0e",padding:"1px 7px",borderRadius:10,marginLeft:"auto",fontWeight:700}}>{y.group}</span>}
-                          {isDosha && <span style={{fontSize:12,background:"#d98aa320",color:"#c0564f",padding:"1px 6px",borderRadius:10,marginLeft:y.group?0:"auto",fontWeight:700}}>தோஷம்</span>}
+                          {y.group && <span style={{fontSize:11.5,background:"#fff7ec",color:"#d9610e",padding:"1px 7px",borderRadius:10,marginLeft:"auto",fontWeight:700}}>{y.group}</span>}
+                          {isDosha && <span style={{fontSize:12,background:"#d98aa320",color:"#d32f2f",padding:"1px 6px",borderRadius:10,marginLeft:y.group?0:"auto",fontWeight:700}}>தோஷம்</span>}
                         </div>
-                        <div style={{fontSize:13,color:"#27303f",marginTop:4,lineHeight:1.6}}>{y.desc}</div>
+                        <div style={{fontSize:13,color:"#1f2d4d",marginTop:4,lineHeight:1.6}}>{y.desc}</div>
                       </div>
                     );
                   })}
                 </div>
               )}
               {(!mahapurushaYogas || mahapurushaYogas.length===0) && (!classicalYogas || classicalYogas.length===0) && (
-                <div style={{...card,marginBottom:10,padding:"14px",textAlign:"center",fontSize:13.5,color:"#4a5365"}}>
+                <div style={{...card,marginBottom:10,padding:"14px",textAlign:"center",fontSize:13.5,color:"#3b4a66"}}>
                   இந்த ஜாதகத்தில் மேற்குறிப்பிட்ட யோகங்கள் எதுவும் கண்டறியப்படவில்லை
                 </div>
               )}
@@ -3573,26 +3573,26 @@ export default function AstrologyApp() {
           {/* ═══ 3.7 ASHTAKAVARGA — SARVASHTAKAVARGA ═══ */}
           {advancedView==="ashtakavarga" && ashtakavargaData && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
                 சர்வாஷ்டகவர்க்கம்
               </div>
               <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6}}>
                 {ashtakavargaData.sav.map((count,i) => {
                   const strong = count > ashtakavargaData.savAvg + 2;
                   const weak = count < ashtakavargaData.savAvg - 2;
-                  const col = strong ? "#2e7d5b" : weak ? "#c0564f" : "#c44f0e";
+                  const col = strong ? "#1e7d32" : weak ? "#d32f2f" : "#d9610e";
                   return (
                     <div key={i} style={{
                       background:`${col}10`, border:`1px solid ${col}30`, borderRadius:12,
                       padding:"6px 4px", textAlign:"center"
                     }}>
-                      <div style={{fontSize:12,color:"#4a5365"}}>{RASHIS[i].slice(0,3)}</div>
+                      <div style={{fontSize:12,color:"#3b4a66"}}>{RASHIS[i].slice(0,3)}</div>
                       <div style={{fontSize:14,fontWeight:700,color:col}}>{count}</div>
                     </div>
                   );
                 })}
               </div>
-              <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
+              <div style={{fontSize:12.5,color:"#5a6478",marginTop:8,lineHeight:1.5}}>
                 பச்சை = வலிமை (கோசாரத்துக்கு நல்லது) · சிவப்பு = பலவீனம்
               </div>
               {Array.isArray(ashtakavargaData.sodhitaSav) && ashtakavargaData.sodhyaPinda && (() => {
@@ -3600,29 +3600,29 @@ export default function AstrologyApp() {
                 const avg = red.reduce((s, v) => s + v, 0) / 12;
                 return (
                   <>
-                    <div style={{fontSize:15,fontWeight:700,color:"#e8641a",margin:"16px 0 12px",paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+                    <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",margin:"16px 0 12px",paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
                       {t("deep.av.sodhitaTitle")}
                     </div>
                     <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6}}>
                       {red.map((count, i) => {
-                        const col = count > avg + 2 ? "#2e7d5b" : count < avg - 2 ? "#c0564f" : "#c44f0e";
+                        const col = count > avg + 2 ? "#1e7d32" : count < avg - 2 ? "#d32f2f" : "#d9610e";
                         return (
                           <div key={i} style={{background:`${col}10`, border:`1px solid ${col}30`, borderRadius:12, padding:"6px 4px", textAlign:"center"}}>
-                            <div style={{fontSize:12,color:"#4a5365"}}>{RASHIS[i].slice(0,3)}</div>
+                            <div style={{fontSize:12,color:"#3b4a66"}}>{RASHIS[i].slice(0,3)}</div>
                             <div style={{fontSize:14,fontWeight:700,color:col}}>{count}</div>
                           </div>
                         );
                       })}
                     </div>
-                    <div style={{fontSize:15,fontWeight:700,color:"#e8641a",margin:"16px 0 10px",paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+                    <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",margin:"16px 0 10px",paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
                       {t("deep.av.pindaTitle")}
                     </div>
                     <div style={{display:"flex",flexDirection:"column",gap:6}}>
                       {Object.entries(ashtakavargaData.sodhyaPinda).map(([name, p]) => (
-                        <div key={name} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
-                          <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>{name}</div>
-                          <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>
-                            {t("deep.av.rasi")} {p.rasi} · {t("deep.av.graha")} {p.graha} · <b style={{color:"#1e2a3b"}}>{t("deep.av.total")} {p.total}</b>
+                        <div key={name} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                          <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>{name}</div>
+                          <div style={{fontSize:12.5,color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>
+                            {t("deep.av.rasi")} {p.rasi} · {t("deep.av.graha")} {p.graha} · <b style={{color:"#1b3a6b"}}>{t("deep.av.total")} {p.total}</b>
                           </div>
                         </div>
                       ))}
@@ -3637,9 +3637,9 @@ export default function AstrologyApp() {
           {advancedView==="integrated" && (
             <div style={{marginBottom:12}}>
               <div style={{...card,marginBottom:10,padding:"16px"}}>
-                <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>{t("deep.v.integrated")}</div>
-                {integratedData==="loading" && <div style={{fontSize:13,color:"#55626f",marginTop:8}}>{t("common.computing")}</div>}
-                {integratedData==="error" && <div style={{fontSize:13,color:"#c0564f",marginTop:8}}>{t("common.fetchFail")}</div>}
+                <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>{t("deep.v.integrated")}</div>
+                {integratedData==="loading" && <div style={{fontSize:13,color:"#5a6478",marginTop:8}}>{t("common.computing")}</div>}
+                {integratedData==="error" && <div style={{fontSize:13,color:"#d32f2f",marginTop:8}}>{t("common.fetchFail")}</div>}
               </div>
               {renderOverview(true)}
               {IG && IG.categories.map((b) => {
@@ -3648,7 +3648,7 @@ export default function AstrologyApp() {
                 return (
                   <div key={b.key} style={{...card,marginBottom:10,padding:"16px"}}>
                     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
-                      <div style={{fontSize:15,fontWeight:700,color:"#1e2a3b",lineHeight:1.4}}>{b.n}. {b.label}</div>
+                      <div style={{fontSize:15,fontWeight:700,color:"#1b3a6b",lineHeight:1.4}}>{b.n}. {b.label}</div>
                       <span style={{fontSize:12,fontWeight:600,padding:"4px 11px",borderRadius:999,background:bg,border:`1px solid ${bd}`,color:fg,lineHeight:1.5}}>{stripEmoji(b.verdict)}</span>
                     </div>
                     {renderIgLife(b)}
@@ -3662,62 +3662,62 @@ export default function AstrologyApp() {
           {/* ═══ பிறப்பு நேரத் திருத்தம் — /api/rectify: நடந்த நிகழ்வுகளுடன் ±N நிமிட candidate scan (பரிந்துரை) ═══ */}
           {advancedView==="rectify" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
                 {t("deep.v.rectify")}
               </div>
-              <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:10}}>{t("rt.hint")}</div>
+              <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>{t("rt.hint")}</div>
               <div style={{display:"flex",flexDirection:"column",gap:8}}>
                 {rtEvents.map((ev, i) => (
                   <div key={i} style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
                     <select value={ev.type} onChange={(e)=>setRtEvents(list=>list.map((x,j)=>j===i?{...x,type:e.target.value}:x))}
-                      style={{minHeight:40,flex:"1 1 140px",padding:"8px 10px",borderRadius:10,border:"1px solid #e3e8f2",background:"#fff",fontSize:13,color:"#27303f"}}>
+                      style={{minHeight:40,flex:"1 1 140px",padding:"8px 10px",borderRadius:10,border:"1px solid #efe4d6",background:"#fff",fontSize:13,color:"#1f2d4d"}}>
                       {["marriage","children","career","education","property","foreign","wealth","health"].map(k=><option key={k} value={k}>{t(`rt.t.${k}`)}</option>)}
                     </select>
                     <input type="text" inputMode="numeric" placeholder={t("rt.datePh")} value={ev.dateStr}
                       onChange={(e)=>setRtEvents(list=>list.map((x,j)=>j===i?{...x,dateStr:e.target.value.replace(/[^\d.]/g,"").slice(0,10)}:x))}
-                      style={{minHeight:40,flex:"1 1 120px",padding:"8px 10px",borderRadius:10,border:`1px solid ${ev.dateStr && !isValidDDMMYYYY(ev.dateStr) ? "#c0564f" : "#e3e8f2"}`,fontSize:13,color:"#27303f",fontVariantNumeric:"tabular-nums"}}/>
-                    {rtEvents.length > 1 && <button type="button" onClick={()=>setRtEvents(list=>list.filter((_,j)=>j!==i))} style={{minHeight:40,padding:"6px 12px",borderRadius:10,border:"1px solid #e3e8f2",background:"#fff",color:"#c0564f",fontSize:12.5,cursor:"pointer"}}>{t("rt.remove")}</button>}
+                      style={{minHeight:40,flex:"1 1 120px",padding:"8px 10px",borderRadius:10,border:`1px solid ${ev.dateStr && !isValidDDMMYYYY(ev.dateStr) ? "#d32f2f" : "#efe4d6"}`,fontSize:13,color:"#1f2d4d",fontVariantNumeric:"tabular-nums"}}/>
+                    {rtEvents.length > 1 && <button type="button" onClick={()=>setRtEvents(list=>list.filter((_,j)=>j!==i))} style={{minHeight:40,padding:"6px 12px",borderRadius:10,border:"1px solid #efe4d6",background:"#fff",color:"#d32f2f",fontSize:12.5,cursor:"pointer"}}>{t("rt.remove")}</button>}
                   </div>
                 ))}
                 <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-                  {rtEvents.length < 8 && <button type="button" onClick={()=>setRtEvents(list=>[...list,{type:"career",dateStr:""}])} style={{minHeight:38,padding:"6px 14px",borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",color:"#e8641a",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("rt.add")}</button>}
-                  <select value={rtRange} onChange={(e)=>setRtRange(Number(e.target.value))} style={{minHeight:38,padding:"6px 10px",borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",fontSize:13,color:"#e8641a"}}>
+                  {rtEvents.length < 8 && <button type="button" onClick={()=>setRtEvents(list=>[...list,{type:"career",dateStr:""}])} style={{minHeight:38,padding:"6px 14px",borderRadius:999,border:"1px solid #efe4d6",background:"#fff",color:"#f07a1f",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("rt.add")}</button>}
+                  <select value={rtRange} onChange={(e)=>setRtRange(Number(e.target.value))} style={{minHeight:38,padding:"6px 10px",borderRadius:999,border:"1px solid #efe4d6",background:"#fff",fontSize:13,color:"#f07a1f"}}>
                     {[30,60,120,180].map(n=><option key={n} value={n}>{t("rt.range",{n})}</option>)}
                   </select>
                   <button type="button" onClick={runRectify} disabled={rtResult==="loading" || !rtEvents.some(e=>isValidDDMMYYYY(e.dateStr))}
-                    style={{minHeight:38,padding:"6px 16px",borderRadius:999,border:"1px solid #e8641a",background:"#e8641a",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:rtEvents.some(e=>isValidDDMMYYYY(e.dateStr))?1:0.5}}>{t("rt.compute")}</button>
+                    style={{minHeight:38,padding:"6px 16px",borderRadius:999,border:"1px solid #f07a1f",background:"#f07a1f",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:rtEvents.some(e=>isValidDDMMYYYY(e.dateStr))?1:0.5}}>{t("rt.compute")}</button>
                 </div>
               </div>
-              {rtResult==="loading" && <div style={{fontSize:13,color:"#55626f",marginTop:12}}>{t("common.computing")}</div>}
-              {rtResult==="error" && <div style={{fontSize:13,color:"#c0564f",marginTop:12}}>{t("common.fetchFail")}</div>}
-              {rtResult && typeof rtResult==="object" && rtResult.error && <div style={{fontSize:13,color:"#c0564f",marginTop:12}}>{t("rt.noEvents")}</div>}
+              {rtResult==="loading" && <div style={{fontSize:13,color:"#5a6478",marginTop:12}}>{t("common.computing")}</div>}
+              {rtResult==="error" && <div style={{fontSize:13,color:"#d32f2f",marginTop:12}}>{t("common.fetchFail")}</div>}
+              {rtResult && typeof rtResult==="object" && rtResult.error && <div style={{fontSize:13,color:"#d32f2f",marginTop:12}}>{t("rt.noEvents")}</div>}
               {rtResult && typeof rtResult==="object" && rtResult.best && (() => {
                 const fit = rtResult.verdictKey === "fit";
-                const [bg, bd, fg] = fit ? ["#eaf5ef","#cfe6da","#2e7d5b"] : ["#f8f3e6","#e9dcc0","#7d6a3f"];
-                const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.6 };
+                const [bg, bd, fg] = fit ? ["#e6f5e8","#cfead3","#1e7d32"] : ["#fff7ec","#f4dcc0","#c2580c"];
+                const line = { fontSize:12.5, color:"#24497f", lineHeight:1.6 };
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:10,marginTop:14}}>
                     <span style={{alignSelf:"flex-start",fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,background:bg,border:`1px solid ${bd}`,color:fg}}>{t(`rt.v.${rtResult.verdictKey}`)}</span>
-                    <div style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                    <div style={{background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"10px 12px"}}>
                       <div style={line}><b>{t("rt.given")}:</b> {to24h(rtResult.given.time24)} · {tRashi(rtResult.given.lagna)} · {rtResult.given.pct}%</div>
                       <div style={line}><b>{t("rt.best")}:</b> {to24h(rtResult.best.time24)} · {tRashi(rtResult.best.lagna)} · {rtResult.best.pct}%</div>
                       <div style={line}><b>{t("rt.zone")}:</b> {to24h(rtResult.best.zone.from)} – {to24h(rtResult.best.zone.to)}</div>
-                      {!fit && <button type="button" onClick={()=>applyRectifiedTime(rtResult.best.time24)} style={{marginTop:8,minHeight:38,padding:"6px 14px",borderRadius:999,border:"1px solid #e8641a",background:"#fff",color:"#e8641a",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("rt.apply",{time:to24h(rtResult.best.time24)})}</button>}
+                      {!fit && <button type="button" onClick={()=>applyRectifiedTime(rtResult.best.time24)} style={{marginTop:8,minHeight:38,padding:"6px 14px",borderRadius:999,border:"1px solid #f07a1f",background:"#fff",color:"#f07a1f",fontSize:13,fontWeight:600,cursor:"pointer"}}>{t("rt.apply",{time:to24h(rtResult.best.time24)})}</button>}
                     </div>
                     <div style={{fontSize:12.5,fontWeight:700,color:"#226b66"}}>{t("rt.segments")}</div>
                     {rtResult.segments.map((sg, i) => (
-                      <div key={i} style={{display:"flex",justifyContent:"space-between",gap:8,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40,alignItems:"center"}}>
-                        <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b"}}>{tRashi(sg.lagna)}</div>
-                        <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{to24h(sg.from)} – {to24h(sg.to)} · <b style={{color:sg.pct>=90?"#2e7d5b":"#7d6a3f"}}>{sg.pct}%</b></div>
+                      <div key={i} style={{display:"flex",justifyContent:"space-between",gap:8,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px",minHeight:40,alignItems:"center"}}>
+                        <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>{tRashi(sg.lagna)}</div>
+                        <div style={{fontSize:12.5,color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>{to24h(sg.from)} – {to24h(sg.to)} · <b style={{color:sg.pct>=90?"#1e7d32":"#c2580c"}}>{sg.pct}%</b></div>
                       </div>
                     ))}
                     <div style={{fontSize:12.5,fontWeight:700,color:"#226b66"}}>{t("rt.events")}</div>
                     {rtResult.events.map((ev, i) => (
-                      <div key={i} style={{...line,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px"}}>
+                      <div key={i} style={{...line,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px"}}>
                         <b>{t(`rt.t.${ev.type}`)}</b> · {ev.dateISO.split("-").reverse().join(".")} — {t("rt.atGiven")}: {tPlanet(ev.atGiven.md)}/{tPlanet(ev.atGiven.ad)} ({ev.atGiven.score}){!fit ? ` · ${t("rt.atBest")}: ${tPlanet(ev.atBest.md)}/${tPlanet(ev.atBest.ad)} (${ev.atBest.score})` : ""}
                       </div>
                     ))}
-                    {rtResult.skipped && rtResult.skipped.length > 0 && <div style={{fontSize:12,color:"#c0564f"}}>{rtResult.skipped.map(sk=>`${t(`rt.t.${sk.type}`)} ${sk.dateISO || ""}: ${sk.reason}`).join(" · ")}</div>}
+                    {rtResult.skipped && rtResult.skipped.length > 0 && <div style={{fontSize:12,color:"#d32f2f"}}>{rtResult.skipped.map(sk=>`${t(`rt.t.${sk.type}`)} ${sk.dateISO || ""}: ${sk.reason}`).join(" · ")}</div>}
                   </div>
                 );
               })()}
@@ -3727,21 +3727,21 @@ export default function AstrologyApp() {
           {/* ═══ பிறப்பு நேர உறுதி — /api/time-sensitivity: எந்தக் காரணி எத்தனை நிமிடத்தில் எதுவாக மாறும் ═══ */}
           {advancedView==="timesens" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
                 {t("deep.v.timesens")}
               </div>
-              {timeSensData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
-              {timeSensData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {timeSensData==="loading" && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {timeSensData==="error" && <div style={{fontSize:13,color:"#d32f2f"}}>{t("common.fetchFail")}</div>}
               {timeSensData && typeof timeSensData==="object" && Array.isArray(timeSensData.factors) && (() => {
-                const TONE = { stable:["#eaf5ef","#cfe6da","#2e7d5b"], caution:["#f8f3e6","#e9dcc0","#7d6a3f"], sensitive:["#fbeeed","#f0d6d3","#c0564f"] };
+                const TONE = { stable:["#e6f5e8","#cfead3","#1e7d32"], caution:["#fff7ec","#f4dcc0","#c2580c"], sensitive:["#fdecea","#f8d2cf","#d32f2f"] };
                 const [bg, bd, fg] = TONE[timeSensData.statusKey] || TONE.caution;
                 const row = (f) => (
-                  <div key={f.key} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                  <div key={f.key} style={{background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"10px 12px"}}>
                     <div style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
-                      <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>{t(`ts.f.${f.key}`)}</div>
-                      <div style={{fontSize:13,color:"#27303f"}}>{t("ts.now")}: <b>{f.now}</b></div>
+                      <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>{t(`ts.f.${f.key}`)}</div>
+                      <div style={{fontSize:13,color:"#1f2d4d"}}>{t("ts.now")}: <b>{f.now}</b></div>
                     </div>
-                    <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginTop:4,fontVariantNumeric:"tabular-nums"}}>
+                    <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginTop:4,fontVariantNumeric:"tabular-nums"}}>
                       {f.before ? t("ts.before",{m:Math.max(1,Math.round(f.before.minutes)),v:f.before.value}) : t("ts.noChangeBefore")} · {f.after ? t("ts.after",{m:Math.max(1,Math.round(f.after.minutes)),v:f.after.value}) : t("ts.noChangeAfter")}
                     </div>
                   </div>
@@ -3750,7 +3750,7 @@ export default function AstrologyApp() {
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
                     <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
                       <span style={{fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,background:bg,border:`1px solid ${bd}`,color:fg}}>{t(`ts.s.${timeSensData.statusKey}`)}</span>
-                      {timeSensData.stableMinutes != null && <span style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{t("ts.stableFor",{m:Math.round(timeSensData.stableMinutes)})}</span>}
+                      {timeSensData.stableMinutes != null && <span style={{fontSize:12.5,color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>{t("ts.stableFor",{m:Math.round(timeSensData.stableMinutes)})}</span>}
                     </div>
                     <div style={{fontSize:12.5,fontWeight:700,color:"#226b66"}}>{t("ts.primary")}</div>
                     {timeSensData.factors.filter(f=>f.primary).map(row)}
@@ -3765,31 +3765,31 @@ export default function AstrologyApp() {
           {/* ═══ கிரக உறவு வரைபடம் — /api/rel-graph: ஒவ்வொரு கிரகம்/வீட்டின் இணைப்புகள் ═══ */}
           {advancedView==="relgraph" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #226b66",lineHeight:1.4}}>
                 {t("deep.v.relgraph")}
               </div>
-              {relGraphData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
-              {relGraphData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {relGraphData==="loading" && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {relGraphData==="error" && <div style={{fontSize:13,color:"#d32f2f"}}>{t("common.fetchFail")}</div>}
               {relGraphData && typeof relGraphData==="object" && Array.isArray(relGraphData.planets) && (() => {
-                const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.6 };
+                const line = { fontSize:12.5, color:"#24497f", lineHeight:1.6 };
                 const hs = (arr) => arr.map(n => t("rg.house",{n})).join(", ");
                 const ps = (arr) => arr.map(x => tPlanet(x)).join(", ");
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
                     {relGraphData.planets.map((p) => (
-                      <div key={p.ta} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                      <div key={p.ta} style={{background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"10px 12px"}}>
                         <div style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
-                          <div style={{fontSize:13.5,fontWeight:700,color:"#e8641a"}}>{tPlanet(p.ta)}{p.dasha ? <span style={{marginLeft:8,fontSize:11.5,fontWeight:600,padding:"2px 8px",borderRadius:999,background:"#e9dcc0",color:"#7d6a3f"}}>{p.dasha}</span> : null}</div>
-                          <div style={{fontSize:12.5,color:"#4a5365"}}>{tRashi(p.rashi)} · {t("rg.house",{n:p.house})} · {tNak(p.nakshatra)} {p.pada}{p.strength != null ? ` · ${p.strength}%` : ""}</div>
+                          <div style={{fontSize:13.5,fontWeight:700,color:"#f07a1f"}}>{tPlanet(p.ta)}{p.dasha ? <span style={{marginLeft:8,fontSize:11.5,fontWeight:600,padding:"2px 8px",borderRadius:999,background:"#f4dcc0",color:"#c2580c"}}>{p.dasha}</span> : null}</div>
+                          <div style={{fontSize:12.5,color:"#3b4a66"}}>{tRashi(p.rashi)} · {t("rg.house",{n:p.house})} · {tNak(p.nakshatra)} {p.pada}{p.strength != null ? ` · ${p.strength}%` : ""}</div>
                         </div>
                         <div style={{marginTop:4}}>
                           {p.lordOf.length > 0 && <div style={line}><b>{t("rg.lordOf")}:</b> {hs(p.lordOf)}</div>}
                           {p.aspectsHouses.length > 0 && <div style={line}><b>{t("rg.aspects")}:</b> {hs(p.aspectsHouses)}{p.aspectsPlanets.length ? ` · ${ps(p.aspectsPlanets)}` : ""}</div>}
                           {p.aspectedBy.length > 0 && <div style={line}><b>{t("rg.aspectedBy")}:</b> {ps(p.aspectedBy)}</div>}
                           {p.conj.length > 0 && <div style={line}><b>{t("rg.conj")}:</b> {ps(p.conj)}</div>}
-                          {p.exchange.length > 0 && <div style={{...line,color:"#7d6a3f"}}><b>{t("rg.exchange")}:</b> {ps(p.exchange)}</div>}
+                          {p.exchange.length > 0 && <div style={{...line,color:"#c2580c"}}><b>{t("rg.exchange")}:</b> {ps(p.exchange)}</div>}
                           <div style={line}><b>{t("rg.nakLord")}:</b> {p.nakLord ? tPlanet(p.nakLord) : "—"}{p.dispositor ? ` · ${t("rg.dispositor")}: ${tPlanet(p.dispositor)}` : ""}</div>
-                          {p.transits.length > 0 && <div style={{...line,color:"#c0564f"}}><b>{t("rg.transit")}:</b> {ps(p.transits)}</div>}
+                          {p.transits.length > 0 && <div style={{...line,color:"#d32f2f"}}><b>{t("rg.transit")}:</b> {ps(p.transits)}</div>}
                         </div>
                       </div>
                     ))}
@@ -3798,15 +3798,15 @@ export default function AstrologyApp() {
                         <div style={{fontSize:12.5,fontWeight:700,color:"#226b66",marginTop:4}}>{t("rg.houses")}</div>
                         <div className="jn-xscroll" style={{overflowX:"auto"}}>
                           <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
-                            <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("rg.house",{n:""}).trim()}</th><th style={{padding:"4px 6px"}}>{t("chart.rashi")}</th><th style={{padding:"4px 6px"}}>{t("rg.lord")}</th><th style={{padding:"4px 6px"}}>{t("rg.in")}</th><th style={{padding:"4px 6px"}}>{t("rg.aspectedBy")}</th></tr></thead>
+                            <thead><tr style={{color:"#5a6478",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("rg.house",{n:""}).trim()}</th><th style={{padding:"4px 6px"}}>{t("chart.rashi")}</th><th style={{padding:"4px 6px"}}>{t("rg.lord")}</th><th style={{padding:"4px 6px"}}>{t("rg.in")}</th><th style={{padding:"4px 6px"}}>{t("rg.aspectedBy")}</th></tr></thead>
                             <tbody>
                               {relGraphData.houses.map((hRow) => (
-                                <tr key={hRow.house} style={{borderTop:"1px solid #eef1f6"}}>
-                                  <td style={{padding:"5px 6px",fontWeight:700,color:"#1e2a3b",fontVariantNumeric:"tabular-nums"}}>{hRow.house}</td>
-                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{tRashi(hRow.rashi)}</td>
-                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{tPlanet(hRow.lord)}{hRow.lordHouse ? ` (${hRow.lordHouse})` : ""}</td>
-                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{hRow.occupants.length ? ps(hRow.occupants) : "—"}</td>
-                                  <td style={{padding:"5px 6px",color:"#27303f"}}>{hRow.aspectedBy.length ? ps(hRow.aspectedBy) : "—"}</td>
+                                <tr key={hRow.house} style={{borderTop:"1px solid #f6efe6"}}>
+                                  <td style={{padding:"5px 6px",fontWeight:700,color:"#1b3a6b",fontVariantNumeric:"tabular-nums"}}>{hRow.house}</td>
+                                  <td style={{padding:"5px 6px",color:"#1f2d4d"}}>{tRashi(hRow.rashi)}</td>
+                                  <td style={{padding:"5px 6px",color:"#1f2d4d"}}>{tPlanet(hRow.lord)}{hRow.lordHouse ? ` (${hRow.lordHouse})` : ""}</td>
+                                  <td style={{padding:"5px 6px",color:"#1f2d4d"}}>{hRow.occupants.length ? ps(hRow.occupants) : "—"}</td>
+                                  <td style={{padding:"5px 6px",color:"#1f2d4d"}}>{hRow.aspectedBy.length ? ps(hRow.aspectedBy) : "—"}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -3823,16 +3823,16 @@ export default function AstrologyApp() {
           {/* ═══ கோசார அட்டவணை — மாதம் வாரியான கிரக நிலை + ராசி/நட்சத்திர மாற்றங்கள் (/api/transit-table) ═══ */}
           {advancedView==="transittable" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>
                 {t("deep.v.transittable")}
               </div>
               <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,marginBottom:12}}>
-                <button type="button" aria-label={t("tt.prev")} onClick={()=>loadTransitTable(ttYM.m===1?{y:ttYM.y-1,m:12}:{y:ttYM.y,m:ttYM.m-1})} style={{minHeight:38,minWidth:38,borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",color:"#e8641a",cursor:"pointer",display:"grid",placeItems:"center"}}><ChevronLeft size={18}/></button>
-                <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b"}}>{new Date(ttYM.y, ttYM.m-1, 1).toLocaleDateString(DATE_LOCALE[getLang()] || "ta-IN", { month:"long", year:"numeric" })}</div>
-                <button type="button" aria-label={t("tt.next")} onClick={()=>loadTransitTable(ttYM.m===12?{y:ttYM.y+1,m:1}:{y:ttYM.y,m:ttYM.m+1})} style={{minHeight:38,minWidth:38,borderRadius:999,border:"1px solid #e3e8f2",background:"#fff",color:"#e8641a",cursor:"pointer",display:"grid",placeItems:"center"}}><ChevronRight size={18}/></button>
+                <button type="button" aria-label={t("tt.prev")} onClick={()=>loadTransitTable(ttYM.m===1?{y:ttYM.y-1,m:12}:{y:ttYM.y,m:ttYM.m-1})} style={{minHeight:38,minWidth:38,borderRadius:999,border:"1px solid #efe4d6",background:"#fff",color:"#f07a1f",cursor:"pointer",display:"grid",placeItems:"center"}}><ChevronLeft size={18}/></button>
+                <div style={{fontSize:14,fontWeight:700,color:"#1b3a6b"}}>{new Date(ttYM.y, ttYM.m-1, 1).toLocaleDateString(DATE_LOCALE[getLang()] || "ta-IN", { month:"long", year:"numeric" })}</div>
+                <button type="button" aria-label={t("tt.next")} onClick={()=>loadTransitTable(ttYM.m===12?{y:ttYM.y+1,m:1}:{y:ttYM.y,m:ttYM.m+1})} style={{minHeight:38,minWidth:38,borderRadius:999,border:"1px solid #efe4d6",background:"#fff",color:"#f07a1f",cursor:"pointer",display:"grid",placeItems:"center"}}><ChevronRight size={18}/></button>
               </div>
-              {ttData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
-              {ttData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {ttData==="loading" && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {ttData==="error" && <div style={{fontSize:13,color:"#d32f2f"}}>{t("common.fetchFail")}</div>}
               {ttData && typeof ttData==="object" && Array.isArray(ttData.days) && (() => {
                 const cols = [1, 8, 15, 22, ttData.daysIn].filter((d, i, a) => a.indexOf(d) === i);
                 const dayOf = (d) => ttData.days[d-1];
@@ -3842,27 +3842,27 @@ export default function AstrologyApp() {
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
                     <div className="jn-xscroll" style={{overflowX:"auto"}}>
                       <table style={{borderCollapse:"collapse",fontSize:12.5,minWidth:520}}>
-                        <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("tt.planet")}</th>{cols.map((d)=><th key={d} style={{padding:"4px 6px",fontVariantNumeric:"tabular-nums"}}>{d}</th>)}<th style={{padding:"4px 6px"}}>{t("tt.houseFromMoon")}</th></tr></thead>
+                        <thead><tr style={{color:"#5a6478",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("tt.planet")}</th>{cols.map((d)=><th key={d} style={{padding:"4px 6px",fontVariantNumeric:"tabular-nums"}}>{d}</th>)}<th style={{padding:"4px 6px"}}>{t("tt.houseFromMoon")}</th></tr></thead>
                         <tbody>
                           {ttData.days[0].planets.map((_, k) => (
-                            <tr key={k} style={{borderTop:"1px solid #eef1f6"}}>
-                              <td style={{padding:"5px 6px",fontWeight:700,color:"#1e2a3b"}}>{tPlanet(ttData.days[0].planets[k].ta)}</td>
-                              {cols.map((d)=><td key={d} style={{padding:"5px 6px",color:"#27303f",whiteSpace:"nowrap"}}>{fmt(dayOf(d).planets[k])}</td>)}
-                              <td style={{padding:"5px 6px",color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{dayOf(15).planets[k].houseFromMoon ?? "—"}</td>
+                            <tr key={k} style={{borderTop:"1px solid #f6efe6"}}>
+                              <td style={{padding:"5px 6px",fontWeight:700,color:"#1b3a6b"}}>{tPlanet(ttData.days[0].planets[k].ta)}</td>
+                              {cols.map((d)=><td key={d} style={{padding:"5px 6px",color:"#1f2d4d",whiteSpace:"nowrap"}}>{fmt(dayOf(d).planets[k])}</td>)}
+                              <td style={{padding:"5px 6px",color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>{dayOf(15).planets[k].houseFromMoon ?? "—"}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
                     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
-                      <div style={{fontSize:12.5,fontWeight:700,color:"#9d5f38"}}>{t("tt.changes")}</div>
-                      <button type="button" onClick={()=>setTtMoon(v=>!v)} style={{minHeight:36,padding:"6px 12px",borderRadius:999,border:`1px solid ${ttMoon?"#e8641a":"#e3e8f2"}`,background:ttMoon?"#e8641a":"#fff",color:ttMoon?"#fff":"#e8641a",fontSize:12.5,fontWeight:600,cursor:"pointer"}}>{t("tt.includeMoon")}</button>
+                      <div style={{fontSize:12.5,fontWeight:700,color:"#c2580c"}}>{t("tt.changes")}</div>
+                      <button type="button" onClick={()=>setTtMoon(v=>!v)} style={{minHeight:36,padding:"6px 12px",borderRadius:999,border:`1px solid ${ttMoon?"#f07a1f":"#efe4d6"}`,background:ttMoon?"#f07a1f":"#fff",color:ttMoon?"#fff":"#f07a1f",fontSize:12.5,fontWeight:600,cursor:"pointer"}}>{t("tt.includeMoon")}</button>
                     </div>
-                    {changes.length === 0 && <div style={{fontSize:12.5,color:"#55626f"}}>{t("tt.noChanges")}</div>}
+                    {changes.length === 0 && <div style={{fontSize:12.5,color:"#5a6478"}}>{t("tt.noChanges")}</div>}
                     {changes.map((c, i) => (
-                      <div key={i} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
-                        <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b"}}>{tPlanet(c.ta)} <span style={{fontWeight:500,color:"#55626f"}}>· {c.kind==="rashi"?t("tt.rashiChange"):t("tt.nakChange")}</span></div>
-                        <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{c.dateISO.split("-").reverse().join(".")} {c.time} · {c.kind==="rashi"?tRashi(c.from):tNak(c.from)} → {c.kind==="rashi"?tRashi(c.to):tNak(c.to)}{c.retro ? " ℞" : ""}</div>
+                      <div key={i} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                        <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>{tPlanet(c.ta)} <span style={{fontWeight:500,color:"#5a6478"}}>· {c.kind==="rashi"?t("tt.rashiChange"):t("tt.nakChange")}</span></div>
+                        <div style={{fontSize:12.5,color:"#3b4a66",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{c.dateISO.split("-").reverse().join(".")} {c.time} · {c.kind==="rashi"?tRashi(c.from):tNak(c.from)} → {c.kind==="rashi"?tRashi(c.to):tNak(c.to)}{c.retro ? " ℞" : ""}</div>
                       </div>
                     ))}
                   </div>
@@ -3874,46 +3874,46 @@ export default function AstrologyApp() {
           {/* ═══ ஜாதக ஒப்பீடு — சேமித்த வேறு ஜாதகத்துடன் (/api/compare) ═══ */}
           {advancedView==="compare" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6f4c92",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6f4c92",lineHeight:1.4}}>
                 {t("deep.v.compare")}
               </div>
               {(() => {
                 const others = profiles.filter((p) => !(p.name === formData.name && p.dob === formData.dob && p.tob === formData.tob) && isValidDDMMYYYY(p.dob));
-                if (!others.length) return <div style={{fontSize:13,color:"#55626f"}}>{t("cp.none")}</div>;
+                if (!others.length) return <div style={{fontSize:13,color:"#5a6478"}}>{t("cp.none")}</div>;
                 return (
                   <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginBottom:12}}>
-                    <select value={cmpOther} onChange={(e)=>{ setCmpOther(e.target.value); setCmpData(null); }} style={{minHeight:40,flex:"1 1 200px",padding:"8px 10px",borderRadius:10,border:"1px solid #e3e8f2",background:"#fff",fontSize:13,color:"#27303f"}}>
+                    <select value={cmpOther} onChange={(e)=>{ setCmpOther(e.target.value); setCmpData(null); }} style={{minHeight:40,flex:"1 1 200px",padding:"8px 10px",borderRadius:10,border:"1px solid #efe4d6",background:"#fff",fontSize:13,color:"#1f2d4d"}}>
                       <option value="">{t("cp.pick")}</option>
                       {others.map((p) => <option key={p.id} value={String(p.id)}>{p.name} · {p.dob}</option>)}
                     </select>
-                    <button type="button" onClick={runCompare} disabled={!cmpOther || cmpData==="loading"} style={{minHeight:40,padding:"6px 16px",borderRadius:999,border:"1px solid #e8641a",background:"#e8641a",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:cmpOther?1:0.5}}>{t("cp.compute")}</button>
+                    <button type="button" onClick={runCompare} disabled={!cmpOther || cmpData==="loading"} style={{minHeight:40,padding:"6px 16px",borderRadius:999,border:"1px solid #f07a1f",background:"#f07a1f",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:cmpOther?1:0.5}}>{t("cp.compute")}</button>
                   </div>
                 );
               })()}
-              {cmpData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
-              {cmpData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {cmpData==="loading" && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {cmpData==="error" && <div style={{fontSize:13,color:"#d32f2f"}}>{t("common.fetchFail")}</div>}
               {cmpData && typeof cmpData==="object" && cmpData.a && (() => {
                 const A = cmpData.a, B = cmpData.b;
-                const line = { fontSize:12.5, color:"#2e3b4e", lineHeight:1.6 };
+                const line = { fontSize:12.5, color:"#24497f", lineHeight:1.6 };
                 const head = (x) => `${x.name || "—"} · ${tRashi(x.lagna)} ${t("result.lagna")} · ${tRashi(x.moonRashi)} · ${tNak(x.nakshatra)} ${x.pada}`;
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
-                    <div style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                    <div style={{background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"10px 12px"}}>
                       <div style={line}><b>{t("cp.a")}:</b> {head(A)}{A.dasha.md ? ` · ${t("int.dasha")}: ${tPlanet(A.dasha.md)} / ${tPlanet(A.dasha.ad || "")}` : ""}</div>
                       <div style={line}><b>{t("cp.b")}:</b> {head(B)}{B.dasha.md ? ` · ${t("int.dasha")}: ${tPlanet(B.dasha.md)} / ${tPlanet(B.dasha.ad || "")}` : ""}</div>
                       <div style={line}>{t("cp.moonDist")}: <b>{cmpData.moonDistance}</b> · {t("cp.lagnaDist")}: <b>{cmpData.lagnaDistance}</b></div>
                     </div>
                     <div className="jn-xscroll" style={{overflowX:"auto"}}>
                       <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5,minWidth:460}}>
-                        <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("tt.planet")}</th><th style={{padding:"4px 6px"}}>{t("cp.a")}</th><th style={{padding:"4px 6px"}}>{t("cp.b")}</th><th style={{padding:"4px 6px"}}>{t("cp.bInA")}</th><th style={{padding:"4px 6px"}}>{t("cp.aInB")}</th></tr></thead>
+                        <thead><tr style={{color:"#5a6478",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("tt.planet")}</th><th style={{padding:"4px 6px"}}>{t("cp.a")}</th><th style={{padding:"4px 6px"}}>{t("cp.b")}</th><th style={{padding:"4px 6px"}}>{t("cp.bInA")}</th><th style={{padding:"4px 6px"}}>{t("cp.aInB")}</th></tr></thead>
                         <tbody>
                           {A.planets.map((pa, k) => { const pb = B.planets[k]; return (
-                            <tr key={pa.ta} style={{borderTop:"1px solid #eef1f6"}}>
-                              <td style={{padding:"5px 6px",fontWeight:700,color:"#1e2a3b"}}>{tPlanet(pa.ta)}</td>
-                              <td style={{padding:"5px 6px",color:"#27303f"}}>{tRashi(pa.rashi)} ({pa.house})</td>
-                              <td style={{padding:"5px 6px",color:"#27303f"}}>{tRashi(pb.rashi)} ({pb.house})</td>
-                              <td style={{padding:"5px 6px",color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{cmpData.overlay.bInA[k].house}</td>
-                              <td style={{padding:"5px 6px",color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{cmpData.overlay.aInB[k].house}</td>
+                            <tr key={pa.ta} style={{borderTop:"1px solid #f6efe6"}}>
+                              <td style={{padding:"5px 6px",fontWeight:700,color:"#1b3a6b"}}>{tPlanet(pa.ta)}</td>
+                              <td style={{padding:"5px 6px",color:"#1f2d4d"}}>{tRashi(pa.rashi)} ({pa.house})</td>
+                              <td style={{padding:"5px 6px",color:"#1f2d4d"}}>{tRashi(pb.rashi)} ({pb.house})</td>
+                              <td style={{padding:"5px 6px",color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>{cmpData.overlay.bInA[k].house}</td>
+                              <td style={{padding:"5px 6px",color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>{cmpData.overlay.aInB[k].house}</td>
                             </tr>
                           ); })}
                         </tbody>
@@ -3929,36 +3929,36 @@ export default function AstrologyApp() {
 
           {advancedView==="periodforecast" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>
                 {t("deep.v.periodforecast")}
               </div>
               <div style={{display:"flex",gap:8,marginBottom:12}}>
                 {[["week",t("pf.week")],["month",t("pf.month")]].map(([k,l])=>(
                   <button key={k} type="button" onClick={()=>loadPeriodForecast(k)}
-                    style={{minHeight:36,padding:"6px 14px",borderRadius:999,border:`1px solid ${periodMode===k?"#e8641a":"#e3e8f2"}`,background:periodMode===k?"#e8641a":"#fff",color:periodMode===k?"#fff":"#e8641a",fontSize:13,fontWeight:600,cursor:"pointer"}}>{l}</button>
+                    style={{minHeight:36,padding:"6px 14px",borderRadius:999,border:`1px solid ${periodMode===k?"#f07a1f":"#efe4d6"}`,background:periodMode===k?"#f07a1f":"#fff",color:periodMode===k?"#fff":"#f07a1f",fontSize:13,fontWeight:600,cursor:"pointer"}}>{l}</button>
                 ))}
               </div>
-              {periodData==="loading" && <div style={{fontSize:13,color:"#55626f"}}>{t("common.computing")}</div>}
-              {periodData==="error" && <div style={{fontSize:13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {periodData==="loading" && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {periodData==="error" && <div style={{fontSize:13,color:"#d32f2f"}}>{t("common.fetchFail")}</div>}
               {periodData && typeof periodData==="object" && Array.isArray(periodData.planets) && (() => {
-                const EFF = { good:["#eaf5ef","#2e7d5b",t("pf.effGood")], bad:["#fbeeed","#c0564f",t("pf.effBad")], neutral:["#f8f3e6","#7d6a3f",t("pf.effNeutral")] };
+                const EFF = { good:["#e6f5e8","#1e7d32",t("pf.effGood")], bad:["#fdecea","#d32f2f",t("pf.effBad")], neutral:["#fff7ec","#c2580c",t("pf.effNeutral")] };
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:8}}>
-                    <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums",lineHeight:1.55}}>
+                    <div style={{fontSize:12.5,color:"#3b4a66",fontVariantNumeric:"tabular-nums",lineHeight:1.55}}>
                       {fmtDay(periodData.start)} – {fmtDay(periodData.end)}{periodData.dasha && periodData.dasha.md ? ` · ${t("int.dasha")}: ${periodData.dasha.md} · ${periodData.dasha.ad || "—"}${periodData.dasha.adChange ? ` (${fmtDay(periodData.dasha.adChange.date)} → ${periodData.dasha.adChange.to})` : ""}` : ""}
                     </div>
                     {periodData.planets.map((p) => { const [bg, fg, lbl] = EFF[p.effectEnd] || EFF.neutral; return (
-                      <div key={p.ta} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
-                        <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>{p.ta}</div>
-                        <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>
+                      <div key={p.ta} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                        <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>{p.ta}</div>
+                        <div style={{fontSize:12.5,color:"#3b4a66",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>
                           {p.startRashi}{p.changed ? ` → ${p.endRashi}` : ""} · {p.houseFromMoonEnd}{p.bindu != null ? ` · ${p.bindu}` : ""}
                           <span style={{display:"inline-block",marginLeft:6,padding:"2px 9px",borderRadius:999,background:bg,color:fg,fontSize:12,fontWeight:600}}>{lbl}</span>
                         </div>
                       </div>
                     ); })}
-                    {periodData.changes.length > 0 && <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.55}}><b>{t("pf.changes")}:</b> {periodData.changes.map(c=>`${c.ta} ${fmtDay(c.date)} ${c.from} → ${c.to}`).join(" · ")}</div>}
-                    {periodData.goodDays.length > 0 && <div style={{fontSize:12.5,color:"#2e7d5b",lineHeight:1.55}}><b>{t("pf.good")}:</b> {periodData.goodDays.map(d=>`${fmtDay(d.date)} (${d.tara})`).join(" · ")}</div>}
-                    {periodData.cautionDays.length > 0 && <div style={{fontSize:12.5,color:"#c0564f",lineHeight:1.55}}><b>{t("pf.caution")}:</b> {periodData.cautionDays.map(d=>`${fmtDay(d.date)} (${d.reason})`).join(" · ")}</div>}
+                    {periodData.changes.length > 0 && <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.55}}><b>{t("pf.changes")}:</b> {periodData.changes.map(c=>`${c.ta} ${fmtDay(c.date)} ${c.from} → ${c.to}`).join(" · ")}</div>}
+                    {periodData.goodDays.length > 0 && <div style={{fontSize:12.5,color:"#1e7d32",lineHeight:1.55}}><b>{t("pf.good")}:</b> {periodData.goodDays.map(d=>`${fmtDay(d.date)} (${d.tara})`).join(" · ")}</div>}
+                    {periodData.cautionDays.length > 0 && <div style={{fontSize:12.5,color:"#d32f2f",lineHeight:1.55}}><b>{t("pf.caution")}:</b> {periodData.cautionDays.map(d=>`${fmtDay(d.date)} (${d.reason})`).join(" · ")}</div>}
                   </div>
                 );
               })()}
@@ -3968,19 +3968,19 @@ export default function AstrologyApp() {
           {/* ═══ 3.8 GRAHA DRISHTI — PLANETARY ASPECTS ═══ */}
           {advancedView==="drishti" && drishtiData && drishtiData.length > 0 && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
                 கிரக திருஷ்டி
               </div>
               {drishtiData.map((a,i) => (
                 <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 0",
-                  borderBottom:i<drishtiData.length-1?"1px solid #eef1f6":"none"}}>
-                  <span style={{fontSize:13.5,color:"#27303f",width:60}}>{a.from}</span>
-                  <span style={{fontSize:13,color:"#c44f0e"}}>பார்வை</span>
-                  <span style={{fontSize:13.5,color:"#27303f",flex:1}}>{a.to}</span>
+                  borderBottom:i<drishtiData.length-1?"1px solid #f6efe6":"none"}}>
+                  <span style={{fontSize:13.5,color:"#1f2d4d",width:60}}>{a.from}</span>
+                  <span style={{fontSize:13,color:"#d9610e"}}>பார்வை</span>
+                  <span style={{fontSize:13.5,color:"#1f2d4d",flex:1}}>{a.to}</span>
                   <span style={{
                     fontSize:12.5,fontWeight:600,padding:"2px 7px",borderRadius:10,
-                    background:a.isSpecial?"#f0d6d3":"#e9dcc0",
-                    color:a.isSpecial?"#1e2a3b":"#4a5365"
+                    background:a.isSpecial?"#f8d2cf":"#f4dcc0",
+                    color:a.isSpecial?"#1b3a6b":"#3b4a66"
                   }}>{a.houseOffset}ஆம் வீடு{a.isSpecial?" · சிறப்புப் பார்வை":""}</span>
                 </div>
               ))}
@@ -3990,16 +3990,16 @@ export default function AstrologyApp() {
           {/* ═══ 3.9 D10 DASAMSA — CAREER CHART ═══ */}
           {advancedView==="d10" && d10Data && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
                 தசாம்சம் (தொழில் பிரிவு சக்கரம்)
               </div>
               {d10Data.map((p,i) => (
                 <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0",
-                  borderBottom:i<d10Data.length-1?"1px solid #eef1f6":"none"}}>
-                  <span style={{fontSize:13.5,color:"#27303f",width:64,fontWeight:600}}>{p.ta}</span>
-                  <span style={{fontSize:13,color:"#4a5365"}}>ராசி: {p.rashi}</span>
-                  <span style={{fontSize:13.5,color:"#c44f0e"}}>→</span>
-                  <span style={{fontSize:13.5,fontWeight:600,color:"#1e2a3b",flex:1,textAlign:"right"}}>{p.d10RashiName}</span>
+                  borderBottom:i<d10Data.length-1?"1px solid #f6efe6":"none"}}>
+                  <span style={{fontSize:13.5,color:"#1f2d4d",width:64,fontWeight:600}}>{p.ta}</span>
+                  <span style={{fontSize:13,color:"#3b4a66"}}>ராசி: {p.rashi}</span>
+                  <span style={{fontSize:13.5,color:"#d9610e"}}>→</span>
+                  <span style={{fontSize:13.5,fontWeight:600,color:"#1b3a6b",flex:1,textAlign:"right"}}>{p.d10RashiName}</span>
                 </div>
               ))}
             </div>
@@ -4008,7 +4008,7 @@ export default function AstrologyApp() {
           {/* ═══ 3.10 D2/D3/D12 — COMBINED DIVISIONAL TABLE ═══ */}
           {advancedView==="divisional" && d2Data && d3Data && d12Data && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c07a4a",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #d9610e",lineHeight:1.4}}>
                 பிரிவு சக்கரங்கள்
               </div>
               <VargaGrid names={d2Data.map(p=>p.ta)} cols={[
@@ -4017,24 +4017,24 @@ export default function AstrologyApp() {
                 ["சதுர்த்.","சொத்து",(i)=>d4Data?.[i]?.d4RashiName],
                 ["சப்த.","குழந்தை",(i)=>d7Data?.[i]?.d7RashiName],
                 ["துவாத.","பெற்றோர்",(i)=>d12Data[i]?.d12RashiName],
-                ["ஷஷ்டி.","கர்மம்",(i)=>d60Data?.[i]?.d60RashiName,(i)=>d60Data?.[i] ? (d60Data[i].d60Nature==="தீய"?"#c0564f":"#2e7d5b") : null],
+                ["ஷஷ்டி.","கர்மம்",(i)=>d60Data?.[i]?.d60RashiName,(i)=>d60Data?.[i] ? (d60Data[i].d60Nature==="தீய"?"#d32f2f":"#1e7d32") : null],
               ]} />
               {d60Data && (
-                <div style={{marginTop:10,padding:"10px 12px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2"}}>
-                  <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>ஷஷ்டியாம்சம் — கர்ம விவரம்</div>
+                <div style={{marginTop:10,padding:"10px 12px",background:"#fdf9f3",borderRadius:12,border:"1px solid #efe4d6"}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b",marginBottom:6}}>ஷஷ்டியாம்சம் — கர்ம விவரம்</div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
                     {d60Data.map((p,i)=>(
                       <div key={i} style={{fontSize:12,padding:"3px 6px",borderRadius:10,
-                        background:p.d60Nature==="நல்ல"?"#eaf5ef":p.d60Nature==="தீய"?"#fbeeed":"#f5f7fb",
-                        color:p.d60Nature==="நல்ல"?"#2e7d5b":p.d60Nature==="தீய"?"#c0564f":"#4a5365",
-                        border:`1px solid ${p.d60Nature==="நல்ல"?"#cfe6da":p.d60Nature==="தீய"?"#f0d6d3":"#ddd"}`}}>
+                        background:p.d60Nature==="நல்ல"?"#e6f5e8":p.d60Nature==="தீய"?"#fdecea":"#fdf9f3",
+                        color:p.d60Nature==="நல்ல"?"#1e7d32":p.d60Nature==="தீய"?"#d32f2f":"#3b4a66",
+                        border:`1px solid ${p.d60Nature==="நல்ல"?"#cfead3":p.d60Nature==="தீய"?"#f8d2cf":"#ddd"}`}}>
                         {p.ta} — {p.d60Name} ({p.d60Nature})
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-              <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
+              <div style={{fontSize:12.5,color:"#5a6478",marginTop:8,lineHeight:1.5}}>
                 ஹோரை = செல்வம் • திரேக்காணம் = சகோதரர்கள் • சதுர்த்தாம்சம் = சொத்து/வாகனம் • சப்தாம்சம் = குழந்தைகள் • துவாதசாம்சம் = பெற்றோர் • ஷஷ்டியாம்சம் = கர்மம்
               </div>
             </div>
@@ -4043,7 +4043,7 @@ export default function AstrologyApp() {
           {/* ═══ மேல் வர்க்கங்கள் (Shodashavarga — D16/D20/D24/D27/D40/D45) ═══ */}
           {advancedView==="shodashavarga" && d16Data && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
                 மேல் வர்க்க சக்கரங்கள்
               </div>
               <VargaGrid names={d16Data.map(p=>p.ta)} cols={[
@@ -4054,22 +4054,22 @@ export default function AstrologyApp() {
                 ["கவேத.","தாய்வழி",(i)=>d40Data?.[i]?.d40RashiName],
                 ["அக்ஷ.","தந்தைவழி",(i)=>d45Data?.[i]?.d45RashiName],
               ]} />
-              <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.6}}>
+              <div style={{fontSize:12.5,color:"#5a6478",marginTop:8,lineHeight:1.6}}>
                 ஷோடசாம்சம் = வாகனம்/சுகபோகம் • விம்சாம்சம் = ஆன்மீகம்/வழிபாடு • சதுர்விம்சாம்சம் = கல்வி/அறிவு • பம்சாம்சம் = பலம்/பலவீனம் • கவேதாம்சம் = தாய்வழி சுப/அசுபம் • அக்ஷவேதாம்சம் = தந்தைவழி/நடத்தை
               </div>
 
               {/* Vimshopaka Bala (ShadVarga 20-point strength) */}
               {vimshopakaData && (
-                <div style={{marginTop:12,paddingTop:10,borderTop:"1px dashed #e3e8f2"}}>
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:6}}>விம்சோபக பலம் — ஷட்வர்க்கம் (20)</div>
+                <div style={{marginTop:12,paddingTop:10,borderTop:"1px dashed #efe4d6"}}>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:6}}>விம்சோபக பலம் — ஷட்வர்க்கம் (20)</div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
                     {vimshopakaData.map((v,i)=>(
                       <div key={i} style={{fontSize:12.5,padding:"4px 8px",borderRadius:10,minWidth:78,
-                        background:v.percentage>=70?"#eaf5ef":v.percentage>=45?"#f5f7fb":"#fbeeed",
-                        border:`1px solid ${v.percentage>=70?"#cfe6da":v.percentage>=45?"#e3e8f2":"#f0d6d3"}`}}>
-                        <div style={{fontWeight:700,color:"#1e2a3b"}}>{v.ta}</div>
-                        <div style={{color:v.percentage>=70?"#2e7d5b":v.percentage>=45?"#7d6a3f":"#c0564f",fontWeight:700}}>{v.total}/20 ({v.percentage}%)</div>
-                        {v.classification && v.classification!=="—" && <div style={{color:"#55626f",fontSize:12}}>{v.classification}</div>}
+                        background:v.percentage>=70?"#e6f5e8":v.percentage>=45?"#fdf9f3":"#fdecea",
+                        border:`1px solid ${v.percentage>=70?"#cfead3":v.percentage>=45?"#efe4d6":"#f8d2cf"}`}}>
+                        <div style={{fontWeight:700,color:"#1b3a6b"}}>{v.ta}</div>
+                        <div style={{color:v.percentage>=70?"#1e7d32":v.percentage>=45?"#c2580c":"#d32f2f",fontWeight:700}}>{v.total}/20 ({v.percentage}%)</div>
+                        {v.classification && v.classification!=="—" && <div style={{color:"#5a6478",fontSize:12}}>{v.classification}</div>}
                       </div>
                     ))}
                   </div>
@@ -4081,17 +4081,17 @@ export default function AstrologyApp() {
           {/* ═══ ஜைமினி — ராசி திருஷ்டி, அர்கலா, சர காரகர் ═══ */}
           {advancedView==="jaimini" && jaiminiData && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
                 ஜைமினி பகுப்பாய்வு
               </div>
 
               {/* Chara Karakas */}
               {jaiminiData.charaKarakas && jaiminiData.charaKarakas.length > 0 && (
                 <div style={{marginBottom:12}}>
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>சர காரகர்கள்</div>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:5}}>சர காரகர்கள்</div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
                     {jaiminiData.charaKarakas.map((k,i)=>(
-                      <div key={i} style={{fontSize:12.5,padding:"3px 7px",borderRadius:10,background:"#f5f7fb",border:"1px solid #e3e8f2",color:"#c44f0e"}}>
+                      <div key={i} style={{fontSize:12.5,padding:"3px 7px",borderRadius:10,background:"#fdf9f3",border:"1px solid #efe4d6",color:"#d9610e"}}>
                         <b>{k.ta}</b>{k.planet?` — ${k.planet}`:""}
                       </div>
                     ))}
@@ -4101,73 +4101,73 @@ export default function AstrologyApp() {
 
               {/* Rashi Drishti on Lagna */}
               <div style={{marginBottom:12}}>
-                <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>ராசி திருஷ்டி — லக்னம் ({jaiminiData.lagnaName})</div>
-                <div style={{fontSize:13,color:"#4a5365",lineHeight:1.6}}>
-                  லக்னம் இந்த ராசிகளை பார்க்கிறது: <b style={{color:"#1e2a3b"}}>{jaiminiData.lagnaDrishtiSigns.join(", ")}</b>
+                <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:5}}>ராசி திருஷ்டி — லக்னம் ({jaiminiData.lagnaName})</div>
+                <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6}}>
+                  லக்னம் இந்த ராசிகளை பார்க்கிறது: <b style={{color:"#1b3a6b"}}>{jaiminiData.lagnaDrishtiSigns.join(", ")}</b>
                 </div>
-                <div style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginTop:3}}>
+                <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginTop:3}}>
                   லக்னத்தை பார்க்கும் கிரகங்கள்: {jaiminiData.lagnaAspectedBy.length>0
-                    ? <b style={{color:"#1e2a3b"}}>{jaiminiData.lagnaAspectedBy.map(a=>`${a.ta} (${a.from})`).join(", ")}</b>
-                    : <span style={{color:"#55626f"}}>இல்லை</span>}
+                    ? <b style={{color:"#1b3a6b"}}>{jaiminiData.lagnaAspectedBy.map(a=>`${a.ta} (${a.from})`).join(", ")}</b>
+                    : <span style={{color:"#5a6478"}}>இல்லை</span>}
                 </div>
               </div>
 
               {/* Argala on Lagna */}
               <div style={{marginBottom:10}}>
-                <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>அர்கலா — லக்னத்தின் மேல்</div>
+                <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:5}}>அர்கலா — லக்னத்தின் மேல்</div>
                 {jaiminiData.lagnaArgala.length>0 ? jaiminiData.lagnaArgala.map((a,i)=>(
-                  <div key={i} style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginBottom:3,padding:"4px 8px",background:a.effective?"#eaf5ef":a.partial?"#f5f7fb":"#fbeeed",borderRadius:10,border:`1px solid ${a.effective?"#cfe6da":a.partial?"#e3e8f2":"#f0d6d3"}`}}>
+                  <div key={i} style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:3,padding:"4px 8px",background:a.effective?"#e6f5e8":a.partial?"#fdf9f3":"#fdecea",borderRadius:10,border:`1px solid ${a.effective?"#cfead3":a.partial?"#efe4d6":"#f8d2cf"}`}}>
                     <b>{a.house}</b>: {a.argPlanets.length ? `அர்கலா ${a.argPlanets.join(", ")}` : ""}{a.argPlanets.length && a.virPlanets.length ? " · " : ""}{a.virPlanets.length ? `விரோதம் ${a.virPlanets.join(", ")}` : ""}{!a.argPlanets.length && !a.virPlanets.length ? "—" : ""}
-                    <span style={{fontWeight:700,color:a.effective?"#2e7d5b":a.partial?"#7d6a3f":"#c0564f"}}> — {a.effective?"செயல்படும் அர்கலா":a.partial?"பகுதி தடை":"தடைபட்டது"}</span>
+                    <span style={{fontWeight:700,color:a.effective?"#1e7d32":a.partial?"#c2580c":"#d32f2f"}}> — {a.effective?"செயல்படும் அர்கலா":a.partial?"பகுதி தடை":"தடைபட்டது"}</span>
                   </div>
-                )) : <div style={{fontSize:13,color:"#55626f"}}>குறிப்பிடத்தக்க அர்கலா இல்லை</div>}
+                )) : <div style={{fontSize:13,color:"#5a6478"}}>குறிப்பிடத்தக்க அர்கலா இல்லை</div>}
               </div>
 
               {/* Arudha */}
               {jaiminiData.arudhaName && (
-                <div style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginBottom:4}}>
-                  <b style={{color:"#7d6a3f"}}>ஆரூட லக்னம்:</b> {jaiminiData.arudhaName}
-                  {jaiminiData.arudhaAspectedBy.length>0 && <span> — பார்க்கும் கிரகங்கள்: <b style={{color:"#1e2a3b"}}>{jaiminiData.arudhaAspectedBy.map(a=>a.ta).join(", ")}</b></span>}
+                <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:4}}>
+                  <b style={{color:"#c2580c"}}>ஆரூட லக்னம்:</b> {jaiminiData.arudhaName}
+                  {jaiminiData.arudhaAspectedBy.length>0 && <span> — பார்க்கும் கிரகங்கள்: <b style={{color:"#1b3a6b"}}>{jaiminiData.arudhaAspectedBy.map(a=>a.ta).join(", ")}</b></span>}
                 </div>
               )}
 
               {/* All 12 Arudha Padas */}
               {arudhaPadasData && (
-                <div style={{marginTop:10,paddingTop:10,borderTop:"1px dashed #e3e8f2"}}>
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:6}}>12 ஆரூட பதங்கள்</div>
+                <div style={{marginTop:10,paddingTop:10,borderTop:"1px dashed #efe4d6"}}>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:6}}>12 ஆரூட பதங்கள்</div>
                   <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:4}}>
                     {arudhaPadasData.filter(Boolean).map((p,i)=>(
-                      <div key={i} style={{padding:"8px 10px",borderRadius:12,background:p.houseNum===1||p.houseNum===12?"#f8f3e6":"#f5f7fb",border:"1px solid #e3e8f2"}}>
-                        <div style={{fontSize:12,color:"#55626f",lineHeight:1.4}}>{p.pada}</div>
-                        <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b",lineHeight:1.5}}>{p.rashiName}</div>
+                      <div key={i} style={{padding:"8px 10px",borderRadius:12,background:p.houseNum===1||p.houseNum===12?"#fff7ec":"#fdf9f3",border:"1px solid #efe4d6"}}>
+                        <div style={{fontSize:12,color:"#5a6478",lineHeight:1.4}}>{p.pada}</div>
+                        <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b",lineHeight:1.5}}>{p.rashiName}</div>
                       </div>
                     ))}
                   </div>
-                  <div style={{fontSize:12,color:"#a3adc2",marginTop:4,fontStyle:"italic"}}>லக்ன பதம் = பொதுத் தோற்றம், புகழ் · உபபத பதம் = துணை</div>
+                  <div style={{fontSize:12,color:"#9aa0ad",marginTop:4,fontStyle:"italic"}}>லக்ன பதம் = பொதுத் தோற்றம், புகழ் · உபபத பதம் = துணை</div>
                 </div>
               )}
 
               {/* Chara Dasha (KN Rao) */}
               {charaDashaData && (
-                <div style={{marginTop:12,paddingTop:10,borderTop:"1px dashed #e3e8f2"}}>
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>சர தசை</div>
+                <div style={{marginTop:12,paddingTop:10,borderTop:"1px dashed #efe4d6"}}>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:5}}>சர தசை</div>
                   <div className="jn-xscroll" style={{overflowX:"auto"}}>
                     <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
-                      <thead><tr style={{borderBottom:"1.5px solid #f58a4540"}}>
-                        <th style={{padding:"4px 3px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>ராசி தசை</th>
-                        <th style={{padding:"4px 3px",color:"#c44f0e",fontWeight:700,textAlign:"center"}}>ஆண்டு</th>
-                        <th style={{padding:"4px 3px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>தொடக்கம்</th>
-                        <th style={{padding:"4px 3px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>முடிவு</th>
+                      <thead><tr style={{borderBottom:"1.5px solid #ff9a3c40"}}>
+                        <th style={{padding:"4px 3px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>ராசி தசை</th>
+                        <th style={{padding:"4px 3px",color:"#d9610e",fontWeight:700,textAlign:"center"}}>ஆண்டு</th>
+                        <th style={{padding:"4px 3px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>தொடக்கம்</th>
+                        <th style={{padding:"4px 3px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>முடிவு</th>
                       </tr></thead>
                       <tbody>
                         {charaDashaData.dashas.map((d,i)=>{
                           const isCur=charaDashaData.currentRashi===d.rashiName && new Date()>=d.startDate && new Date()<d.endDate;
                           return (
-                            <tr key={i} style={{borderBottom:"1px solid #eef1f6",background:isCur?"#eaf5ef":i%2?"#f5f7fb":"transparent",fontWeight:isCur?700:400}}>
-                              <td style={{padding:"5px 3px",color:"#1e2a3b",fontWeight:600}}>{d.rashiName}{isCur&&<span style={{color:"#2e7d5b",fontSize:11}}> (நடப்பு)</span>}</td>
-                              <td style={{padding:"5px 3px",textAlign:"center",color:"#27303f"}}>{d.years}</td>
-                              <td style={{padding:"5px 3px",color:"#4a5365"}}>{d.startDate.toLocaleDateString("ta-IN")}</td>
-                              <td style={{padding:"5px 3px",color:"#4a5365"}}>{d.endDate.toLocaleDateString("ta-IN")}</td>
+                            <tr key={i} style={{borderBottom:"1px solid #f6efe6",background:isCur?"#e6f5e8":i%2?"#fdf9f3":"transparent",fontWeight:isCur?700:400}}>
+                              <td style={{padding:"5px 3px",color:"#1b3a6b",fontWeight:600}}>{d.rashiName}{isCur&&<span style={{color:"#1e7d32",fontSize:11}}> (நடப்பு)</span>}</td>
+                              <td style={{padding:"5px 3px",textAlign:"center",color:"#1f2d4d"}}>{d.years}</td>
+                              <td style={{padding:"5px 3px",color:"#3b4a66"}}>{d.startDate.toLocaleDateString("ta-IN")}</td>
+                              <td style={{padding:"5px 3px",color:"#3b4a66"}}>{d.endDate.toLocaleDateString("ta-IN")}</td>
                             </tr>
                           );
                         })}
@@ -4183,31 +4183,31 @@ export default function AstrologyApp() {
           {/* ═══ வர்ஷபலன் (Varshaphala — annual chart) ═══ */}
           {advancedView==="varshaphala" && varshaphalaData && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
                 வர்ஷபலன் — {varshaphalaData.year}–{varshaphalaData.year+1} {`(வயது ${varshaphalaData.age})`}
               </div>
 
-              <div style={{fontSize:13.5,color:"#27303f",lineHeight:1.7,marginBottom:10,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 10px"}}>
+              <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:10,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 10px"}}>
                 <div><b>வர்ஷ பிரவேசம்:</b> {fmtDateTa(varshaphalaData.praveshDate)}, {String(varshaphalaData.praveshDate.getHours()).padStart(2,"0")}:{String(varshaphalaData.praveshDate.getMinutes()).padStart(2,"0")}</div>
-                <div><b>வர்ஷ லக்னம்:</b> <span style={{color:"#1e2a3b",fontWeight:700}}>{varshaphalaData.varshaLagnaName}</span></div>
-                <div><b>முந்தா:</b> <span style={{color:"#1e2a3b",fontWeight:700}}>{varshaphalaData.munthaName}</span> ({varshaphalaData.munthaHouse}ஆம் வர்ஷ வீடு) — அதிபதி {varshaphalaData.munthaLord}</div>
+                <div><b>வர்ஷ லக்னம்:</b> <span style={{color:"#1b3a6b",fontWeight:700}}>{varshaphalaData.varshaLagnaName}</span></div>
+                <div><b>முந்தா:</b> <span style={{color:"#1b3a6b",fontWeight:700}}>{varshaphalaData.munthaName}</span> ({varshaphalaData.munthaHouse}ஆம் வர்ஷ வீடு) — அதிபதி {varshaphalaData.munthaLord}</div>
               </div>
 
               {/* Annual chart planet houses */}
-              <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:5}}>ஆண்டு ஜாதக கிரக நிலை</div>
+              <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:5}}>ஆண்டு ஜாதக கிரக நிலை</div>
               <div className="jn-xscroll" style={{overflowX:"auto",marginBottom:10}}>
                 <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
-                  <thead><tr style={{borderBottom:"1.5px solid #f58a4540"}}>
-                    <th style={{padding:"4px 3px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>கிரகம்</th>
-                    <th style={{padding:"4px 3px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>ராசி</th>
-                    <th style={{padding:"4px 3px",color:"#c44f0e",fontWeight:700,textAlign:"center"}}>வர்ஷ வீடு</th>
+                  <thead><tr style={{borderBottom:"1.5px solid #ff9a3c40"}}>
+                    <th style={{padding:"4px 3px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>கிரகம்</th>
+                    <th style={{padding:"4px 3px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>ராசி</th>
+                    <th style={{padding:"4px 3px",color:"#d9610e",fontWeight:700,textAlign:"center"}}>வர்ஷ வீடு</th>
                   </tr></thead>
                   <tbody>
                     {varshaphalaData.annualPlacements.map((p,i)=>(
-                      <tr key={i} style={{borderBottom:"1px solid #eef1f6",background:i%2?"#f5f7fb":"transparent"}}>
-                        <td style={{padding:"5px 3px",color:"#1e2a3b",fontWeight:600}}>{p.ta}</td>
-                        <td style={{padding:"5px 3px",color:"#27303f"}}>{p.rashi}</td>
-                        <td style={{padding:"5px 3px",textAlign:"center",color:"#27303f",fontWeight:600}}>{p.house}</td>
+                      <tr key={i} style={{borderBottom:"1px solid #f6efe6",background:i%2?"#fdf9f3":"transparent"}}>
+                        <td style={{padding:"5px 3px",color:"#1b3a6b",fontWeight:600}}>{p.ta}</td>
+                        <td style={{padding:"5px 3px",color:"#1f2d4d"}}>{p.rashi}</td>
+                        <td style={{padding:"5px 3px",textAlign:"center",color:"#1f2d4d",fontWeight:600}}>{p.house}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -4221,42 +4221,42 @@ export default function AstrologyApp() {
           {/* ═══ பிரஸ்னம் (Prashna — current-moment horary) ═══ */}
           {advancedView==="prashna" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
                 பிரஸ்னம்
               </div>
-              <div style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginBottom:10}}>
+              <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>
                 மனதில் ஒரு கேள்வியை நினைத்துக் கொள்ளுங்கள்.
               </div>
               <button disabled={prashnaData==="loading"} onClick={async ()=>{ const geo=resolveBirthGeo(formData); setPrashnaData("loading"); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){ setPrashnaData("error"); } }}
                 className="jn-shine" style={{...btnGold, marginBottom:12}}>
                 {prashnaData==="loading" ? t("common.computing") : "இப்போது பிரஸ்னம் போடு"}
               </button>
-              {prashnaData==="error" && <div style={{fontSize:13.5,color:"#c0564f",marginBottom:10}}>{t("common.fetchFail")}</div>}
+              {prashnaData==="error" && <div style={{fontSize:13.5,color:"#d32f2f",marginBottom:10}}>{t("common.fetchFail")}</div>}
 
               {prashnaData && prashnaData!=="loading" && prashnaData!=="error" && (
                 <div>
                   <div style={{padding:"10px 12px",borderRadius:10,background:`${prashnaData.verdictColor}12`,border:`1px solid ${prashnaData.verdictColor}30`,marginBottom:10}}>
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                      <span style={{fontSize:13,fontWeight:700,color:"#1e2a3b"}}>தீர்ப்பு</span>
+                      <span style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>தீர்ப்பு</span>
                       <span style={{fontSize:14,fontWeight:700,color:prashnaData.verdictColor}}>{prashnaData.verdict}</span>
                     </div>
-                    <div style={{fontSize:13,color:"#4a5365",marginTop:3}}>{prashnaData.now.toLocaleString("ta-IN")}</div>
+                    <div style={{fontSize:13,color:"#3b4a66",marginTop:3}}>{prashnaData.now.toLocaleString("ta-IN")}</div>
                   </div>
 
-                  <div style={{fontSize:13.5,color:"#27303f",lineHeight:1.7,marginBottom:10,background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 10px"}}>
-                    <div><b>பிரஸ்ன லக்னம்:</b> <span style={{color:"#1e2a3b",fontWeight:700}}>{prashnaData.lagnaName}</span> — {prashnaData.lagnaNature}</div>
+                  <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:10,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 10px"}}>
+                    <div><b>பிரஸ்ன லக்னம்:</b> <span style={{color:"#1b3a6b",fontWeight:700}}>{prashnaData.lagnaName}</span> — {prashnaData.lagnaNature}</div>
                     <div><b>சந்திரன்:</b> {prashnaData.moonSign} ({prashnaData.moonNak}) — {prashnaData.moonHouse}ஆம் வீடு</div>
                   </div>
 
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#7d6a3f",marginBottom:4}}>காரணிகள்</div>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>காரணிகள்</div>
                   {prashnaData.factors.map((f,i)=>(
-                    <div key={i} style={{fontSize:13,color:"#4a5365",marginBottom:3,display:"flex",gap:6}}>
-                      <span style={{color:f.good?"#2e7d5b":"#c0564f",fontWeight:700}}>{f.good?"▲":"▼"}</span>
+                    <div key={i} style={{fontSize:13,color:"#3b4a66",marginBottom:3,display:"flex",gap:6}}>
+                      <span style={{color:f.good?"#1e7d32":"#d32f2f",fontWeight:700}}>{f.good?"▲":"▼"}</span>
                       <span>{f.text}</span>
                     </div>
                   ))}
 
-                  <div style={{fontSize:12,color:"#55626f",marginTop:8,lineHeight:1.5}}>
+                  <div style={{fontSize:12,color:"#5a6478",marginTop:8,lineHeight:1.5}}>
                     தத்கால பிரஸ்னம் — கேள்வி கேட்ட தருணத்துக்கு லக்னம். சுபன் கேந்திர/திரிகோணத்தில் = சாதகம், பாபன் லக்னத்தில் = தடை, சந்திரனின் நிலை முக்கியம். (கிருஷ்ணமூர்த்தி பத்ததியின் 249 உப நட்சத்திராதிபதி முறை இங்கு பயன்படுத்தப்படவில்லை.)
                   </div>
                 </div>
@@ -4267,26 +4267,26 @@ export default function AstrologyApp() {
           {/* ═══ கால சர்ப்ப தோஷம் ═══ */}
           {advancedView==="kalasarpa" && kalaSarpa && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
                 கால சர்ப்ப தோஷம்
               </div>
               {kalaSarpa.present ? (
                 <div>
-                  <div style={{padding:"10px 12px",background:"#fbeeed",borderRadius:12,border:"1px solid #f0d6d3",marginBottom:10}}>
-                    <div style={{fontSize:13,fontWeight:700,color:"#c0564f",marginBottom:4}}>கால சர்ப்ப தோஷம் உள்ளது</div>
-                    <div style={{fontSize:13.5,color:"#27303f"}}>வகை: <span style={{fontWeight:700,color:"#1e2a3b"}}>{kalaSarpa.type}</span></div>
-                    <div style={{fontSize:13.5,color:"#27303f",marginTop:2}}>திசை: <span style={{fontWeight:600}}>{kalaSarpa.direction}</span></div>
-                    <div style={{fontSize:13.5,color:"#27303f",marginTop:2}}>ராகு: <span style={{fontWeight:600}}>{kalaSarpa.rahuRashi}</span> • கேது: <span style={{fontWeight:600}}>{kalaSarpa.ketuRashi}</span></div>
+                  <div style={{padding:"10px 12px",background:"#fdecea",borderRadius:12,border:"1px solid #f8d2cf",marginBottom:10}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#d32f2f",marginBottom:4}}>கால சர்ப்ப தோஷம் உள்ளது</div>
+                    <div style={{fontSize:13.5,color:"#1f2d4d"}}>வகை: <span style={{fontWeight:700,color:"#1b3a6b"}}>{kalaSarpa.type}</span></div>
+                    <div style={{fontSize:13.5,color:"#1f2d4d",marginTop:2}}>திசை: <span style={{fontWeight:600}}>{kalaSarpa.direction}</span></div>
+                    <div style={{fontSize:13.5,color:"#1f2d4d",marginTop:2}}>ராகு: <span style={{fontWeight:600}}>{kalaSarpa.rahuRashi}</span> • கேது: <span style={{fontWeight:600}}>{kalaSarpa.ketuRashi}</span></div>
                   </div>
-                  <div style={{padding:"10px 12px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2"}}>
-                    <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>பரிகாரம்</div>
-                    <div style={{fontSize:13.5,color:"#27303f",lineHeight:1.7}}>{kalaSarpa.remedy}</div>
+                  <div style={{padding:"10px 12px",background:"#fdf9f3",borderRadius:12,border:"1px solid #efe4d6"}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b",marginBottom:6}}>பரிகாரம்</div>
+                    <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7}}>{kalaSarpa.remedy}</div>
                     <button data-dosha-remedy-link="kalasarpa" onClick={()=>{ showResultView("remedy"); window.scrollTo({top:0}); }} style={{marginTop:8,padding:0,background:"none",border:"none",cursor:"pointer",fontSize:13.5,fontWeight:700,color:"#226b66",textAlign:"left"}}>உங்கள் ஜாதகத்துக்கு எந்த அளவு தேவை — "பரிகாரம்" பகுதியில் பார்க்க →</button>
                   </div>
                 </div>
               ) : (
-                <div style={{padding:"10px 12px",background:"#eaf5ef",borderRadius:12,border:"1px solid #cfe6da"}}>
-                  <div style={{fontSize:13,fontWeight:700,color:"#2e7d5b"}}>கால சர்ப்ப தோஷம் இல்லை</div>
+                <div style={{padding:"10px 12px",background:"#e6f5e8",borderRadius:12,border:"1px solid #cfead3"}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#1e7d32"}}>கால சர்ப்ப தோஷம் இல்லை</div>
                 </div>
               )}
             </div>
@@ -4295,36 +4295,36 @@ export default function AstrologyApp() {
           {/* ═══ செவ்வாய் தோஷம் ═══ */}
           {advancedView==="chevvai" && chevvaiDosham && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c07a4a",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #d9610e",lineHeight:1.4}}>
                 செவ்வாய் தோஷம் (மாங்கல்ய தோஷம்)
               </div>
               {chevvaiDosham.present ? (
                 <div>
-                  <div style={{padding:"10px 12px",background:"#fbeeed",borderRadius:12,border:"1px solid #f0d6d3",marginBottom:10}}>
-                    <div style={{fontSize:13,fontWeight:700,color:"#c0564f",marginBottom:4}}>செவ்வாய் தோஷம் உள்ளது</div>
-                    <div style={{fontSize:13.5,color:"#27303f"}}>வகை: <span style={{fontWeight:700,color:chevvaiDosham.severity >= 3 ? "#c0564f" : "#7d6a3f"}}>{chevvaiDosham.severityText}</span></div>
-                    <div style={{fontSize:13.5,color:"#27303f",marginTop:2}}>செவ்வாய் ராசி: <span style={{fontWeight:600}}>{chevvaiDosham.marsRashi}</span></div>
-                    <div style={{fontSize:13,color:"#4a5365",marginTop:4}}>
-                      {chevvaiDosham.fromLagna && <span style={{display:"inline-block",background:"#f5f7fb",padding:"2px 6px",borderRadius:10,margin:"2px 4px 2px 0",border:"1px solid #e9dcc0"}}>லக்னத்திலிருந்து: வீடு {chevvaiDosham.marsHouseFromLagna}</span>}
-                      {chevvaiDosham.fromMoon && <span style={{display:"inline-block",background:"#f5f7fb",padding:"2px 6px",borderRadius:10,margin:"2px 4px 2px 0",border:"1px solid #e9dcc0"}}>சந்திரனிலிருந்து: வீடு {chevvaiDosham.marsHouseFromMoon}</span>}
-                      {chevvaiDosham.fromVenus && <span style={{display:"inline-block",background:"#f5f7fb",padding:"2px 6px",borderRadius:10,margin:"2px 4px 2px 0",border:"1px solid #e9dcc0"}}>சுக்கிரனிலிருந்து: வீடு {chevvaiDosham.marsHouseFromVenus}</span>}
+                  <div style={{padding:"10px 12px",background:"#fdecea",borderRadius:12,border:"1px solid #f8d2cf",marginBottom:10}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#d32f2f",marginBottom:4}}>செவ்வாய் தோஷம் உள்ளது</div>
+                    <div style={{fontSize:13.5,color:"#1f2d4d"}}>வகை: <span style={{fontWeight:700,color:chevvaiDosham.severity >= 3 ? "#d32f2f" : "#c2580c"}}>{chevvaiDosham.severityText}</span></div>
+                    <div style={{fontSize:13.5,color:"#1f2d4d",marginTop:2}}>செவ்வாய் ராசி: <span style={{fontWeight:600}}>{chevvaiDosham.marsRashi}</span></div>
+                    <div style={{fontSize:13,color:"#3b4a66",marginTop:4}}>
+                      {chevvaiDosham.fromLagna && <span style={{display:"inline-block",background:"#fdf9f3",padding:"2px 6px",borderRadius:10,margin:"2px 4px 2px 0",border:"1px solid #f4dcc0"}}>லக்னத்திலிருந்து: வீடு {chevvaiDosham.marsHouseFromLagna}</span>}
+                      {chevvaiDosham.fromMoon && <span style={{display:"inline-block",background:"#fdf9f3",padding:"2px 6px",borderRadius:10,margin:"2px 4px 2px 0",border:"1px solid #f4dcc0"}}>சந்திரனிலிருந்து: வீடு {chevvaiDosham.marsHouseFromMoon}</span>}
+                      {chevvaiDosham.fromVenus && <span style={{display:"inline-block",background:"#fdf9f3",padding:"2px 6px",borderRadius:10,margin:"2px 4px 2px 0",border:"1px solid #f4dcc0"}}>சுக்கிரனிலிருந்து: வீடு {chevvaiDosham.marsHouseFromVenus}</span>}
                     </div>
                   </div>
                   {chevvaiDosham.cancelled && (
-                    <div style={{padding:"8px 12px",background:"#eaf5ef",borderRadius:12,border:"1px solid #cfe6da",marginBottom:10}}>
-                      <div style={{fontSize:13,fontWeight:700,color:"#2e7d5b"}}>நிவர்த்திக் காரணம்: {chevvaiDosham.cancelReason}</div>
+                    <div style={{padding:"8px 12px",background:"#e6f5e8",borderRadius:12,border:"1px solid #cfead3",marginBottom:10}}>
+                      <div style={{fontSize:13,fontWeight:700,color:"#1e7d32"}}>நிவர்த்திக் காரணம்: {chevvaiDosham.cancelReason}</div>
                     </div>
                   )}
-                  <div style={{padding:"10px 12px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2"}}>
-                    <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>பரிகாரம்</div>
-                    <div style={{fontSize:13.5,color:"#27303f",lineHeight:1.7}}>செவ்வாய்க்கிழமை விரதம் • முருகன் வழிபாடு • கந்த சஷ்டி கவசம் பாராயணம்</div>
+                  <div style={{padding:"10px 12px",background:"#fdf9f3",borderRadius:12,border:"1px solid #efe4d6"}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b",marginBottom:6}}>பரிகாரம்</div>
+                    <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7}}>செவ்வாய்க்கிழமை விரதம் • முருகன் வழிபாடு • கந்த சஷ்டி கவசம் பாராயணம்</div>
                     <button data-dosha-remedy-link="chevvai" onClick={()=>{ showResultView("remedy"); window.scrollTo({top:0}); }} style={{marginTop:8,padding:0,background:"none",border:"none",cursor:"pointer",fontSize:13.5,fontWeight:700,color:"#226b66",textAlign:"left"}}>ரத்தினம் அணியலாமா, எப்போது தொடங்குவது — "பரிகாரம்" பகுதியில் பார்க்க →</button>
                   </div>
                 </div>
               ) : (
-                <div style={{padding:"10px 12px",background:"#eaf5ef",borderRadius:12,border:"1px solid #cfe6da"}}>
-                  <div style={{fontSize:13,fontWeight:700,color:"#2e7d5b"}}>செவ்வாய் தோஷம் இல்லை</div>
-                  <div style={{fontSize:13,color:"#27303f",marginTop:4}}>செவ்வாய் 1, 2, 4, 7, 8, 12 ஆகிய வீடுகளில் இல்லை.</div>
+                <div style={{padding:"10px 12px",background:"#e6f5e8",borderRadius:12,border:"1px solid #cfead3"}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#1e7d32"}}>செவ்வாய் தோஷம் இல்லை</div>
+                  <div style={{fontSize:13,color:"#1f2d4d",marginTop:4}}>செவ்வாய் 1, 2, 4, 7, 8, 12 ஆகிய வீடுகளில் இல்லை.</div>
                 </div>
               )}
             </div>
@@ -4335,24 +4335,24 @@ export default function AstrologyApp() {
           {/* ═══ கிருஷ்ணமூர்த்தி முறை (2026-12-02) — report.kp (worker/src/kp.js) ═══ */}
           {advancedView==="kp" && kpData && (() => {
             const K = kpData;
-            const chip = (name, strong) => (<span key={name} style={{display:"inline-block",padding:"2px 8px",borderRadius:10,fontSize:12.5,fontWeight:700,margin:"2px 4px 2px 0",background:strong?"#eaf5ef":"#f5f7fb",color:strong?"#2e7d5b":"#27303f",border:`1px solid ${strong?"#cfe6da":"#e3e8f2"}`}}>{tPlanet(name)}</span>);
-            const rowStyle = (i) => ({display:"flex",gap:10,padding:"8px 0",borderTop:i?"1px solid #eef1f6":"none",fontSize:13,lineHeight:1.5,alignItems:"flex-start"});
+            const chip = (name, strong) => (<span key={name} style={{display:"inline-block",padding:"2px 8px",borderRadius:10,fontSize:12.5,fontWeight:700,margin:"2px 4px 2px 0",background:strong?"#e6f5e8":"#fdf9f3",color:strong?"#1e7d32":"#1f2d4d",border:`1px solid ${strong?"#cfead3":"#efe4d6"}`}}>{tPlanet(name)}</span>);
+            const rowStyle = (i) => ({display:"flex",gap:10,padding:"8px 0",borderTop:i?"1px solid #f6efe6":"none",fontSize:13,lineHeight:1.5,alignItems:"flex-start"});
             const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுள்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
             const rp = new Set(K.ruling ? K.ruling.planets : []);
             return (<>
               {K.ruling && (
                 <div data-kp-ruling style={{...card,marginBottom:12,padding:"16px"}}>
                   <div style={{...secTitle,marginBottom:4}}>{t("kp.ruling")}</div>
-                  <div style={{fontSize:12,color:"#55626f",marginBottom:8}}>{t("kp.rulingAt",{t:K.ruling.at.slice(11)})}</div>
-                  {K.ruling.roles.map((r,i)=>(<div key={i} style={rowStyle(i)}><span style={{width:150,flexShrink:0,color:"#55626f"}}>{t(`kp.role.${r.role}`)}</span><b style={{color:"#1e2a3b"}}>{tPlanet(r.planet)}</b></div>))}
+                  <div style={{fontSize:12,color:"#5a6478",marginBottom:8}}>{t("kp.rulingAt",{t:K.ruling.at.slice(11)})}</div>
+                  {K.ruling.roles.map((r,i)=>(<div key={i} style={rowStyle(i)}><span style={{width:150,flexShrink:0,color:"#5a6478"}}>{t(`kp.role.${r.role}`)}</span><b style={{color:"#1b3a6b"}}>{tPlanet(r.planet)}</b></div>))}
                 </div>
               )}
               <div data-kp-planets style={{...card,marginBottom:12,padding:"16px"}}>
                 <div style={{...secTitle,marginBottom:8}}>{t("kp.planets")}</div>
                 <div className="jn-xscroll" style={{overflowX:"auto"}}>
                   <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
-                    <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("pos.planet")}</th><th style={{padding:"4px 6px"}}>{t("kp.signLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.starLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.subLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.house")}</th></tr></thead>
-                    <tbody>{K.planets.map((p,i)=>(<tr key={i} style={{borderTop:"1px solid #eef1f6"}}><td style={{padding:"6px",fontWeight:700,color:"#1e2a3b"}}>{tPlanet(p.ta)}</td><td style={{padding:"6px"}}>{tPlanet(p.signLord)}</td><td style={{padding:"6px"}}>{tPlanet(p.starLord)}</td><td style={{padding:"6px",fontWeight:700,color:"#c44f0e"}}>{tPlanet(p.subLord)}</td><td style={{padding:"6px",fontVariantNumeric:"tabular-nums"}}>{p.house}</td></tr>))}</tbody>
+                    <thead><tr style={{color:"#5a6478",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("pos.planet")}</th><th style={{padding:"4px 6px"}}>{t("kp.signLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.starLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.subLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.house")}</th></tr></thead>
+                    <tbody>{K.planets.map((p,i)=>(<tr key={i} style={{borderTop:"1px solid #f6efe6"}}><td style={{padding:"6px",fontWeight:700,color:"#1b3a6b"}}>{tPlanet(p.ta)}</td><td style={{padding:"6px"}}>{tPlanet(p.signLord)}</td><td style={{padding:"6px"}}>{tPlanet(p.starLord)}</td><td style={{padding:"6px",fontWeight:700,color:"#d9610e"}}>{tPlanet(p.subLord)}</td><td style={{padding:"6px",fontVariantNumeric:"tabular-nums"}}>{p.house}</td></tr>))}</tbody>
                   </table>
                 </div>
               </div>
@@ -4360,19 +4360,19 @@ export default function AstrologyApp() {
                 <div style={{...secTitle,marginBottom:8}}>{t("kp.cusps")}</div>
                 {K.cusps.map((c,i)=>(
                   <div key={i} style={rowStyle(i)}>
-                    <span style={{width:28,height:28,borderRadius:9,background:"#fff2e8",color:"#3e4c99",fontSize:13,fontWeight:700,display:"grid",placeItems:"center",flexShrink:0}}>{c.house}</span>
-                    <span style={{flex:1}}><b style={{color:"#27303f"}}>{names[i]} · {tRashi(c.rashi)}</b><span style={{display:"block",fontSize:12.5,color:"#55626f"}}>{t("kp.signLord")} {tPlanet(c.signLord)} · {t("kp.starLord")} {tPlanet(c.starLord)} · {t("kp.subLord")} <b style={{color:"#c44f0e"}}>{tPlanet(c.subLord)}</b></span></span>
+                    <span style={{width:28,height:28,borderRadius:9,background:"#fff7ec",color:"#3e4c99",fontSize:13,fontWeight:700,display:"grid",placeItems:"center",flexShrink:0}}>{c.house}</span>
+                    <span style={{flex:1}}><b style={{color:"#1f2d4d"}}>{names[i]} · {tRashi(c.rashi)}</b><span style={{display:"block",fontSize:12.5,color:"#5a6478"}}>{t("kp.signLord")} {tPlanet(c.signLord)} · {t("kp.starLord")} {tPlanet(c.starLord)} · {t("kp.subLord")} <b style={{color:"#d9610e"}}>{tPlanet(c.subLord)}</b></span></span>
                   </div>
                 ))}
               </div>
               <div data-kp-sig style={{...card,marginBottom:12,padding:"16px"}}>
                 <div style={{...secTitle,marginBottom:4}}>{t("kp.sig")}</div>
-                <div style={{fontSize:12,color:"#55626f",marginBottom:8}}>{t("kp.lvlA")} · {t("kp.lvlB")} · {t("kp.lvlC")} · {t("kp.lvlD")} — {t("kp.strong")}: <span style={{color:"#2e7d5b",fontWeight:700}}>பச்சை</span></div>
+                <div style={{fontSize:12,color:"#5a6478",marginBottom:8}}>{t("kp.lvlA")} · {t("kp.lvlB")} · {t("kp.lvlC")} · {t("kp.lvlD")} — {t("kp.strong")}: <span style={{color:"#1e7d32",fontWeight:700}}>பச்சை</span></div>
                 {K.significators.map((sg,i)=>(
-                  <div key={i} style={{padding:"8px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
-                    <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:4}}>{sg.house}. {names[i]}</div>
+                  <div key={i} style={{padding:"8px 0",borderTop:i?"1px solid #f6efe6":"none"}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b",marginBottom:4}}>{sg.house}. {names[i]}</div>
                     {[["A",sg.A,t("kp.lvlA")],["B",sg.B,t("kp.lvlB")],["C",sg.C,t("kp.lvlC")],["D",sg.D,t("kp.lvlD")]].map(([k,list,label])=>(
-                      <div key={k} style={{display:"flex",gap:8,alignItems:"flex-start",fontSize:12.5,lineHeight:1.6}}><span style={{width:150,flexShrink:0,color:"#55626f"}}>{label}</span><span style={{flex:1}}>{list.length?list.map((nm)=>chip(nm, rp.has(nm))):t("kp.none")}</span></div>
+                      <div key={k} style={{display:"flex",gap:8,alignItems:"flex-start",fontSize:12.5,lineHeight:1.6}}><span style={{width:150,flexShrink:0,color:"#5a6478"}}>{label}</span><span style={{flex:1}}>{list.length?list.map((nm)=>chip(nm, rp.has(nm))):t("kp.none")}</span></div>
                     ))}
                   </div>
                 ))}
@@ -4389,14 +4389,14 @@ export default function AstrologyApp() {
             const fmtDeg = (d) => `${Math.floor(d % 30)}°${String(Math.round(((d % 30) % 1) * 60)).padStart(2,"0")}′`;
             return (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
                 பாவ சக்கரம்
               </div>
               {houseSystems && (
                 <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap"}}>
                   {[["sripati",t("hs.sripati")],["placidus",t("hs.placidus")],["equal",t("hs.equal")]].map(([k,l])=>(
                     <button key={k} type="button" onClick={()=>setBhavaSys(k)}
-                      style={{minHeight:36,padding:"6px 14px",borderRadius:999,border:`1px solid ${bhavaSys===k?"#e8641a":"#e3e8f2"}`,background:bhavaSys===k?"#e8641a":"#fff",color:bhavaSys===k?"#fff":"#e8641a",fontSize:13,fontWeight:600,cursor:"pointer"}}>{l}</button>
+                      style={{minHeight:36,padding:"6px 14px",borderRadius:999,border:`1px solid ${bhavaSys===k?"#f07a1f":"#efe4d6"}`,background:bhavaSys===k?"#f07a1f":"#fff",color:bhavaSys===k?"#fff":"#f07a1f",fontSize:13,fontWeight:600,cursor:"pointer"}}>{l}</button>
                   ))}
                 </div>
               )}
@@ -4404,26 +4404,26 @@ export default function AstrologyApp() {
                 {hsData.cusps.map((cusp,i) => {
                   const planetsInHouse = hsData.planets.filter(p => p.house === i+1).map(p => p.ta);
                   return (
-                    <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
-                      <span style={{width:28,height:28,borderRadius:9,background:"#fff2e8",color:"#3e4c99",fontSize:13,fontWeight:700,display:"grid",placeItems:"center",flexShrink:0}}>{i+1}</span>
+                    <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderTop:i?"1px solid #f6efe6":"none"}}>
+                      <span style={{width:28,height:28,borderRadius:9,background:"#fff7ec",color:"#3e4c99",fontSize:13,fontWeight:700,display:"grid",placeItems:"center",flexShrink:0}}>{i+1}</span>
                       <span style={{flex:1,minWidth:0}}>
-                        <span style={{display:"block",fontSize:13.5,fontWeight:700,color:"#27303f"}}>{names[i]} · {tRashi(cusp.rashi)} <span style={{fontWeight:500,color:"#55626f",fontVariantNumeric:"tabular-nums"}}>{fmtDeg(cusp.deg)}</span></span>
-                        <span style={{display:"block",fontSize:12.5,color:"#55626f",lineHeight:1.5}}>
+                        <span style={{display:"block",fontSize:13.5,fontWeight:700,color:"#1f2d4d"}}>{names[i]} · {tRashi(cusp.rashi)} <span style={{fontWeight:500,color:"#5a6478",fontVariantNumeric:"tabular-nums"}}>{fmtDeg(cusp.deg)}</span></span>
+                        <span style={{display:"block",fontSize:12.5,color:"#5a6478",lineHeight:1.5}}>
                           {t("hs.lord")} {tPlanet(cusp.lord)}{bhavaSys==="placidus" && cusp.subLord ? ` · ${t("hs.nakLord")} ${tPlanet(cusp.nakLord)} · ${t("hs.subLord")} ${tPlanet(cusp.subLord)}` : ""}
                           {typeof cusp.start === "number" && typeof cusp.end === "number" ? <span style={{fontVariantNumeric:"tabular-nums"}}> · {tRashi(RASHIS_UI[Math.floor(cusp.start/30)])} {fmtDeg(cusp.start)} – {tRashi(RASHIS_UI[Math.floor(cusp.end/30)])} {fmtDeg(cusp.end)}</span> : null}
                         </span>
                       </span>
-                      <span style={{fontSize:13,fontWeight:600,color:planetsInHouse.length?"#1e2a3b":"#a3adc2",textAlign:"right",maxWidth:"42%"}}>{planetsInHouse.length>0?planetsInHouse.map(tPlanet).join(", "):"—"}</span>
+                      <span style={{fontSize:13,fontWeight:600,color:planetsInHouse.length?"#1b3a6b":"#9aa0ad",textAlign:"right",maxWidth:"42%"}}>{planetsInHouse.length>0?planetsInHouse.map(tPlanet).join(", "):"—"}</span>
                     </div>
                   );
                 })}
               </div>
               {hsData.planets.some(p => p.differs) && (
-                <div style={{marginTop:10,padding:"10px 12px",background:"#f8f3e6",borderRadius:12,border:"1px solid #e9dcc0"}}>
-                  <div style={{fontSize:13,fontWeight:700,color:"#7d6a3f",marginBottom:6}}>{t("hs.differs")}</div>
+                <div style={{marginTop:10,padding:"10px 12px",background:"#fff7ec",borderRadius:12,border:"1px solid #f4dcc0"}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#c2580c",marginBottom:6}}>{t("hs.differs")}</div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
                     {hsData.planets.filter(p=>p.differs).map((p,i)=>(
-                      <div key={i} style={{fontSize:12.5,padding:"3px 6px",borderRadius:10,background:"#f5f7fb",color:"#7d6a3f",border:"1px solid #e9dcc0"}}>
+                      <div key={i} style={{fontSize:12.5,padding:"3px 6px",borderRadius:10,background:"#fdf9f3",color:"#c2580c",border:"1px solid #f4dcc0"}}>
                         {tPlanet(p.ta)}: {p.rashiHouse}ஆம் வீட்டிலிருந்து {p.house}ஆம் வீடு
                       </div>
                     ))}
@@ -4437,15 +4437,15 @@ export default function AstrologyApp() {
           {/* ═══ உபக்கிரகங்கள் — சூரியனிலிருந்து ஐந்து + கால வேளைகள் ஆறு (report.upagrahas) ═══ */}
           {advancedView==="upagrahas" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6f4c92",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6f4c92",lineHeight:1.4}}>
                 {t("deep.v.upagrahas")}
               </div>
-              {!upagrahas && <div style={{fontSize:13,color:"#55626f"}}>{t("common.fetchFail")}</div>}
+              {!upagrahas && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.fetchFail")}</div>}
               {upagrahas && (() => {
                 const row = (x, extra) => (
-                  <div key={x.key} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
-                    <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>{x.ta}</div>
-                    <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{tRashi(x.rashi)} {x.degInSign}° · {tNak(x.nakshatra)} {x.pada}{extra ? ` · ${extra}` : ""}</div>
+                  <div key={x.key} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                    <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>{x.ta}</div>
+                    <div style={{fontSize:12.5,color:"#3b4a66",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{tRashi(x.rashi)} {x.degInSign}° · {tNak(x.nakshatra)} {x.pada}{extra ? ` · ${extra}` : ""}</div>
                   </div>
                 );
                 return (
@@ -4463,36 +4463,36 @@ export default function AstrologyApp() {
           {/* ═══ சுதர்சன சக்கரம் — லக்னம்/சந்திரன்/சூரியன் மூன்று வட்டங்கள்; ஆண்டு/மாத பாவம் (report.sudarshana) ═══ */}
           {advancedView==="sudarshana" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>
                 {t("deep.v.sudarshana")}
               </div>
-              {!sudarshana && <div style={{fontSize:13,color:"#55626f"}}>{t("common.fetchFail")}</div>}
+              {!sudarshana && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.fetchFail")}</div>}
               {sudarshana && (() => {
                 const REF = { lagna: t("sd.fromLagna"), moon: t("sd.fromMoon"), sun: t("sd.fromSun") };
                 const rings = (list) => list.map((r) => (
-                  <div key={r.ref} style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:12.5,color:"#2e3b4e",lineHeight:1.6}}>
+                  <div key={r.ref} style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:12.5,color:"#24497f",lineHeight:1.6}}>
                     <span>{REF[r.ref]}</span><span style={{textAlign:"right"}}><b>{tRashi(r.rashi)}</b> · {tPlanet(r.lord)}{r.planets.length ? ` · ${r.planets.map(tPlanet).join(", ")}` : ""}</span>
                   </div>
                 ));
                 const box = (title, period, list) => (
-                  <div style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"10px 12px"}}>
+                  <div style={{background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"10px 12px"}}>
                     <div style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginBottom:4}}>
-                      <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>{title}</div>
-                      <div style={{fontSize:12.5,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{period}</div>
+                      <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>{title}</div>
+                      <div style={{fontSize:12.5,color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>{period}</div>
                     </div>
                     {rings(list)}
                   </div>
                 );
                 return (
                   <div style={{display:"flex",flexDirection:"column",gap:10}}>
-                    {!sudarshana.applicable && <div style={{fontSize:12.5,color:"#7d6a3f",background:"#f8f3e6",border:"1px solid #e9dcc0",borderRadius:12,padding:"8px 12px"}}>{t("sd.notApplicable")}</div>}
+                    {!sudarshana.applicable && <div style={{fontSize:12.5,color:"#c2580c",background:"#fff7ec",border:"1px solid #f4dcc0",borderRadius:12,padding:"8px 12px"}}>{t("sd.notApplicable")}</div>}
                     {box(`${t("sd.year",{n:sudarshana.year.yearNo})} · ${t("rg.house",{n:sudarshana.year.house})}`, `${fmtDateTa(sudarshana.year.start)} — ${fmtDateTa(sudarshana.year.end)}`, sudarshana.year.rings)}
                     {box(`${t("sd.month",{n:sudarshana.month.monthNo})} · ${t("rg.house",{n:sudarshana.month.house})}`, `${fmtDateTa(sudarshana.month.start)} — ${fmtDateTa(sudarshana.month.end)}`, sudarshana.month.rings)}
-                    <div style={{fontSize:12.5,fontWeight:700,color:"#9d5f38",marginTop:4}}>{t("sd.next12")}</div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#c2580c",marginTop:4}}>{t("sd.next12")}</div>
                     {sudarshana.years.map((y) => (
-                      <div key={y.yearNo} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,padding:"8px 12px",minHeight:40}}>
-                        <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b"}}>{t("sd.year",{n:y.yearNo})} · {t("rg.house",{n:y.house})}</div>
-                        <div style={{fontSize:12.5,color:"#4a5365",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{fmtDateTa(y.start)} · {tRashi(y.rings[0].rashi)}{y.rings[0].planets.length ? ` · ${y.rings[0].planets.map(tPlanet).join(", ")}` : ""}</div>
+                      <div key={y.yearNo} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px",minHeight:40}}>
+                        <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>{t("sd.year",{n:y.yearNo})} · {t("rg.house",{n:y.house})}</div>
+                        <div style={{fontSize:12.5,color:"#3b4a66",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{fmtDateTa(y.start)} · {tRashi(y.rings[0].rashi)}{y.rings[0].planets.length ? ` · ${y.rings[0].planets.map(tPlanet).join(", ")}` : ""}</div>
                       </div>
                     ))}
                   </div>
@@ -4504,33 +4504,33 @@ export default function AstrologyApp() {
           {/* ═══ நவாம்ச பல பகுப்பாய்வு ═══ */}
           {advancedView==="navamsastrength" && navamsaStrength && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
                 நவாம்ச பல பகுப்பாய்வு
               </div>
               <div className="jn-xscroll" style={{overflowX:"auto"}}>
                 <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5,tableLayout:"fixed"}}>
                   <thead>
-                    <tr style={{borderBottom:"1.5px solid #f58a4540"}}>
-                      <th style={{padding:"5px 4px",color:"#c44f0e",fontWeight:700,textAlign:"left"}}>கிரகம்</th>
-                      <th style={{padding:"5px 4px",color:"#c44f0e",fontWeight:700,textAlign:"center"}}>நவாம்ச ராசி</th>
-                      <th style={{padding:"5px 4px",color:"#c44f0e",fontWeight:700,textAlign:"center"}}>வர்கோத்.</th>
-                      <th style={{padding:"5px 4px",color:"#c44f0e",fontWeight:700,textAlign:"center"}}>நிலை</th>
-                      <th style={{padding:"5px 4px",color:"#c44f0e",fontWeight:700,textAlign:"center"}}>புஷ்கர</th>
+                    <tr style={{borderBottom:"1.5px solid #ff9a3c40"}}>
+                      <th style={{padding:"5px 4px",color:"#d9610e",fontWeight:700,textAlign:"left"}}>கிரகம்</th>
+                      <th style={{padding:"5px 4px",color:"#d9610e",fontWeight:700,textAlign:"center"}}>நவாம்ச ராசி</th>
+                      <th style={{padding:"5px 4px",color:"#d9610e",fontWeight:700,textAlign:"center"}}>வர்கோத்.</th>
+                      <th style={{padding:"5px 4px",color:"#d9610e",fontWeight:700,textAlign:"center"}}>நிலை</th>
+                      <th style={{padding:"5px 4px",color:"#d9610e",fontWeight:700,textAlign:"center"}}>புஷ்கர</th>
                     </tr>
                   </thead>
                   <tbody>
                     {navamsaStrength.map((p,i) => (
-                      <tr key={i} style={{borderBottom:"1px solid #eef1f6",background:i%2?"#f5f7fb":"transparent"}}>
-                        <td style={{padding:"6px 4px",color:"#27303f",fontWeight:600}}>{p.ta}</td>
-                        <td style={{padding:"6px 4px",textAlign:"center",color:"#1e2a3b",fontWeight:600}}>{p.navRashiName}</td>
+                      <tr key={i} style={{borderBottom:"1px solid #f6efe6",background:i%2?"#fdf9f3":"transparent"}}>
+                        <td style={{padding:"6px 4px",color:"#1f2d4d",fontWeight:600}}>{p.ta}</td>
+                        <td style={{padding:"6px 4px",textAlign:"center",color:"#1b3a6b",fontWeight:600}}>{p.navRashiName}</td>
                         <td style={{padding:"6px 4px",textAlign:"center"}}>
-                          {p.vargottama ? <span style={{color:"#2e7d5b",fontWeight:700}}>ஆம்</span> : <span style={{color:"#55626f"}}>—</span>}
+                          {p.vargottama ? <span style={{color:"#1e7d32",fontWeight:700}}>ஆம்</span> : <span style={{color:"#5a6478"}}>—</span>}
                         </td>
-                        <td style={{padding:"6px 4px",textAlign:"center",fontSize:12,color:p.d9StatusColor||"#4a5365",fontWeight:700}}>
+                        <td style={{padding:"6px 4px",textAlign:"center",fontSize:12,color:p.d9StatusColor||"#3b4a66",fontWeight:700}}>
                           {p.d9Status}
                         </td>
                         <td style={{padding:"6px 4px",textAlign:"center"}}>
-                          {p.pushkara ? <span style={{color:"#c44f0e",fontWeight:700}}>✓</span> : <span style={{color:"#55626f"}}>—</span>}
+                          {p.pushkara ? <span style={{color:"#d9610e",fontWeight:700}}>✓</span> : <span style={{color:"#5a6478"}}>—</span>}
                         </td>
                       </tr>
                     ))}
@@ -4539,12 +4539,12 @@ export default function AstrologyApp() {
               </div>
               <div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:10}}>
                 {navamsaStrength.filter(p=>p.vargottama).map((p,i)=>(
-                  <div key={i} style={{fontSize:12.5,padding:"3px 8px",borderRadius:10,background:"#eaf5ef",color:"#2e7d5b",border:"1px solid #cfe6da",fontWeight:600}}>
+                  <div key={i} style={{fontSize:12.5,padding:"3px 8px",borderRadius:10,background:"#e6f5e8",color:"#1e7d32",border:"1px solid #cfead3",fontWeight:600}}>
                     {p.ta} — வர்கோத்தமா
                   </div>
                 ))}
               </div>
-              <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
+              <div style={{fontSize:12.5,color:"#5a6478",marginTop:8,lineHeight:1.5}}>
                 வர்கோத்தமா = ராசியிலும் நவாம்சத்திலும் ஒரே ராசி • புஷ்கர நவாம்சம் = சுபப் பலம் அதிகம்
               </div>
             </div>
@@ -4553,29 +4553,29 @@ export default function AstrologyApp() {
           {/* ═══ ஷட்பலம் ═══ */}
           {advancedView==="shadbala" && shadBala && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
                 ஷட்பலம் — 6 வகை பலம்
               </div>
               <div data-shadbala-main>
                 {shadBala.map((p,i) => {
                   const ok = p.total >= p.required;
                   return (
-                    <div key={i} style={{padding:"10px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
+                    <div key={i} style={{padding:"10px 0",borderTop:i?"1px solid #f6efe6":"none"}}>
                       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
-                        <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#27303f"}}>{p.ta}
-                          {p.yuddha && <span style={{marginLeft:6,fontSize:12,fontWeight:600,color:p.yuddha.result==="வெற்றி"?"#2e7d5b":"#c0564f"}}>கிரக யுத்தம்: {p.yuddha.result} ({p.yuddha.opponent})</span>}
+                        <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#1f2d4d"}}>{p.ta}
+                          {p.yuddha && <span style={{marginLeft:6,fontSize:12,fontWeight:600,color:p.yuddha.result==="வெற்றி"?"#1e7d32":"#d32f2f"}}>கிரக யுத்தம்: {p.yuddha.result} ({p.yuddha.opponent})</span>}
                         </span>
-                        <span style={{fontSize:13,fontWeight:700,color:"#27303f",fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}}>{p.total?.toFixed(0)} <span style={{fontWeight:500,color:"#55626f"}}>/ {p.required?.toFixed(0)}</span></span>
-                        <span style={{...chipSm,color:ok?"#2e7d5b":"#c0564f",background:ok?"#eaf5ef":"#fbeeed"}}>{ok?"பலம்":"பலவீனம்"}</span>
+                        <span style={{fontSize:13,fontWeight:700,color:"#1f2d4d",fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}}>{p.total?.toFixed(0)} <span style={{fontWeight:500,color:"#5a6478"}}>/ {p.required?.toFixed(0)}</span></span>
+                        <span style={{...chipSm,color:ok?"#1e7d32":"#d32f2f",background:ok?"#e6f5e8":"#fdecea"}}>{ok?"பலம்":"பலவீனம்"}</span>
                       </div>
-                      <div style={{height:6,background:"#eef1f6",borderRadius:6,overflow:"hidden"}}>
-                        <div style={{height:"100%",width:`${Math.min(100,(p.total/p.required)*66)}%`,background:ok?"#2e7d5b":"#c0564f",borderRadius:6}}/>
+                      <div style={{height:6,background:"#f6efe6",borderRadius:6,overflow:"hidden"}}>
+                        <div style={{height:"100%",width:`${Math.min(100,(p.total/p.required)*66)}%`,background:ok?"#1e7d32":"#d32f2f",borderRadius:6}}/>
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <button data-shadbala-toggle onClick={()=>toggleArea("__shadComp")} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:0,marginTop:4,minHeight:40,fontSize: 13,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>
+              <button data-shadbala-toggle onClick={()=>toggleArea("__shadComp")} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:0,marginTop:4,minHeight:40,fontSize: 13,fontWeight:600,color:"#f07a1f",cursor:"pointer"}}>
                 {openAreas.has("__shadComp") ? "ஆறு கூறுகளை மறை" : "ஆறு கூறுகளின் விவரம்"}
                 <ChevronDown size={16} style={{transform:openAreas.has("__shadComp")?"rotate(180deg)":"none",transition:"transform .2s"}}/>
               </button>
@@ -4584,16 +4584,16 @@ export default function AstrologyApp() {
                   <table data-shadbala-comp style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed",minWidth:300}}>
                     <colgroup><col style={{width:"22%"}}/><col/><col/><col/><col/><col/><col/></colgroup>
                     <thead>
-                      <tr style={{borderBottom:"1px solid #e3e8f2"}}>
-                        <th style={{padding:"6px 2px",textAlign:"left",fontSize:12,fontWeight:700,color:"#55626f"}}>கிரகம்</th>
-                        {["ஸ்தான","திக்","கால","சேஷ்டா","இயற்கை","பார்வை"].map(h=>(<th key={h} style={{padding:"6px 1px",textAlign:"center",fontSize:11.5,fontWeight:700,color:"#55626f"}}>{h}</th>))}
+                      <tr style={{borderBottom:"1px solid #efe4d6"}}>
+                        <th style={{padding:"6px 2px",textAlign:"left",fontSize:12,fontWeight:700,color:"#5a6478"}}>கிரகம்</th>
+                        {["ஸ்தான","திக்","கால","சேஷ்டா","இயற்கை","பார்வை"].map(h=>(<th key={h} style={{padding:"6px 1px",textAlign:"center",fontSize:11.5,fontWeight:700,color:"#5a6478"}}>{h}</th>))}
                       </tr>
                     </thead>
                     <tbody>
                       {shadBala.map((p,i) => (
-                        <tr key={i} style={{borderTop:i?"1px solid #eef1f6":"none"}}>
-                          <td style={{padding:"8px 2px",fontSize:12.5,fontWeight:700,color:"#27303f",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{p.ta}</td>
-                          {[p.sthanaBala,p.digBala,p.kalaBala,p.cheshtaBala,p.naisargikaBala,p.drikBala].map((v,k)=>(<td key={k} style={{padding:"8px 1px",textAlign:"center",fontSize:12.5,color:"#27303f",fontVariantNumeric:"tabular-nums"}}>{v?.toFixed(0)}</td>))}
+                        <tr key={i} style={{borderTop:i?"1px solid #f6efe6":"none"}}>
+                          <td style={{padding:"8px 2px",fontSize:12.5,fontWeight:700,color:"#1f2d4d",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{p.ta}</td>
+                          {[p.sthanaBala,p.digBala,p.kalaBala,p.cheshtaBala,p.naisargikaBala,p.drikBala].map((v,k)=>(<td key={k} style={{padding:"8px 1px",textAlign:"center",fontSize:12.5,color:"#1f2d4d",fontVariantNumeric:"tabular-nums"}}>{v?.toFixed(0)}</td>))}
                         </tr>
                       ))}
                     </tbody>
@@ -4606,27 +4606,27 @@ export default function AstrologyApp() {
           {/* ═══ லக்னவாரி சுப-பாபர் / மாரக-பாதகர் ═══ */}
           {advancedView==="funcnature" && functionalNature && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
                 லக்னவாரி சுப-பாபர்
               </div>
               {Object.entries(functionalNature).map(([ta, fn], i) => (
                 <div key={i} style={{padding:"7px 10px",marginBottom:5,borderRadius:10,
-                  background:fn.nature==="யோககாரகன்"?"#eaf5ef":fn.nature==="சுபன்"?"#eaf5ef":fn.nature==="பாபன்"?"#fbeeed":"#f5f7fb",
-                  border:`1px solid ${fn.nature==="யோககாரகன்"?"#cfe6da":fn.nature==="சுபன்"?"#cfe6da":fn.nature==="பாபன்"?"#f0d6d3":"#e3e8f2"}`}}>
+                  background:fn.nature==="யோககாரகன்"?"#e6f5e8":fn.nature==="சுபன்"?"#e6f5e8":fn.nature==="பாபன்"?"#fdecea":"#fdf9f3",
+                  border:`1px solid ${fn.nature==="யோககாரகன்"?"#cfead3":fn.nature==="சுபன்"?"#cfead3":fn.nature==="பாபன்"?"#f8d2cf":"#efe4d6"}`}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                    <span style={{fontSize:13.5,fontWeight:700,color:"#27303f"}}>{ta}</span>
+                    <span style={{fontSize:13.5,fontWeight:700,color:"#1f2d4d"}}>{ta}</span>
                     <span style={{fontSize:13,fontWeight:800,
-                      color:fn.nature==="யோககாரகன்"?"#2e7d5b":fn.nature==="சுபன்"?"#2e7d5b":fn.nature==="பாபன்"?"#c0564f":"#7d6a3f"}}>
+                      color:fn.nature==="யோககாரகன்"?"#1e7d32":fn.nature==="சுபன்"?"#1e7d32":fn.nature==="பாபன்"?"#d32f2f":"#c2580c"}}>
                       {fn.nature==="யோககாரகன்"?"👑 யோககாரகன்":fn.nature}
                     </span>
                   </div>
-                  <div style={{fontSize:12.5,color:"#4a5365",marginTop:2}}>{fn.reasons.join(" • ")}</div>
+                  <div style={{fontSize:12.5,color:"#3b4a66",marginTop:2}}>{fn.reasons.join(" • ")}</div>
                 </div>
               ))}
               {marakaBadhaka && (
-                <div style={{marginTop:10,padding:"10px 12px",background:"#f8f3e6",borderRadius:12,border:"1px solid #e9dcc0"}}>
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b",marginBottom:4}}>மாரகர் & பாதகாதிபதி</div>
-                  <div style={{fontSize:13,color:"#27303f",lineHeight:1.7}}>
+                <div style={{marginTop:10,padding:"10px 12px",background:"#fff7ec",borderRadius:12,border:"1px solid #f4dcc0"}}>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b",marginBottom:4}}>மாரகர் & பாதகாதிபதி</div>
+                  <div style={{fontSize:13,color:"#1f2d4d",lineHeight:1.7}}>
                     <b>மாரகாதிபதிகள் (2,7):</b> {marakaBadhaka.marakaLords.join(", ")}
                     {marakaBadhaka.occupants27.length > 0 && <span> • மாரக ஸ்தானத்தில்: {marakaBadhaka.occupants27.join(", ")}</span>}
                     {marakaBadhaka.associates.length > 0 && <span> • மாரக சேர்க்கை: {marakaBadhaka.associates.join(", ")}</span>}
@@ -4634,7 +4634,7 @@ export default function AstrologyApp() {
                     <b>பாதகாதிபதி:</b> {marakaBadhaka.badhakaLord} ({marakaBadhaka.lagnaType} → {marakaBadhaka.badhakaHouse}ஆம் வீடு பாதக ஸ்தானம்)
                     {marakaBadhaka.badhakaLordHouse && <span> — தற்போது {marakaBadhaka.badhakaLordHouse}ஆம் வீட்டில்</span>}
                   </div>
-                  <div style={{fontSize:12.5,color:"#7d6a3f",marginTop:4}}>
+                  <div style={{fontSize:12.5,color:"#c2580c",marginTop:4}}>
                     {""}
                   </div>
                 </div>
@@ -4645,26 +4645,26 @@ export default function AstrologyApp() {
           {/* ═══ வரிசை-நிபந்தனை பலன்கள் ═══ */}
           {advancedView==="sequence" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
                 வரிசை-நிபந்தனை பலன்கள்
               </div>
               {(!sequenceLinks || sequenceLinks.length === 0) ? (
-                <div style={{padding:"12px",textAlign:"center",fontSize:13.5,color:"#7d6a3f",background:"#f5f7fb",borderRadius:12}}>
+                <div style={{padding:"12px",textAlign:"center",fontSize:13.5,color:"#c2580c",background:"#fdf9f3",borderRadius:12}}>
                   இந்த ஜாதகத்தில் குறிப்பிடத்தக்க வரிசை-இணைப்புகள் இல்லை — ஒவ்வொரு பகுதியும் தன் தசையில் தனித்தே பலன் தரும்
                 </div>
               ) : sequenceLinks.map((lk, i) => (
                 <div key={i} style={{marginBottom:8,padding:"9px 11px",borderRadius:12,
-                  background:lk.strength>=3?"#eaf5ef":lk.strength>=2?"#f8f3e6":"#f5f7fb",
-                  border:`1px solid ${lk.strength>=3?"#cfe6da":lk.strength>=2?"#e9dcc0":"#e3e8f2"}`}}>
+                  background:lk.strength>=3?"#e6f5e8":lk.strength>=2?"#fff7ec":"#fdf9f3",
+                  border:`1px solid ${lk.strength>=3?"#cfead3":lk.strength>=2?"#f4dcc0":"#efe4d6"}`}}>
                   <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
-                    <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#27303f"}}>{lk.afterTa}</span>
+                    <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#1f2d4d"}}>{lk.afterTa}</span>
                     <span style={{fontSize:12,fontWeight:700,padding:"3px 10px",borderRadius:999,whiteSpace:"nowrap",flexShrink:0,
-                      background:lk.strength>=3?"#ffffff":lk.strength>=2?"#ffffff":"#eef1f6",
-                      color:lk.strength>=3?"#2e7d5b":"#7d6a3f"}}>{lk.strengthTa}</span>
+                      background:lk.strength>=3?"#ffffff":lk.strength>=2?"#ffffff":"#f6efe6",
+                      color:lk.strength>=3?"#1e7d32":"#c2580c"}}>{lk.strengthTa}</span>
                   </div>
-                  <div style={{fontSize:13.5,color:"#27303f",lineHeight:1.6,marginBottom:3}}>{lk.text}</div>
+                  <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.6,marginBottom:3}}>{lk.text}</div>
                   {lk.dashaNote && (
-                    <div style={{fontSize:12.5,color:"#2e7d5b",fontWeight:600,marginTop:2}}>{lk.dashaNote}</div>
+                    <div style={{fontSize:12.5,color:"#1e7d32",fontWeight:600,marginTop:2}}>{lk.dashaNote}</div>
                   )}
                 </div>
               ))}
@@ -4674,7 +4674,7 @@ export default function AstrologyApp() {
           {/* ═══ வாழ்க்கை நிகழ்வு காலக்கணிப்பு ═══ */}
           {advancedView==="eventtiming" && (
             <div id="jn-eventtiming" style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c07a4a",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #d9610e",lineHeight:1.4}}>
                 வாழ்க்கை நிகழ்வு காலக்கணிப்பு
               </div>
               {/* Topic chips */}
@@ -4682,9 +4682,9 @@ export default function AstrologyApp() {
                 {Object.entries(EVENT_TOPICS).map(([key,t])=>(
                   <button key={key} onClick={()=>{ setEventTopic(key); if(!eventTiming[key] || eventTiming[key]==="error") runEventTiming(key); }}
                     style={{minHeight:38,padding:"0 14px",borderRadius:999,fontSize:14,fontWeight:600,cursor:"pointer",
-                      border:`1px solid ${eventTopic===key?"#e8641a":"#e3e8f2"}`,
-                      background:eventTopic===key?"#e8641a":"#fafbfe",
-                      color:eventTopic===key?"#fafbfe":"#1e2a3b"}}>
+                      border:`1px solid ${eventTopic===key?"#f07a1f":"#efe4d6"}`,
+                      background:eventTopic===key?"#f07a1f":"#fffcf7",
+                      color:eventTopic===key?"#fffcf7":"#1b3a6b"}}>
                     {t.ta}
                   </button>
                 ))}
@@ -4692,16 +4692,16 @@ export default function AstrologyApp() {
               {(() => {
                 const et = eventTiming[eventTopic];
                 if (et === "loading") return (
-                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#7d6a3f",background:"#f5f7fb",borderRadius:12}}>{t("common.computing")}</div>
+                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#c2580c",background:"#fdf9f3",borderRadius:12}}>{t("common.computing")}</div>
                 );
                 if (et === "error") return (
-                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#c0564f",background:"#fbeeed",borderRadius:12}}>
+                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#d32f2f",background:"#fdecea",borderRadius:12}}>
                     <div style={{marginBottom:8}}>{t("common.fetchFail")}</div>
                     <button type="button" onClick={()=>runEventTiming(eventTopic)} style={{...btnOutline,minHeight:40}}>{t("common.retry")}</button>
                   </div>
                 );
                 if (!et) return (
-                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#7d6a3f",background:"#f5f7fb",borderRadius:12}}>
+                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#c2580c",background:"#fdf9f3",borderRadius:12}}>
                     மேலே ஒரு கேள்வியைத் தேர்ந்தெடுக்கவும்
                   </div>
                 );
@@ -4710,69 +4710,69 @@ export default function AstrologyApp() {
                   <div>
                     {/* 1. வாக்குறுதி — caution topic-இல் இது "பாதிப்பு-சாத்திய அளவு" */}
                     <div style={{marginBottom:10,padding:"10px 12px",borderRadius:12,
-                      background:et.promise>=65?"#eaf5ef":et.promise<45?"#fbeeed":"#f8f3e6",
-                      border:`1px solid ${et.promise>=65?"#cfe6da":et.promise<45?"#f0d6d3":"#e9dcc0"}`}}>
+                      background:et.promise>=65?"#e6f5e8":et.promise<45?"#fdecea":"#fff7ec",
+                      border:`1px solid ${et.promise>=65?"#cfead3":et.promise<45?"#f8d2cf":"#f4dcc0"}`}}>
                       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
-                        <span style={{fontSize:13,fontWeight:700,color:"#27303f"}}>{isCaution ? "6/8/12 பாவ செயல்பாட்டு அளவு (நோய்-சாத்தியம்)" : "ஜாதக வாக்குறுதி"}</span>
-                        <span style={{fontSize:13,fontWeight:800,color:et.promise>=65?"#2e7d5b":et.promise<45?"#c0564f":"#7d6a3f"}}>{et.promise}%{isCaution ? "" : ` — ${et.promiseVerdict}`}</span>
+                        <span style={{fontSize:13,fontWeight:700,color:"#1f2d4d"}}>{isCaution ? "6/8/12 பாவ செயல்பாட்டு அளவு (நோய்-சாத்தியம்)" : "ஜாதக வாக்குறுதி"}</span>
+                        <span style={{fontSize:13,fontWeight:800,color:et.promise>=65?"#1e7d32":et.promise<45?"#d32f2f":"#c2580c"}}>{et.promise}%{isCaution ? "" : ` — ${et.promiseVerdict}`}</span>
                       </div>
-                      <div style={{height:8,background:"#eef1f6",borderRadius:10,overflow:"hidden",marginBottom:6}}>
+                      <div style={{height:8,background:"#f6efe6",borderRadius:10,overflow:"hidden",marginBottom:6}}>
                         <div style={{width:`${et.promise}%`,height:"100%",borderRadius:10,
-                          background:et.promise>=65?"linear-gradient(90deg,#2e7d5b,#2e7d5b)":et.promise<45?"linear-gradient(90deg,#f0d6d3,#c0564f)":"linear-gradient(90deg,#e9dcc0,#7d6a3f)"}}/>
+                          background:et.promise>=65?"linear-gradient(90deg,#1e7d32,#1e7d32)":et.promise<45?"linear-gradient(90deg,#f8d2cf,#d32f2f)":"linear-gradient(90deg,#f4dcc0,#c2580c)"}}/>
                       </div>
                       {et.pReasons.map((r,i)=>(
-                        <div key={i} style={{fontSize:12.5,lineHeight:1.6,color:r.startsWith("+")?"#2e7d5b":"#c0564f"}}>{r}</div>
+                        <div key={i} style={{fontSize:12.5,lineHeight:1.6,color:r.startsWith("+")?"#1e7d32":"#d32f2f"}}>{r}</div>
                       ))}
                     </div>
                     {/* 2. தேதி-வரம்புகள் — caution topic-இல் இவை எச்சரிக்கைக் காலங்கள்! */}
-                    <div style={{fontSize:13.5,fontWeight:700,color:isCaution?"#c0564f":"#1e2a3b",marginBottom:6}}>
+                    <div style={{fontSize:13.5,fontWeight:700,color:isCaution?"#d32f2f":"#1b3a6b",marginBottom:6}}>
                       {isCaution ? "கூடுதல் கவனம் தேவை காலக்கட்டங்கள் (6/8/12 தசா × கோசாரம்)" : "📅 சாதகமான காலக்கட்டங்கள் (தசா × கோசாரம்)"}
                     </div>
                     {isCaution && (
-                      <div style={{fontSize:12.5,color:"#7d6a3f",background:"#f8f3e6",border:"1px dashed #f58a4560",borderRadius:10,padding:"5px 8px",marginBottom:6,lineHeight:1.5}}>
+                      <div style={{fontSize:12.5,color:"#c2580c",background:"#fff7ec",border:"1px dashed #ff9a3c60",borderRadius:10,padding:"5px 8px",marginBottom:6,lineHeight:1.5}}>
                         இக்காலங்களில் உணவு/ஓய்வு/மருத்துவ பரிசோதனையில் கூடுதல் கவனம்; இவற்றுக்கு <b>இடைப்பட்ட காலங்களே</b> சிகிச்சை/அறுவை/மீட்சிக்கு சாதகமானவை.
                       </div>
                     )}
                     {et.windows.length === 0 && (
-                      <div style={{fontSize:13,color:"#7d6a3f",padding:"8px"}}>{isCaution ? "அடுத்த 12 ஆண்டுகளில் 6/8/12 வலுத் தூண்டல் இல்லை — ஆரோக்கியத்திற்கு நல்ல அறிகுறி" : "அடுத்த 12 ஆண்டுகளில் வலுவான தசைத் தூண்டல் இல்லை — நீண்ட கால தசா பட்டியலைப் பார்க்கவும்"}</div>
+                      <div style={{fontSize:13,color:"#c2580c",padding:"8px"}}>{isCaution ? "அடுத்த 12 ஆண்டுகளில் 6/8/12 வலுத் தூண்டல் இல்லை — ஆரோக்கியத்திற்கு நல்ல அறிகுறி" : "அடுத்த 12 ஆண்டுகளில் வலுவான தசைத் தூண்டல் இல்லை — நீண்ட கால தசா பட்டியலைப் பார்க்கவும்"}</div>
                     )}
                     {et.windows.map((w,i)=>(
                       <div key={i} style={{marginBottom:8,padding:"8px 10px",borderRadius:12,
-                        background:i===0?(isCaution?"#fbeeed":"#eaf5ef"):"#f5f7fb",
-                        border:`1.5px solid ${i===0?(isCaution?"#c0564f":"#2e7d5b"):"#e3e8f2"}`}}>
+                        background:i===0?(isCaution?"#fdecea":"#e6f5e8"):"#fdf9f3",
+                        border:`1.5px solid ${i===0?(isCaution?"#d32f2f":"#1e7d32"):"#efe4d6"}`}}>
                         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:2}}>
-                          <span style={{fontSize:13.5,fontWeight:700,color:"#27303f"}}>
+                          <span style={{fontSize:13.5,fontWeight:700,color:"#1f2d4d"}}>
                             {w.start.toLocaleDateString('ta-IN',{year:'numeric',month:'short'})} — {w.end.toLocaleDateString('ta-IN',{year:'numeric',month:'short'})}
                           </span>
                           <span style={{fontSize:12.5,fontWeight:800,padding:"2px 8px",borderRadius:10,
                             background:isCaution
-                              ? (w.confidence==="உயர்"?"#fbeeed":w.confidence==="நடுத்தரம்"?"#f8f3e6":"#f5f7fb")
-                              : (w.confidence==="உயர்"?"#eaf5ef":w.confidence==="நடுத்தரம்"?"#f8f3e6":"#fbeeed"),
+                              ? (w.confidence==="உயர்"?"#fdecea":w.confidence==="நடுத்தரம்"?"#fff7ec":"#fdf9f3")
+                              : (w.confidence==="உயர்"?"#e6f5e8":w.confidence==="நடுத்தரம்"?"#fff7ec":"#fdecea"),
                             color:isCaution
-                              ? (w.confidence==="உயர்"?"#c0564f":w.confidence==="நடுத்தரம்"?"#7d6a3f":"#4a5365")
-                              : (w.confidence==="உயர்"?"#2e7d5b":w.confidence==="நடுத்தரம்"?"#7d6a3f":"#c0564f")}}>
+                              ? (w.confidence==="உயர்"?"#d32f2f":w.confidence==="நடுத்தரம்"?"#c2580c":"#3b4a66")
+                              : (w.confidence==="உயர்"?"#1e7d32":w.confidence==="நடுத்தரம்"?"#c2580c":"#d32f2f")}}>
                             {isCaution?"தீவிரம்":"நம்பிக்கை"}: {w.confidence}
                           </span>
                         </div>
-                        <div style={{fontSize:13,color:"#1e2a3b",fontWeight:600,marginBottom:2}}>{w.md} தசை / {w.ad} புக்தி</div>
+                        <div style={{fontSize:13,color:"#1b3a6b",fontWeight:600,marginBottom:2}}>{w.md} தசை / {w.ad} புக்தி</div>
                         {w.reasons.map((r,ri)=>(
-                          <div key={ri} style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6}}>• {r}</div>
+                          <div key={ri} style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6}}>• {r}</div>
                         ))}
                         {/* பிரத்யந்தர நுண்-windows — புக்திக்குள் மிகச் சாதகமான குறுகிய காலம் */}
                         {w.subWindows && w.subWindows.length > 0 && (
-                          <div style={{marginTop:5,padding:"6px 8px",background:"#fafbfe",borderRadius:10,border:"1px dashed #c44f0e60"}}>
-                            <div style={{fontSize:12.5,fontWeight:700,color:"#7d6a3f",marginBottom:2}}>நுண்-காலம் (பிரத்யந்தர தசை):</div>
+                          <div style={{marginTop:5,padding:"6px 8px",background:"#fffcf7",borderRadius:10,border:"1px dashed #d9610e60"}}>
+                            <div style={{fontSize:12.5,fontWeight:700,color:"#c2580c",marginBottom:2}}>நுண்-காலம் (பிரத்யந்தர தசை):</div>
                             {w.subWindows.map((s,si)=>(
-                              <div key={si} style={{fontSize:12.5,color:"#4a5365",lineHeight:1.7}}>
+                              <div key={si} style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.7}}>
                                 {(s.gochara || s.guruFav) ? "★ " : "• "}{s.start.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})} → {s.end.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})}
-                                {" "}<b style={{color:"#1e2a3b"}}>{s.name}</b> ({s.why}){s.gochara && <span style={{color:"#2e7d5b"}}> + கோசார ஆதரவு</span>}{s.guruFav && <span style={{color:"#2e7d5b"}}> + குரு பெயர்ச்சி சுபம்</span>}
+                                {" "}<b style={{color:"#1b3a6b"}}>{s.name}</b> ({s.why}){s.gochara && <span style={{color:"#1e7d32"}}> + கோசார ஆதரவு</span>}{s.guruFav && <span style={{color:"#1e7d32"}}> + குரு பெயர்ச்சி சுபம்</span>}
                               </div>
                             ))}
                           </div>
                         )}
                         {/* கோசார ஆதரவு மாத-வீச்சுகள் */}
                         {w.transitRanges && w.transitRanges.length > 0 && (
-                          <div style={{fontSize:12.5,color:"#2e7d5b",marginTop:3}}>
+                          <div style={{fontSize:12.5,color:"#1e7d32",marginTop:3}}>
                             கோசார ஆதரவு: {w.transitRanges.map(r =>
                               `${r.start.toLocaleDateString('ta-IN',{year:'numeric',month:'short'})}–${r.end.toLocaleDateString('ta-IN',{year:'numeric',month:'short'})}${r.both?" (குரு+சனி)":""}`
                             ).join(", ")}
@@ -4786,18 +4786,18 @@ export default function AstrologyApp() {
                       const rel = (sequenceLinks || []).filter(lk => lk.after === th || lk.target === th);
                       if (!rel.length) return null;
                       return (
-                        <div style={{marginTop:8,padding:"8px 10px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2"}}>
-                          <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:4}}>இக்கேள்வியுடன் பிணைந்த நிபந்தனைகள்</div>
+                        <div style={{marginTop:8,padding:"8px 10px",background:"#fdf9f3",borderRadius:12,border:"1px solid #efe4d6"}}>
+                          <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b",marginBottom:4}}>இக்கேள்வியுடன் பிணைந்த நிபந்தனைகள்</div>
                           {rel.map((lk,li)=>(
-                            <div key={li} style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:3}}>
-                              {lk.text} <span style={{color:"#1e2a3b"}}>({lk.how})</span>
-                              {lk.dashaNote && <span style={{color:"#2e7d5b",fontWeight:600}}> — {lk.dashaNote}</span>}
+                            <div key={li} style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginBottom:3}}>
+                              {lk.text} <span style={{color:"#1b3a6b"}}>({lk.how})</span>
+                              {lk.dashaNote && <span style={{color:"#1e7d32",fontWeight:600}}> — {lk.dashaNote}</span>}
                             </div>
                           ))}
                         </div>
                       );
                     })()}
-                    <div style={{fontSize:12.5,color:"#55626f",marginTop:6,lineHeight:1.5}}>
+                    <div style={{fontSize:12.5,color:"#5a6478",marginTop:6,lineHeight:1.5}}>
                       முறை: ஜாதக வாக்குறுதி (அதிபதி ஷட்பலம் + சூழல் + நவாம்சம் + காரகர்) → தசா-புக்தித் தூண்டல் (எடை-கூட்டல்) →
                       குரு+சனி இரட்டைக் கோசாரச் சரிபார்ப்பு. வாக்குறுதி பலவீனமாக இருந்தால் காலம் மட்டும் போதாது — பரிகாரம்/பொருத்தம் இணைக்கவும்.
                     </div>
@@ -4810,61 +4810,61 @@ export default function AstrologyApp() {
           {/* ═══ நட்சத்திர-பாவக இணைப்பு — நட்சத்திராதிபதி வழி பாவத் தொடர்பு,
                பார்வைப் பலன், கோசார காலக்கட்டம், பரிகாரம் ═══ */}
           {advancedView==="nakbhava" && nakBhavaData==="loading" && (
-            <div style={{...card,marginBottom:10,padding:"20px 14px",textAlign:"center",color:"#7d6a3f",fontSize:13}}>
+            <div style={{...card,marginBottom:10,padding:"20px 14px",textAlign:"center",color:"#c2580c",fontSize:13}}>
               நட்சத்திர-பாவக இணைப்பு கணிக்கப்படுகிறது…
             </div>
           )}
           {advancedView==="nakbhava" && nakBhavaData==="error" && (
             <div style={{...card,marginBottom:12,padding:"16px",textAlign:"center"}}>
-              <div style={{fontSize:13.5,color:"#c0564f",marginBottom:10}}>{t("common.fetchFail")}</div>
+              <div style={{fontSize:13.5,color:"#d32f2f",marginBottom:10}}>{t("common.fetchFail")}</div>
               <button type="button" onClick={()=>pickAdvancedView("nakbhava")} style={{...btnOutline,minHeight:40}}>{t("common.retry")}</button>
             </div>
           )}
           {advancedView==="nakbhava" && nakBhavaData && nakBhavaData!=="loading" && nakBhavaData!=="error" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
                 நட்சத்திர-பாவக இணைப்பு
               </div>
-              <div style={{fontSize:12.5,color:"#7d6a3f",marginBottom:10,lineHeight:1.6}}>
+              <div style={{fontSize:12.5,color:"#c2580c",marginBottom:10,lineHeight:1.6}}>
                 ஒவ்வொரு கிரகத்தையும் தட்டினால் பார்வை, கோசார காலம், பரிகாரம் விரியும்.
               </div>
               {nakBhavaData.houses.map((hs,hi)=>(
                 <div key={hi} style={{marginBottom:hs.isEmpty?6:10,padding:hs.isEmpty?"6px 10px":"10px 12px",borderRadius:12,
-                  background:hs.isEmpty?"#f5f7fb":"#fcfdff",border:`1px solid ${hs.isEmpty?"#e9dcc0":"#e3e8f2"}`}}>
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>
+                  background:hs.isEmpty?"#fdf9f3":"#fffdfa",border:`1px solid ${hs.isEmpty?"#f4dcc0":"#efe4d6"}`}}>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>
                     {hs.houseNum}ஆம் வீடு ({hs.houseRashi}) — {hs.theme}
                   </div>
                   {hs.isEmpty ? (
-                    <div style={{fontSize:12.5,color:"#55626f",marginTop:2}}>{hs.note}</div>
+                    <div style={{fontSize:12.5,color:"#5a6478",marginTop:2}}>{hs.note}</div>
                   ) : hs.occupants.map((oc,oi)=>(
-                    <div key={oi} style={{marginTop:8,paddingTop:8,borderTop:oi>0?"1px dashed #e3e8f2":"none"}}>
+                    <div key={oi} style={{marginTop:8,paddingTop:8,borderTop:oi>0?"1px dashed #efe4d6":"none"}}>
                       <div data-nb-toggle onClick={()=>toggleArea(`nb-${hi}-${oi}`)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:3,cursor:"pointer"}}>
                         <span style={{fontSize:13.5,fontWeight:700}}>{oc.symbol} {oc.ta}
-                          {oc.star && <span style={{fontSize:12.5,color:"#7d6a3f",fontWeight:500}}> — {oc.star.nak}{oc.star.pada?` ${oc.star.pada}ஆம் பாதம்`:""}</span>}
+                          {oc.star && <span style={{fontSize:12.5,color:"#c2580c",fontWeight:500}}> — {oc.star.nak}{oc.star.pada?` ${oc.star.pada}ஆம் பாதம்`:""}</span>}
                         </span>
                         <span style={{fontSize:12.5,fontWeight:800,padding:"2px 8px",borderRadius:10,
-                          background:oc.verdict.startsWith("சுபம்")?"#eaf5ef":oc.verdict.startsWith("அசுபம்")?"#fbeeed":"#f8f3e6",
-                          color:oc.verdict.startsWith("சுபம்")?"#2e7d5b":oc.verdict.startsWith("அசுபம்")?"#c0564f":"#7d6a3f"}}>{oc.verdict}</span>
-                        <ChevronDown size={16} color="#55626f" style={{flexShrink:0,transform:openAreas.has(`nb-${hi}-${oi}`)?"rotate(180deg)":"none",transition:"transform .2s"}}/>
+                          background:oc.verdict.startsWith("சுபம்")?"#e6f5e8":oc.verdict.startsWith("அசுபம்")?"#fdecea":"#fff7ec",
+                          color:oc.verdict.startsWith("சுபம்")?"#1e7d32":oc.verdict.startsWith("அசுபம்")?"#d32f2f":"#c2580c"}}>{oc.verdict}</span>
+                        <ChevronDown size={16} color="#5a6478" style={{flexShrink:0,transform:openAreas.has(`nb-${hi}-${oi}`)?"rotate(180deg)":"none",transition:"transform .2s"}}/>
                       </div>
                       {openAreas.has(`nb-${hi}-${oi}`) && (<>
                       {/* 1. நட்சத்திராதிபதி வழி பாவகத் தொடர்பு + செயல்திறன் + KP + பாவ நிலை */}
                       {oc.star && (
-                        <div style={{fontSize:12.5,lineHeight:1.65,color:"#4a5365",background:"#f5f7fb",border:"1px solid #e9dcc0",borderRadius:10,padding:"6px 8px",marginBottom:5}}>
+                        <div style={{fontSize:12.5,lineHeight:1.65,color:"#3b4a66",background:"#fdf9f3",border:"1px solid #f4dcc0",borderRadius:10,padding:"6px 8px",marginBottom:5}}>
                           {oc.star.text}
                           {(oc.linkPower?.self != null || oc.linkPower?.star != null) && (
-                            <div style={{marginTop:3,fontSize:12.5,color:"#7d6a3f",fontWeight:600}}>
+                            <div style={{marginTop:3,fontSize:12.5,color:"#c2580c",fontWeight:600}}>
                               ⚡ செயல்திறன் (ஒருங்கிணைந்த பலம்): {oc.ta} {oc.linkPower.self != null ? `${oc.linkPower.self}/100` : "—"}
                               {oc.linkPower.star != null && <> • நட்சத்திராதிபதி {oc.star.starLord} {oc.linkPower.star}/100 — இணைப்பு இந்த அளவிலேயே செயல்படும்</>}
                             </div>
                           )}
                           {oc.kp && (
-                            <div style={{marginTop:3,fontSize:12.5,color:oc.kp.nature==="சுபன்"||oc.kp.nature==="யோககாரகன்"?"#2e7d5b":oc.kp.nature==="பாபன்"?"#c0564f":"#7d6a3f",fontWeight:600}}>
+                            <div style={{marginTop:3,fontSize:12.5,color:oc.kp.nature==="சுபன்"||oc.kp.nature==="யோககாரகன்"?"#1e7d32":oc.kp.nature==="பாபன்"?"#d32f2f":"#c2580c",fontWeight:600}}>
                               {oc.kp.text}
                             </div>
                           )}
                           {oc.bhavaPos && (
-                            <div style={{marginTop:3,fontSize:12.5,color:oc.bhavaPos.sandhi?"#c0564f":"#2e7d5b",fontWeight:600}}>
+                            <div style={{marginTop:3,fontSize:12.5,color:oc.bhavaPos.sandhi?"#d32f2f":"#1e7d32",fontWeight:600}}>
                               {oc.bhavaPos.text}
                             </div>
                           )}
@@ -4873,37 +4873,37 @@ export default function AstrologyApp() {
                       {/* 2. பார்வைகள் — ஸ்புட திருஷ்டி அளவுடன் (BPHS விருபா) */}
                       {oc.aspects.length > 0 ? oc.aspects.map((a,ai)=>(
                         <div key={ai} style={{fontSize:12.5,lineHeight:1.6,
-                          color:a.tone==="சுபம்"?"#2e7d5b":a.tone==="அசுபம்"?"#c0564f":"#7d6a3f"}}>
+                          color:a.tone==="சுபம்"?"#1e7d32":a.tone==="அசுபம்"?"#d32f2f":"#c2580c"}}>
                           <b>{a.from}</b> ({a.nature}{a.isSpecial?", சிறப்புப் பார்வை":""})
                           {a.virupa != null && <b style={{fontSize:12}}> [{a.virupa}/60 — {a.grade} பார்வை]</b>} — {a.text}
                         </div>
                       )) : (
-                        <div style={{fontSize:12.5,color:"#55626f"}}>இக்கிரகத்தின் மீது எந்தப் பார்வையும் இல்லை — தன் இயல்பிலேயே பலன் தரும்</div>
+                        <div style={{fontSize:12.5,color:"#5a6478"}}>இக்கிரகத்தின் மீது எந்தப் பார்வையும் இல்லை — தன் இயல்பிலேயே பலன் தரும்</div>
                       )}
                       {/* 3. கோசாரம் — நாள்-அளவு windows + தசை இணைவு + வேதை + BAV/கக்ஷ்யா */}
                       {(oc.jupWindows.length > 0 || oc.satWindows.length > 0) && (
-                        <div style={{marginTop:5,padding:"6px 8px",background:"#eaf5ef",border:"1px solid #cfe6da",borderRadius:10}}>
-                          <div style={{fontSize:12.5,fontWeight:700,color:"#2e7d5b",marginBottom:2}}>கோசாரத்தில் பலன் வெளிப்படும் காலங்கள் (நாள்-அளவு துல்லியம், அடுத்த 12 ஆண்டு)</div>
-                          {[...oc.jupWindows.map(w=>({...w,sym:"♃",col:"#2e7d5b"})), ...oc.satWindows.map(w=>({...w,sym:"♄",col:"#7d6a3f"}))].map((w,wi)=>(
-                            <div key={wi} style={{marginBottom:5,paddingBottom:4,borderBottom:"1px dashed #cfe6da"}}>
+                        <div style={{marginTop:5,padding:"6px 8px",background:"#e6f5e8",border:"1px solid #cfead3",borderRadius:10}}>
+                          <div style={{fontSize:12.5,fontWeight:700,color:"#1e7d32",marginBottom:2}}>கோசாரத்தில் பலன் வெளிப்படும் காலங்கள் (நாள்-அளவு துல்லியம், அடுத்த 12 ஆண்டு)</div>
+                          {[...oc.jupWindows.map(w=>({...w,sym:"♃",col:"#1e7d32"})), ...oc.satWindows.map(w=>({...w,sym:"♄",col:"#c2580c"}))].map((w,wi)=>(
+                            <div key={wi} style={{marginBottom:5,paddingBottom:4,borderBottom:"1px dashed #cfead3"}}>
                               <div style={{fontSize:12.5,lineHeight:1.6,color:w.col}}>{w.sym} <b>{pr(w.label)}</b> — {pr(taText(w.text))}</div>
                               {w.dasha && (
-                                <div style={{fontSize:12,lineHeight:1.6,color:w.dasha.conf==="மிக உயர்"||w.dasha.conf==="உயர்"?"#2e7d5b":w.dasha.conf==="குறை"?"#c0564f":"#7d6a3f"}}>
+                                <div style={{fontSize:12,lineHeight:1.6,color:w.dasha.conf==="மிக உயர்"||w.dasha.conf==="உயர்"?"#1e7d32":w.dasha.conf==="குறை"?"#d32f2f":"#c2580c"}}>
                                   தசை-இணைவு <b>[{w.dasha.conf}]</b>: {w.dasha.text}
                                 </div>
                               )}
                               {w.vedha && (
-                                <div style={{fontSize:12,lineHeight:1.6,color:w.vedha.vedha?"#c0564f":w.vedha.fav?"#2e7d5b":"#55626f"}}>
+                                <div style={{fontSize:12,lineHeight:1.6,color:w.vedha.vedha?"#d32f2f":w.vedha.fav?"#1e7d32":"#5a6478"}}>
                                   வேதை: {w.vedha.text}
                                 </div>
                               )}
                               {w.bav && (
-                                <div style={{fontSize:12,lineHeight:1.6,color:"#7d6a3f"}}>
+                                <div style={{fontSize:12,lineHeight:1.6,color:"#c2580c"}}>
                                   {w.bav.text}
                                 </div>
                               )}
                               {w.triggers && w.triggers.length > 0 && (
-                                <div style={{fontSize:12,lineHeight:1.6,color:"#1e2a3b",fontWeight:600}}>
+                                <div style={{fontSize:12,lineHeight:1.6,color:"#1b3a6b",fontWeight:600}}>
                                   தூண்டு நாட்கள் (வேக கிரகம் ஜென்ம ஸ்புடம் தொடும்): {w.triggers.map((tg,tgi)=>(
                                     <span key={tgi}>{tgi>0 && " • "}{tg.planet==="சூரியன்"?"☉":"♂"} {tg.label}</span>
                                   ))} — இந்நாட்களில் நிகழ்வு வாய்ப்பு உச்சம் (±1-2 நாள்)
@@ -4915,25 +4915,25 @@ export default function AstrologyApp() {
                       )}
                       {/* 3ஆ. கூர்மையான தொடுகைகள் — நட்சத்திரம் / ஜென்ம ஸ்புடம் ±1° */}
                       {oc.touches && oc.touches.length > 0 && (
-                        <div style={{marginTop:5,padding:"6px 8px",background:"#fff2e8",border:"1px solid #d8def2",borderRadius:10}}>
+                        <div style={{marginTop:5,padding:"6px 8px",background:"#fff7ec",border:"1px solid #d8def2",borderRadius:10}}>
                           <div style={{fontSize:12.5,fontWeight:700,color:"#3e4c99",marginBottom:2}}>கூர்மையான தொடுகைகள் — நட்சத்திரம் & ஜென்ம ஸ்புட (±1°) அளவில்</div>
                           {oc.touches.map((tc,ti)=>(
-                            <div key={ti} style={{fontSize:12,lineHeight:1.65,color:tc.type==="டிகிரி"?"#1e2a3b":"#3e4c99",marginBottom:2}}>
+                            <div key={ti} style={{fontSize:12,lineHeight:1.65,color:tc.type==="டிகிரி"?"#1b3a6b":"#3e4c99",marginBottom:2}}>
                               <b>{tc.label}</b> — {tc.text}
-                              {tc.swissNote && <b style={{color:"#2e7d5b"}}> [{tc.swissNote}]</b>}
+                              {tc.swissNote && <b style={{color:"#1e7d32"}}> [{tc.swissNote}]</b>}
                             </div>
                           ))}
                         </div>
                       )}
                       {/* 4. பரிகாரம் — யாருக்கு, எதற்காக, என்ன செய்ய */}
                       {oc.remedies.length > 0 ? (
-                        <div style={{marginTop:5,padding:"6px 8px",background:"#fbeeed",border:"1px solid #f0d6d3",borderRadius:10}}>
-                          <div style={{fontSize:12.5,fontWeight:700,color:"#c0564f",marginBottom:2}}>பரிகாரம்</div>
+                        <div style={{marginTop:5,padding:"6px 8px",background:"#fdecea",border:"1px solid #f8d2cf",borderRadius:10}}>
+                          <div style={{fontSize:12.5,fontWeight:700,color:"#d32f2f",marginBottom:2}}>பரிகாரம்</div>
                           {oc.remedies.map((r,ri)=>(
-                            <div key={ri} style={{marginBottom:5,paddingBottom:4,borderBottom:ri<oc.remedies.length-1?"1px dashed #f0d6d3":"none"}}>
-                              <div style={{fontSize:12.5,fontWeight:700,color:"#1e2a3b"}}>{r.planet} கிரக பரிகாரம்</div>
-                              <div style={{fontSize:12,color:"#7d6a3f",lineHeight:1.6,fontStyle:"italic"}}>எதற்காக: {r.why}</div>
-                              <div style={{fontSize:12.5,lineHeight:1.7,color:"#7d6a3f"}}>
+                            <div key={ri} style={{marginBottom:5,paddingBottom:4,borderBottom:ri<oc.remedies.length-1?"1px dashed #f8d2cf":"none"}}>
+                              <div style={{fontSize:12.5,fontWeight:700,color:"#1b3a6b"}}>{r.planet} கிரக பரிகாரம்</div>
+                              <div style={{fontSize:12,color:"#c2580c",lineHeight:1.6,fontStyle:"italic"}}>எதற்காக: {r.why}</div>
+                              <div style={{fontSize:12.5,lineHeight:1.7,color:"#c2580c"}}>
                                 மந்திரம்: {r.mantra} — {r.count}<br/>
                                 கோயில்: {r.temple}<br/>
                                 {r.day} அன்று {r.donate} தானம்
@@ -4942,7 +4942,7 @@ export default function AstrologyApp() {
                           ))}
                         </div>
                       ) : (
-                        <div style={{marginTop:5,fontSize:12.5,color:"#2e7d5b",background:"#eaf5ef",border:"1px solid #cfe6da",borderRadius:10,padding:"4px 8px"}}>
+                        <div style={{marginTop:5,fontSize:12.5,color:"#1e7d32",background:"#e6f5e8",border:"1px solid #cfead3",borderRadius:10,padding:"4px 8px"}}>
                           பரிகாரம் தேவையில்லை — இக்கிரகத்தின் இணைப்பும் பார்வைகளும் சுபமாக உள்ளன
                         </div>
                       )}
@@ -4957,10 +4957,10 @@ export default function AstrologyApp() {
           {/* ═══ பின்நோக்கு சரிபார்ப்பு — உண்மை நிகழ்வுகளுடன் engine accuracy ═══ */}
           {advancedView==="backtest" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
                 பின்நோக்கு சரிபார்ப்பு
               </div>
-              <div style={{fontSize:12.5,color:"#7d6a3f",marginBottom:10,lineHeight:1.6}}>
+              <div style={{fontSize:12.5,color:"#c2580c",marginBottom:10,lineHeight:1.6}}>
                 ஏற்கனவே நடந்த நிகழ்வின் வகையும் தேதியும் கொடுங்கள் (எ.கா. திருமண நாள்).
               </div>
               {/* கேள்வி தேர்வு */}
@@ -4968,8 +4968,8 @@ export default function AstrologyApp() {
                 {Object.entries(EVENT_TOPICS).map(([k,v])=>(
                   <button key={k} onClick={()=>setBtTopic(k)} style={{
                     minHeight:38,padding:"0 14px",borderRadius:999,fontSize:14,fontWeight:600,cursor:"pointer",
-                    border:`1px solid ${btTopic===k?"#e8641a":"#e3e8f2"}`,
-                    background:btTopic===k?"#e8641a":"#f5f7fb",color:btTopic===k?"#fafbfe":"#4a5365"
+                    border:`1px solid ${btTopic===k?"#f07a1f":"#efe4d6"}`,
+                    background:btTopic===k?"#f07a1f":"#fdf9f3",color:btTopic===k?"#fffcf7":"#3b4a66"
                   }}>{v.ta}</button>
                 ))}
               </div>
@@ -4978,46 +4978,46 @@ export default function AstrologyApp() {
                 <input type="text" inputMode="numeric" maxLength={10} placeholder="நிகழ்வு தேதி (நாள்.மாதம்.ஆண்டு)"
                   value={btDateStr}
                   onChange={e=>setBtDateStr(formatDateInput(e.target.value))}
-                  style={{flex:1,padding:"10px 12px",background:"#f5f7fb",border:"1.5px solid #f58a4530",borderRadius:10,fontSize:14,letterSpacing:1,fontFamily:"monospace",outline:"none"}}/>
+                  style={{flex:1,padding:"10px 12px",background:"#fdf9f3",border:"1.5px solid #ff9a3c30",borderRadius:10,fontSize:14,letterSpacing:1,fontFamily:"monospace",outline:"none"}}/>
                 <button onClick={runBacktest} disabled={!isValidDDMMYYYY(btDateStr)} style={{
                   padding:"10px 16px",borderRadius:10,border:"none",cursor:isValidDDMMYYYY(btDateStr)?"pointer":"not-allowed",
-                  background:isValidDDMMYYYY(btDateStr)?"linear-gradient(135deg,#e8641a,#f58a45)":"#ddd",
-                  color:"#fafbfe",fontSize:13,fontWeight:700}}>சரிபார்</button>
+                  background:isValidDDMMYYYY(btDateStr)?"linear-gradient(135deg,#f07a1f,#ff9a3c)":"#ddd",
+                  color:"#fffcf7",fontSize:13,fontWeight:700}}>சரிபார்</button>
               </div>
               {/* முடிவு */}
               {btResult && (
                 <div style={{marginBottom:10,padding:"10px 12px",borderRadius:12,
-                  background:btResult.hit==="உயர்"?"#eaf5ef":btResult.hit==="குறை"?"#fbeeed":"#f8f3e6",
-                  border:`1.5px solid ${btResult.hit==="உயர்"?"#2e7d5b":btResult.hit==="குறை"?"#f0d6d3":"#e9dcc0"}`}}>
+                  background:btResult.hit==="உயர்"?"#e6f5e8":btResult.hit==="குறை"?"#fdecea":"#fff7ec",
+                  border:`1.5px solid ${btResult.hit==="உயர்"?"#1e7d32":btResult.hit==="குறை"?"#f8d2cf":"#f4dcc0"}`}}>
                   <div style={{fontSize:13.5,fontWeight:800,marginBottom:3,
-                    color:btResult.hit==="உயர்"?"#2e7d5b":btResult.hit==="குறை"?"#c0564f":"#7d6a3f"}}>
+                    color:btResult.hit==="உயர்"?"#1e7d32":btResult.hit==="குறை"?"#d32f2f":"#c2580c"}}>
                     {btResult.verdict}
                   </div>
-                  <div style={{fontSize:13,color:"#4a5365",marginBottom:4}}>
+                  <div style={{fontSize:13,color:"#3b4a66",marginBottom:4}}>
                     {btResult.topic} • {btDateStr} • {btResult.md} தசை / {btResult.ad} புக்தி • மதிப்பெண்: <b>{btResult.score}</b> ({btResult.hit})
-                    <span style={{color:"#55626f"}}> — தசைப் பங்கு {btResult.dScore} + கோசாரப் பங்கு {btResult.tScore}</span>
+                    <span style={{color:"#5a6478"}}> — தசைப் பங்கு {btResult.dScore} + கோசாரப் பங்கு {btResult.tScore}</span>
                   </div>
                   {/* நிகழ்வு விழுந்த காலவீச்சுகள் — from → to */}
                   {btResult.windows && (
-                    <div style={{marginBottom:6,padding:"7px 10px",background:"#fafbfe",borderRadius:12,border:"1px dashed #c44f0e60"}}>
-                      <div style={{fontSize:13,fontWeight:700,color:"#7d6a3f",marginBottom:3}}>நிகழ்வு விழுந்த காலவீச்சுகள்:</div>
+                    <div style={{marginBottom:6,padding:"7px 10px",background:"#fffcf7",borderRadius:12,border:"1px dashed #d9610e60"}}>
+                      <div style={{fontSize:13,fontWeight:700,color:"#c2580c",marginBottom:3}}>நிகழ்வு விழுந்த காலவீச்சுகள்:</div>
                       {btResult.windows.md && (
-                        <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.7}}>
-                          • மகா தசை: <b style={{color:"#1e2a3b"}}>{btResult.windows.md.name}</b>{" "}
+                        <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.7}}>
+                          • மகா தசை: <b style={{color:"#1b3a6b"}}>{btResult.windows.md.name}</b>{" "}
                           {btResult.windows.md.start.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})} → {btResult.windows.md.end.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})}
                         </div>
                       )}
                       {btResult.windows.ad && (
-                        <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.7}}>
-                          • புக்தி: <b style={{color:"#1e2a3b"}}>{btResult.windows.ad.name}</b>{" "}
+                        <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.7}}>
+                          • புக்தி: <b style={{color:"#1b3a6b"}}>{btResult.windows.ad.name}</b>{" "}
                           {btResult.windows.ad.start.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})} → {btResult.windows.ad.end.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})}
                         </div>
                       )}
                       {btResult.windows.pad && (
-                        <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.7}}>
-                          {btResult.windows.pad.weighted ? "★" : "•"} பிரத்யந்தரம் (நுண்-காலம்): <b style={{color:"#1e2a3b"}}>{btResult.windows.pad.name}</b>{" "}
+                        <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.7}}>
+                          {btResult.windows.pad.weighted ? "★" : "•"} பிரத்யந்தரம் (நுண்-காலம்): <b style={{color:"#1b3a6b"}}>{btResult.windows.pad.name}</b>{" "}
                           {btResult.windows.pad.start.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})} → {btResult.windows.pad.end.toLocaleDateString('ta-IN',{year:'numeric',month:'short',day:'numeric'})}
-                          {btResult.windows.pad.weighted && <span style={{color:"#2e7d5b"}}> — இக்கேள்வியுடன் தொடர்புள்ள நுண் காலம் ✓</span>}
+                          {btResult.windows.pad.weighted && <span style={{color:"#1e7d32"}}> — இக்கேள்வியுடன் தொடர்புள்ள நுண் காலம் ✓</span>}
                         </div>
                       )}
                     </div>
@@ -5025,26 +5025,26 @@ export default function AstrologyApp() {
                   {/* Percentile — அறிவியல் ஒப்பீடு: நிகழ்வு நாள் vs வாழ்நாள் சீரிடை நாட்கள் */}
                   {btResult.percentile && (
                     <div style={{fontSize:13,fontWeight:700,marginBottom:4,padding:"5px 8px",borderRadius:10,
-                      background:btResult.percentile.topPct<=10?"#eaf5ef":btResult.percentile.topPct<=30?"#f8f3e6":"#fbeeed",
-                      color:btResult.percentile.topPct<=10?"#2e7d5b":btResult.percentile.topPct<=30?"#7d6a3f":"#c0564f"}}>
+                      background:btResult.percentile.topPct<=10?"#e6f5e8":btResult.percentile.topPct<=30?"#fff7ec":"#fdecea",
+                      color:btResult.percentile.topPct<=10?"#1e7d32":btResult.percentile.topPct<=30?"#c2580c":"#d32f2f"}}>
                       ஒப்பீடு: இந்நாளின் தூண்டல் அளவு, வாழ்நாளின் {btResult.percentile.n} சீரிடை நாட்களுடன் ஒப்பிட்டதில் <b>முதல் {btResult.percentile.topPct}%</b>
                       <span style={{fontWeight:400}}> (சராசரி நாள் மதிப்பெண் {btResult.percentile.median}, அதிகபட்சம் {btResult.percentile.max} — உங்கள் நாள் {btResult.score})</span>
                     </div>
                   )}
                   {/* ஜாதக வாக்குறுதி சூழல் */}
-                  <div style={{fontSize:12.5,color:"#7d6a3f",marginBottom:4}}>
+                  <div style={{fontSize:12.5,color:"#c2580c",marginBottom:4}}>
                     இக்கேள்விக்கான ஜாதக வாக்குறுதி: <b>{btResult.promise}/100</b> ({btResult.promiseVerdict})
                   </div>
                   {btResult.discNote && (
-                    <div style={{fontSize:12.5,color:"#7d6a3f",fontWeight:600,marginBottom:4,padding:"4px 8px",background:"#f8f3e6",borderRadius:10,border:"1px dashed #e9dcc0"}}>
+                    <div style={{fontSize:12.5,color:"#c2580c",fontWeight:600,marginBottom:4,padding:"4px 8px",background:"#fff7ec",borderRadius:10,border:"1px dashed #f4dcc0"}}>
                       {btResult.discNote}
                     </div>
                   )}
                   {btResult.promiseNote && (
-                    <div style={{fontSize:12.5,color:"#7d6a3f",fontStyle:"italic",marginBottom:4}}>{btResult.promiseNote}</div>
+                    <div style={{fontSize:12.5,color:"#c2580c",fontStyle:"italic",marginBottom:4}}>{btResult.promiseNote}</div>
                   )}
                   {btResult.reasons.map((r,ri)=>(
-                    <div key={ri} style={{fontSize:12.5,lineHeight:1.65,color:"#4a5365"}}>• {r}</div>
+                    <div key={ri} style={{fontSize:12.5,lineHeight:1.65,color:"#3b4a66"}}>• {r}</div>
                   ))}
                 </div>
               )}
@@ -5060,29 +5060,29 @@ export default function AstrologyApp() {
                 const withPct = backtests.filter(b=>b.topPct!=null);
                 const avgTop = withPct.length ? Math.round(withPct.reduce((s,b)=>s+b.topPct,0)/withPct.length) : null;
                 return (
-                  <div style={{padding:"8px 10px",background:"#e9dcc0",borderRadius:12,marginBottom:8}}>
-                    <div style={{fontSize:13.5,fontWeight:700,color:"#1e2a3b"}}>
-                      மொத்த துல்லியம்: {backtests.length} நிகழ்வுகளில் {matched} பொருத்தம் — <span style={{color:pct>=70?"#2e7d5b":pct>=50?"#7d6a3f":"#c0564f"}}>{pct}%</span>
-                      {avgTop!=null && <span style={{fontWeight:600,color:"#7d6a3f"}}> • சராசரி நிலை: முதல் {avgTop}%</span>}
+                  <div style={{padding:"8px 10px",background:"#f4dcc0",borderRadius:12,marginBottom:8}}>
+                    <div style={{fontSize:13.5,fontWeight:700,color:"#1b3a6b"}}>
+                      மொத்த துல்லியம்: {backtests.length} நிகழ்வுகளில் {matched} பொருத்தம் — <span style={{color:pct>=70?"#1e7d32":pct>=50?"#c2580c":"#d32f2f"}}>{pct}%</span>
+                      {avgTop!=null && <span style={{fontWeight:600,color:"#c2580c"}}> • சராசரி நிலை: முதல் {avgTop}%</span>}
                     </div>
                     {misses.length > 0 && (
-                      <div style={{fontSize:12.5,color:"#c0564f",marginTop:2}}>
+                      <div style={{fontSize:12.5,color:"#d32f2f",marginTop:2}}>
                         தவறு-பகுப்பாய்வு: தவறிய {misses.length} கணிப்புகளில் — தசை-தொடர்பின்மை {dashaMiss}, கோசார ஆதரவின்மை {transitMiss} (எந்த விதியை மேம்படுத்த வேண்டும் என்பதைக் காட்டுகிறது)
                       </div>
                     )}
-                    <div style={{fontSize:12,color:"#7d6a3f",marginTop:2}}>பல ஜாதகங்களில் பல நிகழ்வுகளை சோதிக்க சோதிக்க இந்த அளவீடு நம்பகமாகும் — இதுவே உலகத்தர சான்று</div>
+                    <div style={{fontSize:12,color:"#c2580c",marginTop:2}}>பல ஜாதகங்களில் பல நிகழ்வுகளை சோதிக்க சோதிக்க இந்த அளவீடு நம்பகமாகும் — இதுவே உலகத்தர சான்று</div>
                   </div>
                 );
               })()}
               {/* வரலாறு */}
               {backtests.map(b=>(
                 <div key={b.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,
-                  padding:"5px 8px",marginBottom:4,borderRadius:10,background:"#f5f7fb",border:"1px solid #e9dcc0"}}>
-                  <span style={{fontSize:12.5,color:"#4a5365"}}>{b.topic} • {b.dateStr} • {b.chart}</span>
+                  padding:"5px 8px",marginBottom:4,borderRadius:10,background:"#fdf9f3",border:"1px solid #f4dcc0"}}>
+                  <span style={{fontSize:12.5,color:"#3b4a66"}}>{b.topic} • {b.dateStr} • {b.chart}</span>
                   <span style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
-                    <b style={{fontSize:12.5,color:b.hit==="உயர்"?"#2e7d5b":b.hit==="குறை"?"#c0564f":"#7d6a3f"}}>{b.score} • {b.hit}</b>
+                    <b style={{fontSize:12.5,color:b.hit==="உயர்"?"#1e7d32":b.hit==="குறை"?"#d32f2f":"#c2580c"}}>{b.score} • {b.hit}</b>
                     <button onClick={()=>setBacktests(prev=>{const next=prev.filter(x=>x.id!==b.id);persistBacktests(next);return next;})}
-                      style={{background:"none",border:"none",color:"#c0564f",fontSize:13,cursor:"pointer",padding:0}}>🗑</button>
+                      style={{background:"none",border:"none",color:"#d32f2f",fontSize:13,cursor:"pointer",padding:0}}>🗑</button>
                   </span>
                 </div>
               ))}
@@ -5092,30 +5092,30 @@ export default function AstrologyApp() {
           {/* ═══ ஒருங்கிணைந்த கிரக பலம் — எல்லா பல-engine-களின் இணைப்பு மையம் ═══ */}
           {advancedView==="unified" && unifiedStrength && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
                 ஒருங்கிணைந்த கிரக பலம்
               </div>
               {unifiedStrength.map((u,i)=>(
                 <div key={i} style={{marginBottom:10,padding:"12px 14px",borderRadius:14,
-                  background:u.composite>=60?"#eaf5ef":u.composite<45?"#fbeeed":"#f5f7fb",
-                  border:`1px solid ${u.composite>=60?"#cfe6da":u.composite<45?"#f0d6d3":"#e3e8f2"}`}}>
+                  background:u.composite>=60?"#e6f5e8":u.composite<45?"#fdecea":"#fdf9f3",
+                  border:`1px solid ${u.composite>=60?"#cfead3":u.composite<45?"#f8d2cf":"#efe4d6"}`}}>
                   <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
-                    <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#27303f"}}>{u.ta} <span style={{fontSize:12.5,fontWeight:500,color:"#55626f"}}>· {u.rashi}, {u.house}ஆம் வீடு</span></span>
-                    <span style={{fontSize:13,fontWeight:800,color:u.composite>=60?"#2e7d5b":u.composite<45?"#c0564f":"#7d6a3f",whiteSpace:"nowrap"}}>{u.composite}/100 · {u.tier}</span>
+                    <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#1f2d4d"}}>{u.ta} <span style={{fontSize:12.5,fontWeight:500,color:"#5a6478"}}>· {u.rashi}, {u.house}ஆம் வீடு</span></span>
+                    <span style={{fontSize:13,fontWeight:800,color:u.composite>=60?"#1e7d32":u.composite<45?"#d32f2f":"#c2580c",whiteSpace:"nowrap"}}>{u.composite}/100 · {u.tier}</span>
                   </div>
                   {/* Composite bar */}
-                  <div style={{height:6,background:"#eef1f6",borderRadius:6,marginBottom:5,overflow:"hidden"}}>
-                    <div style={{height:"100%",width:`${u.composite}%`,background:u.composite>=60?"#2e7d5b":u.composite<45?"#c0564f":"#c44f0e",borderRadius:6}}/>
+                  <div style={{height:6,background:"#f6efe6",borderRadius:6,marginBottom:5,overflow:"hidden"}}>
+                    <div style={{height:"100%",width:`${u.composite}%`,background:u.composite>=60?"#1e7d32":u.composite<45?"#d32f2f":"#d9610e",borderRadius:6}}/>
                   </div>
                   {u.reasons.map((r,ri)=>(
-                    <div key={ri} style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6}}>• {r}</div>
+                    <div key={ri} style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6}}>• {r}</div>
                   ))}
                   {u.flags.length > 0 && (
                     <div style={{marginTop:4,display:"flex",gap:4,flexWrap:"wrap"}}>
                       {u.flags.map((f,fi)=>(
                         <span key={fi} style={{fontSize:12,fontWeight:700,padding:"2px 7px",borderRadius:12,
-                          background:["யோககாரகன்","சுபன்"].includes(f)?"#eaf5ef":["பாபன்","மாரகாதிபதி","பாதகாதிபதி","அஸ்தங்கம்"].includes(f)?"#fbeeed":"#f8f3e6",
-                          color:["யோககாரகன்","சுபன்"].includes(f)?"#2e7d5b":["பாபன்","மாரகாதிபதி","பாதகாதிபதி","அஸ்தங்கம்"].includes(f)?"#c0564f":"#7d6a3f"}}>{f}</span>
+                          background:["யோககாரகன்","சுபன்"].includes(f)?"#e6f5e8":["பாபன்","மாரகாதிபதி","பாதகாதிபதி","அஸ்தங்கம்"].includes(f)?"#fdecea":"#fff7ec",
+                          color:["யோககாரகன்","சுபன்"].includes(f)?"#1e7d32":["பாபன்","மாரகாதிபதி","பாதகாதிபதி","அஸ்தங்கம்"].includes(f)?"#d32f2f":"#c2580c"}}>{f}</span>
                       ))}
                     </div>
                   )}
@@ -5127,30 +5127,30 @@ export default function AstrologyApp() {
           {/* ═══ கிரக சூழல் — inter-planet influence chain ═══ */}
           {advancedView==="planetcontext" && planetContext && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
                 கிரக சூழல்
               </div>
               {planetContext[0]?.condNotes?.length > 0 && (
-                <div style={{fontSize:12.5,color:"#7d6a3f",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:10,padding:"6px 8px",marginBottom:8,lineHeight:1.6}}>
+                <div style={{fontSize:12.5,color:"#c2580c",background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:10,padding:"6px 8px",marginBottom:8,lineHeight:1.6}}>
                   {planetContext[0].condNotes.map((n,i)=><div key={i}>• {n}</div>)}
                 </div>
               )}
               {planetContext.map((pc,i)=>(
                 <div key={i} style={{marginBottom:8,padding:"8px 10px",borderRadius:12,
-                  background:pc.net>=2?"#eaf5ef":pc.net<=-2?"#fbeeed":"#f5f7fb",
-                  border:`1px solid ${pc.net>=2?"#cfe6da":pc.net<=-2?"#f0d6d3":"#e3e8f2"}`}}>
+                  background:pc.net>=2?"#e6f5e8":pc.net<=-2?"#fdecea":"#fdf9f3",
+                  border:`1px solid ${pc.net>=2?"#cfead3":pc.net<=-2?"#f8d2cf":"#efe4d6"}`}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:3}}>
                     <span style={{fontSize:13.5,fontWeight:700}}>
                       {pc.ta} — {pc.rashi}, {pc.house}ஆம் வீடு
-                      {pc.nakshatraTa && <span style={{fontSize:12.5,color:"#7d6a3f",fontWeight:400}}> ({pc.nakshatraTa}{pc.pada?` ${pc.pada}ஆம் பாதம்`:""})</span>}
+                      {pc.nakshatraTa && <span style={{fontSize:12.5,color:"#c2580c",fontWeight:400}}> ({pc.nakshatraTa}{pc.pada?` ${pc.pada}ஆம் பாதம்`:""})</span>}
                     </span>
                     <span style={{fontSize:13,fontWeight:800,
-                      color:pc.net>=2?"#2e7d5b":pc.net<=-2?"#c0564f":"#7d6a3f"}}>{pc.verdict}</span>
+                      color:pc.net>=2?"#1e7d32":pc.net<=-2?"#d32f2f":"#c2580c"}}>{pc.verdict}</span>
                   </div>
                   {pc.chain.map((c,ci)=>(
                     <div key={ci} style={{fontSize:12.5,lineHeight:1.6,
-                      color:c.score>0?"#2e7d5b":c.score<0?"#c0564f":"#4a5365"}}>
-                      <b style={{color:"#1e2a3b"}}>{c.k}:</b> {c.text}
+                      color:c.score>0?"#1e7d32":c.score<0?"#d32f2f":"#3b4a66"}}>
+                      <b style={{color:"#1b3a6b"}}>{c.k}:</b> {c.text}
                     </div>
                   ))}
                 </div>
@@ -5161,23 +5161,23 @@ export default function AstrologyApp() {
           {/* ═══ கிரக அவஸ்தைகள் ═══ */}
           {advancedView==="avasthas" && avasthasData && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>
                 கிரக அவஸ்தைகள் — பலன் தீவிர அளவு
               </div>
               <div data-avastha-rows>
                 {avasthasData.map((a,i)=>{
-                  const c1 = a.baladi.pct>=100?"#2e7d5b":a.baladi.pct<=25?"#c0564f":"#7d6a3f";
-                  const c2 = ["தீப்த","ஸ்வஸ்த","முதித"].includes(a.deeptadi)?"#2e7d5b":["கல","விகல","துக்கித"].includes(a.deeptadi)?"#c0564f":"#7d6a3f";
-                  const c3 = a.jagradadi.includes("விழிப்பு")?"#2e7d5b":a.jagradadi.includes("உறக்கம்")?"#c0564f":"#7d6a3f";
+                  const c1 = a.baladi.pct>=100?"#1e7d32":a.baladi.pct<=25?"#d32f2f":"#c2580c";
+                  const c2 = ["தீப்த","ஸ்வஸ்த","முதித"].includes(a.deeptadi)?"#1e7d32":["கல","விகல","துக்கித"].includes(a.deeptadi)?"#d32f2f":"#c2580c";
+                  const c3 = a.jagradadi.includes("விழிப்பு")?"#1e7d32":a.jagradadi.includes("உறக்கம்")?"#d32f2f":"#c2580c";
                   const row = (label, name, desc, c) => (
                     <div style={{display:"flex",gap:10,padding:"5px 0",fontSize:13,lineHeight:1.55}}>
-                      <span style={{width:86,flexShrink:0,color:"#55626f"}}>{label}</span>
-                      <span style={{flex:1,minWidth:0}}><b style={{color:c}}>{name}</b><span style={{color:"#4a5365"}}> — {desc}</span></span>
+                      <span style={{width:86,flexShrink:0,color:"#5a6478"}}>{label}</span>
+                      <span style={{flex:1,minWidth:0}}><b style={{color:c}}>{name}</b><span style={{color:"#3b4a66"}}> — {desc}</span></span>
                     </div>
                   );
                   return (
-                    <div key={i} style={{padding:"11px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
-                      <div style={{fontSize:14,fontWeight:700,color:"#27303f",marginBottom:3}}>{a.ta} <span style={{fontSize:12.5,fontWeight:500,color:"#55626f"}}>· {a.rashi} {a.degree}°</span></div>
+                    <div key={i} style={{padding:"11px 0",borderTop:i?"1px solid #f6efe6":"none"}}>
+                      <div style={{fontSize:14,fontWeight:700,color:"#1f2d4d",marginBottom:3}}>{a.ta} <span style={{fontSize:12.5,fontWeight:500,color:"#5a6478"}}>· {a.rashi} {a.degree}°</span></div>
                       {row("வயது நிலை", a.baladi.name, a.baladi.desc, c1)}
                       {row("கௌரவ நிலை", a.deeptadi, a.deeptadiDesc, c2)}
                       {row("விழிப்பு நிலை", a.jagradadi, a.jagradadiDesc, c3)}
@@ -5191,20 +5191,20 @@ export default function AstrologyApp() {
           {/* ═══ பாவ பலம் ═══ */}
           {advancedView==="bhavabala" && bhavaBalaData && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c07a4a",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #d9610e",lineHeight:1.4}}>
                 பாவ பலம் — எந்த வீடு பலமானது?
               </div>
               {bhavaBalaData.map((b,i)=>(
-                <div key={i} style={{padding:"10px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
+                <div key={i} style={{padding:"10px 0",borderTop:i?"1px solid #f6efe6":"none"}}>
                   <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
-                    <span style={{flex:1,minWidth:0,fontSize:13.5,fontWeight:700,color:"#27303f"}}>{b.houseNum}ஆம் வீடு · {b.houseRashi} <span style={{fontWeight:500,color:"#55626f"}}>· அதிபதி {b.lordName}</span></span>
-                    <span style={{...chipSm,whiteSpace:"nowrap",color:b.verdict==="பலமுள்ளது"?"#2e7d5b":b.verdict==="பலவீனம்"?"#c0564f":"#7d6a3f",background:b.verdict==="பலமுள்ளது"?"#eaf5ef":b.verdict==="பலவீனம்"?"#fbeeed":"#f8f3e6"}}>{b.total} · {b.verdict}</span>
+                    <span style={{flex:1,minWidth:0,fontSize:13.5,fontWeight:700,color:"#1f2d4d"}}>{b.houseNum}ஆம் வீடு · {b.houseRashi} <span style={{fontWeight:500,color:"#5a6478"}}>· அதிபதி {b.lordName}</span></span>
+                    <span style={{...chipSm,whiteSpace:"nowrap",color:b.verdict==="பலமுள்ளது"?"#1e7d32":b.verdict==="பலவீனம்"?"#d32f2f":"#c2580c",background:b.verdict==="பலமுள்ளது"?"#e6f5e8":b.verdict==="பலவீனம்"?"#fdecea":"#fff7ec"}}>{b.total} · {b.verdict}</span>
                   </div>
-                  <div style={{height:7,background:"#eef1f6",borderRadius:10,overflow:"hidden"}}>
+                  <div style={{height:7,background:"#f6efe6",borderRadius:10,overflow:"hidden"}}>
                     <div style={{width:`${Math.min(100,(b.total/180)*100)}%`,height:"100%",borderRadius:10,
-                      background:b.verdict==="பலமுள்ளது"?"#2e7d5b":b.verdict==="பலவீனம்"?"#c0564f":"#c44f0e"}}/>
+                      background:b.verdict==="பலமுள்ளது"?"#1e7d32":b.verdict==="பலவீனம்"?"#d32f2f":"#d9610e"}}/>
                   </div>
-                  <div style={{fontSize:12.5,color:"#55626f",marginTop:5}}>
+                  <div style={{fontSize:12.5,color:"#5a6478",marginTop:5}}>
                     {""}
                   </div>
                 </div>
@@ -5215,7 +5215,7 @@ export default function AstrologyApp() {
           {/* ═══ கோசாரம் (Transit Overlay) ═══ */}
           {advancedView==="transitoverlay" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
                 கோசாரம் — இன்றைய கிரக நிலை
               </div>
               {transitOverlay && transitOverlay.length > 0 ? (
@@ -5223,33 +5223,33 @@ export default function AstrologyApp() {
                   <div data-transit-rows>
                     {transitOverlay.map((p,i) => {
                       const eff = p.transitEffect || "நடுநிலை";
-                      const tone = eff==="சுபம்" ? ["#2e7d5b","#eaf5ef"] : eff==="அசுபம்" ? ["#c0564f","#fbeeed"] : ["#7d6a3f","#f8f3e6"];
+                      const tone = eff==="சுபம்" ? ["#1e7d32","#e6f5e8"] : eff==="அசுபம்" ? ["#d32f2f","#fdecea"] : ["#c2580c","#fff7ec"];
                       return (
-                        <div key={i} style={{padding:"10px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
+                        <div key={i} style={{padding:"10px 0",borderTop:i?"1px solid #f6efe6":"none"}}>
                           <div style={{display:"flex",alignItems:"center",gap:8}}>
-                            <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#27303f"}}>{p.ta} <span style={{fontWeight:600,color:"#1e2a3b"}}>— {p.transitRashi||p.rashi}</span></span>
+                            <span style={{flex:1,minWidth:0,fontSize:14,fontWeight:700,color:"#1f2d4d"}}>{p.ta} <span style={{fontWeight:600,color:"#1b3a6b"}}>— {p.transitRashi||p.rashi}</span></span>
                             <span style={{...chipSm,color:tone[0],background:tone[1]}}>{eff}</span>
                           </div>
-                          <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.65,marginTop:2}}>
+                          <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.65,marginTop:2}}>
                             உங்கள் ராசிக்கு {p.houseFromMoon}ஆம் இடம் · பிறப்பில் {p.birthRashi}
                           </div>
-                          <div style={{fontSize:12.5,color:"#55626f",lineHeight:1.65}}>
+                          <div style={{fontSize:12.5,color:"#5a6478",lineHeight:1.65}}>
                             {p.nakshatraTa || "—"}{p.pada ? ` ${p.pada}ஆம் பாதம்` : ""}
-                            {p.tara ? <> · <span style={{fontWeight:600,color:p.tara.mood==="good"?"#2e7d5b":"#c0564f"}}>{p.tara.name}</span></> : null}
-                            {p.vedha ? <> · <span style={{fontWeight:600,color:"#c0564f"}}>வேதை ({p.vedha.by})</span></> : null}
+                            {p.tara ? <> · <span style={{fontWeight:600,color:p.tara.mood==="good"?"#1e7d32":"#d32f2f"}}>{p.tara.name}</span></> : null}
+                            {p.vedha ? <> · <span style={{fontWeight:600,color:"#d32f2f"}}>வேதை ({p.vedha.by})</span></> : null}
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                  <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
+                  <div style={{fontSize:12.5,color:"#5a6478",marginTop:8,lineHeight:1.5}}>
                     பச்சை தாரை = அந்தக் கிரக காரகங்கள் சாதகம் • சிவப்பு தாரை = அக்காலத்தில் கவனம் தேவை
                   </div>
                 </div>
               ) : (
-                <div style={{padding:"14px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2",textAlign:"center"}}>
-                  <div style={{fontSize:13.5,color:"#7d6a3f",fontWeight:600}}>கோசார தரவு கிடைக்கவில்லை</div>
-                  <div style={{fontSize:13,color:"#4a5365",marginTop:4}}>இன்றைய கிரக நிலைகள் பெறப்படும்போது கோசாரம் காட்டப்படும்</div>
+                <div style={{padding:"14px",background:"#fdf9f3",borderRadius:12,border:"1px solid #efe4d6",textAlign:"center"}}>
+                  <div style={{fontSize:13.5,color:"#c2580c",fontWeight:600}}>கோசார தரவு கிடைக்கவில்லை</div>
+                  <div style={{fontSize:13,color:"#3b4a66",marginTop:4}}>இன்றைய கிரக நிலைகள் பெறப்படும்போது கோசாரம் காட்டப்படும்</div>
                 </div>
               )}
             </div>
@@ -5258,41 +5258,41 @@ export default function AstrologyApp() {
           {/* ═══ ராகு காலம் / எமகண்டம் / குளிகை ═══ */}
           {advancedView==="rahukalam" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>
                 இன்றைய ராகு காலம் / எமகண்டம் / குளிகை
               </div>
               {(() => {
                 const times = inauspiciousTimes || calcInauspiciousTimes(new Date());
                 return (
                   <div>
-                    <div style={{fontSize:13,color:"#c44f0e",fontWeight:600,marginBottom:10}}>
+                    <div style={{fontSize:13,color:"#d9610e",fontWeight:600,marginBottom:10}}>
                       {times.vaaram} — {times.date.toLocaleDateString("ta-IN")}
                     </div>
                     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
-                      <div style={{padding:"12px 10px",background:"#fbeeed",borderRadius:12,border:"1px solid #f0d6d3",textAlign:"center"}}>
-                        <div style={{fontSize:13,color:"#c0564f",fontWeight:700,marginBottom:4}}>ராகு காலம்</div>
-                        <div style={{fontSize:14,color:"#c0564f",fontWeight:800}}>{to24h(times.rahuKalam.start)}</div>
-                        <div style={{fontSize:13,color:"#4a5365"}}>முதல்</div>
-                        <div style={{fontSize:14,color:"#c0564f",fontWeight:800}}>{to24h(times.rahuKalam.end)}</div>
+                      <div style={{padding:"12px 10px",background:"#fdecea",borderRadius:12,border:"1px solid #f8d2cf",textAlign:"center"}}>
+                        <div style={{fontSize:13,color:"#d32f2f",fontWeight:700,marginBottom:4}}>ராகு காலம்</div>
+                        <div style={{fontSize:14,color:"#d32f2f",fontWeight:800}}>{to24h(times.rahuKalam.start)}</div>
+                        <div style={{fontSize:13,color:"#3b4a66"}}>முதல்</div>
+                        <div style={{fontSize:14,color:"#d32f2f",fontWeight:800}}>{to24h(times.rahuKalam.end)}</div>
                       </div>
-                      <div style={{padding:"12px 10px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e9dcc0",textAlign:"center"}}>
-                        <div style={{fontSize:13,color:"#7d6a3f",fontWeight:700,marginBottom:4}}>எமகண்டம்</div>
-                        <div style={{fontSize:14,color:"#7d6a3f",fontWeight:800}}>{to24h(times.yamaGandam.start)}</div>
-                        <div style={{fontSize:13,color:"#4a5365"}}>முதல்</div>
-                        <div style={{fontSize:14,color:"#7d6a3f",fontWeight:800}}>{to24h(times.yamaGandam.end)}</div>
+                      <div style={{padding:"12px 10px",background:"#fdf9f3",borderRadius:12,border:"1px solid #f4dcc0",textAlign:"center"}}>
+                        <div style={{fontSize:13,color:"#c2580c",fontWeight:700,marginBottom:4}}>எமகண்டம்</div>
+                        <div style={{fontSize:14,color:"#c2580c",fontWeight:800}}>{to24h(times.yamaGandam.start)}</div>
+                        <div style={{fontSize:13,color:"#3b4a66"}}>முதல்</div>
+                        <div style={{fontSize:14,color:"#c2580c",fontWeight:800}}>{to24h(times.yamaGandam.end)}</div>
                       </div>
                       <div style={{padding:"12px 10px",background:"#f4eefa",borderRadius:12,border:"1px solid #dccdea",textAlign:"center"}}>
                         <div style={{fontSize:13,color:"#6f4c92",fontWeight:700,marginBottom:4}}>குளிகை</div>
                         <div style={{fontSize:14,color:"#6f4c92",fontWeight:800}}>{to24h(times.gulikai.start)}</div>
-                        <div style={{fontSize:13,color:"#4a5365"}}>முதல்</div>
+                        <div style={{fontSize:13,color:"#3b4a66"}}>முதல்</div>
                         <div style={{fontSize:14,color:"#6f4c92",fontWeight:800}}>{to24h(times.gulikai.end)}</div>
                       </div>
                     </div>
-                    <div style={{display:"flex",justifyContent:"space-between",marginTop:10,padding:"8px 12px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2"}}>
-                      <div style={{fontSize:13,color:"#27303f"}}><span style={{color:"#55626f",fontWeight:600}}>சூரிய உதயம்:</span> {to24h(times.sunrise)}</div>
-                      <div style={{fontSize:13,color:"#27303f"}}><span style={{color:"#55626f",fontWeight:600}}>அஸ்தமனம்:</span> {to24h(times.sunset)}</div>
+                    <div style={{display:"flex",justifyContent:"space-between",marginTop:10,padding:"8px 12px",background:"#fdf9f3",borderRadius:12,border:"1px solid #efe4d6"}}>
+                      <div style={{fontSize:13,color:"#1f2d4d"}}><span style={{color:"#5a6478",fontWeight:600}}>சூரிய உதயம்:</span> {to24h(times.sunrise)}</div>
+                      <div style={{fontSize:13,color:"#1f2d4d"}}><span style={{color:"#5a6478",fontWeight:600}}>அஸ்தமனம்:</span> {to24h(times.sunset)}</div>
                     </div>
-                    <div style={{fontSize:12.5,color:"#55626f",marginTop:8,lineHeight:1.5}}>
+                    <div style={{fontSize:12.5,color:"#5a6478",marginTop:8,lineHeight:1.5}}>
                       இந்த நேரங்களில் சுபகாரியங்கள் தொடங்க வேண்டாம்
                     </div>
                   </div>
@@ -5304,7 +5304,7 @@ export default function AstrologyApp() {
           {/* ═══ முகூர்த்தம் ═══ */}
           {advancedView==="muhurtha" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #8a62b0",lineHeight:1.4}}>
                 முகூர்த்தம் — இன்றைய சுப நேரம்
               </div>
               {(() => {
@@ -5312,42 +5312,42 @@ export default function AstrologyApp() {
                 if (!m) return null;
                 return (
                   <div>
-                    <div style={{padding:"12px",background:m.score>=60?"#eaf5ef":"#f5f7fb",borderRadius:12,border:`1px solid ${m.score>=60?"#cfe6da":"#e9dcc0"}`,marginBottom:10}}>
+                    <div style={{padding:"12px",background:m.score>=60?"#e6f5e8":"#fdf9f3",borderRadius:12,border:`1px solid ${m.score>=60?"#cfead3":"#f4dcc0"}`,marginBottom:10}}>
                       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                         <div>
-                          <div style={{fontSize:14,fontWeight:700,color:m.score>=60?"#2e7d5b":"#7d6a3f"}}>{m.verdict}</div>
-                          <div style={{fontSize:13.5,color:"#27303f",marginTop:2}}>{m.vaaram} — திதி: {m.tithiName}</div>
+                          <div style={{fontSize:14,fontWeight:700,color:m.score>=60?"#1e7d32":"#c2580c"}}>{m.verdict}</div>
+                          <div style={{fontSize:13.5,color:"#1f2d4d",marginTop:2}}>{m.vaaram} — திதி: {m.tithiName}</div>
                         </div>
-                        <div style={{fontSize:28,fontWeight:900,color:m.score>=60?"#2e7d5b":"#7d6a3f"}}>{m.score}%</div>
+                        <div style={{fontSize:28,fontWeight:900,color:m.score>=60?"#1e7d32":"#c2580c"}}>{m.score}%</div>
                       </div>
                     </div>
                     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:10}}>
-                      <div style={{padding:"8px",background:m.isDayGood?"#eaf5ef":"#fbeeed",borderRadius:12,textAlign:"center",border:`1px solid ${m.isDayGood?"#cfe6da":"#f0d6d3"}`}}>
-                        <div style={{fontSize:12.5,color:"#4a5365",marginBottom:2}}>கிழமை</div>
-                        <div style={{fontSize:13.5,fontWeight:700,color:m.isDayGood?"#2e7d5b":"#c0564f"}}>{m.isDayGood?"சுபம்":"அசுபம்"}</div>
+                      <div style={{padding:"8px",background:m.isDayGood?"#e6f5e8":"#fdecea",borderRadius:12,textAlign:"center",border:`1px solid ${m.isDayGood?"#cfead3":"#f8d2cf"}`}}>
+                        <div style={{fontSize:12.5,color:"#3b4a66",marginBottom:2}}>கிழமை</div>
+                        <div style={{fontSize:13.5,fontWeight:700,color:m.isDayGood?"#1e7d32":"#d32f2f"}}>{m.isDayGood?"சுபம்":"அசுபம்"}</div>
                       </div>
-                      <div style={{padding:"8px",background:m.isTithiGood?"#eaf5ef":"#fbeeed",borderRadius:12,textAlign:"center",border:`1px solid ${m.isTithiGood?"#cfe6da":"#f0d6d3"}`}}>
-                        <div style={{fontSize:12.5,color:"#4a5365",marginBottom:2}}>திதி</div>
-                        <div style={{fontSize:13.5,fontWeight:700,color:m.isTithiGood?"#2e7d5b":"#c0564f"}}>{m.isTithiGood?"சுபம்":"அசுபம்"}</div>
+                      <div style={{padding:"8px",background:m.isTithiGood?"#e6f5e8":"#fdecea",borderRadius:12,textAlign:"center",border:`1px solid ${m.isTithiGood?"#cfead3":"#f8d2cf"}`}}>
+                        <div style={{fontSize:12.5,color:"#3b4a66",marginBottom:2}}>திதி</div>
+                        <div style={{fontSize:13.5,fontWeight:700,color:m.isTithiGood?"#1e7d32":"#d32f2f"}}>{m.isTithiGood?"சுபம்":"அசுபம்"}</div>
                       </div>
-                      <div style={{padding:"8px",background:m.isNakGood?"#eaf5ef":"#fbeeed",borderRadius:12,textAlign:"center",border:`1px solid ${m.isNakGood?"#cfe6da":"#f0d6d3"}`}}>
-                        <div style={{fontSize:12.5,color:"#4a5365",marginBottom:2}}>நட்சத்திரம்</div>
-                        <div style={{fontSize:13.5,fontWeight:700,color:m.isNakGood?"#2e7d5b":"#c0564f"}}>{m.isNakGood?"சுபம்":"அசுபம்"}</div>
+                      <div style={{padding:"8px",background:m.isNakGood?"#e6f5e8":"#fdecea",borderRadius:12,textAlign:"center",border:`1px solid ${m.isNakGood?"#cfead3":"#f8d2cf"}`}}>
+                        <div style={{fontSize:12.5,color:"#3b4a66",marginBottom:2}}>நட்சத்திரம்</div>
+                        <div style={{fontSize:13.5,fontWeight:700,color:m.isNakGood?"#1e7d32":"#d32f2f"}}>{m.isNakGood?"சுபம்":"அசுபம்"}</div>
                       </div>
                     </div>
                     {m.subaNeramSlots.length > 0 && (
-                      <div style={{padding:"10px 12px",background:"#f5f7fb",borderRadius:12,border:"1px solid #e3e8f2",marginBottom:10}}>
-                        <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>சுப நேரங்கள்</div>
+                      <div style={{padding:"10px 12px",background:"#fdf9f3",borderRadius:12,border:"1px solid #efe4d6",marginBottom:10}}>
+                        <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b",marginBottom:6}}>சுப நேரங்கள்</div>
                         {m.subaNeramSlots.map((s,i) => (
-                          <div key={i} style={{fontSize:13,color:"#2e7d5b",fontWeight:600,padding:"3px 0",borderBottom:i<m.subaNeramSlots.length-1?"1px solid #eef1f6":"none"}}>{to24h(s).replace(" - ", "–")}</div>
+                          <div key={i} style={{fontSize:13,color:"#1e7d32",fontWeight:600,padding:"3px 0",borderBottom:i<m.subaNeramSlots.length-1?"1px solid #f6efe6":"none"}}>{to24h(s).replace(" - ", "–")}</div>
                         ))}
                       </div>
                     )}
-                    <div style={{padding:"10px 12px",background:"#fff2e8",borderRadius:12,border:"1px solid #d8def2"}}>
+                    <div style={{padding:"10px 12px",background:"#fff7ec",borderRadius:12,border:"1px solid #d8def2"}}>
                       <div style={{fontSize:13,fontWeight:700,color:"#3e4c99",marginBottom:6}}>இன்று தொடங்கலாம்</div>
                       <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
                         {m.activities.map((a,i) => (
-                          <span key={i} style={{fontSize:12.5,padding:"3px 8px",borderRadius:10,background:"#fff2e8",color:"#3e4c99",border:"1px solid #d8def2"}}>{a}</span>
+                          <span key={i} style={{fontSize:12.5,padding:"3px 8px",borderRadius:10,background:"#fff7ec",color:"#3e4c99",border:"1px solid #d8def2"}}>{a}</span>
                         ))}
                       </div>
                     </div>
@@ -5360,72 +5360,72 @@ export default function AstrologyApp() {
           {/* ═══ சனி-குரு பெயர்ச்சி ═══ */}
           {advancedView==="saniguru" && planetTransitAnalysis && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
                 சனி-குரு பெயர்ச்சி பலன்கள்
               </div>
               {planetTransitAnalysis.sani && (
-                <div style={{padding:"12px",background:planetTransitAnalysis.sani.effect==="சுபம்"?"#eaf5ef":planetTransitAnalysis.sani.effect==="அசுபம்"?"#fbeeed":"#f8f3e6",
-                  borderRadius:12,border:`1px solid ${planetTransitAnalysis.sani.effect==="சுபம்"?"#cfe6da":planetTransitAnalysis.sani.effect==="அசுபம்"?"#f0d6d3":"#e9dcc0"}`,marginBottom:10}}>
+                <div style={{padding:"12px",background:planetTransitAnalysis.sani.effect==="சுபம்"?"#e6f5e8":planetTransitAnalysis.sani.effect==="அசுபம்"?"#fdecea":"#fff7ec",
+                  borderRadius:12,border:`1px solid ${planetTransitAnalysis.sani.effect==="சுபம்"?"#cfead3":planetTransitAnalysis.sani.effect==="அசுபம்"?"#f8d2cf":"#f4dcc0"}`,marginBottom:10}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
                     <div style={{fontSize:14,fontWeight:700,color:"#3e4c99"}}>சனி பெயர்ச்சி</div>
                     <div style={{fontSize:13,fontWeight:600,padding:"3px 8px",borderRadius:10,
-                      background:planetTransitAnalysis.sani.effect==="சுபம்"?"#eaf5ef":planetTransitAnalysis.sani.effect==="அசுபம்"?"#fbeeed":"#f8f3e6",
-                      color:planetTransitAnalysis.sani.effect==="சுபம்"?"#2e7d5b":planetTransitAnalysis.sani.effect==="அசுபம்"?"#c0564f":"#7d6a3f"}}>
+                      background:planetTransitAnalysis.sani.effect==="சுபம்"?"#e6f5e8":planetTransitAnalysis.sani.effect==="அசுபம்"?"#fdecea":"#fff7ec",
+                      color:planetTransitAnalysis.sani.effect==="சுபம்"?"#1e7d32":planetTransitAnalysis.sani.effect==="அசுபம்"?"#d32f2f":"#c2580c"}}>
                       {planetTransitAnalysis.sani.effect}
                     </div>
                   </div>
-                  <div style={{fontSize:13.5,color:"#27303f",marginBottom:4}}>
-                    தற்போது: <span style={{fontWeight:700,color:"#1e2a3b"}}>{planetTransitAnalysis.sani.currentRashi}</span> — சந்திரனிலிருந்து <span style={{fontWeight:700}}>{planetTransitAnalysis.sani.houseFromMoon}ம் வீடு</span>
+                  <div style={{fontSize:13.5,color:"#1f2d4d",marginBottom:4}}>
+                    தற்போது: <span style={{fontWeight:700,color:"#1b3a6b"}}>{planetTransitAnalysis.sani.currentRashi}</span> — சந்திரனிலிருந்து <span style={{fontWeight:700}}>{planetTransitAnalysis.sani.houseFromMoon}ம் வீடு</span>
                   </div>
                   {planetTransitAnalysis.sani.nakshatraTa && (
-                    <div style={{fontSize:13,color:"#27303f",marginBottom:4}}>
+                    <div style={{fontSize:13,color:"#1f2d4d",marginBottom:4}}>
                       நட்சத்திரப் பயணம்: <b>{planetTransitAnalysis.sani.nakshatraTa}{planetTransitAnalysis.sani.pada?` ${planetTransitAnalysis.sani.pada}ஆம் பாதம்`:""}</b>
                       {planetTransitAnalysis.sani.tara && (
-                        <span style={{fontWeight:700,marginLeft:4,color:planetTransitAnalysis.sani.tara.mood==="good"?"#2e7d5b":"#c0564f"}}>
+                        <span style={{fontWeight:700,marginLeft:4,color:planetTransitAnalysis.sani.tara.mood==="good"?"#1e7d32":"#d32f2f"}}>
                           • {planetTransitAnalysis.sani.tara.name} — {planetTransitAnalysis.sani.tara.desc.replace(/நாள்/g,"காலம்")}
                         </span>
                       )}
                     </div>
                   )}
-                  <div style={{fontSize:13,color:"#27303f",lineHeight:1.6}}>{planetTransitAnalysis.sani.desc}</div>
+                  <div style={{fontSize:13,color:"#1f2d4d",lineHeight:1.6}}>{planetTransitAnalysis.sani.desc}</div>
                   {planetTransitAnalysis.sani.isSadeSati && (
-                    <div style={{marginTop:8,padding:"8px 10px",background:"#fbeeed",borderRadius:10,border:"1px solid #f0d6d3"}}>
-                      <div style={{fontSize:13.5,fontWeight:700,color:"#c0564f"}}>ஏழரைச் சனி நடப்பில் உள்ளது!</div>
-                      <div style={{fontSize:13,color:"#27303f",marginTop:2}}>நிலை: {planetTransitAnalysis.sani.sadeSatiPhase}</div>
+                    <div style={{marginTop:8,padding:"8px 10px",background:"#fdecea",borderRadius:10,border:"1px solid #f8d2cf"}}>
+                      <div style={{fontSize:13.5,fontWeight:700,color:"#d32f2f"}}>ஏழரைச் சனி நடப்பில் உள்ளது!</div>
+                      <div style={{fontSize:13,color:"#1f2d4d",marginTop:2}}>நிலை: {planetTransitAnalysis.sani.sadeSatiPhase}</div>
                     </div>
                   )}
                   {planetTransitAnalysis.sani.isAshtama && (
-                    <div style={{marginTop:8,padding:"8px 10px",background:"#fbeeed",borderRadius:10,border:"1px solid #f0d6d3"}}>
-                      <div style={{fontSize:13.5,fontWeight:700,color:"#c0564f"}}>அஷ்டமச் சனி — மிகவும் எச்சரிக்கையாக இருக்கவும்</div>
+                    <div style={{marginTop:8,padding:"8px 10px",background:"#fdecea",borderRadius:10,border:"1px solid #f8d2cf"}}>
+                      <div style={{fontSize:13.5,fontWeight:700,color:"#d32f2f"}}>அஷ்டமச் சனி — மிகவும் எச்சரிக்கையாக இருக்கவும்</div>
                     </div>
                   )}
                 </div>
               )}
               {planetTransitAnalysis.guru && (
-                <div style={{padding:"12px",background:planetTransitAnalysis.guru.effect==="சுபம்"?"#eaf5ef":planetTransitAnalysis.guru.effect==="அசுபம்"?"#fbeeed":"#f8f3e6",
-                  borderRadius:12,border:`1px solid ${planetTransitAnalysis.guru.effect==="சுபம்"?"#cfe6da":planetTransitAnalysis.guru.effect==="அசுபம்"?"#f0d6d3":"#e9dcc0"}`}}>
+                <div style={{padding:"12px",background:planetTransitAnalysis.guru.effect==="சுபம்"?"#e6f5e8":planetTransitAnalysis.guru.effect==="அசுபம்"?"#fdecea":"#fff7ec",
+                  borderRadius:12,border:`1px solid ${planetTransitAnalysis.guru.effect==="சுபம்"?"#cfead3":planetTransitAnalysis.guru.effect==="அசுபம்"?"#f8d2cf":"#f4dcc0"}`}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-                    <div style={{fontSize:14,fontWeight:700,color:"#7d6a3f"}}>குரு பெயர்ச்சி</div>
+                    <div style={{fontSize:14,fontWeight:700,color:"#c2580c"}}>குரு பெயர்ச்சி</div>
                     <div style={{fontSize:13,fontWeight:600,padding:"3px 8px",borderRadius:10,
-                      background:planetTransitAnalysis.guru.effect==="சுபம்"?"#eaf5ef":planetTransitAnalysis.guru.effect==="அசுபம்"?"#fbeeed":"#f8f3e6",
-                      color:planetTransitAnalysis.guru.effect==="சுபம்"?"#2e7d5b":planetTransitAnalysis.guru.effect==="அசுபம்"?"#c0564f":"#7d6a3f"}}>
+                      background:planetTransitAnalysis.guru.effect==="சுபம்"?"#e6f5e8":planetTransitAnalysis.guru.effect==="அசுபம்"?"#fdecea":"#fff7ec",
+                      color:planetTransitAnalysis.guru.effect==="சுபம்"?"#1e7d32":planetTransitAnalysis.guru.effect==="அசுபம்"?"#d32f2f":"#c2580c"}}>
                       {planetTransitAnalysis.guru.effect}
                     </div>
                   </div>
-                  <div style={{fontSize:13.5,color:"#27303f",marginBottom:4}}>
-                    தற்போது: <span style={{fontWeight:700,color:"#1e2a3b"}}>{planetTransitAnalysis.guru.currentRashi}</span> — சந்திரனிலிருந்து <span style={{fontWeight:700}}>{planetTransitAnalysis.guru.houseFromMoon}ம் வீடு</span>
+                  <div style={{fontSize:13.5,color:"#1f2d4d",marginBottom:4}}>
+                    தற்போது: <span style={{fontWeight:700,color:"#1b3a6b"}}>{planetTransitAnalysis.guru.currentRashi}</span> — சந்திரனிலிருந்து <span style={{fontWeight:700}}>{planetTransitAnalysis.guru.houseFromMoon}ம் வீடு</span>
                   </div>
                   {planetTransitAnalysis.guru.nakshatraTa && (
-                    <div style={{fontSize:13,color:"#27303f",marginBottom:4}}>
+                    <div style={{fontSize:13,color:"#1f2d4d",marginBottom:4}}>
                       நட்சத்திரப் பயணம்: <b>{planetTransitAnalysis.guru.nakshatraTa}{planetTransitAnalysis.guru.pada?` ${planetTransitAnalysis.guru.pada}ஆம் பாதம்`:""}</b>
                       {planetTransitAnalysis.guru.tara && (
-                        <span style={{fontWeight:700,marginLeft:4,color:planetTransitAnalysis.guru.tara.mood==="good"?"#2e7d5b":"#c0564f"}}>
+                        <span style={{fontWeight:700,marginLeft:4,color:planetTransitAnalysis.guru.tara.mood==="good"?"#1e7d32":"#d32f2f"}}>
                           • {planetTransitAnalysis.guru.tara.name} — {planetTransitAnalysis.guru.tara.desc.replace(/நாள்/g,"காலம்")}
                         </span>
                       )}
                     </div>
                   )}
-                  <div style={{fontSize:13,color:"#27303f",lineHeight:1.6}}>{planetTransitAnalysis.guru.desc}</div>
+                  <div style={{fontSize:13,color:"#1f2d4d",lineHeight:1.6}}>{planetTransitAnalysis.guru.desc}</div>
                 </div>
               )}
             </div>
@@ -5441,25 +5441,25 @@ export default function AstrologyApp() {
                 <ChevronRight size={17} color="#2e8b84" style={{flexShrink:0}}/>
               </button>
               {remediesData.map((r,i) => {
-                const state = r.isDebilitated ? ["நீசம்","#c0564f","#fbeeed"] : r.isUnifiedWeak ? ["பலவீனம்","#b5683a","#faf0e8"] : r.isEnemy ? ["பகை வீடு","#c44f0e","#f8f3e6"] : r.unifiedTier ? [r.unifiedTier,"#2e7d5b","#eaf5ef"] : null;
+                const state = r.isDebilitated ? ["நீசம்","#d32f2f","#fdecea"] : r.isUnifiedWeak ? ["பலவீனம்","#d9610e","#fff7ec"] : r.isEnemy ? ["பகை வீடு","#d9610e","#fff7ec"] : r.unifiedTier ? [r.unifiedTier,"#1e7d32","#e6f5e8"] : null;
                 return (
-                <div key={i} style={{padding:"12px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
+                <div key={i} style={{padding:"12px 0",borderTop:i?"1px solid #f6efe6":"none"}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:7}}>
-                    <div style={{fontSize: 14.5,fontWeight:700,color:"#27303f"}}>{r.ta} <span style={{fontSize: 13.5,color:"#55626f",fontWeight:500}}>· {r.rashi}{r.unifiedComposite!=null?` · ${r.unifiedComposite}/100`:""}</span></div>
+                    <div style={{fontSize: 14.5,fontWeight:700,color:"#1f2d4d"}}>{r.ta} <span style={{fontSize: 13.5,color:"#5a6478",fontWeight:500}}>· {r.rashi}{r.unifiedComposite!=null?` · ${r.unifiedComposite}/100`:""}</span></div>
                     {state && <span style={{...chipBase,fontSize: 12.5,color:state[1],background:state[2]}}>{state[0]}</span>}
                   </div>
-                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"4px 10px",fontSize: 13.5,lineHeight:1.6,color:"#27303f"}}>
-                    <div><span style={{color:"#55626f"}}>கிழமை:</span> {r.day}</div>
-                    <div><span style={{color:"#55626f"}}>நிறம்:</span> {r.color}</div>
-                    <div><span style={{color:"#55626f"}}>மலர்:</span> {r.flower}</div>
-                    <div><span style={{color:"#55626f"}}>திசை:</span> {r.direction}</div>
-                    <div style={{gridColumn:"1/3"}}><span style={{color:"#55626f"}}>கோயில்:</span> {r.temple}</div>
-                    <div style={{gridColumn:"1/3"}}><span style={{color:"#55626f"}}>தானம்:</span> {r.donate}</div>
-                    <div style={{gridColumn:"1/3"}}><span style={{color:"#55626f"}}>உரிய ரத்தினம்:</span> {r.gem}</div>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"4px 10px",fontSize: 13.5,lineHeight:1.6,color:"#1f2d4d"}}>
+                    <div><span style={{color:"#5a6478"}}>கிழமை:</span> {r.day}</div>
+                    <div><span style={{color:"#5a6478"}}>நிறம்:</span> {r.color}</div>
+                    <div><span style={{color:"#5a6478"}}>மலர்:</span> {r.flower}</div>
+                    <div><span style={{color:"#5a6478"}}>திசை:</span> {r.direction}</div>
+                    <div style={{gridColumn:"1/3"}}><span style={{color:"#5a6478"}}>கோயில்:</span> {r.temple}</div>
+                    <div style={{gridColumn:"1/3"}}><span style={{color:"#5a6478"}}>தானம்:</span> {r.donate}</div>
+                    <div style={{gridColumn:"1/3"}}><span style={{color:"#5a6478"}}>உரிய ரத்தினம்:</span> {r.gem}</div>
                   </div>
-                  <div style={{marginTop:7,padding:"8px 10px",background:"#f5f7fb",borderRadius:10}}>
-                    <div style={{fontSize: 13.5,color:"#1e2a3b",fontWeight:600,lineHeight:1.6}}>{r.mantra}</div>
-                    <div style={{fontSize: 12.5,color:"#55626f",marginTop:2}}>ஜெப எண்ணிக்கை: {String(r.mantraCount||"").replace(/\s*ஜெபம்\s*$/,"")}</div>
+                  <div style={{marginTop:7,padding:"8px 10px",background:"#fdf9f3",borderRadius:10}}>
+                    <div style={{fontSize: 13.5,color:"#1b3a6b",fontWeight:600,lineHeight:1.6}}>{r.mantra}</div>
+                    <div style={{fontSize: 12.5,color:"#5a6478",marginTop:2}}>ஜெப எண்ணிக்கை: {String(r.mantraCount||"").replace(/\s*ஜெபம்\s*$/,"")}</div>
                   </div>
                 </div>);
               })}
@@ -5470,7 +5470,7 @@ export default function AstrologyApp() {
           {/* தொடர்புடைய கருவிகள் — ஒவ்வொரு கருவிப் பக்கத்தின் கீழே (RELATED_TOOLS) */}
           {advancedView && RELATED_TOOLS[advancedView] && (
             <div data-related-tools style={{marginBottom:12}}>
-              <div style={{fontSize:13,fontWeight:700,color:"#55626f",margin:"4px 2px 0"}}>{t("int.related")}</div>
+              <div style={{fontSize:13,fontWeight:700,color:"#5a6478",margin:"4px 2px 0"}}>{t("int.related")}</div>
               {RELATED_TOOLS[advancedView].map((k)=>(
                 <LinkRow key={k} dataKey={`rel-${k}`} title={t(`deep.v.${k}`)} desc={t(`deep.d.${k}`)} onClick={()=>{ pickAdvancedView(k); window.scrollTo({top:0}); }} />
               ))}
@@ -5497,39 +5497,39 @@ export default function AstrologyApp() {
             const chainOpen = openAreas.has("__dashaChain");
             return (
               <div style={{...card,marginBottom:10,padding:"16px"}}>
-                <div style={{fontSize: 12,color:"#55626f",marginBottom:2}}>{t("dasha.currentPeriod")}</div>
-                <div style={{fontSize: 17,fontWeight:700,color:"#1e2a3b",marginBottom:8,lineHeight:1.4}}>
+                <div style={{fontSize: 12,color:"#5a6478",marginBottom:2}}>{t("dasha.currentPeriod")}</div>
+                <div style={{fontSize: 17,fontWeight:700,color:"#1b3a6b",marginBottom:8,lineHeight:1.4}}>
                   {tPlanet(dc.mahaLord)} {t("dasha.word")}{dc.antarLord ? ` · ${tPlanet(dc.antarLord)} ${t("dasha.bhukti")}` : ""}
                 </div>
-                <div style={{fontSize: 13,color:"#4a5365",lineHeight:1.7}}>
+                <div style={{fontSize: 13,color:"#3b4a66",lineHeight:1.7}}>
                   {dc.mahaLord} {dc.dashaLordHouse}ஆம் வீட்டில் ({dc.dashaLordRashi}){dc.dashaLordStrength ? ` — ${dc.dashaLordStrength}` : ""}.
                   {dc.rulesHouses.length > 0 && <span> இந்த தசையில் {dc.rulesHouses.join(", ")}ஆம் வீட்டு விஷயங்கள் முன்னணியில் இருக்கும்.</span>}
                 </div>
                 <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:10}}>
                   {dc.dashaLordUnified && (
-                    <span style={{...chipBase,background:dc.dashaLordUnified.composite>=60?"#e9f5ee":dc.dashaLordUnified.composite<45?"#fbeeed":"#f3f5f9",
-                      color:dc.dashaLordUnified.composite>=60?"#2e7d5b":dc.dashaLordUnified.composite<45?"#c0564f":"#4a5365"}}>{t("dasha.lordStrength",{tier:dc.dashaLordUnified.tier})}</span>
+                    <span style={{...chipBase,background:dc.dashaLordUnified.composite>=60?"#e6f5e8":dc.dashaLordUnified.composite<45?"#fdecea":"#faf6f0",
+                      color:dc.dashaLordUnified.composite>=60?"#1e7d32":dc.dashaLordUnified.composite<45?"#d32f2f":"#3b4a66"}}>{t("dasha.lordStrength",{tier:dc.dashaLordUnified.tier})}</span>
                   )}
-                  {fn && (<span style={{...chipBase,background:good?"#e9f5ee":fn.nature==="பாபன்"?"#fbeeed":"#f3f5f9",color:good?"#2e7d5b":fn.nature==="பாபன்"?"#c0564f":"#4a5365"}}>{t("dasha.forLagna",{nature:fn.nature})}</span>)}
-                  {marakaBadhaka?.marakaLords.includes(dc.mahaLord) && <span style={{...chipBase,background:"#fbeeed",color:"#c0564f"}}>{t("dasha.maraka")}</span>}
-                  {marakaBadhaka?.badhakaLord === dc.mahaLord && <span style={{...chipBase,background:"#fbeeed",color:"#c0564f"}}>{t("dasha.badhaka")}</span>}
+                  {fn && (<span style={{...chipBase,background:good?"#e6f5e8":fn.nature==="பாபன்"?"#fdecea":"#faf6f0",color:good?"#1e7d32":fn.nature==="பாபன்"?"#d32f2f":"#3b4a66"}}>{t("dasha.forLagna",{nature:fn.nature})}</span>)}
+                  {marakaBadhaka?.marakaLords.includes(dc.mahaLord) && <span style={{...chipBase,background:"#fdecea",color:"#d32f2f"}}>{t("dasha.maraka")}</span>}
+                  {marakaBadhaka?.badhakaLord === dc.mahaLord && <span style={{...chipBase,background:"#fdecea",color:"#d32f2f"}}>{t("dasha.badhaka")}</span>}
                 </div>
                 {/* தசா சந்தி எச்சரிக்கை */}
                 {dashaData && dashaSandhi && dashaSandhi.map((sa, si) => (
                   <div key={si} style={{fontSize: 12.5,marginTop:10,padding:"10px 12px",borderRadius:12,lineHeight:1.6,
-                    background:sa.level==="high"?"#fbeeed":"#f6f1e4",color:sa.level==="high"?"#c0564f":"#7d6a3f"}}>{stripEmoji(sa.text)}</div>
+                    background:sa.level==="high"?"#fdecea":"#fff3e3",color:sa.level==="high"?"#d32f2f":"#c2580c"}}>{stripEmoji(sa.text)}</div>
                 ))}
                 {/* தசாநாதன் தன் ராசிநாதன், நட்சத்திராதிபதி, சேர்க்கை-பார்வை வழியாகவும் பலன் தருவான் */}
                 {pc && (<>
-                  <button onClick={()=>toggleArea("__dashaChain")} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:0,marginTop:6,minHeight:40,fontSize: 13,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>
+                  <button onClick={()=>toggleArea("__dashaChain")} style={{display:"flex",alignItems:"center",gap:6,background:"none",border:"none",padding:0,marginTop:6,minHeight:40,fontSize: 13,fontWeight:600,color:"#f07a1f",cursor:"pointer"}}>
                     {t("dasha.lordPath")} <ChevronDown size={16} style={{transform:chainOpen?"rotate(180deg)":"none",transition:"transform .2s"}}/>
                   </button>
                   {chainOpen && (
                     <div style={{marginTop:8}}>
                       {pc.chain.slice(0, 4).map((c, ci) => (
-                        <div key={ci} style={{fontSize: 12.5,color:"#4a5365",lineHeight:1.65,display:"flex",gap:8,marginBottom:4}}>
-                          <span style={{color:c.score>0?"#2e7d5b":c.score<0?"#c0564f":"#a3adc2",fontSize: 9,paddingTop:5,flexShrink:0}}>●</span>
-                          <span><b style={{color:"#27303f"}}>{c.k}</b>: {c.text}</span>
+                        <div key={ci} style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.65,display:"flex",gap:8,marginBottom:4}}>
+                          <span style={{color:c.score>0?"#1e7d32":c.score<0?"#d32f2f":"#9aa0ad",fontSize: 9,paddingTop:5,flexShrink:0}}>●</span>
+                          <span><b style={{color:"#1f2d4d"}}>{c.k}</b>: {c.text}</span>
                         </div>
                       ))}
                     </div>
@@ -5551,7 +5551,7 @@ export default function AstrologyApp() {
                     .then(setAltDashas).catch(()=>setAltDashas("error"));
                 }
               }} style={{flex:"1 0 auto",minHeight:40,padding:"8px 12px",borderRadius:12,fontSize: 12.5,fontWeight:dashaSystem===k?700:500,cursor:"pointer",whiteSpace:"nowrap",
-                border:dashaSystem===k?"1px solid #c44f0e":"1px solid #e3e8f2",background:dashaSystem===k?"#f6f1e4":"#ffffff",color:dashaSystem===k?"#7d6a3f":"#4a5365"}}>{l}</button>
+                border:dashaSystem===k?"1px solid #d9610e":"1px solid #efe4d6",background:dashaSystem===k?"#fff3e3":"#ffffff",color:dashaSystem===k?"#c2580c":"#3b4a66"}}>{l}</button>
             ))}
           </div>
           
@@ -5560,48 +5560,48 @@ export default function AstrologyApp() {
             <div data-alt-dasha style={{...card,marginBottom:10,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:2}}>{dashaSystem==="yogini" ? t("dasha.yoginiTitle") : dashaSystem==="kalachakra" ? t("dasha.kalachakraTitle") : dashaSystem==="parachara" ? t("dasha.paracharaTitle") : dashaSystem==="narayana" ? t("dasha.narayanaTitle") : t("dasha.ashtottariTitle")}</div>
               {dashaSystem==="ashtottari" && altDashas && typeof altDashas==="object" && altDashas.ashtottari && typeof altDashas.ashtottari.applicable === "boolean" && (
-                <div data-ashtottari-note style={{fontSize:12.5,color:altDashas.ashtottari.applicable?"#2e7d5b":"#7d6a3f",lineHeight:1.6,marginBottom:8}}>
+                <div data-ashtottari-note style={{fontSize:12.5,color:altDashas.ashtottari.applicable?"#1e7d32":"#c2580c",lineHeight:1.6,marginBottom:8}}>
                   {altDashas.ashtottari.applicable ? t("dasha.ashtottariFits") : t("dasha.ashtottariNoFit")}
                 </div>
               )}
               {dashaSystem==="narayana" && altDashas && typeof altDashas==="object" && altDashas.narayana && (
-                <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
+                <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginBottom:8}}>
                   {t("dasha.pc.seed")}: {altDashas.narayana.start.ta} — {tRashi(altDashas.narayana.start.rashi)} · {t("dasha.pc.direction")}: {altDashas.narayana.direction}
                 </div>
               )}
               {dashaSystem==="parachara" && altDashas && typeof altDashas==="object" && altDashas.parachara && (
-                <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
+                <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginBottom:8}}>
                   {t("dasha.pc.seed")}: {altDashas.parachara.seed.ta} — {tRashi(altDashas.parachara.seed.rashi)} ({tPlanet(altDashas.parachara.seed.lord)}) · {t("dasha.pc.direction")}: {altDashas.parachara.direction}
                 </div>
               )}
               {dashaSystem==="kalachakra" && altDashas && typeof altDashas==="object" && altDashas.kalachakra && (
-                <div style={{fontSize:12.5,color:"#4a5365",lineHeight:1.6,marginBottom:8}}>
+                <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginBottom:8}}>
                   {altDashas.kalachakra.nakshatra} {altDashas.kalachakra.pada} · {altDashas.kalachakra.groupTa} · {altDashas.kalachakra.chakra} · {t("dasha.kc.paramayus")} {altDashas.kalachakra.paramayus} · {t("dasha.kc.deha")} {altDashas.kalachakra.deha} · {t("dasha.kc.jiva")} {altDashas.kalachakra.jiva}
                   {(() => { // பாத எல்லை 15 நிமிடத்துக்குள் இருந்தால் மட்டும் ஒரு வரி
                     const pm = altDashas.kalachakra.padaMargin; if (!pm || !(pm.minutes <= 15)) return null;
                     const side = pm.before && (!pm.after || pm.before.minutes <= pm.after.minutes) ? pm.before : pm.after;
-                    return <div style={{color:"#7d6a3f",marginTop:4}}>{t("dasha.kc.margin",{m:side.minutes,dir:side===pm.before?t("ts.dirBefore"):t("ts.dirAfter"),v:side.value})}</div>;
+                    return <div style={{color:"#c2580c",marginTop:4}}>{t("dasha.kc.margin",{m:side.minutes,dir:side===pm.before?t("ts.dirBefore"):t("ts.dirAfter"),v:side.value})}</div>;
                   })()}
                 </div>
               )}
-              {altDashas==="loading" && <div style={{fontSize: 13,color:"#55626f"}}>{t("common.computing")}</div>}
-              {altDashas==="error" && <div style={{fontSize: 13,color:"#c0564f"}}>{t("common.fetchFail")}</div>}
+              {altDashas==="loading" && <div style={{fontSize: 13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {altDashas==="error" && <div style={{fontSize: 13,color:"#d32f2f"}}>{t("common.fetchFail")}</div>}
               {altDashas && typeof altDashas==="object" && (altDashas[dashaSystem]?.dashas||[]).map((d,i)=>(
-                <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 8px",borderTop:i?"1px solid #eef1f6":"none",background:d.isCurrent?"#f1f4fa":"transparent",borderRadius:d.isCurrent?8:0}}>
+                <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 8px",borderTop:i?"1px solid #f6efe6":"none",background:d.isCurrent?"#f1f4fa":"transparent",borderRadius:d.isCurrent?8:0}}>
                   <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize: 14,fontWeight:d.isCurrent?700:400,color:d.isCurrent?"#1e2a3b":"#27303f"}}>
+                    <div style={{fontSize: 14,fontWeight:d.isCurrent?700:400,color:d.isCurrent?"#1b3a6b":"#1f2d4d"}}>
                       {tPlanet(d.name)}{d.planet && d.planet!==d.name ? ` (${tPlanet(d.planet)})` : ""}
-                      {d.isCurrent && <span style={{fontSize: 11,background:"#e7edf8",color:"#e8641a",padding:"1px 7px",borderRadius:999,fontWeight:700,marginLeft:8}}>{t("dasha.currentBadge")}</span>}
+                      {d.isCurrent && <span style={{fontSize: 11,background:"#e7edf8",color:"#f07a1f",padding:"1px 7px",borderRadius:999,fontWeight:700,marginLeft:8}}>{t("dasha.currentBadge")}</span>}
                     </div>
-                    <div style={{fontSize: 12,color:"#4a5365",marginTop:1}}>{fmtDateTa(d.startDate)} — {fmtDateTa(d.endDate)}</div>
+                    <div style={{fontSize: 12,color:"#3b4a66",marginTop:1}}>{fmtDateTa(d.startDate)} — {fmtDateTa(d.endDate)}</div>
                   </div>
-                  <span style={{fontSize: 12,color:"#4a5365",flexShrink:0}}>{t("dasha.years",{n:d.years})}</span>
+                  <span style={{fontSize: 12,color:"#3b4a66",flexShrink:0}}>{t("dasha.years",{n:d.years})}</span>
                 </div>
               )).flatMap((row, i) => {
                 const d = (altDashas[dashaSystem]?.dashas||[])[i];
                 if (!(dashaSystem==="narayana" && d && d.isCurrent && Array.isArray(d.antardashas) && d.antardashas.length)) return [row];
                 return [row, (
-                  <div key={`ad-${i}`} style={{padding:"4px 8px 10px 8px",background:"#f1f4fa",borderRadius:"0 0 8px 8px",fontSize:12,color:"#4a5365",lineHeight:1.7}}>
+                  <div key={`ad-${i}`} style={{padding:"4px 8px 10px 8px",background:"#f1f4fa",borderRadius:"0 0 8px 8px",fontSize:12,color:"#3b4a66",lineHeight:1.7}}>
                     <b>{t("dasha.antarTitle")}:</b> {d.antardashas.map((a) => `${tRashi(a.name)} ${fmtDateTa(a.startDate)}${a.isCurrent ? ` (${t("dasha.currentBadge")})` : ""}`).join(" · ")}
                   </div>
                 )];
@@ -5612,64 +5612,64 @@ export default function AstrologyApp() {
           {/* ═══ 4. DASHA SUMMARY (with dates) ═══ */}
           {dashaSystem==="vim"&&dashaData&&(<div style={{...card,marginBottom:10,padding:"16px"}}>
             <div style={{...secTitle,marginBottom:2}}>{t("dasha.vimTitle")}</div>
-            <div style={{fontSize: 13,color:"#c44f0e",marginBottom:8,marginTop:6}}>
-              {t("pan.nakshatra")}: <span style={{color:"#27303f"}}>{tNak(dashaData.birthNakshatra)}</span> · {t("dasha.lord")}: <span style={{color:"#27303f"}}>{tPlanet(dashaData.birthLord.name)}</span>
+            <div style={{fontSize: 13,color:"#d9610e",marginBottom:8,marginTop:6}}>
+              {t("pan.nakshatra")}: <span style={{color:"#1f2d4d"}}>{tNak(dashaData.birthNakshatra)}</span> · {t("dasha.lord")}: <span style={{color:"#1f2d4d"}}>{tPlanet(dashaData.birthLord.name)}</span>
             </div>
             {dashaData.dashas.map((d,i)=>(
               <div key={i}>
-                <div style={{display:"flex",alignItems:"center",gap:8,padding:"11px 0",borderBottom:(expandedDasha===i||String(expandedDasha).startsWith(i+"-"))?"none":"1px solid #eef1f6",
+                <div style={{display:"flex",alignItems:"center",gap:8,padding:"11px 0",borderBottom:(expandedDasha===i||String(expandedDasha).startsWith(i+"-"))?"none":"1px solid #f6efe6",
                   background:d.isCurrent?"#f1f4fa":"transparent",cursor:"pointer"}}
                   onClick={()=>setExpandedDasha(expandedDasha===i||(typeof expandedDasha==='string'&&expandedDasha.startsWith(i+"-"))?null:i)}>
                   <div style={{flex:1}}>
                     <div style={{display:"flex",alignItems:"center",gap:6}}>
-                      <span style={{fontSize: 14,fontWeight:d.isCurrent?700:400,color:d.isCurrent?"#1e2a3b":"#27303f"}}>{tPlanet(d.name)} {t("dasha.word")}</span>
-                      {d.isCurrent&&<span style={{fontSize: 11,background:"#ffd6bc20",color:"#e8641a",padding:"1px 5px",borderRadius:4,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
+                      <span style={{fontSize: 14,fontWeight:d.isCurrent?700:400,color:d.isCurrent?"#1b3a6b":"#1f2d4d"}}>{tPlanet(d.name)} {t("dasha.word")}</span>
+                      {d.isCurrent&&<span style={{fontSize: 11,background:"#f6c99c20",color:"#f07a1f",padding:"1px 5px",borderRadius:4,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
                     </div>
-                    <div style={{fontSize: 12,color:"#4a5365",marginTop:1}}>
+                    <div style={{fontSize: 12,color:"#3b4a66",marginTop:1}}>
                       {fmtDateTa(d.startDate)} — {fmtDateTa(d.endDate)}
                     </div>
                   </div>
-                  <span style={{fontSize: 12,color:"#4a5365"}}>{t("dasha.years",{n:d.years})}</span>
-                  <span style={{fontSize: 13,color:"#55626f",transition:"transform 0.2s",transform:(expandedDasha===i||String(expandedDasha).startsWith(i+"-"))?"rotate(180deg)":"rotate(0)"}}> ▾</span>
+                  <span style={{fontSize: 12,color:"#3b4a66"}}>{t("dasha.years",{n:d.years})}</span>
+                  <span style={{fontSize: 13,color:"#5a6478",transition:"transform 0.2s",transform:(expandedDasha===i||String(expandedDasha).startsWith(i+"-"))?"rotate(180deg)":"rotate(0)"}}> ▾</span>
                 </div>
                 {(expandedDasha===i||String(expandedDasha).startsWith(i+"-"))&&d.antardashas&&(
-                  <div style={{marginLeft:24,borderLeft:"2px solid #f58a4550",paddingLeft:10,marginBottom:6}}>
-                    <div style={{fontSize: 12,color:"#4a5365",fontWeight:600,marginBottom:4,marginTop:2}}>{t("dasha.bhukti")}</div>
+                  <div style={{marginLeft:24,borderLeft:"2px solid #ff9a3c50",paddingLeft:10,marginBottom:6}}>
+                    <div style={{fontSize: 12,color:"#3b4a66",fontWeight:600,marginBottom:4,marginTop:2}}>{t("dasha.bhukti")}</div>
                     {d.antardashas.map((ad,j)=>(
                       <div key={j}>
                         <div style={{display:"flex",alignItems:"center",gap:6,padding:"8px 0",cursor:"pointer",
-                          background:ad.isCurrent?"#f6f1e4":"transparent",borderRadius:4}}
+                          background:ad.isCurrent?"#fff3e3":"transparent",borderRadius:4}}
                           onClick={(e)=>{e.stopPropagation();setExpandedDasha(expandedDasha===`${i}-${j}`?i:`${i}-${j}`)}}>
-                          <span style={{fontSize: 13,flex:1,color:ad.isCurrent?"#c44f0e":"#27303f"}}>{tPlanet(ad.name)}
-                            {ad.isCurrent&&<span style={{fontSize: 11,background:"#e8dcc0",color:"#c44f0e",padding:"0 4px",borderRadius:3,marginLeft:4,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
+                          <span style={{fontSize: 13,flex:1,color:ad.isCurrent?"#d9610e":"#1f2d4d"}}>{tPlanet(ad.name)}
+                            {ad.isCurrent&&<span style={{fontSize: 11,background:"#e8dcc0",color:"#d9610e",padding:"0 4px",borderRadius:3,marginLeft:4,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
                           </span>
-                          <span style={{fontSize: 11.5,color:"#55626f"}}>{ad.startDate.toLocaleDateString(DATE_LOCALE[lang]||"ta-IN",{month:"long",year:"2-digit"})}</span>
-                          <span style={{fontSize: 11.5,color:"#55626f",transition:"transform 0.2s",transform:expandedDasha===`${i}-${j}`?"rotate(180deg)":"rotate(0)"}}>▾</span>
+                          <span style={{fontSize: 11.5,color:"#5a6478"}}>{ad.startDate.toLocaleDateString(DATE_LOCALE[lang]||"ta-IN",{month:"long",year:"2-digit"})}</span>
+                          <span style={{fontSize: 11.5,color:"#5a6478",transition:"transform 0.2s",transform:expandedDasha===`${i}-${j}`?"rotate(180deg)":"rotate(0)"}}>▾</span>
                         </div>
                         {(expandedDasha===`${i}-${j}`||String(expandedDasha).startsWith(`${i}-${j}-`))&&ad.pratyantardashas&&(
-                          <div style={{marginLeft:18,borderLeft:"1px solid #c44f0e40",paddingLeft:8,marginBottom:4}}>
-                            <div style={{fontSize: 11.5,color:"#4a5365",fontWeight:600,marginBottom:2,marginTop:2}}>{t("dasha.pratyantar")}</div>
+                          <div style={{marginLeft:18,borderLeft:"1px solid #d9610e40",paddingLeft:8,marginBottom:4}}>
+                            <div style={{fontSize: 11.5,color:"#3b4a66",fontWeight:600,marginBottom:2,marginTop:2}}>{t("dasha.pratyantar")}</div>
                             {ad.pratyantardashas.map((pad,k)=>(
                               <div key={k}>
                                 <div style={{display:"flex",alignItems:"center",gap:4,padding:"6px 0",cursor:"pointer",
                                   background:pad.isCurrent?"#e8f5e9":"transparent",borderRadius:3}}
                                   onClick={(e)=>{e.stopPropagation();setExpandedDasha(expandedDasha===`${i}-${j}-${k}`?`${i}-${j}`:`${i}-${j}-${k}`)}}>
-                                  <span style={{fontSize: 12,flex:1,color:pad.isCurrent?"#2e7d5b":"#4a5365"}}>{tPlanet(pad.name)}
-                                    {pad.isCurrent&&<span style={{fontSize: 11,background:"#d4edda",color:"#2e7d5b",padding:"0 3px",borderRadius:3,marginLeft:3,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
+                                  <span style={{fontSize: 12,flex:1,color:pad.isCurrent?"#1e7d32":"#3b4a66"}}>{tPlanet(pad.name)}
+                                    {pad.isCurrent&&<span style={{fontSize: 11,background:"#d4edda",color:"#1e7d32",padding:"0 3px",borderRadius:3,marginLeft:3,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
                                   </span>
-                                  <span style={{fontSize: 11,color:"#55626f"}}>{pad.duration}</span>
-                                  <span style={{fontSize: 11,color:"#55626f",transition:"transform 0.2s",transform:expandedDasha===`${i}-${j}-${k}`?"rotate(180deg)":"rotate(0)"}}>▾</span>
+                                  <span style={{fontSize: 11,color:"#5a6478"}}>{pad.duration}</span>
+                                  <span style={{fontSize: 11,color:"#5a6478",transition:"transform 0.2s",transform:expandedDasha===`${i}-${j}-${k}`?"rotate(180deg)":"rotate(0)"}}>▾</span>
                                 </div>
                                 {expandedDasha===`${i}-${j}-${k}`&&pad.sookshmaDashas&&(
-                                  <div style={{marginLeft:14,borderLeft:"1px solid #2e7d5b40",paddingLeft:6,marginBottom:3}}>
-                                    <div style={{fontSize: 11,color:"#55626f",fontWeight:600,marginBottom:2,marginTop:2}}>{t("dasha.sookshma")}</div>
+                                  <div style={{marginLeft:14,borderLeft:"1px solid #1e7d3240",paddingLeft:6,marginBottom:3}}>
+                                    <div style={{fontSize: 11,color:"#5a6478",fontWeight:600,marginBottom:2,marginTop:2}}>{t("dasha.sookshma")}</div>
                                     {pad.sookshmaDashas.map((sd,l)=>(
                                       <div key={l} style={{display:"flex",alignItems:"center",gap:4,padding:"5px 0",
                                         background:sd.isCurrent?"#e0f0ff":"transparent",borderRadius:3}}>
-                                        <span style={{fontSize: 11.5,flex:1,color:sd.isCurrent?"#1565c0":"#4a5365"}}>{tPlanet(sd.name)}
+                                        <span style={{fontSize: 11.5,flex:1,color:sd.isCurrent?"#1565c0":"#3b4a66"}}>{tPlanet(sd.name)}
                                           {sd.isCurrent&&<span style={{fontSize: 11,background:"#cfe4fa",color:"#1565c0",padding:"0 3px",borderRadius:3,marginLeft:3,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
                                         </span>
-                                        <span style={{fontSize: 11,color:"#55626f"}}>{sd.duration}</span>
+                                        <span style={{fontSize: 11,color:"#5a6478"}}>{sd.duration}</span>
                                       </div>
                                     ))}
                                   </div>
@@ -5731,7 +5731,7 @@ export default function AstrologyApp() {
     const downloadPoruthamPDF = () => {
       const R = poruthResult; if (!R) return;
       const sec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;
-      const li = (txt, tone) => `<div class="olabox"${tone ? ` style="border-left-color:${tone === "good" ? "#2e7d5b" : tone === "care" ? "#c0564f" : "#b8860b"}"` : ""}>${txt}</div>`;
+      const li = (txt, tone) => `<div class="olabox"${tone ? ` style="border-left-color:${tone === "good" ? "#1e7d32" : tone === "care" ? "#d32f2f" : "#b8860b"}"` : ""}>${txt}</div>`;
       const subh = (t) => `<div class="sub-h">${t}</div>`;
       const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
       const F = R.full; const nB = escapeHtml(R.brideName || "பெண்"), nG = escapeHtml(R.groomName || "ஆண்");
@@ -5750,7 +5750,7 @@ export default function AstrologyApp() {
       // 4. தோஷம் (ஒரே அட்டவணை) + செவ்வாய் விரிவு
       const cd = F && F.chevvaiDetail; const cvCell = (r) => r ? `${r.h}-ஆம் இடம்${r.dosha ? ' <b style="color:#a02020">(தோஷ இடம்)</b>' : r.soft ? " (சில நூல்களில் தோஷம்)" : ""}` : "—";
       const cvMit = (d) => d ? [d.cancelled && d.cancelReason ? d.cancelReason : "", d.combust ? "செவ்வாய் அஸ்தங்கம்" : "", !d.cancelled && d.aspectedBy && d.aspectedBy.length ? `${d.aspectedBy.join(", ")} பார்வை` : ""].filter(Boolean).join("; ") || (d.present ? "தணிக்கும் அம்சம் இல்லை" : "—") : "—";
-      const dosha = F && F.doshas && F.doshas.length ? sec("தோஷ நிலைகள்", `<table class="pt"><thead><tr><th>தோஷம்</th><th>${nB}</th><th>${nG}</th></tr></thead><tbody>${F.doshas.map((d, i) => { const tc = (x) => x.tone === "good" ? "#1b5e20" : x.tone === "care" ? "#a02020" : "#7d6a3f"; return `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${escapeHtml(d.name)}${d.note ? `<div style="font-size:9.5px;color:#55626f;font-weight:400">${escapeHtml(d.note)}</div>` : ""}</td><td style="font-weight:700;color:${tc(d.bride)}">${escapeHtml(d.bride.t)}</td><td style="font-weight:700;color:${tc(d.groom)}">${escapeHtml(d.groom.t)}</td></tr>`; }).join("")}</tbody></table>`
+      const dosha = F && F.doshas && F.doshas.length ? sec("தோஷ நிலைகள்", `<table class="pt"><thead><tr><th>தோஷம்</th><th>${nB}</th><th>${nG}</th></tr></thead><tbody>${F.doshas.map((d, i) => { const tc = (x) => x.tone === "good" ? "#1b5e20" : x.tone === "care" ? "#a02020" : "#c2580c"; return `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${escapeHtml(d.name)}${d.note ? `<div style="font-size:9.5px;color:#5a6478;font-weight:400">${escapeHtml(d.note)}</div>` : ""}</td><td style="font-weight:700;color:${tc(d.bride)}">${escapeHtml(d.bride.t)}</td><td style="font-weight:700;color:${tc(d.groom)}">${escapeHtml(d.groom.t)}</td></tr>`; }).join("")}</tbody></table>`
         + (cd && (cd.bride || cd.groom) ? `${subh("செவ்வாய் தோஷம் — விரிவு")}<table class="pt"><thead><tr><th></th><th>${nB}</th><th>${nG}</th></tr></thead><tbody><tr><td>செவ்வாய் இருக்கும் ராசி</td><td>${cd.bride ? cd.bride.rashi : "—"}</td><td>${cd.groom ? cd.groom.rashi : "—"}</td></tr><tr class="alt"><td>லக்னத்திலிருந்து</td><td>${cvCell(cd.bride && cd.bride.fromLagna)}</td><td>${cvCell(cd.groom && cd.groom.fromLagna)}</td></tr><tr><td>சந்திரனிலிருந்து</td><td>${cvCell(cd.bride && cd.bride.fromMoon)}</td><td>${cvCell(cd.groom && cd.groom.fromMoon)}</td></tr><tr class="alt"><td>சுக்கிரனிலிருந்து</td><td>${cvCell(cd.bride && cd.bride.fromVenus)}</td><td>${cvCell(cd.groom && cd.groom.fromVenus)}</td></tr><tr><td>தணிக்கும் அம்சங்கள்</td><td>${escapeHtml(cvMit(cd.bride))}</td><td>${escapeHtml(cvMit(cd.groom))}</td></tr></tbody></table>` : "")
         + (R.dashaCompat ? `<div style="margin-top:8px">${li(`<b>தசா-பொருத்தம்:</b> பெண் ${R.dashaCompat.bride} தசை · ஆண் ${R.dashaCompat.groom} தசை — ${escapeHtml(R.dashaCompat.text)}`, R.dashaCompat.ok ? "good" : R.dashaCompat.neutral ? "mid" : "care")}</div>` : "")) : "";
       // 5. திருமண பாவ ஆய்வு
@@ -5758,7 +5758,7 @@ export default function AstrologyApp() {
       const house = F && F.bride ? sec("திருமண பாவ ஆய்வு", `<div class="two">${bh(F.bride, "பெண்")}${bh(F.groom, "ஆண்")}</div>`) : "";
       // 6. தசா–புக்தி + சாதகமான காலம்
       const dtab = (x, who) => `<div>${subh(`${escapeHtml(x.name || who)} — தசை`)}<table class="pt"><thead><tr><th>தசை</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${(x.dashas || []).filter((d) => +new Date(d.end) > Date.now() - 5 * 365 * 86400000).slice(0, 5).map((d, i) => `<tr${d.isCurrent ? ' style="font-weight:700"' : i % 2 ? ' class="alt"' : ""}><td>${d.name}${d.isCurrent ? " (நடப்பு)" : ""}</td><td>${fmtMYta(d.start)}</td><td>${fmtMYta(d.end)}</td></tr>`).join("")}</tbody></table></div>`;
-      const btab = (x, who) => `<div>${subh(`${escapeHtml(x.name || who)} — ${x.currentDasha ? x.currentDasha.name : ""} தசைப் புக்திகள்`)}<table class="pt"><thead><tr><th>புக்தி</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${(x.bhuktis || []).filter((b) => +new Date(b.end) > Date.now()).map((b, i) => `<tr${b.fav ? ' style="background:#eaf5ef;font-weight:600"' : i % 2 ? ' class="alt"' : ""}><td>${b.md} – ${b.name}${b.isCurrent ? " (நடப்பு)" : ""}</td><td>${fmtMYta(b.start)}</td><td>${fmtMYta(b.end)}</td></tr>`).join("")}</tbody></table></div>`;
+      const btab = (x, who) => `<div>${subh(`${escapeHtml(x.name || who)} — ${x.currentDasha ? x.currentDasha.name : ""} தசைப் புக்திகள்`)}<table class="pt"><thead><tr><th>புக்தி</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${(x.bhuktis || []).filter((b) => +new Date(b.end) > Date.now()).map((b, i) => `<tr${b.fav ? ' style="background:#e6f5e8;font-weight:600"' : i % 2 ? ' class="alt"' : ""}><td>${b.md} – ${b.name}${b.isCurrent ? " (நடப்பு)" : ""}</td><td>${fmtMYta(b.start)}</td><td>${fmtMYta(b.end)}</td></tr>`).join("")}</tbody></table></div>`;
       const favs = [...((F && F.commonBhuktis) || []).map((w) => ({ ...w, k: "புக்தி" })), ...((F && F.commonWindows) || []).map((w) => ({ ...w, k: "தூண்டல்" }))].sort((x, y) => x.start - y.start);
       const seen = new Set(); const favList = favs.filter((w) => { const key = fmtMYta(w.start); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 4);
       const timing = F && F.bride ? sec("தசா–புக்தி & சாதகமான காலம்", `<div class="two">${dtab(F.bride, "பெண்")}${dtab(F.groom, "ஆண்")}</div><div class="two">${btab(F.bride, "பெண்")}${btab(F.groom, "ஆண்")}</div><div class="olainote" style="margin-top:6px">பச்சை = 7-ஆம் / 2-ஆம் அதிபதி அல்லது திருமண காரகன் புக்தி.${F.bride.sandhi || F.groom.sandhi ? ` தசா சந்தி: ${[F.bride.sandhi ? `${nB} ${F.bride.sandhi.from} → ${F.bride.sandhi.to} (${fmtMYta(F.bride.sandhi.at)})` : "", F.groom.sandhi ? `${nG} ${F.groom.sandhi.from} → ${F.groom.sandhi.to} (${fmtMYta(F.groom.sandhi.at)})` : ""].filter(Boolean).join("; ")}.` : ""}</div>${favList.length ? `${subh("இருவருக்கும் சாதகமான காலம்")}${favList.map((w) => li(`<b>${win(w)}</b> — ${nB}: ${escapeHtml(w.bride)} · ${nG}: ${escapeHtml(w.groom)}`, "good")).join("")}` : ""}`) : "";
@@ -5774,16 +5774,16 @@ export default function AstrologyApp() {
           <BackLink onClick={()=>{ if(toolFrom==="remedy"){ setToolFrom("home"); openResultView("remedy"); } else goTo(SCREEN.HOME); }} />
 
           <div style={{textAlign:"center",marginBottom:16}}>
-            <div style={{width:56,height:56,borderRadius:18,background:"linear-gradient(135deg,#fbeef2,#fff2e8)",color:"#c2607c",display:"grid",placeItems:"center",margin:"0 auto 8px"}}><Heart size={28} strokeWidth={1.8}/></div>
-            <h2 style={{fontSize:20,fontWeight:700,color:"#1e2a3b",margin:"0 0 4px"}}>திருமணப் பொருத்தம்</h2>
-            <p style={{fontSize:12.5,color:"#55626f",margin:0}}>10 பொருத்தம் · தோஷ சமநிலை · இருவரின் திருமண வீடு · சாதகக் காலம்</p>
+            <div style={{width:56,height:56,borderRadius:18,background:"linear-gradient(135deg,#fbeef2,#fff7ec)",color:"#c2607c",display:"grid",placeItems:"center",margin:"0 auto 8px"}}><Heart size={28} strokeWidth={1.8}/></div>
+            <h2 style={{fontSize:20,fontWeight:700,color:"#1b3a6b",margin:"0 0 4px"}}>திருமணப் பொருத்தம்</h2>
+            <p style={{fontSize:12.5,color:"#5a6478",margin:0}}>10 பொருத்தம் · தோஷ சமநிலை · இருவரின் திருமண வீடு · சாதகக் காலம்</p>
           </div>
-          <div style={{background:"#fff2e8",border:"1px solid #ffd6bc",borderRadius:12,padding:"10px 14px",marginBottom:12,fontSize:12.5,color:"#4a5365",lineHeight:1.65}}>
+          <div style={{background:"#fff7ec",border:"1px solid #f6c99c",borderRadius:12,padding:"10px 14px",marginBottom:12,fontSize:12.5,color:"#3b4a66",lineHeight:1.65}}>
             பிறந்த தேதி மட்டும் போதும் (10 பொருத்தம்). நேரமும் பிறந்த இடமும் கொடுத்தால் தோஷ சமநிலை, 7-ஆம் வீடு, இருவருக்கும் சாதகமான ஆண்டுகள் துல்லியமாகும்.
           </div>
           <PoruthPerson who="பெண்" accent="#c2607c" tint="#fbeef2" value={poruthBride} onChange={setPoruthBride} profiles={profiles} inputStyle={inputStyle}/>
           <div style={{textAlign:"center",margin:"-6px 0 6px",color:"#c2607c"}}><Heart size={18}/></div>
-          <PoruthPerson who="ஆண்" accent="#5565b8" tint="#eef1fb" value={poruthGroom} onChange={setPoruthGroom} profiles={profiles} inputStyle={inputStyle}/>
+          <PoruthPerson who="ஆண்" accent="#5565b8" tint="#fff7ec" value={poruthGroom} onChange={setPoruthGroom} profiles={profiles} inputStyle={inputStyle}/>
 
           <button style={{...btnGold,opacity:(!isValidDDMMYYYY(poruthBride.dob)||!isValidDDMMYYYY(poruthGroom.dob)||poruthLoading)?0.4:1,
             pointerEvents:(!isValidDDMMYYYY(poruthBride.dob)||!isValidDDMMYYYY(poruthGroom.dob)||poruthLoading)?"none":"auto",
@@ -5796,14 +5796,14 @@ export default function AstrologyApp() {
               {/* ஒரே வரித் தீர்ப்பு (2026-12-02): 10 பொருத்தம் + ரஜ்ஜு/நாடி + செவ்வாய் சமநிலை + பாப சாம்யம் — சேவையக விதி (compute.js poruthamFull) */}
               {poruthResult.full && poruthResult.full.verdict && (() => {
                 const v = poruthResult.full.verdict;
-                const col = v.tone === "good" ? { bg: "#eaf5ef", bd: "#cfe6da", fg: "#2e7d5b" } : v.tone === "care" ? { bg: "#f8f3e6", bd: "#e9dcc0", fg: "#7d6a3f" } : { bg: "#fbeeed", bd: "#f0d6d3", fg: "#c0564f" };
+                const col = v.tone === "good" ? { bg: "#e6f5e8", bd: "#cfead3", fg: "#1e7d32" } : v.tone === "care" ? { bg: "#fff7ec", bd: "#f4dcc0", fg: "#c2580c" } : { bg: "#fdecea", bd: "#f8d2cf", fg: "#d32f2f" };
                 return (
                   <div data-porutham-verdict style={{...card,marginBottom:12,background:col.bg,border:`1px solid ${col.bd}`}}>
-                    <div style={{fontSize:12,color:"#55626f",fontWeight:600}}>ஒட்டுமொத்தத் தீர்ப்பு</div>
+                    <div style={{fontSize:12,color:"#5a6478",fontWeight:600}}>ஒட்டுமொத்தத் தீர்ப்பு</div>
                     <div style={{fontSize:21,fontWeight:800,color:col.fg,margin:"2px 0 6px"}}>{v.label}</div>
-                    <div style={{fontSize:13,color:"#27303f",lineHeight:1.65}}>{v.advice}</div>
-                    <ul style={{margin:"8px 0 0",paddingLeft:18,fontSize:12.5,color:"#4a5365",lineHeight:1.7}}>{(v.reasons||[]).map((r,i)=><li key={i}>{r}</li>)}</ul>
-                    {(poruthResult.full.notes||[]).map((n,i)=><div key={i} style={{fontSize:11.5,color:"#7d6a3f",marginTop:6,lineHeight:1.5}}>{n}</div>)}
+                    <div style={{fontSize:13,color:"#1f2d4d",lineHeight:1.65}}>{v.advice}</div>
+                    <ul style={{margin:"8px 0 0",paddingLeft:18,fontSize:12.5,color:"#3b4a66",lineHeight:1.7}}>{(v.reasons||[]).map((r,i)=><li key={i}>{r}</li>)}</ul>
+                    {(poruthResult.full.notes||[]).map((n,i)=><div key={i} style={{fontSize:11.5,color:"#c2580c",marginTop:6,lineHeight:1.5}}>{n}</div>)}
                   </div>
                 );
               })()}
@@ -5812,49 +5812,49 @@ export default function AstrologyApp() {
                   <svg viewBox="0 0 100 100" style={{width:100,height:100}}>
                     <circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff10" strokeWidth="6"/>
                     <circle cx="50" cy="50" r="42" fill="none"
-                      stroke={poruthResult.totalScore>=9?"#58a97f":poruthResult.totalScore>=7?"#e8641a":"#c0564f"}
+                      stroke={poruthResult.totalScore>=9?"#2e9e4a":poruthResult.totalScore>=7?"#f07a1f":"#d32f2f"}
                       strokeWidth="6" strokeDasharray={`${poruthResult.totalScore*(264/poruthResult.maxScore)} 264`}
                       strokeLinecap="round" transform="rotate(-90 50 50)"/>
-                    <text x="50" y="46" textAnchor="middle" fill="#e8641a" fontSize="24" fontWeight="700">{poruthResult.totalScore}</text>
-                    <text x="50" y="62" textAnchor="middle" fill="#c44f0e" fontSize="10">/{poruthResult.maxScore}</text>
+                    <text x="50" y="46" textAnchor="middle" fill="#f07a1f" fontSize="24" fontWeight="700">{poruthResult.totalScore}</text>
+                    <text x="50" y="62" textAnchor="middle" fill="#d9610e" fontSize="10">/{poruthResult.maxScore}</text>
                   </svg>
                 </div>
-                <div style={{fontSize:16,fontWeight:700,color:poruthResult.totalScore>=9?"#58a97f":poruthResult.totalScore>=7?"#1e2a3b":"#c0564f"}}>
+                <div style={{fontSize:16,fontWeight:700,color:poruthResult.totalScore>=9?"#2e9e4a":poruthResult.totalScore>=7?"#1b3a6b":"#d32f2f"}}>
                   {poruthResult.grade}
                 </div>
-                <div style={{fontSize:12.5,color:"#c44f0e",marginTop:4}}>{poruthResult.brideName||"பெண்"} · {poruthResult.groomName||"ஆண்"}</div>
+                <div style={{fontSize:12.5,color:"#d9610e",marginTop:4}}>{poruthResult.brideName||"பெண்"} · {poruthResult.groomName||"ஆண்"}</div>
                 <button data-share onClick={()=>shareOut("திருமணப் பொருத்தம்", [
                   `திருமணப் பொருத்தம்: ${poruthResult.brideName||"பெண்"} — ${poruthResult.groomName||"ஆண்"}`,
                   `${poruthResult.totalScore}/${poruthResult.maxScore} — ${poruthResult.grade}`,
                   `பொருந்துபவை: ${poruthResult.results.filter(r=>r.ok).map(r=>r.name).join(", ") || "—"}`,
                   `பொருந்தாதவை: ${poruthResult.results.filter(r=>!r.ok).map(r=>r.name).join(", ") || "—"}`,
                   "— Sathya Astro · www.sathyaastro.com",
-                ].join("\n"))} style={{marginTop:12,background:"#ffffff",border:"1px solid #e3e8f2",borderRadius:999,padding:"8px 18px",color:"#e8641a",fontSize: 13,fontWeight:600,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6}}>
+                ].join("\n"))} style={{marginTop:12,background:"#ffffff",border:"1px solid #efe4d6",borderRadius:999,padding:"8px 18px",color:"#f07a1f",fontSize: 13,fontWeight:600,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6}}>
                   <Share2 size={15}/> பகிர்
                 </button>
               </div>
               {poruthResult.results.map((r,i)=>(
-                <div key={i} style={{...card,padding:"12px 16px",marginBottom:6,display:"flex",alignItems:"center",gap:12,boxShadow:`inset 3px 0 0 ${r.ok?"#58a97f":"#c0564f"}`}}>
-                  <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,fontSize:14,background:r.ok?"#58a97f20":"#d98aa320",color:r.ok?"#58a97f":"#c0564f",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700}}>{r.ok?"✓":"✗"}</div>
+                <div key={i} style={{...card,padding:"12px 16px",marginBottom:6,display:"flex",alignItems:"center",gap:12,boxShadow:`inset 3px 0 0 ${r.ok?"#2e9e4a":"#d32f2f"}`}}>
+                  <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,fontSize:14,background:r.ok?"#2e9e4a20":"#d98aa320",color:r.ok?"#2e9e4a":"#d32f2f",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700}}>{r.ok?"✓":"✗"}</div>
                   <div style={{flex:1}}>
-                    <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:13,fontWeight:600,color:"#27303f"}}>{r.name}</span></div>
-                    {r.desc ? <div style={{fontSize:12.5,color:"#c44f0e",marginTop:3,lineHeight:1.5}}>{r.desc}</div> : null}
+                    <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:13,fontWeight:600,color:"#1f2d4d"}}>{r.name}</span></div>
+                    {r.desc ? <div style={{fontSize:12.5,color:"#d9610e",marginTop:3,lineHeight:1.5}}>{r.desc}</div> : null}
                   </div>
                 </div>
               ))}
               {/* தசா-பொருத்தம் — கூடுதல் தகவல் (10-பொருத்த மதிப்பெண்ணில் சேராது) */}
               {poruthResult.dashaCompat && (
                 <div style={{...card,padding:"12px 16px",marginBottom:6,display:"flex",alignItems:"center",gap:12,
-                  borderLeft:`3px solid ${poruthResult.dashaCompat.ok?"#58a97f":poruthResult.dashaCompat.neutral?"#f58a45":"#c0564f"}`,
+                  borderLeft:`3px solid ${poruthResult.dashaCompat.ok?"#2e9e4a":poruthResult.dashaCompat.neutral?"#ff9a3c":"#d32f2f"}`,
                   background:"#fdf8ec"}}>
                   <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,fontSize:13,display:"flex",alignItems:"center",justifyContent:"center",
-                    background:poruthResult.dashaCompat.ok?"#58a97f20":poruthResult.dashaCompat.neutral?"#f58a4520":"#d98aa320"}}></div>
+                    background:poruthResult.dashaCompat.ok?"#2e9e4a20":poruthResult.dashaCompat.neutral?"#ff9a3c20":"#d98aa320"}}></div>
                   <div style={{flex:1}}>
                     <div style={{display:"flex",justifyContent:"space-between"}}>
-                      <span style={{fontSize:13,fontWeight:600,color:"#27303f"}}>தசா-பொருத்தம்</span>
-                      <span style={{fontSize:11.5,color:"#7d6a3f"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
+                      <span style={{fontSize:13,fontWeight:600,color:"#1f2d4d"}}>தசா-பொருத்தம்</span>
+                      <span style={{fontSize:11.5,color:"#c2580c"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
                     </div>
-                    <div style={{fontSize:12.5,color:"#c44f0e",marginTop:3,lineHeight:1.5}}>
+                    <div style={{fontSize:12.5,color:"#d9610e",marginTop:3,lineHeight:1.5}}>
                       பெண்: {poruthResult.dashaCompat.bride} தசை • ஆண்: {poruthResult.dashaCompat.groom} தசை — {poruthResult.dashaCompat.text}
                     </div>
                   </div>
@@ -5863,13 +5863,13 @@ export default function AstrologyApp() {
               {/* பாப சாம்யம் — கூடுதல் தகவல் (10-பொருத்த மதிப்பெண்ணில் சேராது) — 2026-12-02 ஆடிட்டில் இணைக்கப்பட்டது */}
               {poruthResult.papaSamyam && (
                 <div data-papa-samyam style={{...card,padding:"12px 16px",marginBottom:6,display:"flex",alignItems:"center",gap:12,
-                  borderLeft:`3px solid ${poruthResult.papaSamyam.balanced?"#58a97f":"#f58a45"}`,background:"#fdf8ec"}}>
+                  borderLeft:`3px solid ${poruthResult.papaSamyam.balanced?"#2e9e4a":"#ff9a3c"}`,background:"#fdf8ec"}}>
                   <div style={{flex:1}}>
                     <div style={{display:"flex",justifyContent:"space-between"}}>
-                      <span style={{fontSize:13,fontWeight:600,color:"#27303f"}}>{t("porutham.papa")}</span>
-                      <span style={{fontSize:11.5,color:"#7d6a3f"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
+                      <span style={{fontSize:13,fontWeight:600,color:"#1f2d4d"}}>{t("porutham.papa")}</span>
+                      <span style={{fontSize:11.5,color:"#c2580c"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
                     </div>
-                    <div style={{fontSize:12.5,color:"#c44f0e",marginTop:3,lineHeight:1.5}}>
+                    <div style={{fontSize:12.5,color:"#d9610e",marginTop:3,lineHeight:1.5}}>
                       பெண்: {poruthResult.papaSamyam.bridePapam} • ஆண்: {poruthResult.papaSamyam.groomPapam} — {poruthResult.papaSamyam.verdict}
                     </div>
                   </div>
@@ -5883,53 +5883,53 @@ export default function AstrologyApp() {
                 const eff = (c) => !!(c && c.present && !c.cancelled);
                 const both = eff(cv.bride) === eff(cv.groom);
                 const verdict = both ? (eff(cv.bride) ? "இருவருக்கும் தோஷம் — சமநிலை" : "இருவருக்கும் தோஷம் இல்லை / நிவர்த்தி — சமநிலை") : `${eff(cv.bride) ? "பெண்" : "ஆண்"} ஜாதகத்தில் மட்டும் தோஷம் — சமன் இல்லை; ஜோதிடரிடம் ஆலோசிக்கவும்`;
-                const col = (x) => x.tone === "good" ? "#2e7d5b" : x.tone === "bad" ? "#c0564f" : "#7d6a3f";
+                const col = (x) => x.tone === "good" ? "#1e7d32" : x.tone === "bad" ? "#d32f2f" : "#c2580c";
                 const cell = (who, c, x) => (
-                  <div style={{flex:1,padding:"8px 10px",borderRadius:12,background:x.tone==="good"?"#eaf5ef":x.tone==="bad"?"#fbeeed":"#f8f3e6",border:`1px solid ${x.tone==="good"?"#cfe6da":x.tone==="bad"?"#f0d6d3":"#e9dcc0"}`}}>
-                    <div style={{fontSize:11.5,color:"#55626f"}}>{who}</div>
+                  <div style={{flex:1,padding:"8px 10px",borderRadius:12,background:x.tone==="good"?"#e6f5e8":x.tone==="bad"?"#fdecea":"#fff7ec",border:`1px solid ${x.tone==="good"?"#cfead3":x.tone==="bad"?"#f8d2cf":"#f4dcc0"}`}}>
+                    <div style={{fontSize:11.5,color:"#5a6478"}}>{who}</div>
                     <div style={{fontSize:13.5,fontWeight:700,color:col(x)}}>{x.t}</div>
-                    {c && c.present && <div style={{fontSize:11.5,color:"#4a5365",marginTop:2}}>செவ்வாய்: லக்னத்திலிருந்து {c.marsHouseFromLagna} · சந்திரனிலிருந்து {c.marsHouseFromMoon}{c.cancelled && c.cancelReason ? ` · ${c.cancelReason}` : ""}</div>}
+                    {c && c.present && <div style={{fontSize:11.5,color:"#3b4a66",marginTop:2}}>செவ்வாய்: லக்னத்திலிருந்து {c.marsHouseFromLagna} · சந்திரனிலிருந்து {c.marsHouseFromMoon}{c.cancelled && c.cancelReason ? ` · ${c.cancelReason}` : ""}</div>}
                   </div>
                 );
                 return (
-                  <div data-porutham-chevvai style={{...card,padding:"12px 16px",marginBottom:6,borderLeft:`3px solid ${both?"#58a97f":"#f58a45"}`,background:"#fdf8ec"}}>
+                  <div data-porutham-chevvai style={{...card,padding:"12px 16px",marginBottom:6,borderLeft:`3px solid ${both?"#2e9e4a":"#ff9a3c"}`,background:"#fdf8ec"}}>
                     <div style={{display:"flex",justifyContent:"space-between"}}>
-                      <span style={{fontSize:13,fontWeight:600,color:"#27303f"}}>செவ்வாய் தோஷம்</span>
-                      <span style={{fontSize:11.5,color:"#7d6a3f"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
+                      <span style={{fontSize:13,fontWeight:600,color:"#1f2d4d"}}>செவ்வாய் தோஷம்</span>
+                      <span style={{fontSize:11.5,color:"#c2580c"}}>கூடுதல் (மதிப்பெண்ணில் சேராது)</span>
                     </div>
                     <div style={{display:"flex",gap:8,marginTop:8}}>{cell(poruthResult.brideName||"பெண்", cv.bride, b)}{cell(poruthResult.groomName||"ஆண்", cv.groom, g)}</div>
-                    <div style={{fontSize:12.5,color:both?"#2e7d5b":"#c44f0e",marginTop:8,lineHeight:1.5,fontWeight:600}}>{verdict}</div>
-                    <div style={{fontSize:11,color:"#55626f",marginTop:4}}>{poruthResult.full && poruthResult.full.notes && poruthResult.full.notes.some((n)=>/சென்னை/.test(n)) ? "பிறந்த இடம் இல்லாதவருக்கு லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்." : "இருவரின் பிறந்த இடம் + நேரத்துடன் லக்னம் கணக்கிடப்பட்டது."}</div>
+                    <div style={{fontSize:12.5,color:both?"#1e7d32":"#d9610e",marginTop:8,lineHeight:1.5,fontWeight:600}}>{verdict}</div>
+                    <div style={{fontSize:11,color:"#5a6478",marginTop:4}}>{poruthResult.full && poruthResult.full.notes && poruthResult.full.notes.some((n)=>/சென்னை/.test(n)) ? "பிறந்த இடம் இல்லாதவருக்கு லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்." : "இருவரின் பிறந்த இடம் + நேரத்துடன் லக்னம் கணக்கிடப்பட்டது."}</div>
                   </div>
                 );
               })()}
               {/* முழு ஜாதகப் பொருத்தம் (2026-12-02): இருவரின் திருமண வீடு · இருவருக்கும் சாதகமான காலம் · ஜாதக ஒப்பீடு — சேவையக `full` (உரிமம்) */}
               {poruthResult.full && poruthResult.full.bride && (() => {
-                const F = poruthResult.full; const sub = { fontSize: 11.5, color: "#55626f", fontWeight: 600 }; const line = { fontSize: 12.5, color: "#27303f", lineHeight: 1.6, marginTop: 3 };
+                const F = poruthResult.full; const sub = { fontSize: 11.5, color: "#5a6478", fontWeight: 600 }; const line = { fontSize: 12.5, color: "#1f2d4d", lineHeight: 1.6, marginTop: 3 };
                 const person = (x, who, accent) => (
-                  <div style={{flex:"1 1 240px",padding:"10px 12px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",borderLeft:`3px solid ${accent}`}}>
-                    <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b"}}>{x.name || who}</div>
-                    <div style={{fontSize:11.5,color:"#55626f"}}>{x.lagna} லக்னம் · {x.moonRashi} · {x.nakshatra}</div>
+                  <div style={{flex:"1 1 240px",padding:"10px 12px",borderRadius:12,background:"#fdf9f3",border:"1px solid #efe4d6",borderLeft:`3px solid ${accent}`}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>{x.name || who}</div>
+                    <div style={{fontSize:11.5,color:"#5a6478"}}>{x.lagna} லக்னம் · {x.moonRashi} · {x.nakshatra}</div>
                     <div style={{...line,fontWeight:700,color:calmTone(x.verdictColor)}}>{x.verdict}</div>
                     {x.seventh && <div style={line}>7-ஆம் அதிபதி {x.seventh.lord}{x.seventh.lordHouse ? ` — ${x.seventh.lordHouse}-ஆம் வீட்டில்` : ""}{x.seventh.lordStatus ? ` (${x.seventh.lordStatus})` : ""}{x.seventh.occupants && x.seventh.occupants.length ? ` · 7-இல்: ${x.seventh.occupants.join(", ")}` : ""}</div>}
                     {x.karaka && <div style={line}>காரகன் {x.karaka.name}{x.karaka.house ? ` — ${x.karaka.house}-ஆம் வீட்டில்` : ""}{x.karaka.status ? ` (${x.karaka.status}${x.karaka.combust ? ", அஸ்தங்கம்" : ""})` : ""}</div>}
-                    {(x.factors||[]).slice(0,3).map((f,i)=><div key={i} style={{...line,color:"#4a5365"}}>• {f}</div>)}
+                    {(x.factors||[]).slice(0,3).map((f,i)=><div key={i} style={{...line,color:"#3b4a66"}}>• {f}</div>)}
                     {x.spouse && x.spouse.traits && x.spouse.traits.length > 0 && <div style={{...line,marginTop:6}}><span style={sub}>{who === "பெண்" ? "கணவர் இயல்பு" : "மனைவி இயல்பு"}: </span>{x.spouse.traits.join("; ")}{x.spouse.direction ? ` · திசை ${x.spouse.direction}` : ""}</div>}
                   </div>
                 );
                 const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
-                const tcol = (x) => x.tone === "good" ? "#2e7d5b" : x.tone === "care" ? "#c0564f" : "#7d6a3f";
+                const tcol = (x) => x.tone === "good" ? "#1e7d32" : x.tone === "care" ? "#d32f2f" : "#c2580c";
                 return (
                   <>
                     {(F.doshas||[]).length > 0 && (
                       <div data-porutham-doshas style={{...card,marginBottom:8}}>
-                        <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:8}}>தோஷ நிலைகள் — இருவரும்</div>
+                        <div style={{fontSize:14,fontWeight:700,color:"#1b3a6b",marginBottom:8}}>தோஷ நிலைகள் — இருவரும்</div>
                         <div className="jn-xscroll" style={{overflowX:"auto"}}>
                           <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
-                            <thead><tr style={{background:"#fff2e8"}}><th style={{textAlign:"left",padding:"6px 8px"}}>தோஷம்</th><th style={{textAlign:"left",padding:"6px 8px",color:"#c2607c"}}>{F.bride.name || "பெண்"}</th><th style={{textAlign:"left",padding:"6px 8px",color:"#5565b8"}}>{F.groom.name || "ஆண்"}</th></tr></thead>
+                            <thead><tr style={{background:"#fff7ec"}}><th style={{textAlign:"left",padding:"6px 8px"}}>தோஷம்</th><th style={{textAlign:"left",padding:"6px 8px",color:"#c2607c"}}>{F.bride.name || "பெண்"}</th><th style={{textAlign:"left",padding:"6px 8px",color:"#5565b8"}}>{F.groom.name || "ஆண்"}</th></tr></thead>
                             <tbody>{F.doshas.map((d,i)=>(
-                              <tr key={i} style={{borderBottom:"1px solid #eef1f6"}}>
-                                <td style={{padding:"7px 8px",fontWeight:600,color:"#27303f"}}>{d.name}{d.note ? <div style={{fontSize:11,fontWeight:400,color:"#55626f"}}>{d.note}</div> : null}</td>
+                              <tr key={i} style={{borderBottom:"1px solid #f6efe6"}}>
+                                <td style={{padding:"7px 8px",fontWeight:600,color:"#1f2d4d"}}>{d.name}{d.note ? <div style={{fontSize:11,fontWeight:400,color:"#5a6478"}}>{d.note}</div> : null}</td>
                                 <td style={{padding:"7px 8px",color:tcol(d.bride),fontWeight:600}}>{d.bride.t}</td>
                                 <td style={{padding:"7px 8px",color:tcol(d.groom),fontWeight:600}}>{d.groom.t}</td>
                               </tr>))}</tbody>
@@ -5938,32 +5938,32 @@ export default function AstrologyApp() {
                       </div>
                     )}
                     <div data-porutham-houses style={{...card,marginBottom:8}}>
-                      <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:8}}>இருவரின் திருமண வீடு</div>
+                      <div style={{fontSize:14,fontWeight:700,color:"#1b3a6b",marginBottom:8}}>இருவரின் திருமண வீடு</div>
                       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{person(F.bride, "பெண்", "#c2607c")}{person(F.groom, "ஆண்", "#5565b8")}</div>
                     </div>
                     <div data-porutham-timing style={{...card,marginBottom:8}}>
-                      <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>இருவருக்கும் சாதகமான காலம்</div>
+                      <div style={{fontSize:14,fontWeight:700,color:"#1b3a6b",marginBottom:6}}>இருவருக்கும் சாதகமான காலம்</div>
                       <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:8}}>
                         {[["பெண்", F.bride, "#c2607c"], ["ஆண்", F.groom, "#5565b8"]].map(([who, x, accent]) => (
-                          <div key={who} style={{flex:"1 1 200px",padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",borderLeft:`3px solid ${accent}`}}>
+                          <div key={who} style={{flex:"1 1 200px",padding:"8px 10px",borderRadius:12,background:"#fdf9f3",border:"1px solid #efe4d6",borderLeft:`3px solid ${accent}`}}>
                             <div style={{fontSize:11.5,fontWeight:700,color:accent}}>{x.name || who} — சாதகக் காலம்</div>
-                            {(x.timing && x.timing.windows && x.timing.windows.length ? x.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,3) : []).map((w,i)=><div key={i} style={{...line,marginTop:4}}>{win(w)}<div style={{fontSize:11,color:"#55626f"}}>{w.md} தசை · {w.ad} புக்தி</div></div>)}
+                            {(x.timing && x.timing.windows && x.timing.windows.length ? x.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,3) : []).map((w,i)=><div key={i} style={{...line,marginTop:4}}>{win(w)}<div style={{fontSize:11,color:"#5a6478"}}>{w.md} தசை · {w.ad} புக்தி</div></div>)}
                             {!(x.timing && x.timing.windows && x.timing.windows.length) && <div style={line}>—</div>}
                           </div>
                         ))}
                       </div>
-                      <div style={{fontSize:12,fontWeight:700,color:"#2e7d5b",marginBottom:4}}>இருவருக்கும் பொதுவான காலம்</div>
+                      <div style={{fontSize:12,fontWeight:700,color:"#1e7d32",marginBottom:4}}>இருவருக்கும் பொதுவான காலம்</div>
                       {(F.commonWindows||[]).length ? (F.commonWindows.map((w,i)=>(
-                        <div key={i} style={{...line,padding:"6px 10px",borderRadius:10,background:"#eaf5ef",border:"1px solid #cfe6da",marginBottom:6}}><b style={{color:"#2e7d5b"}}>{win(w)}</b><div style={{fontSize:11.5,color:"#4a5365"}}>பெண்: {w.bride} · ஆண்: {w.groom}</div></div>
+                        <div key={i} style={{...line,padding:"6px 10px",borderRadius:10,background:"#e6f5e8",border:"1px solid #cfead3",marginBottom:6}}><b style={{color:"#1e7d32"}}>{win(w)}</b><div style={{fontSize:11.5,color:"#3b4a66"}}>பெண்: {w.bride} · ஆண்: {w.groom}</div></div>
                       ))) : (
                         <div style={line}>இருவரின் திருமணத் தூண்டல் காலங்கள் ஒரே காலத்தில் வெட்டவில்லை — மேலே உள்ள காலங்களில் இருவருக்கும் அருகில் வரும் மாதங்களை முகூர்த்தத்துக்கு நாட்காட்டியில் பார்க்கலாம்.</div>
                       )}
                     </div>
                     {F.compare && ((F.compare.good||[]).length || (F.compare.care||[]).length) ? (
                       <div data-porutham-compare style={{...card,marginBottom:8}}>
-                        <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>இரு ஜாதக ஒப்பீடு</div>
-                        {(F.compare.good||[]).map((g,i)=><div key={"g"+i} style={{...line,color:"#2e7d5b"}}>▲ {g}</div>)}
-                        {(F.compare.care||[]).map((g,i)=><div key={"c"+i} style={{...line,color:"#c0564f"}}>▼ {g}</div>)}
+                        <div style={{fontSize:14,fontWeight:700,color:"#1b3a6b",marginBottom:6}}>இரு ஜாதக ஒப்பீடு</div>
+                        {(F.compare.good||[]).map((g,i)=><div key={"g"+i} style={{...line,color:"#1e7d32"}}>▲ {g}</div>)}
+                        {(F.compare.care||[]).map((g,i)=><div key={"c"+i} style={{...line,color:"#d32f2f"}}>▼ {g}</div>)}
                       </div>
                     ) : null}
                   </>
@@ -5986,7 +5986,7 @@ export default function AstrologyApp() {
   // ═══════ DAILY PREDICTION (தினப்பலன்) ═══════
   if(screen===SCREEN.DAILY && dailyData) {
     const { today, gochara, remedy, muhurtham, sadeSati, guruPeyarchi, taraBala, currentDasha } = dailyData;
-    const moodColor = gochara.overallMood==="good" ? "#58a97f" : gochara.overallMood==="caution" ? "#c0564f" : "#1e2a3b";
+    const moodColor = gochara.overallMood==="good" ? "#2e9e4a" : gochara.overallMood==="caution" ? "#d32f2f" : "#1b3a6b";
     const moodText = gochara.overallMood==="good" ? (today.isOtherDate?t("daily.moodGoodThat"):t("daily.moodGoodToday")) : gochara.overallMood==="caution" ? t("daily.moodCaution") : t("daily.moodNormal");
     const dailyGeo = resolveBirthGeo(formData);
     const currentHorai = calcCurrentHorai(liveClock, dailyGeo.lat, dailyGeo.lon); // live — refreshes every 30s via liveClock state
@@ -5996,31 +5996,31 @@ export default function AstrologyApp() {
       <div style={base}>
         <div style={{...container,paddingTop:20,paddingBottom:104}}>
           <div style={{textAlign:"center",marginBottom:12}}>
-            <h2 style={{fontSize:20,fontWeight:700,color:"#1e2a3b",margin:"0 0 2px"}}>
+            <h2 style={{fontSize:20,fontWeight:700,color:"#1b3a6b",margin:"0 0 2px"}}>
               {today.isFuture?t("daily.titleFuture"):today.isPast?t("daily.titlePast"):t("daily.titleToday")}
             </h2>
-            <p style={{fontSize:12.5,color:"#55626f",margin:0}}>{formData.name ? `${formData.name} · ` : ""}{horoscope?.moonRashi ? `${tRashi(horoscope.moonRashi)} ${t("result.rashi")}` : ""}</p>
+            <p style={{fontSize:12.5,color:"#5a6478",margin:0}}>{formData.name ? `${formData.name} · ` : ""}{horoscope?.moonRashi ? `${tRashi(horoscope.moonRashi)} ${t("result.rashi")}` : ""}</p>
             {today.isOtherDate && (
-              <div style={{fontSize:11.5,color:today.isFuture?"#58a97f":"#4a5365",marginTop:3,fontWeight:600}}>
+              <div style={{fontSize:11.5,color:today.isFuture?"#2e9e4a":"#3b4a66",marginTop:3,fontWeight:600}}>
                 {today.isFuture?t("daily.subFuture"):t("daily.subPast")}
               </div>
             )}
           </div>
 
           {/* ═══ 1. தேதி — ஒட்டும் பட்டை ═══ */}
-          <div style={{position:"sticky",top:0,zIndex:5,background:"#f5f6f8",margin:"0 -4px",padding:"4px 4px 0"}}>
+          <div style={{position:"sticky",top:0,zIndex:5,background:"#fdf9f3",margin:"0 -4px",padding:"4px 4px 0"}}>
           {/* ═══ Date Navigator — browse to any past/future date ═══ */}
           <div style={{...card,marginBottom:12,padding:"8px 10px"}}>
             <div style={{display:"flex",alignItems:"center",gap:8}}>
               <button aria-label={t("daily.prevDay")} data-daily-prev onClick={()=>{
                 const d = new Date(today.dateObj); d.setDate(d.getDate()-1);
                 openDailyScreen(d);
-              }} style={{width:40,height:40,display:"grid",placeItems:"center",background:"#f2f5fb",border:"1px solid #e3e8f2",borderRadius:12,color:"#e8641a",cursor:"pointer",flexShrink:0}}><ChevronLeft size={20}/></button>
+              }} style={{width:40,height:40,display:"grid",placeItems:"center",background:"#faf6f0",border:"1px solid #efe4d6",borderRadius:12,color:"#f07a1f",cursor:"pointer",flexShrink:0}}><ChevronLeft size={20}/></button>
 
               {/* தேதி — தமிழில் காட்டப்படும்; தட்டினால் கருவியின் தேதித் தேர்வி திறக்கும் (மறைவான input மேலே படர்ந்துள்ளது) */}
               <label style={{position:"relative",flex:1,minHeight:40,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
-                <span data-daily-date style={{fontSize: 14.5,fontWeight:700,color:"#27303f",lineHeight:1.35}}>{fmtDateTa(today.dateObj)}</span>
-                <span style={{fontSize:12,color:"#55626f",lineHeight:1.3,whiteSpace:"nowrap"}}>{lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)}</span>
+                <span data-daily-date style={{fontSize: 14.5,fontWeight:700,color:"#1f2d4d",lineHeight:1.35}}>{fmtDateTa(today.dateObj)}</span>
+                <span style={{fontSize:12,color:"#5a6478",lineHeight:1.3,whiteSpace:"nowrap"}}>{lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)}</span>
                 <input type="date" aria-label={t("daily.pickDate")} value={`${today.dateObj.getFullYear()}-${String(today.dateObj.getMonth()+1).padStart(2,'0')}-${String(today.dateObj.getDate()).padStart(2,'0')}`}
                   onChange={e=>{
                     if(!e.target.value) return;
@@ -6034,11 +6034,11 @@ export default function AstrologyApp() {
               <button aria-label={t("daily.nextDay")} data-daily-next onClick={()=>{
                 const d = new Date(today.dateObj); d.setDate(d.getDate()+1);
                 openDailyScreen(d);
-              }} style={{width:40,height:40,display:"grid",placeItems:"center",background:"#f2f5fb",border:"1px solid #e3e8f2",borderRadius:12,color:"#e8641a",cursor:"pointer",flexShrink:0}}><ChevronRight size={20}/></button>
+              }} style={{width:40,height:40,display:"grid",placeItems:"center",background:"#faf6f0",border:"1px solid #efe4d6",borderRadius:12,color:"#f07a1f",cursor:"pointer",flexShrink:0}}><ChevronRight size={20}/></button>
             </div>
             {today.isOtherDate && (
               <button onClick={()=>openDailyScreen(null)} style={{
-                marginTop:8,width:"100%",background:"none",border:"none",color:"#58a97f",
+                marginTop:8,width:"100%",background:"none",border:"none",color:"#2e9e4a",
                 fontSize:13,fontWeight:700,cursor:"pointer",padding:"10px 0 4px",minHeight:36
               }}>{t("daily.backToday")}</button>
             )}
@@ -6048,7 +6048,7 @@ export default function AstrologyApp() {
 
           {/* ═══ 2. இன்றைய நிலை — முடிவு, இப்போது, நல்ல / தவிர்க்க வேண்டிய நேரம் (முதல் திரை) ═══ */}
           <div data-daily-card="today" style={{...card,position:"relative",marginBottom:12,padding:"14px 16px"}}>
-            <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #9d5f38",lineHeight:1.4,paddingRight:40}}>{t("daily.cardToday")}</div>
+            <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4,paddingRight:40}}>{t("daily.cardToday")}</div>
             <div style={{fontSize:15,fontWeight:700,color:moodColor,lineHeight:1.5}}>{moodText}</div>
             <button data-share onClick={()=>{
               // 2026-12-02: படமாகப் பகிர் (WhatsApp நிலை/அரட்டைக்கு) — முடியாவிட்டால் உரை
@@ -6061,26 +6061,26 @@ export default function AstrologyApp() {
               ].filter(Boolean);
               const text = [`${formData.name} — ${dateLine}`, moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
               shareCardOrText({ title: t("daily.titleToday"), subtitle: `${formData.name} · ${dateLine}`, headline: moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), headlineTone: gochara.overallMood==="good" ? "good" : gochara.overallMood==="caution" ? "bad" : "", rows }, text);
-            }} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#4a5365",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
+            }} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#3b4a66",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
                         {gochara.isChandrashtama && (
-              <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fbeeed",border:"1px solid #f0d6d3",fontSize:12.5,color:"#c0564f",fontWeight:600,lineHeight:1.5}}>
+              <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fdecea",border:"1px solid #f8d2cf",fontSize:12.5,color:"#d32f2f",fontWeight:600,lineHeight:1.5}}>
                 {t("daily.chandrashtamaWarn",{when:today.isOtherDate?t("daily.thatDayWord"):t("daily.todayWord")})}
               </div>
             )}
             {!today.isOtherDate && (
-              <div style={{display:"flex",alignItems:"center",gap:10,marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2"}}>
-                <span style={{fontSize:12,color:"#55626f",flexShrink:0}}>{t("daily.nowRow")}</span>
-                <span style={{flex:1,fontSize:13,fontWeight:700,color:currentHorai.isBenefic?"#2e7d5b":"#c0564f"}}>{tPlanet(currentHorai.planet)} {t("daily.horaiWord")} <span style={{fontWeight:500,color:"#4a5365",fontVariantNumeric:"tabular-nums"}}>{currentHorai.startLabel} — {currentHorai.endLabel}</span></span>
-                <span style={{fontSize:11.5,fontWeight:700,padding:"3px 9px",borderRadius:999,background:currentHorai.isBenefic?"#eaf5ef":"#fbeeed",color:currentHorai.isBenefic?"#2e7d5b":"#c0564f",border:`1px solid ${currentHorai.isBenefic?"#cfe6da":"#f0d6d3"}`}}>{currentHorai.isBenefic?t("daily.horaiGood"):t("daily.horaiCaution")}</span>
+              <div style={{display:"flex",alignItems:"center",gap:10,marginTop:10,padding:"8px 10px",borderRadius:12,background:"#fdf9f3",border:"1px solid #efe4d6"}}>
+                <span style={{fontSize:12,color:"#5a6478",flexShrink:0}}>{t("daily.nowRow")}</span>
+                <span style={{flex:1,fontSize:13,fontWeight:700,color:currentHorai.isBenefic?"#1e7d32":"#d32f2f"}}>{tPlanet(currentHorai.planet)} {t("daily.horaiWord")} <span style={{fontWeight:500,color:"#3b4a66",fontVariantNumeric:"tabular-nums"}}>{currentHorai.startLabel} — {currentHorai.endLabel}</span></span>
+                <span style={{fontSize:11.5,fontWeight:700,padding:"3px 9px",borderRadius:999,background:currentHorai.isBenefic?"#e6f5e8":"#fdecea",color:currentHorai.isBenefic?"#1e7d32":"#d32f2f",border:`1px solid ${currentHorai.isBenefic?"#cfead3":"#f8d2cf"}`}}>{currentHorai.isBenefic?t("daily.horaiGood"):t("daily.horaiCaution")}</span>
               </div>
             )}
             {muhurtham && (<>
-              <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#eaf5ef",border:"1px solid #cfe6da",fontSize:13,lineHeight:1.6,color:"#2e3b4e"}}>
-                <b style={{color:"#2e7d5b"}}>{t("daily.abhijit")}:</b> <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.abhijit}</span>
-                <div style={{fontSize:12,color:"#4a5365",marginTop:2}}>{t("daily.sunriseLine",{sr:muhurtham.sunrise,ss:muhurtham.sunset,place:formData.pob ? formData.pob.split(",")[0] : t("birth.pob")})}</div>
+              <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#e6f5e8",border:"1px solid #cfead3",fontSize:13,lineHeight:1.6,color:"#24497f"}}>
+                <b style={{color:"#1e7d32"}}>{t("daily.abhijit")}:</b> <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.abhijit}</span>
+                <div style={{fontSize:12,color:"#3b4a66",marginTop:2}}>{t("daily.sunriseLine",{sr:muhurtham.sunrise,ss:muhurtham.sunset,place:formData.pob ? formData.pob.split(",")[0] : t("birth.pob")})}</div>
               </div>
-              <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fbeeed",border:"1px solid #f0d6d3",fontSize:13,lineHeight:1.7,color:"#2e3b4e"}}>
-                <b style={{color:"#c0564f"}}>{t("daily.avoid")}:</b> {t("pan.rahu")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.rahuKalam}</span> · {t("pan.yama")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.yamagandam}</span> · {t("pan.kuligai")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.kuligai}</span>
+              <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fdecea",border:"1px solid #f8d2cf",fontSize:13,lineHeight:1.7,color:"#24497f"}}>
+                <b style={{color:"#d32f2f"}}>{t("daily.avoid")}:</b> {t("pan.rahu")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.rahuKalam}</span> · {t("pan.yama")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.yamagandam}</span> · {t("pan.kuligai")} <span style={{fontVariantNumeric:"tabular-nums"}}>{muhurtham.kuligai}</span>
                 {Array.isArray(muhurtham.tyajya) && muhurtham.tyajya.length > 0 && (
                   <span data-tyajya> · {t("daily.tyajya")} {muhurtham.tyajya.map((w,i)=>(<span key={i} style={{fontVariantNumeric:"tabular-nums"}}>{i?" · ":""}{w.start} – {w.end} ({tNak(w.nakshatra)})</span>))}</span>
                 )}
@@ -6091,38 +6091,38 @@ export default function AstrologyApp() {
           {/* ═══ 3. இன்று செய்ய வேண்டியவை (ராசி நியமம் "மேலும்"-இல்) ═══ */}
           {remedy && (
             <div data-daily-card="todo" style={{...card,marginBottom:12,padding:"14px 16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:8,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>{t("daily.todayTodo",{day:lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)})}</div>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:8,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>{t("daily.todayTodo",{day:lang==="ta"?kizhamai(today.dayName):tWeekday(today.dayName)})}</div>
               {/* Today's specific remedy */}
               <div>
                 {remedy.isSpecialDay && (
-                  <div style={{fontSize:12,background:"#e6d2d2",color:"#e8641a",padding:"4px 8px",borderRadius:6,marginBottom:6,fontWeight:600}}>
+                  <div style={{fontSize:12,background:"#e6d2d2",color:"#f07a1f",padding:"4px 8px",borderRadius:6,marginBottom:6,fontWeight:600}}>
                     {t("daily.specialLordDay",{lord:tPlanet(remedy.rashiInfo.lord)})}
                   </div>
                 )}
-                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7,marginBottom:6}}>
-                  <span style={{color:"#c44f0e"}}>{t("daily.worship")}</span> {remedy.dayInfo.remedy}
+                <div style={{fontSize:12.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:6}}>
+                  <span style={{color:"#d9610e"}}>{t("daily.worship")}</span> {remedy.dayInfo.remedy}
                 </div>
-                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7,marginBottom:6}}>
-                  <span style={{color:"#c44f0e"}}>{t("daily.donate")}</span> {remedy.dayInfo.donate}
+                <div style={{fontSize:12.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:6}}>
+                  <span style={{color:"#d9610e"}}>{t("daily.donate")}</span> {remedy.dayInfo.donate}
                 </div>
-                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.7}}>
-                  <span style={{color:"#c44f0e"}}>{t("daily.avoidThing")}</span> {remedy.dayInfo.avoid}
+                <div style={{fontSize:12.5,color:"#1f2d4d",lineHeight:1.7}}>
+                  <span style={{color:"#d9610e"}}>{t("daily.avoidThing")}</span> {remedy.dayInfo.avoid}
                 </div>
 
                 {/* Tithi-based guidance — changes daily (15-day cycle), keeps this from feeling like a 7-day repeat */}
-                <div style={{marginTop:10,borderTop:"1px dashed #c44f0e30",paddingTop:8}}>
-                  <div style={{fontSize:12,color:"#c44f0e",marginBottom:3}}>
+                <div style={{marginTop:10,borderTop:"1px dashed #d9610e30",paddingTop:8}}>
+                  <div style={{fontSize:12,color:"#d9610e",marginBottom:3}}>
                     {t("daily.tithiGuide",{tithi:tTithi(today.tithi)})}
                   </div>
-                  <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.6}}>
-                    {remedy.tithiInfo.note} — <span style={{color:"#58a97f"}}>{remedy.tithiInfo.activity}</span>
+                  <div style={{fontSize:12.5,color:"#1f2d4d",lineHeight:1.6}}>
+                    {remedy.tithiInfo.note} — <span style={{color:"#2e9e4a"}}>{remedy.tithiInfo.activity}</span>
                   </div>
                 </div>
 
                 {remedy.isChandrashtama && (
                   <div style={{marginTop:10,background:"#d98aa310",border:"1px solid #d98aa330",borderRadius:6,padding:"8px 10px"}}>
-                    <div style={{fontSize:12,fontWeight:700,color:"#c0564f",marginBottom:3}}>⚠ {t("daily.chandrashtamaRemedy")}</div>
-                    <div style={{fontSize:12,color:"#27303f",lineHeight:1.6}}>
+                    <div style={{fontSize:12,fontWeight:700,color:"#d32f2f",marginBottom:3}}>⚠ {t("daily.chandrashtamaRemedy")}</div>
+                    <div style={{fontSize:12,color:"#1f2d4d",lineHeight:1.6}}>
                       {t("daily.chandrashtamaRemedyText")}
                     </div>
                   </div>
@@ -6132,26 +6132,26 @@ export default function AstrologyApp() {
               {openAreas.has("__d_todo") && (<div style={{marginTop:8}}>
               {/* Constant Rashi info */}
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
-                <div style={{background:"#ffd6bc08",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.rulingPlanet")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#1e2a3b"}}>{tPlanet(remedy.rashiInfo.lord)}</div>
+                <div style={{background:"#f6c99c08",borderRadius:6,padding:"7px 9px"}}>
+                  <div style={{fontSize:11.5,color:"#3b4a66"}}>{t("daily.rulingPlanet")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#1b3a6b"}}>{tPlanet(remedy.rashiInfo.lord)}</div>
                 </div>
-                <div style={{background:"#ffd6bc08",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.deity")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#1e2a3b"}}>{remedy.rashiInfo.deity}</div>
-                </div>
-                <div style={{background:"#eceff7",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.wearColor")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#27303f"}}>{tColor(remedy.rashiInfo.color)}</div>
+                <div style={{background:"#f6c99c08",borderRadius:6,padding:"7px 9px"}}>
+                  <div style={{fontSize:11.5,color:"#3b4a66"}}>{t("daily.deity")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#1b3a6b"}}>{remedy.rashiInfo.deity}</div>
                 </div>
                 <div style={{background:"#eceff7",borderRadius:6,padding:"7px 9px"}}>
-                  <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.goodWeekday")}</div>
-                  <div style={{fontSize:12.5,fontWeight:700,color:"#27303f"}}>{(wd=>lang==="ta"?kizhamai(wd):tWeekday(wd))(["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"][remedy.rashiInfo.favDay] || "")}</div>
+                  <div style={{fontSize:11.5,color:"#3b4a66"}}>{t("daily.wearColor")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#1f2d4d"}}>{tColor(remedy.rashiInfo.color)}</div>
+                </div>
+                <div style={{background:"#eceff7",borderRadius:6,padding:"7px 9px"}}>
+                  <div style={{fontSize:11.5,color:"#3b4a66"}}>{t("daily.goodWeekday")}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#1f2d4d"}}>{(wd=>lang==="ta"?kizhamai(wd):tWeekday(wd))(["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"][remedy.rashiInfo.favDay] || "")}</div>
                 </div>
               </div>
-              <div style={{background:"#58a97f08",border:"1px solid #58a97f20",borderRadius:6,padding:"8px 10px",marginBottom:10}}>
-                <div style={{fontSize:11.5,color:"#58a97f90"}}>{t("daily.dailyMantra")}</div>
-                <div style={{fontSize:12,fontWeight:600,color:"#58a97f",fontFamily:"serif",marginTop:2}}>{remedy.rashiInfo.mantra}</div>
+              <div style={{background:"#2e9e4a08",border:"1px solid #2e9e4a20",borderRadius:6,padding:"8px 10px",marginBottom:10}}>
+                <div style={{fontSize:11.5,color:"#2e9e4a90"}}>{t("daily.dailyMantra")}</div>
+                <div style={{fontSize:12,fontWeight:600,color:"#2e9e4a",fontFamily:"serif",marginTop:2}}>{remedy.rashiInfo.mantra}</div>
               </div>
 
               </div>)}
@@ -6161,19 +6161,19 @@ export default function AstrologyApp() {
           {/* ═══ 4. AI தினப்பலன் — கட்டணம் (payOn எனில் மட்டும்) ═══ */}
           {payOn && (<div data-daily-card="ai" style={{...card,marginBottom:12,padding:"14px 16px"}}>
             <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
-              <div style={{width:32,height:32,borderRadius:10,background:"linear-gradient(135deg,#f58a4530,#c44f0e20)",
-                display:"flex",alignItems:"center",justifyContent:"center",color:"#c44f0e"}}><Sparkles size={17}/></div>
-              <div style={{fontSize:13,fontWeight:600,color:"#1e2a3b"}}>{t("daily.aiTitle")}</div>
+              <div style={{width:32,height:32,borderRadius:10,background:"linear-gradient(135deg,#ff9a3c30,#d9610e20)",
+                display:"flex",alignItems:"center",justifyContent:"center",color:"#d9610e"}}><Sparkles size={17}/></div>
+              <div style={{fontSize:13,fontWeight:600,color:"#1b3a6b"}}>{t("daily.aiTitle")}</div>
             </div>
             {dailyLoading ? (
               <div style={{textAlign:"center",padding:"20px 0"}}>
-                <div style={{width:26,height:26,margin:"0 auto 8px",border:"2px solid #f58a4520",borderTop:"2px solid #f58a45",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
-                <p style={{color:"#c44f0e",fontSize:12}}>{t("daily.aiLoading")}</p>
+                <div style={{width:26,height:26,margin:"0 auto 8px",border:"2px solid #ff9a3c20",borderTop:"2px solid #ff9a3c",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
+                <p style={{color:"#d9610e",fontSize:12}}>{t("daily.aiLoading")}</p>
                 <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
               </div>
             ) : dailyPrediction ? (
               <>
-                <div style={{fontSize:13,lineHeight:1.9,color:"#27303f",whiteSpace:"pre-wrap"}}>{dailyPrediction}</div>
+                <div style={{fontSize:13,lineHeight:1.9,color:"#1f2d4d",whiteSpace:"pre-wrap"}}>{dailyPrediction}</div>
                 {dailyAiOk && <AiTextFooter onReport={(reason, comment) => sendReport({ kind: "answer", mode: "daily", question: "AI தினப்பலன்", answer: dailyPrediction, reason, comment, app: APP_VERSION })} />}
               </>
             ) : (
@@ -6187,8 +6187,8 @@ export default function AstrologyApp() {
           {/* ═══ 5. இந்தக் காலம் — நடப்பு தசை · ஏழரைச் சனி · தாரா · குரு (மடங்கியது) ═══ */}
           {currentDasha && (
             <div data-daily-card="period" style={{...card,marginBottom:12,padding:"14px 16px"}}>
-              <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #c44f0e",lineHeight:1.4}}>{t("daily.cardPeriod")}</div>
-              <div style={{fontSize:13,color:"#2e3b4e",lineHeight:1.6}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #d9610e",lineHeight:1.4}}>{t("daily.cardPeriod")}</div>
+              <div style={{fontSize:13,color:"#24497f",lineHeight:1.6}}>
                 <b>{tPlanet(currentDasha.mahadasha.name)}</b> {t("daily.maha")} · <b>{tPlanet(currentDasha.bhukti?.name || currentDasha.mahadasha.name)}</b> {t("daily.bhuktiAntar")}
                 {currentDasha.daysLeftInBhukti > 0 ? ` · ${t("daily.bhuktiLeft",{n:currentDasha.daysLeftInBhukti})}` : ""}
                 {sadeSati && sadeSati.active ? ` · ${sadeSati.phase}` : ""}
@@ -6197,36 +6197,36 @@ export default function AstrologyApp() {
               {openAreas.has("__d_period") && (<div style={{marginTop:8}}>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
                 <div style={{background:"#f8f4ea",borderRadius:8,padding:"8px 10px"}}>
-                  <div style={{fontSize:11,color:"#4a5365",marginBottom:2}}>{t("daily.maha")}</div>
-                  <div style={{fontSize:14,fontWeight:800,color:"#1e2a3b"}}>
+                  <div style={{fontSize:11,color:"#3b4a66",marginBottom:2}}>{t("daily.maha")}</div>
+                  <div style={{fontSize:14,fontWeight:800,color:"#1b3a6b"}}>
                     {tPlanet(currentDasha.mahadasha.name)}
                   </div>
                 </div>
                 <div style={{background:"#f8f4ea",borderRadius:8,padding:"8px 10px"}}>
-                  <div style={{fontSize:11,color:"#4a5365",marginBottom:2}}>{t("daily.bhuktiAntar")}</div>
-                  <div style={{fontSize:14,fontWeight:800,color:"#c44f0e"}}>
+                  <div style={{fontSize:11,color:"#3b4a66",marginBottom:2}}>{t("daily.bhuktiAntar")}</div>
+                  <div style={{fontSize:14,fontWeight:800,color:"#d9610e"}}>
                     {tPlanet(currentDasha.bhukti?.name || currentDasha.mahadasha.name)}
                   </div>
                 </div>
                 <div style={{background:"#f8f4ea",borderRadius:8,padding:"8px 10px"}}>
-                  <div style={{fontSize:11,color:"#4a5365",marginBottom:2}}>{t("daily.pratyantarDasha")}</div>
-                  <div style={{fontSize:14,fontWeight:800,color:"#1e2a3b"}}>
+                  <div style={{fontSize:11,color:"#3b4a66",marginBottom:2}}>{t("daily.pratyantarDasha")}</div>
+                  <div style={{fontSize:14,fontWeight:800,color:"#1b3a6b"}}>
                     {currentDasha.pratyantar?.name ? tPlanet(currentDasha.pratyantar.name) : "—"}
                   </div>
                 </div>
                 <div style={{background:"#f8f4ea",borderRadius:8,padding:"8px 10px"}}>
-                  <div style={{fontSize:11,color:"#4a5365",marginBottom:2}}>{t("daily.sookshmaDasha")}</div>
-                  <div style={{fontSize:14,fontWeight:800,color:"#c44f0e"}}>
+                  <div style={{fontSize:11,color:"#3b4a66",marginBottom:2}}>{t("daily.sookshmaDasha")}</div>
+                  <div style={{fontSize:14,fontWeight:800,color:"#d9610e"}}>
                     {currentDasha.sookshma?.name ? tPlanet(currentDasha.sookshma.name) : "—"}
                   </div>
                 </div>
               </div>
               {currentDasha.daysLeftInSookshma > 0 ? (
-                <div style={{fontSize:11.5,color:"#4a5365",marginTop:6,textAlign:"center"}}>
+                <div style={{fontSize:11.5,color:"#3b4a66",marginTop:6,textAlign:"center"}}>
                   {t("daily.sookshmaLeft",{n:currentDasha.daysLeftInSookshma})}
                 </div>
               ) : currentDasha.daysLeftInBhukti > 0 && (
-                <div style={{fontSize:11.5,color:"#4a5365",marginTop:6,textAlign:"center"}}>
+                <div style={{fontSize:11.5,color:"#3b4a66",marginTop:6,textAlign:"center"}}>
                   {t("daily.bhuktiLeft",{n:currentDasha.daysLeftInBhukti})}
                 </div>
               )}
@@ -6236,20 +6236,20 @@ export default function AstrologyApp() {
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
             {sadeSati && sadeSati.active && (
               <div style={{...card,padding:"10px 12px",
-                border:`1px solid ${sadeSati.active?(sadeSati.severity==="high"?"#d98aa340":"#ffd6bc30"):"#58a97f25"}`}}>
-                <div style={{fontSize:11.5,color:"#4a5365",marginBottom:3}}>{sadeSati.active && !sadeSati.isEzharai ? t("daily.saniGochar") : t("daily.ezharai")}</div>
+                border:`1px solid ${sadeSati.active?(sadeSati.severity==="high"?"#d98aa340":"#f6c99c30"):"#2e9e4a25"}`}}>
+                <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:3}}>{sadeSati.active && !sadeSati.isEzharai ? t("daily.saniGochar") : t("daily.ezharai")}</div>
                 <div style={{fontSize:12.5,fontWeight:700,
-                  color:sadeSati.active?(sadeSati.severity==="high"?"#c0564f":"#1e2a3b"):"#58a97f"}}>
+                  color:sadeSati.active?(sadeSati.severity==="high"?"#d32f2f":"#1b3a6b"):"#2e9e4a"}}>
                   {sadeSati.active ? sadeSati.phase : t("daily.none")}
                 </div>
-                {sadeSati.active && sadeSati.stage && <div data-sani-stage style={{fontSize:11.5,color:"#55626f",marginTop:2}}>{sadeSati.stage}</div>}
+                {sadeSati.active && sadeSati.stage && <div data-sani-stage style={{fontSize:11.5,color:"#5a6478",marginTop:2}}>{sadeSati.stage}</div>}
               </div>
             )}
             {taraBala && (
               <div style={{...card,padding:"10px 12px",
-                border:`1px solid ${taraBala.mood==="good"?"#58a97f25":"#d98aa330"}`}}>
-                <div style={{fontSize:11.5,color:"#4a5365",marginBottom:3}}>{t("daily.taraBala")}</div>
-                <div style={{fontSize:12.5,fontWeight:700,color:taraBala.mood==="good"?"#58a97f":"#c0564f"}}>
+                border:`1px solid ${taraBala.mood==="good"?"#2e9e4a25":"#d98aa330"}`}}>
+                <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:3}}>{t("daily.taraBala")}</div>
+                <div style={{fontSize:12.5,fontWeight:700,color:taraBala.mood==="good"?"#2e9e4a":"#d32f2f"}}>
                   {taraBala.name}
                 </div>
               </div>
@@ -6259,18 +6259,18 @@ export default function AstrologyApp() {
           {/* Guru Peyarchi */}
           {guruPeyarchi && (
             <div style={{...card,marginBottom:12,padding:"12px 14px",display:"flex",alignItems:"center",gap:12,
-              border:`1px solid ${guruPeyarchi.mood==="good"?"#58a97f25":"#ffd6bc30"}`}}>
+              border:`1px solid ${guruPeyarchi.mood==="good"?"#2e9e4a25":"#f6c99c30"}`}}>
               <div style={{flex:1}}>
-                <div style={{fontSize:11.5,color:"#4a5365"}}>{t("daily.guruPeyarchi",{rashi:tRashi(guruPeyarchi.rashi)})}</div>
-                <div style={{fontSize:12.5,color:"#27303f",lineHeight:1.5,marginTop:2}}>{guruPeyarchi.desc}</div>
+                <div style={{fontSize:11.5,color:"#3b4a66"}}>{t("daily.guruPeyarchi",{rashi:tRashi(guruPeyarchi.rashi)})}</div>
+                <div style={{fontSize:12.5,color:"#1f2d4d",lineHeight:1.5,marginTop:2}}>{guruPeyarchi.desc}</div>
               </div>
             </div>
           )}
 
 
                 {Array.isArray(dailyData.doubleTransit) && dailyData.doubleTransit.length > 0 && (
-                  <div data-double-transit style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#eaf5ef",border:"1px solid #cfe6da",fontSize:13,lineHeight:1.6,color:"#2e3b4e"}}>
-                    <b style={{color:"#2e7d5b"}}>{t("daily.doubleTransit")}:</b> {dailyData.doubleTransit.map((d)=>`${t("house.n",{n:d.houseFromLagna})} (${tRashi(d.rashi)}) — ${d.meaning}`).join(" · ")}
+                  <div data-double-transit style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#e6f5e8",border:"1px solid #cfead3",fontSize:13,lineHeight:1.6,color:"#24497f"}}>
+                    <b style={{color:"#1e7d32"}}>{t("daily.doubleTransit")}:</b> {dailyData.doubleTransit.map((d)=>`${t("house.n",{n:d.houseFromLagna})} (${tRashi(d.rashi)}) — ${d.meaning}`).join(" · ")}
                   </div>
                 )}
                 <LinkRow dataKey="dasha" title={t("tab.dasha")} desc={t("tab.sub.dasha")} onClick={()=>openResultView("dasha")} />
@@ -6281,8 +6281,8 @@ export default function AstrologyApp() {
 
           {/* ═══ 6. இன்றைய பஞ்சாங்கம் (மடங்கியது) ═══ */}
           <div data-daily-card="panchang" style={{...card,marginBottom:12,padding:"14px 16px"}}>
-            <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>{t("home.today.title")}</div>
-            <div style={{fontSize:13,color:"#2e3b4e",lineHeight:1.6}}>{t("pan.tithi")} <b>{tTithi(today.tithi)}</b> · {t("pan.nakshatra")} <b>{tNak(today.nakshatra)}</b> · {t("pan.yogam")} <b>{tYogam(today.yogam)}</b></div>
+            <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #6b9150",lineHeight:1.4}}>{t("home.today.title")}</div>
+            <div style={{fontSize:13,color:"#24497f",lineHeight:1.6}}>{t("pan.tithi")} <b>{tTithi(today.tithi)}</b> · {t("pan.nakshatra")} <b>{tNak(today.nakshatra)}</b> · {t("pan.yogam")} <b>{tYogam(today.yogam)}</b></div>
             <MoreBtn dataKey="__d_panch" open={openAreas.has("__d_panch")} onClick={()=>dtoggle("__d_panch")} />
             {openAreas.has("__d_panch") && (<div style={{marginTop:8}}>
             <table style={{width:"100%",borderCollapse:"collapse"}}>
@@ -6298,9 +6298,9 @@ export default function AstrologyApp() {
                   muhurtham && (muhurtham.moonrise || muhurtham.moonset) ? [`${t("pan.moonrise")} / ${t("pan.moonset")}`, `${muhurtham.moonrise || "—"} / ${muhurtham.moonset || "—"}`] : null,
                   Array.isArray(muhurtham?.tyajya) && muhurtham.tyajya.length ? [t("daily.tyajya"), muhurtham.tyajya.map((w)=>`${w.start} – ${w.end} (${tNak(w.nakshatra)})`).join(" · ")] : null,
                 ].filter(Boolean); })().map(([l,v],i)=>(
-                  <tr key={i} style={{borderTop:i?"1px solid #eef1f6":"none"}}>
-                    <td style={{padding:"7px 0",color:"#55626f",width:"34%",fontSize:13,verticalAlign:"top"}}>{l}</td>
-                    <td style={{padding:"7px 0 7px 6px",color:"#27303f",fontWeight:600,fontSize:13,lineHeight:1.5}}>{v}</td>
+                  <tr key={i} style={{borderTop:i?"1px solid #f6efe6":"none"}}>
+                    <td style={{padding:"7px 0",color:"#5a6478",width:"34%",fontSize:13,verticalAlign:"top"}}>{l}</td>
+                    <td style={{padding:"7px 0 7px 6px",color:"#1f2d4d",fontWeight:600,fontSize:13,lineHeight:1.5}}>{v}</td>
                   </tr>
                 ))}
               </tbody>
@@ -6323,31 +6323,31 @@ export default function AstrologyApp() {
                   {today.isOtherDate?t("daily.luckyThat"):t("daily.luckyToday")}
                 </div>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-                  <div style={{background:"linear-gradient(135deg,#ffd6bc10,#f58a4508)",borderRadius:8,padding:"10px 12px",border:"1px solid #ffd6bc18"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:4}}>{today.isOtherDate?t("daily.luckyNumThat"):t("daily.luckyNumToday")}</div>
-                    <div style={{fontSize:22,fontWeight:800,color:"#1e2a3b",letterSpacing:6}}>
+                  <div style={{background:"linear-gradient(135deg,#f6c99c10,#ff9a3c08)",borderRadius:8,padding:"10px 12px",border:"1px solid #f6c99c18"}}>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:4}}>{today.isOtherDate?t("daily.luckyNumThat"):t("daily.luckyNumToday")}</div>
+                    <div style={{fontSize:22,fontWeight:800,color:"#1b3a6b",letterSpacing:6}}>
                       {dailyNums.join("  ")}
                     </div>
                   </div>
-                  <div style={{background:"linear-gradient(135deg,#c44f0e15,#f58a4508)",borderRadius:8,padding:"10px 12px",border:"1px solid #c44f0e25"}}>
-                    <div style={{fontSize:11.5,color:"#4a5365",marginBottom:4}}>{t("lucky.color")}</div>
-                    <div style={{fontSize:13,fontWeight:700,color:"#c44f0e"}}>{tColor(birthLucky.color)}</div>
+                  <div style={{background:"linear-gradient(135deg,#d9610e15,#ff9a3c08)",borderRadius:8,padding:"10px 12px",border:"1px solid #d9610e25"}}>
+                    <div style={{fontSize:11.5,color:"#3b4a66",marginBottom:4}}>{t("lucky.color")}</div>
+                    <div style={{fontSize:13,fontWeight:700,color:"#d9610e"}}>{tColor(birthLucky.color)}</div>
                   </div>
                 </div>
                 <MoreBtn dataKey="__d_lucky" open={openAreas.has("__d_lucky")} onClick={()=>dtoggle("__d_lucky")} />
                 {openAreas.has("__d_lucky") && (
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:8}}>
-                  <div style={{background:"#58a97f08",borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
-                    <div style={{fontSize:11,color:"#4a5365"}}>{t("daily.permNum")}</div>
-                    <div style={{fontSize:13,fontWeight:700,color:"#58a97f"}}>{birthLucky.nums.join(", ")}</div>
+                  <div style={{background:"#2e9e4a08",borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
+                    <div style={{fontSize:11,color:"#3b4a66"}}>{t("daily.permNum")}</div>
+                    <div style={{fontSize:13,fontWeight:700,color:"#2e9e4a"}}>{birthLucky.nums.join(", ")}</div>
                   </div>
-                  <div style={{background:"#ffd6bc08",borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
-                    <div style={{fontSize:11,color:"#4a5365"}}>{t("lucky.dir")}</div>
-                    <div style={{fontSize:12.5,fontWeight:700,color:"#1e2a3b"}}>{tDir(birthLucky.dir)}</div>
+                  <div style={{background:"#f6c99c08",borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
+                    <div style={{fontSize:11,color:"#3b4a66"}}>{t("lucky.dir")}</div>
+                    <div style={{fontSize:12.5,fontWeight:700,color:"#1b3a6b"}}>{tDir(birthLucky.dir)}</div>
                   </div>
                   <div style={{background:"#eceff7",borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
-                    <div style={{fontSize:11,color:"#4a5365"}}>{today.isOtherDate?t("daily.starThat"):t("daily.starToday")}</div>
-                    <div style={{fontSize:12,fontWeight:700,color:"#c44f0e"}}>{tPlanet(todayNakLord.name)}</div>
+                    <div style={{fontSize:11,color:"#3b4a66"}}>{today.isOtherDate?t("daily.starThat"):t("daily.starToday")}</div>
+                    <div style={{fontSize:12,fontWeight:700,color:"#d9610e"}}>{tPlanet(todayNakLord.name)}</div>
                   </div>
                 </div>
                 )}
@@ -6358,13 +6358,13 @@ export default function AstrologyApp() {
 
           {/* ═══ 8. கிரக கோசாரம் (மடங்கியது) ═══ */}
           <div data-daily-card="gochara" style={{...card,marginBottom:12,padding:"14px 16px"}}>
-            <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>{t("daily.gocharTitle",{rashi:tRashi(horoscope.moonRashi)})}</div>
-            <div style={{fontSize:13,color:"#2e3b4e",lineHeight:1.6}}>{gochara.results.filter(p=>["குரு","சனி","ராகு","கேது"].includes(p.ta)).map(p=>`${tPlanet(p.ta)} ${p.houseFromMoon} — ${p.effect==="good"?t("daily.moodGood2"):p.effect==="bad"?t("daily.moodBad2"):t("daily.moodNeutral2")}`).join(" · ")}</div>
+            <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #2e8b84",lineHeight:1.4}}>{t("daily.gocharTitle",{rashi:tRashi(horoscope.moonRashi)})}</div>
+            <div style={{fontSize:13,color:"#24497f",lineHeight:1.6}}>{gochara.results.filter(p=>["குரு","சனி","ராகு","கேது"].includes(p.ta)).map(p=>`${tPlanet(p.ta)} ${p.houseFromMoon} — ${p.effect==="good"?t("daily.moodGood2"):p.effect==="bad"?t("daily.moodBad2"):t("daily.moodNeutral2")}`).join(" · ")}</div>
             <MoreBtn dataKey="__d_gochara" open={openAreas.has("__d_gochara")} onClick={()=>dtoggle("__d_gochara")} />
             {openAreas.has("__d_gochara") && (<div style={{marginTop:8}}>
             {gochara.results.map((p,i)=>(
               <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 4px",
-                borderBottom:i<gochara.results.length-1?"1px solid #e8641a08":"none",
+                borderBottom:i<gochara.results.length-1?"1px solid #f07a1f08":"none",
                 borderLeft:`3px solid ${grahaCardBorder(p.ta)}`,marginBottom:2,borderRadius:4,
                 background:`${grahaCardBorder(p.ta)}08`}}>
                 <span style={{fontSize:12.5,color:T.text,flex:1,fontWeight:600}}>{tPlanet(p.ta)} — {tRashi(p.rashi)}{p.av && p.av.interpretation ? <span style={{display:"block",fontSize:11.5,fontWeight:500,color:T.textMuted}}>{t("daily.avShort")}: {p.av.interpretation}</span> : null}</span>
@@ -6456,24 +6456,24 @@ export default function AstrologyApp() {
 
           {/* Header */}
           <div style={{textAlign:"center",marginBottom:14}}>
-            <div style={{fontSize: 20,fontWeight:700,color:"#1e2a3b"}}>{t("cal.title")}</div>
-            <div style={{fontSize:12.5,color:"#55626f",marginTop:2}}>{t("cal.monthLabel",{a:tMonth(TAMIL_MONTHS[tamilMonthPrevIdx]),b:tMonth(TAMIL_MONTHS[tamilMonthIdx])})}</div>
-            <div style={{fontSize:12.5,color:"#55626f",marginTop:4,lineHeight:1.5}}>{t("cal.pageSub")}</div>
+            <div style={{fontSize: 20,fontWeight:700,color:"#1b3a6b"}}>{t("cal.title")}</div>
+            <div style={{fontSize:12.5,color:"#5a6478",marginTop:2}}>{t("cal.monthLabel",{a:tMonth(TAMIL_MONTHS[tamilMonthPrevIdx]),b:tMonth(TAMIL_MONTHS[tamilMonthIdx])})}</div>
+            <div style={{fontSize:12.5,color:"#5a6478",marginTop:4,lineHeight:1.5}}>{t("cal.pageSub")}</div>
           </div>
 
           {/* நல்ல நாள் எதற்கு? — நிகழ்வு வாரியான வடிகட்டி (2026-12-02); தேர்ந்தால் கட்டங்களில் பச்சை/சிவப்புக் குறி, நாள் விவரத்தில் காரணம் */}
           <div data-cal-activity style={{marginBottom:10}}>
-            <div style={{fontSize:12.5,fontWeight:700,color:"#55626f",margin:"0 2px 6px"}}>{t("cal.forWhat")}</div>
+            <div style={{fontSize:12.5,fontWeight:700,color:"#5a6478",margin:"0 2px 6px"}}>{t("cal.forWhat")}</div>
             <div className="jn-xscroll" style={{display:"flex",gap:6,overflowX:"auto",paddingBottom:2}}>
               {[["",t("cal.actAll")],...["marriage","house","vehicle","travel","business","gold"].map((k)=>[k,t(`cal.act.${k}`)])].map(([k,label])=>(
                 <button key={k||"all"} data-cal-act={k||"all"} onClick={()=>setCalActivity(k)} style={{flexShrink:0,minHeight:36,padding:"6px 13px",borderRadius:999,fontSize:13,fontWeight:700,cursor:"pointer",
-                  border:`1px solid ${calActivity===k?"#e8641a":"#ffd6bc"}`,background:calActivity===k?"#e8641a":"#ffffff",color:calActivity===k?"#ffffff":"#c44f0e"}}>{label}</button>
+                  border:`1px solid ${calActivity===k?"#f07a1f":"#f6c99c"}`,background:calActivity===k?"#f07a1f":"#ffffff",color:calActivity===k?"#ffffff":"#d9610e"}}>{label}</button>
               ))}
             </div>
           </div>
 
           {/* Month Navigator — ஒட்டும் பட்டை */}
-          <div style={{position:"sticky",top:0,zIndex:5,background:"#f5f6f8",margin:"0 -4px 12px",padding:"4px 4px 0"}}>
+          <div style={{position:"sticky",top:0,zIndex:5,background:"#fdf9f3",margin:"0 -4px 12px",padding:"4px 4px 0"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 8px",
             background:"#e9f5f4",borderRadius:14,border:"1px solid #cfe6e3"}}>
             <button aria-label={t("cal.prevMonth")} onClick={()=>{ if(calMonth===0){setCalMonth(11);setCalYear(y=>y-1);} else setCalMonth(m=>m-1); setCalSelected(1); }}
@@ -6491,7 +6491,7 @@ export default function AstrologyApp() {
             <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:3,marginBottom:4}}>
               {(lang==="ta"?DAY_SHORT:tList("daysShort")).map((dh,i)=>(
                 <div key={i} style={{textAlign:"center",fontSize:12,fontWeight:700,
-                  color:i===0?"#c0564f":"#55626f",padding:"6px 0"}}>{dh}</div>
+                  color:i===0?"#d32f2f":"#5a6478",padding:"6px 0"}}>{dh}</div>
               ))}
             </div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:3}}>
@@ -6504,16 +6504,16 @@ export default function AstrologyApp() {
                 const vk = calVratham.year === calYear ? (calVratham.map[iso] || []).map(v => v.key) : null;
                 const mark = (key, flag) => (vk ? vk.includes(key) : flag);
                 const actFit = calActivity && calMuhurta.days ? (calMuhurta.days.find((x) => x.d === cd.d)?.fit?.[calActivity] || null) : null;
-                const dots = [mark("pournami", cd.isPournami) ? {c:"#b58a1e",shape:"circle"} : null, mark("amavasai", cd.isAmavasai) ? {c:"#27303f",shape:"ring"} : null, mark("ekadashi", cd.isEkadashi) ? {c:"#226b66",shape:"square"} : null, isFest ? {c:"#b04a69",shape:"diamond"} : null].filter(Boolean);
+                const dots = [mark("pournami", cd.isPournami) ? {c:"#b58a1e",shape:"circle"} : null, mark("amavasai", cd.isAmavasai) ? {c:"#1f2d4d",shape:"ring"} : null, mark("ekadashi", cd.isEkadashi) ? {c:"#226b66",shape:"square"} : null, isFest ? {c:"#b04a69",shape:"diamond"} : null].filter(Boolean);
                 return(
                   <button key={i} data-cal-day={cd.d} data-act-fit={actFit ? actFit.verdict : undefined} onClick={()=>setCalSelected(cd.d)} style={{
-                    background:isSelected?"#e8641a":actFit?(actFit.verdict==="good"?"#dff2e6":actFit.verdict==="bad"?"#fbeeed":"#ffffff"):cd.dayType==="good"?"#eef7f1":cd.dayType==="bad"?"#fbf1f0":"#ffffff",
-                    border:isSelected?"1px solid #e8641a":isTodayCell?"1.5px solid #c44f0e":actFit?(actFit.verdict==="good"?"1.5px solid #58a97f":actFit.verdict==="bad"?"1px solid #f0d6d3":"1px solid #eef1f6"):"1px solid #fff2e8",
+                    background:isSelected?"#f07a1f":actFit?(actFit.verdict==="good"?"#dff2e6":actFit.verdict==="bad"?"#fdecea":"#ffffff"):cd.dayType==="good"?"#eef7f1":cd.dayType==="bad"?"#fbf1f0":"#ffffff",
+                    border:isSelected?"1px solid #f07a1f":isTodayCell?"1.5px solid #d9610e":actFit?(actFit.verdict==="good"?"1.5px solid #2e9e4a":actFit.verdict==="bad"?"1px solid #f8d2cf":"1px solid #f6efe6"):"1px solid #fff7ec",
                     opacity:actFit && actFit.verdict==="mid" && !isSelected ? 0.75 : 1,
                     borderRadius:10,padding:"6px 0 5px",minHeight:46,textAlign:"center",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:4
                   }}>
                     <span style={{fontSize:15,fontWeight:isSelected||isTodayCell?800:600,lineHeight:1.2,
-                      color:isSelected?"#ffffff":cd.dayOfWeek===0?"#c0564f":"#27303f"}}>{cd.d}</span>
+                      color:isSelected?"#ffffff":cd.dayOfWeek===0?"#d32f2f":"#1f2d4d"}}>{cd.d}</span>
                     <span style={{display:"flex",gap:4,height:8,alignItems:"center"}}>
                       {dots.map((d,k)=>(<span key={k} aria-hidden="true" style={{width:7,height:7,flexShrink:0,background:d.shape==="ring"?"transparent":d.c,border:d.shape==="ring"?`1.5px solid ${d.c}`:"none",borderRadius:d.shape==="circle"||d.shape==="ring"?"50%":d.shape==="square"?"1px":"2px",transform:d.shape==="diamond"?"rotate(45deg)":"none",boxShadow:isSelected?"0 0 0 1px #ffffff":"none"}}/>))}
                     </span>
@@ -6525,27 +6525,27 @@ export default function AstrologyApp() {
 
           {/* Legend */}
           <div style={{display:"flex",justifyContent:"center",gap:"6px 12px",marginBottom:14,flexWrap:"wrap"}}>
-            {[["#b58a1e",tTithi("பௌர்ணமி"),"circle"],["#27303f",tTithi("அமாவாசை"),"ring"],["#226b66",tTithi("ஏகாதசி"),"square"],["#b04a69",t("cal.festival"),"diamond"]].map(([c,l,shape])=>(
-              <span key={l} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11.5,color:"#4a5365"}}><span aria-hidden="true" style={{width:9,height:9,background:shape==="ring"?"transparent":c,border:shape==="ring"?`1.5px solid ${c}`:"none",borderRadius:shape==="circle"||shape==="ring"?"50%":shape==="square"?"1px":"2px",transform:shape==="diamond"?"rotate(45deg)":"none"}}/>{l}</span>
+            {[["#b58a1e",tTithi("பௌர்ணமி"),"circle"],["#1f2d4d",tTithi("அமாவாசை"),"ring"],["#226b66",tTithi("ஏகாதசி"),"square"],["#b04a69",t("cal.festival"),"diamond"]].map(([c,l,shape])=>(
+              <span key={l} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11.5,color:"#3b4a66"}}><span aria-hidden="true" style={{width:9,height:9,background:shape==="ring"?"transparent":c,border:shape==="ring"?`1.5px solid ${c}`:"none",borderRadius:shape==="circle"||shape==="ring"?"50%":shape==="square"?"1px":"2px",transform:shape==="diamond"?"rotate(45deg)":"none"}}/>{l}</span>
             ))}
-            <span style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11.5,color:"#4a5365"}}><span style={{width:11,height:11,borderRadius:3,background:"#eef7f1",border:"1px solid #cfe6da"}}/>{t("cal.goodDay")}</span>
-            <span style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11.5,color:"#4a5365"}}><span style={{width:11,height:11,borderRadius:3,background:"#fbf1f0",border:"1px solid #f0d6d3"}}/>{t("daily.horaiCaution")}</span>
+            <span style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11.5,color:"#3b4a66"}}><span style={{width:11,height:11,borderRadius:3,background:"#eef7f1",border:"1px solid #cfead3"}}/>{t("cal.goodDay")}</span>
+            <span style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11.5,color:"#3b4a66"}}><span style={{width:11,height:11,borderRadius:3,background:"#fbf1f0",border:"1px solid #f8d2cf"}}/>{t("daily.horaiCaution")}</span>
           </div>
 
           {/* ═══ Selected Day Detail — Full Panchangam ═══ */}
           {sel && (
             <div style={{...card,padding:0,overflow:"hidden",marginBottom:12}}>
               {/* Day Header */}
-              <div style={{background:"linear-gradient(135deg,#f58a4518,#c44f0e15)",padding:"12px 14px",
-                borderBottom:"1px solid #f58a4520"}}>
+              <div style={{background:"linear-gradient(135deg,#ff9a3c18,#d9610e15)",padding:"12px 14px",
+                borderBottom:"1px solid #ff9a3c20"}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                   <div>
-                    <div style={{fontSize:24,fontWeight:800,color:"#1e2a3b"}}>{sel.d}</div>
-                    <div style={{fontSize:12,fontWeight:600,color:"#27303f"}}>{lang==="ta"?DAY_NAMES_TA[sel.dayOfWeek]:tWeekday(DAY_NAMES_TA[sel.dayOfWeek])}</div>
+                    <div style={{fontSize:24,fontWeight:800,color:"#1b3a6b"}}>{sel.d}</div>
+                    <div style={{fontSize:12,fontWeight:600,color:"#1f2d4d"}}>{lang==="ta"?DAY_NAMES_TA[sel.dayOfWeek]:tWeekday(DAY_NAMES_TA[sel.dayOfWeek])}</div>
                   </div>
                   <div style={{textAlign:"right"}}>
-                    <div style={{fontSize:12,color:"#c44f0e"}}>{tList("months")[calMonth]} {calYear}</div>
-                    <div data-tamil-date style={{fontSize:12,color:"#4a5365"}}>{(()=>{ const md = calMuhurta.days ? calMuhurta.days.find(x => x.d === sel.d) : null; return md?.tamil ? `${tMonth(md.tamil.month)} ${md.tamil.day}` : `${tMonth(TAMIL_MONTHS[tamilMonthPrevIdx])}/${tMonth(TAMIL_MONTHS[tamilMonthIdx])}`; })()}</div>
+                    <div style={{fontSize:12,color:"#d9610e"}}>{tList("months")[calMonth]} {calYear}</div>
+                    <div data-tamil-date style={{fontSize:12,color:"#3b4a66"}}>{(()=>{ const md = calMuhurta.days ? calMuhurta.days.find(x => x.d === sel.d) : null; return md?.tamil ? `${tMonth(md.tamil.month)} ${md.tamil.day}` : `${tMonth(TAMIL_MONTHS[tamilMonthPrevIdx])}/${tMonth(TAMIL_MONTHS[tamilMonthIdx])}`; })()}</div>
                   </div>
                 </div>
                 {(()=>{
@@ -6557,11 +6557,11 @@ export default function AstrologyApp() {
                 })()}
                 {(()=>{
                   const iso = `${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(sel.d).padStart(2,"0")}`;
-                  const TONE = { pournami:["#7d6a3f","#f6f1e4"], amavasai:["#27303f","#eceff5"], ekadashi:["#226b66","#e9f5f4"], pradosham:["#5565b8","#fff2e8"] };
+                  const TONE = { pournami:["#c2580c","#fff3e3"], amavasai:["#1f2d4d","#eceff5"], ekadashi:["#226b66","#e9f5f4"], pradosham:["#5565b8","#fff7ec"] };
                   const chips = calVratham.year === calYear
-                    ? (calVratham.map[iso] || []).map(v => [v.note && v.key === "pradosham" ? v.note : v.name, ...(TONE[v.key] || ["#4a5365","#f3f5f9"])])
+                    ? (calVratham.map[iso] || []).map(v => [v.note && v.key === "pradosham" ? v.note : v.name, ...(TONE[v.key] || ["#3b4a66","#faf6f0"])])
                     : [[sel.isPournami,"pournami","பௌர்ணமி"],[sel.isAmavasai,"amavasai","அமாவாசை"],[sel.isEkadashi,"ekadashi","ஏகாதசி"],[sel.isPradosham,"pradosham","பிரதோஷம்"],[sel.isChaturthi,"chaturthi","சதுர்த்தி"]]
-                        .filter(x => x[0]).map(([,k,l]) => [l, ...(TONE[k] || ["#4a5365","#f3f5f9"])]);
+                        .filter(x => x[0]).map(([,k,l]) => [l, ...(TONE[k] || ["#3b4a66","#faf6f0"])]);
                   return chips.length ? (
                     <div data-day-vratham style={{marginTop:8,display:"flex",gap:6,flexWrap:"wrap"}}>
                       {chips.map(([l,c,b])=>(<span key={l} style={{fontSize:11.5,background:b,color:c,padding:"3px 10px",borderRadius:999,fontWeight:700}}>{tFestival(l)}</span>))}
@@ -6581,13 +6581,13 @@ export default function AstrologyApp() {
                   [t("cal.sunrise"), sel.sunrise, ""], [t("cal.sunset"), sel.sunset, ""],
                 ];
                 return (
-                  <div data-cal-panchang style={{padding:"6px 14px 4px",borderBottom:"1px solid #eef1f6"}}>
+                  <div data-cal-panchang style={{padding:"6px 14px 4px",borderBottom:"1px solid #f6efe6"}}>
                     {rows.map(([l,v,x],i)=>(
                       <div key={l} style={{display:"flex",gap:10,padding:"8px 0",borderTop:i?"1px solid #f2f4f9":"none",fontSize: 13.5,lineHeight:1.5}}>
-                        <span style={{width:128,flexShrink:0,color:"#55626f"}}>{l}</span>
+                        <span style={{width:128,flexShrink:0,color:"#5a6478"}}>{l}</span>
                         <span style={{flex:1,minWidth:0}}>
-                          <span style={{fontWeight:700,color:"#27303f",fontVariantNumeric:"tabular-nums"}}>{v||"—"}</span>
-                          {x ? <span style={{display:"block",fontSize:12,color:"#55626f"}}>{x}</span> : null}
+                          <span style={{fontWeight:700,color:"#1f2d4d",fontVariantNumeric:"tabular-nums"}}>{v||"—"}</span>
+                          {x ? <span style={{display:"block",fontSize:12,color:"#5a6478"}}>{x}</span> : null}
                         </span>
                       </div>
                     ))}
@@ -6597,7 +6597,7 @@ export default function AstrologyApp() {
 
               {/* காலங்கள் — ராகு காலம், எமகண்டம், குளிகை, அபிஜித் */}
               <div style={{padding:"12px 14px"}}>
-                <div style={{fontSize: 13.5,fontWeight:700,color:"#1e2a3b",marginBottom:8}}>{t("cal.goodAvoid")}</div>
+                <div style={{fontSize: 13.5,fontWeight:700,color:"#1b3a6b",marginBottom:8}}>{t("cal.goodAvoid")}</div>
                 {[
                   {label:t("daily.abhijit"), value:sel.abhijit, good:true},
                   {label:t("pan.rahu"), value:sel.rahuKalam},
@@ -6605,9 +6605,9 @@ export default function AstrologyApp() {
                   {label:t("pan.kuligai"), value:sel.kuligai},
                 ].map((k,i)=>(
                   <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderTop:i?"1px solid #f2f4f9":"none"}}>
-                    <span style={{...chipSm,color:k.good?"#2e7d5b":"#c0564f",background:k.good?"#eaf5ef":"#fbeeed"}}>{k.good?t("daily.auspicious"):t("daily.avoid")}</span>
-                    <span style={{flex:1,fontSize: 13.5,fontWeight:600,color:"#27303f"}}>{k.label}</span>
-                    <span style={{fontSize: 13.5,fontWeight:700,color:"#27303f",fontVariantNumeric:"tabular-nums"}}>{(k.value||"").replace(" — ","–")}</span>
+                    <span style={{...chipSm,color:k.good?"#1e7d32":"#d32f2f",background:k.good?"#e6f5e8":"#fdecea"}}>{k.good?t("daily.auspicious"):t("daily.avoid")}</span>
+                    <span style={{flex:1,fontSize: 13.5,fontWeight:600,color:"#1f2d4d"}}>{k.label}</span>
+                    <span style={{fontSize: 13.5,fontWeight:700,color:"#1f2d4d",fontVariantNumeric:"tabular-nums"}}>{(k.value||"").replace(" — ","–")}</span>
                   </div>
                 ))}
               </div>
@@ -6616,22 +6616,22 @@ export default function AstrologyApp() {
               {(()=>{
                 const md = calMuhurta.days ? calMuhurta.days.find(x => x.d === sel.d) : null;
                 const rows = [
-                  md ? [t("cal.shubaScore"), `${md.verdict} (${md.score}/100)`, md.score >= 60 ? "#2e7d5b" : md.score < 40 ? "#c0564f" : "#4a5365"] : null,
-                  [t("cal.varaSoolam"), t("cal.varaSoolamNote",{dir:tDir(VARA_SOOLAM[sel.dayOfWeek])}), "#4a5365"],
-                  md?.panchaka ? [t("cal.panchaka"), md.panchaka, "#c0564f"] : null,
-                  md?.tara ? [t("cal.taraBala"), `${md.tara.name} — ${md.tara.desc}`, md.tara.mood === "good" ? "#2e7d5b" : md.tara.mood === "bad" ? "#c0564f" : "#4a5365"] : null,
-                  md?.chandrashtama ? [t("cal.chandrashtama"), t("cal.chandrashtamaNote"), "#c0564f"] : null,
+                  md ? [t("cal.shubaScore"), `${md.verdict} (${md.score}/100)`, md.score >= 60 ? "#1e7d32" : md.score < 40 ? "#d32f2f" : "#3b4a66"] : null,
+                  [t("cal.varaSoolam"), t("cal.varaSoolamNote",{dir:tDir(VARA_SOOLAM[sel.dayOfWeek])}), "#3b4a66"],
+                  md?.panchaka ? [t("cal.panchaka"), md.panchaka, "#d32f2f"] : null,
+                  md?.tara ? [t("cal.taraBala"), `${md.tara.name} — ${md.tara.desc}`, md.tara.mood === "good" ? "#1e7d32" : md.tara.mood === "bad" ? "#d32f2f" : "#3b4a66"] : null,
+                  md?.chandrashtama ? [t("cal.chandrashtama"), t("cal.chandrashtamaNote"), "#d32f2f"] : null,
                   // நிகழ்வு வாரியான பொருத்தம் (2026-12-02): தேர்ந்த நிகழ்வு → தீர்ப்பு + காரணம்; இல்லையேல் இந்நாள் எதற்கு நல்லது
-                  ...(calActivity && md?.fit?.[calActivity] ? [[t(`cal.act.${calActivity}`), `${md.fit[calActivity].verdict==="good"?t("cal.actGood"):md.fit[calActivity].verdict==="bad"?t("cal.actBad"):t("cal.actMid")} — ${md.fit[calActivity].why.join(", ")}`, md.fit[calActivity].verdict==="good"?"#2e7d5b":md.fit[calActivity].verdict==="bad"?"#c0564f":"#7d6a3f"]]
-                    : md?.fit ? (() => { const g = Object.keys(md.fit).filter((k) => md.fit[k].verdict === "good").map((k) => t(`cal.act.${k}`)); return g.length ? [[t("cal.goodFor"), g.join(" · "), "#2e7d5b"]] : []; })() : []),
-                  md?.brahma ? [t("pan.brahma"), md.brahma, "#2e7d5b"] : null,
-                  md && (md.moonrise || md.moonset) ? [`${t("pan.moonrise")} / ${t("pan.moonset")}`, `${md.moonrise || "—"} / ${md.moonset || "—"}`, "#4a5365"] : null,
+                  ...(calActivity && md?.fit?.[calActivity] ? [[t(`cal.act.${calActivity}`), `${md.fit[calActivity].verdict==="good"?t("cal.actGood"):md.fit[calActivity].verdict==="bad"?t("cal.actBad"):t("cal.actMid")} — ${md.fit[calActivity].why.join(", ")}`, md.fit[calActivity].verdict==="good"?"#1e7d32":md.fit[calActivity].verdict==="bad"?"#d32f2f":"#c2580c"]]
+                    : md?.fit ? (() => { const g = Object.keys(md.fit).filter((k) => md.fit[k].verdict === "good").map((k) => t(`cal.act.${k}`)); return g.length ? [[t("cal.goodFor"), g.join(" · "), "#1e7d32"]] : []; })() : []),
+                  md?.brahma ? [t("pan.brahma"), md.brahma, "#1e7d32"] : null,
+                  md && (md.moonrise || md.moonset) ? [`${t("pan.moonrise")} / ${t("pan.moonset")}`, `${md.moonrise || "—"} / ${md.moonset || "—"}`, "#3b4a66"] : null,
                 ].filter(Boolean);
                 return (
-                  <div data-day-nature style={{padding:"4px 14px 10px",borderTop:"1px solid #eef1f6"}}>
+                  <div data-day-nature style={{padding:"4px 14px 10px",borderTop:"1px solid #f6efe6"}}>
                     {rows.map(([k,v,c],i)=>(
-                      <div key={k} style={{display:"flex",gap:12,padding:"8px 0",borderTop:i?"1px solid #eef1f6":"none",fontSize: 13,lineHeight:1.6}}>
-                        <span style={{width:104,flexShrink:0,color:"#55626f"}}>{k}</span>
+                      <div key={k} style={{display:"flex",gap:12,padding:"8px 0",borderTop:i?"1px solid #f6efe6":"none",fontSize: 13,lineHeight:1.6}}>
+                        <span style={{width:104,flexShrink:0,color:"#5a6478"}}>{k}</span>
                         <span style={{color:c,fontWeight:600}}>{v}</span>
                       </div>
                     ))}
@@ -6656,28 +6656,28 @@ export default function AstrologyApp() {
                 const toggle = (k) => setCalOpen(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n; });
                 const head = (k, title, hint) => (
                   <button data-cal-toggle={k} onClick={()=>toggle(k)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",padding:"13px 14px",
-                    background:"none",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:"1px solid #eef1f6",cursor:"pointer",textAlign:"left"}}>
+                    background:"none",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:"1px solid #f6efe6",cursor:"pointer",textAlign:"left"}}>
                     <span>
-                      <span style={{display:"block",fontSize: 14,fontWeight:700,color:"#1e2a3b"}}>{title}</span>
-                      <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{hint}</span>
+                      <span style={{display:"block",fontSize: 14,fontWeight:700,color:"#1b3a6b"}}>{title}</span>
+                      <span style={{display:"block",fontSize: 12,color:"#5a6478"}}>{hint}</span>
                     </span>
-                    <ChevronDown size={18} color="#55626f" style={{transform:calOpen.has(k)?"rotate(180deg)":"none",transition:"transform .2s",flexShrink:0}}/>
+                    <ChevronDown size={18} color="#5a6478" style={{transform:calOpen.has(k)?"rotate(180deg)":"none",transition:"transform .2s",flexShrink:0}}/>
                   </button>
                 );
                 const slot = (x, i) => (
                   <div key={i} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"7px 10px",borderRadius:10,marginBottom:4,
-                    background:x.good?"#e9f5ee":"#fbeeed"}}>
-                    <span style={{fontSize: 13,fontWeight:700,color:x.good?"#2e7d5b":"#c0564f"}}>{tGowri(x.ta)}</span>
-                    <span style={{fontSize: 12.5,color:"#4a5365",fontFamily:"monospace"}}>{x.from} – {x.to}</span>
+                    background:x.good?"#e6f5e8":"#fdecea"}}>
+                    <span style={{fontSize: 13,fontWeight:700,color:x.good?"#1e7d32":"#d32f2f"}}>{tGowri(x.ta)}</span>
+                    <span style={{fontSize: 12.5,color:"#3b4a66",fontFamily:"monospace"}}>{x.from} – {x.to}</span>
                   </div>
                 );
                 return (<>
                   {head("gowri", t("cal.gowriTitle"), t("cal.gowriHint"))}
                   {calOpen.has("gowri") && (
                     <div data-gowri style={{padding:"0 14px 12px"}}>
-                      <div style={{fontSize: 12,fontWeight:700,color:"#55626f",margin:"2px 0 6px"}}>{t("pan.day")}</div>
+                      <div style={{fontSize: 12,fontWeight:700,color:"#5a6478",margin:"2px 0 6px"}}>{t("pan.day")}</div>
                       {gowri.day.map(slot)}
-                      <div style={{fontSize: 12,fontWeight:700,color:"#55626f",margin:"10px 0 6px"}}>{t("pan.night")}</div>
+                      <div style={{fontSize: 12,fontWeight:700,color:"#5a6478",margin:"10px 0 6px"}}>{t("pan.night")}</div>
                       {gowri.night.map(slot)}
                     </div>
                   )}
@@ -6685,10 +6685,10 @@ export default function AstrologyApp() {
                   {calOpen.has("hora") && (
                     <div data-hora style={{padding:"0 14px 12px"}}>
                       {horaRows().map((h, i) => (
-                        <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0",borderTop:i?"1px solid #f3f5f9":"none",fontSize: 13}}>
-                          <span style={{width:22,textAlign:"center",color:"#c44f0e"}}>{h.symbol}</span>
-                          <span style={{flex:1,fontWeight:600,color:h.isBenefic?"#2e7d5b":"#4a5365"}}>{tPlanet(h.planet)}{i===0?` ${t("cal.day")}`:i===12?` ${t("cal.night")}`:""}</span>
-                          <span style={{fontSize: 12.5,color:"#4a5365",fontFamily:"monospace"}}>{h.startLabel} – {h.endLabel}</span>
+                        <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0",borderTop:i?"1px solid #faf6f0":"none",fontSize: 13}}>
+                          <span style={{width:22,textAlign:"center",color:"#d9610e"}}>{h.symbol}</span>
+                          <span style={{flex:1,fontWeight:600,color:h.isBenefic?"#1e7d32":"#3b4a66"}}>{tPlanet(h.planet)}{i===0?` ${t("cal.day")}`:i===12?` ${t("cal.night")}`:""}</span>
+                          <span style={{fontSize: 12.5,color:"#3b4a66",fontFamily:"monospace"}}>{h.startLabel} – {h.endLabel}</span>
                         </div>
                       ))}
                     </div>
@@ -6723,9 +6723,9 @@ export default function AstrologyApp() {
             );
             return (
               <div data-month-days style={{...card,padding:"16px",marginBottom:12}}>
-                <div style={{fontSize: 15,fontWeight:700,color:"#1e2a3b",marginBottom:10}}>{t("cal.monthKeyDays",{m:tList("months")[calMonth]})}</div>
-                {days === null && <div style={{fontSize: 13,color:"#55626f"}}>{t("common.computing")}</div>}
-                {days && days.length === 0 && <div style={{fontSize: 13,color:"#c0564f"}}>{t("err.fetchList")}</div>}
+                <div style={{fontSize: 15,fontWeight:700,color:"#1b3a6b",marginBottom:10}}>{t("cal.monthKeyDays",{m:tList("months")[calMonth]})}</div>
+                {days === null && <div style={{fontSize: 13,color:"#5a6478"}}>{t("common.computing")}</div>}
+                {days && days.length === 0 && <div style={{fontSize: 13,color:"#d32f2f"}}>{t("err.fetchList")}</div>}
                 {days && days.length > 0 && (<>
                   {(()=>{
                     const pre = `${calYear}-${String(calMonth+1).padStart(2,"0")}-`;
@@ -6733,13 +6733,13 @@ export default function AstrologyApp() {
                     return (<>
                       <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:8,marginBottom:6}}>
                         <div style={{fontSize: 12.5,fontWeight:700,color:"#99496a"}}>{t("svc.festivals.t")}</div>
-                        <button data-all-festivals onClick={()=>goTo(SCREEN.FESTIVALS)} style={{background:"none",border:"none",padding:"0 0 0 12px",minHeight:36,fontSize: 12.5,fontWeight:600,color:"#e8641a",cursor:"pointer"}}>{t("cal.wholeYear")}</button>
+                        <button data-all-festivals onClick={()=>goTo(SCREEN.FESTIVALS)} style={{background:"none",border:"none",padding:"0 0 0 12px",minHeight:36,fontSize: 12.5,fontWeight:600,color:"#f07a1f",cursor:"pointer"}}>{t("cal.wholeYear")}</button>
                       </div>
-                      {fs.length === 0 && <div style={{fontSize: 13,color:"#55626f",marginBottom:4}}>{t("cal.noFestival")}</div>}
+                      {fs.length === 0 && <div style={{fontSize: 13,color:"#5a6478",marginBottom:4}}>{t("cal.noFestival")}</div>}
                       {fs.map((f) => { const d = Number(f.iso.slice(8)); return (
                         <button key={f.iso + f.name} data-month-festival onClick={()=>setCalSelected(d)} style={{display:"flex",gap:12,width:"100%",textAlign:"left",padding:"7px 0",background:"none",
-                          borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:"1px solid #f3f5f9",cursor:"pointer",fontSize: 13,lineHeight:1.5}}>
-                          <span style={{width:60,flexShrink:0,fontWeight:700,color:"#27303f"}}>{d} {dshort(new Date(calYear, calMonth, d).getDay())}</span>
+                          borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:"1px solid #faf6f0",cursor:"pointer",fontSize: 13,lineHeight:1.5}}>
+                          <span style={{width:60,flexShrink:0,fontWeight:700,color:"#1f2d4d"}}>{d} {dshort(new Date(calYear, calMonth, d).getDay())}</span>
                           <span style={{color:"#99496a",fontWeight:600}}>{tFestival(f.name)}</span>
                         </button>
                       ); })}
@@ -6757,42 +6757,42 @@ export default function AstrologyApp() {
                     return (<>
                       {rows.map((r) => (
                         <button key={r.d} data-month-vratham onClick={()=>setCalSelected(r.d)} style={{display:"flex",gap:12,width:"100%",textAlign:"left",padding:"7px 0",background:"none",
-                          borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:"1px solid #f3f5f9",cursor:"pointer",fontSize: 13,lineHeight:1.5}}>
-                          <span style={{width:60,flexShrink:0,fontWeight:700,color:"#27303f"}}>{r.d} {dshort(new Date(calYear, calMonth, r.d).getDay())}</span>
-                          <span style={{color:"#4a5365"}}>{r.names.map(tFestival).join(" · ")}</span>
+                          borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:"1px solid #faf6f0",cursor:"pointer",fontSize: 13,lineHeight:1.5}}>
+                          <span style={{width:60,flexShrink:0,fontWeight:700,color:"#1f2d4d"}}>{r.d} {dshort(new Date(calYear, calMonth, r.d).getDay())}</span>
+                          <span style={{color:"#3b4a66"}}>{r.names.map(tFestival).join(" · ")}</span>
                         </button>
                       ))}
-                      {!vrOK && <div style={{fontSize: 11.5,color:"#a3adc2",marginTop:6,lineHeight:1.6}}>{t("cal.approxVratham")}</div>}
+                      {!vrOK && <div style={{fontSize: 11.5,color:"#9aa0ad",marginTop:6,lineHeight:1.6}}>{t("cal.approxVratham")}</div>}
                     </>);
                   })()}
 
                   {calActivity ? (<>
                     <div data-act-days style={{fontSize: 12.5,fontWeight:700,color:"#53763c",margin:"14px 0 6px"}}>{t("cal.actDaysTitle",{a:t(`cal.act.${calActivity}`)})}</div>
                     <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-                      {days.filter(x => x.fit && x.fit[calActivity] && x.fit[calActivity].verdict === "good").map(x => dateChip(x, "#e9f5ee", "#2e7d5b"))}
-                      {days.filter(x => x.fit && x.fit[calActivity] && x.fit[calActivity].verdict === "good").length === 0 && <span style={{fontSize: 13,color:"#55626f"}}>{t("cal.actNone")}</span>}
+                      {days.filter(x => x.fit && x.fit[calActivity] && x.fit[calActivity].verdict === "good").map(x => dateChip(x, "#e6f5e8", "#1e7d32"))}
+                      {days.filter(x => x.fit && x.fit[calActivity] && x.fit[calActivity].verdict === "good").length === 0 && <span style={{fontSize: 13,color:"#5a6478"}}>{t("cal.actNone")}</span>}
                     </div>
-                    <div style={{fontSize: 11.5,color:"#55626f",marginTop:6,lineHeight:1.6}}>{t("cal.actSource")}{calActivity==="marriage" ? ` ${t("cal.muhurtaNote")}` : ""}</div>
+                    <div style={{fontSize: 11.5,color:"#5a6478",marginTop:6,lineHeight:1.6}}>{t("cal.actSource")}{calActivity==="marriage" ? ` ${t("cal.muhurtaNote")}` : ""}</div>
                   </>) : (<>
                   <div style={{fontSize: 12.5,fontWeight:700,color:"#53763c",margin:"14px 0 6px"}}>{t("cal.goodDaysTitle")}</div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-                    {days.filter(x => x.score >= 80 && !x.panchaka).map(x => dateChip(x, "#e9f5ee", "#2e7d5b"))}
-                    {days.filter(x => x.score >= 80 && !x.panchaka).length === 0 && <span style={{fontSize: 13,color:"#55626f"}}>{t("cal.noBestDay")}</span>}
+                    {days.filter(x => x.score >= 80 && !x.panchaka).map(x => dateChip(x, "#e6f5e8", "#1e7d32"))}
+                    {days.filter(x => x.score >= 80 && !x.panchaka).length === 0 && <span style={{fontSize: 13,color:"#5a6478"}}>{t("cal.noBestDay")}</span>}
                   </div>
-                  <div style={{fontSize: 11.5,color:"#55626f",marginTop:6,lineHeight:1.6}}>{t("cal.muhurtaNote")}</div>
+                  <div style={{fontSize: 11.5,color:"#5a6478",marginTop:6,lineHeight:1.6}}>{t("cal.muhurtaNote")}</div>
                   </>)}
 
                   <div style={{fontSize: 12.5,fontWeight:700,color:"#99496a",margin:"14px 0 6px"}}>{t("cal.chandrashtama")}</div>
                   {personal ? (
                     <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-                      {days.filter(x => x.chandrashtama).map(x => dateChip(x, "#fbeeed", "#c0564f"))}
-                      {days.filter(x => x.chandrashtama).length === 0 && <span style={{fontSize: 13,color:"#55626f"}}>{t("cal.noneThisMonth")}</span>}
+                      {days.filter(x => x.chandrashtama).map(x => dateChip(x, "#fdecea", "#d32f2f"))}
+                      {days.filter(x => x.chandrashtama).length === 0 && <span style={{fontSize: 13,color:"#5a6478"}}>{t("cal.noneThisMonth")}</span>}
                     </div>
                   ) : (
-                    <div style={{fontSize: 13,color:"#55626f",lineHeight:1.6}}>{t("cal.chandrashtamaPrompt")}</div>
+                    <div style={{fontSize: 13,color:"#5a6478",lineHeight:1.6}}>{t("cal.chandrashtamaPrompt")}</div>
                   )}
-                  {personal && <div style={{fontSize: 11.5,color:"#55626f",marginTop:6}}>{t("cal.personalNote",{name:formData.name,rashi:tRashi(horoscope.moonRashi),nak:tNak(horoscope.nakshatra)})}</div>}
-                  <div style={{fontSize: 11.5,color:"#a3adc2",marginTop:10,lineHeight:1.6}}>{t("cal.vrathamVaryNote")}</div>
+                  {personal && <div style={{fontSize: 11.5,color:"#5a6478",marginTop:6}}>{t("cal.personalNote",{name:formData.name,rashi:tRashi(horoscope.moonRashi),nak:tNak(horoscope.nakshatra)})}</div>}
+                  <div style={{fontSize: 11.5,color:"#9aa0ad",marginTop:10,lineHeight:1.6}}>{t("cal.vrathamVaryNote")}</div>
                 </>)}
               </div>
             );
@@ -6801,7 +6801,7 @@ export default function AstrologyApp() {
           {/* Quick Today Button */}
           {!isCurrentMonth && (
             <button onClick={()=>{setCalMonth(today.getMonth());setCalYear(today.getFullYear());setCalSelected(today.getDate());}}
-              style={{...btnOutline,fontSize:12.5,padding:"9px 0",borderColor:"#ffd6bc30",color:"#e8641a"}}>
+              style={{...btnOutline,fontSize:12.5,padding:"9px 0",borderColor:"#f6c99c30",color:"#f07a1f"}}>
               {t("cal.goToday")}
             </button>
           )}
@@ -6814,7 +6814,7 @@ export default function AstrologyApp() {
   // எந்தப் பக்கமும் பொருந்தாத இடைநிலை (தரவு ஏற்றப்படும் வரை) — பாதுகாப்பு வலை effect திருப்பும்
   return (
     <div style={{...base,display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <p style={{color:"#55626f",fontSize: 14}}>ஏற்றுகிறது…</p>
+      <p style={{color:"#5a6478",fontSize: 14}}>ஏற்றுகிறது…</p>
     </div>
   );
 }

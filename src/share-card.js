@@ -2,7 +2,7 @@
 // கைபேசியின் share sheet-இல் (WhatsApp முதலியன) படமாகப் பகிரும். படம் பகிர முடியாத சாதனத்தில் அதே உரை பகிரப்படும்.
 // செயலியின் காவித் தோற்றம்; சின்னம் /logo/sathya-astro.webp; கீழே www.sathyaastro.com. engine/சேவையகம் தொடர்பு இல்லை.
 const W = 1080, PAD = 72;
-const ORANGE = "#e8641a", DEEP = "#c44f0e", INK = "#1e2a3b", MUTED = "#55626f", GOOD = "#2e7d5b", BAD = "#c0564f";
+const ORANGE = "#f07a1f", DEEP = "#d9610e", INK = "#1b3a6b", MUTED = "#5a6478", GOOD = "#1e7d32", BAD = "#d32f2f";
 const FONT = '"Noto Sans Tamil", "Noto Sans Tamil UI", "Latha", "Nirmala UI", "Mukta Malar", system-ui, sans-serif';
 
 function loadLogo() {
@@ -70,7 +70,7 @@ export async function renderShareCard({ title, subtitle, headline, headlineTone 
     lines.forEach((l, k) => { ctx.fillText(l, PAD + 40, y); y += 56; if (k === lines.length - 1) y += 26; });
   });
   // கீழ்ப்பட்டை
-  ctx.fillStyle = "#fff2e8"; ctx.fillRect(0, H - 120, W, 120);
+  ctx.fillStyle = "#fff7ec"; ctx.fillRect(0, H - 120, W, 120);
   ctx.fillStyle = MUTED; ctx.font = `600 34px ${FONT}`; ctx.fillText("Sathya Astro", PAD, H - 60);
   ctx.textAlign = "right"; ctx.fillStyle = ORANGE; ctx.fillText(footer, W - PAD, H - 60); ctx.textAlign = "left";
   return new Promise((resolve) => c.toBlob((b) => resolve(b), "image/png"));

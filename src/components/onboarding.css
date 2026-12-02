@@ -1,11 +1,11 @@
 /* நுழைவுப் பக்கங்கள் (Onboarding.jsx) — செயலியின் காவித் தோற்றம் (2026-12-02; பழைய பச்சை–தங்கம் நீக்கம்). ஒரு பக்கத்தில் ஒரு கேள்வி; பெரிய எழுத்து,
    பெரிய தொடு பரப்பு (எளிய பயனர்களுக்கும் முதியோருக்கும்). உள்ளீடுகள் 16px-க்கு மேல் — iOS பக்கத்தைப் பெரிதாக்காது. */
 .ob-shell {
-  --ob-teal: #e8641a; --ob-teal-dark: #c44f0e; --ob-gold: #f58a45; --ob-orange: #e8641a; --ob-ink: #1e2a3b; --ob-muted: #55626f;
+  --ob-teal: #f07a1f; --ob-teal-dark: #d9610e; --ob-gold: #ff9a3c; --ob-orange: #f07a1f; --ob-ink: #1b3a6b; --ob-muted: #5a6478;
   min-height: 100dvh; width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
   padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); box-sizing: border-box; color: var(--ob-ink);
   font-family: "Noto Sans Tamil", "Noto Sans Devanagari", "Latha", system-ui, sans-serif;
-  background: linear-gradient(180deg, #fff2e8 0%, #faf6f3 30%, #f5f6f8 100%);
+  background: linear-gradient(180deg, #fff7ec 0%, #faf6f3 30%, #fdf9f3 100%);
 }
 .ob-shell * { box-sizing: border-box; }
 .ob-shell button:focus-visible, .ob-shell input:focus-visible, .ob-shell select:focus-visible { outline: 3px solid var(--ob-gold); outline-offset: 2px; }
@@ -13,7 +13,7 @@
 .ob-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ob-back {
   display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; cursor: pointer;
-  border: 1px solid #ffd6bc; background: #ffffff; color: var(--ob-teal-dark);
+  border: 1px solid #f6c99c; background: #ffffff; color: var(--ob-teal-dark);
 }
 .ob-logo {
   width: min(52vw, 210px); height: auto;
@@ -21,7 +21,7 @@
 
 .ob-progress { margin-top: 6px; }
 .ob-progress-bar { height: 6px; border-radius: 6px; background: #ffe4d2; overflow: hidden; }
-.ob-progress-bar span { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #f58a45, var(--ob-teal-dark)); transition: width 220ms ease; }
+.ob-progress-bar span { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #ff9a3c, var(--ob-teal-dark)); transition: width 220ms ease; }
 .ob-progress small { display: block; margin-top: 5px; font-size: 12.5px; color: var(--ob-muted); text-align: right; font-variant-numeric: tabular-nums; }
 
 .ob-card {
@@ -32,16 +32,16 @@
 .ob-title-tri { display: flex; flex-direction: column; gap: 2px; font-size: clamp(18px, 5vw, 21px); margin-bottom: 14px; }
 .ob-title-tri span:not(:first-child) { font-size: 0.86em; font-weight: 700; color: var(--ob-muted); }
 .ob-hint { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: var(--ob-muted); }
-.ob-hint.warn { margin: 12px 0 0; color: #7d6a3f; background: #f8f3e6; border: 1px solid #e9dcc0; border-radius: 12px; padding: 10px 12px; }
+.ob-hint.warn { margin: 12px 0 0; color: #c2580c; background: #fff7ec; border: 1px solid #f4dcc0; border-radius: 12px; padding: 10px 12px; }
 
 .ob-input {
   display: block; width: 100%; min-height: 56px; padding: 0 16px; border-radius: 16px; font-family: inherit;
-  font-size: 19px; font-weight: 600; color: var(--ob-ink); background: #fbfbfc; border: 1.5px solid #e6e8ec; outline: none;
+  font-size: 19px; font-weight: 600; color: var(--ob-ink); background: #fffcf7; border: 1.5px solid #ece6de; outline: none;
   -webkit-appearance: none; appearance: none;
 }
 .ob-input::placeholder { color: #8a97a3; font-weight: 500; }
 .ob-input:focus { border-color: var(--ob-teal); background: #ffffff; }
-select.ob-input { padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, #55626f 50%), linear-gradient(135deg, #55626f 50%, transparent 50%);
+select.ob-input { padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, #5a6478 50%), linear-gradient(135deg, #5a6478 50%, transparent 50%);
   background-position: calc(100% - 17px) 50%, calc(100% - 11px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; cursor: pointer; }
 .ob-num { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
 
@@ -55,20 +55,20 @@ select.ob-input { padding-right: 30px; background-image: linear-gradient(45deg, 
 .ob-options.two { grid-template-columns: 1fr 1fr; margin-top: 14px; }
 .ob-option {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 60px; padding: 10px 18px;
-  border-radius: 18px; border: 1.5px solid #e6e8ec; background: #fbfbfc; color: var(--ob-ink); font-family: inherit; cursor: pointer; text-align: left;
+  border-radius: 18px; border: 1.5px solid #ece6de; background: #fffcf7; color: var(--ob-ink); font-family: inherit; cursor: pointer; text-align: left;
 }
 .ob-option b { font-size: 20px; font-weight: 800; line-height: 1.35; }
 .ob-option small { font-size: 12px; color: var(--ob-muted); line-height: 1.45; }
 .ob-option.center { justify-content: center; text-align: center; }
 .ob-option.col { flex-direction: column; gap: 2px; padding: 10px 8px; }
-.ob-option.on { border-color: var(--ob-teal); background: #fff2e8; color: var(--ob-teal-dark); box-shadow: 0 0 0 2px rgba(232, 100, 26, 0.14); }
+.ob-option.on { border-color: var(--ob-teal); background: #fff7ec; color: var(--ob-teal-dark); box-shadow: 0 0 0 2px rgba(232, 100, 26, 0.14); }
 .ob-option.on small { color: var(--ob-teal-dark); }
 .ob-radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d9dde3; flex-shrink: 0; }
 
-.ob-results { margin-top: 10px; border: 1.5px solid #e6e8ec; border-radius: 16px; overflow: hidden; max-height: 46vh; overflow-y: auto; background: #ffffff; }
+.ob-results { margin-top: 10px; border: 1.5px solid #ece6de; border-radius: 16px; overflow: hidden; max-height: 46vh; overflow-y: auto; background: #ffffff; }
 .ob-result {
   display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 56px; padding: 11px 14px; background: none; border: 0;
-  border-top: 1px solid #eef1f6; text-align: left; font-family: inherit; color: var(--ob-ink); cursor: pointer;
+  border-top: 1px solid #f6efe6; text-align: left; font-family: inherit; color: var(--ob-ink); cursor: pointer;
 }
 .ob-result:first-child { border-top: 0; }
 .ob-result svg { flex-shrink: 0; margin-top: 3px; color: var(--ob-orange); }
@@ -76,14 +76,14 @@ select.ob-input { padding-right: 30px; background-image: linear-gradient(45deg, 
 .ob-result b { font-size: 16px; font-weight: 700; line-height: 1.4; }
 .ob-result small { font-size: 12.5px; color: var(--ob-muted); line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.ob-confirm { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #eaf5ef; border: 1px solid #cfe6da; color: #2e7d5b; font-size: 15px; font-weight: 700; line-height: 1.5; }
-.ob-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #fbeeed; border: 1px solid #f0d6d3; color: #c0564f; font-size: 14.5px; font-weight: 600; line-height: 1.55; }
+.ob-confirm { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #e6f5e8; border: 1px solid #cfead3; color: #1e7d32; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.ob-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #fdecea; border: 1px solid #f8d2cf; color: #d32f2f; font-size: 14.5px; font-weight: 600; line-height: 1.55; }
 
 .ob-foot { margin-top: auto; padding-top: 18px; }
 .ob-next {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 58px; border: 0; border-radius: 18px; cursor: pointer;
   font-family: inherit; font-size: 19px; font-weight: 800; color: #ffffff;
-  background: linear-gradient(135deg, #f58a45, #e8641a 55%, #c44f0e); box-shadow: 0 10px 22px rgba(196, 79, 14, 0.28);
+  background: linear-gradient(135deg, #ff9a3c, #f07a1f 55%, #d9610e); box-shadow: 0 10px 22px rgba(217, 97, 14, 0.28);
 }
 .ob-next:active { transform: scale(0.985); }
 
