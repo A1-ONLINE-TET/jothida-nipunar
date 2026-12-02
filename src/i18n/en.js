@@ -207,6 +207,8 @@ export default {
   "dasha.years": "{n} years",
   "dasha.currentBadge": "Current",
   "common.computing": "Computing…",
+  "common.retry": "Try again",
+  "common.noData": "No data for this tool in this chart.",
   "common.fetchFail": "Could not fetch. Please try again.",
   "dasha.pratyantar": "Pratyantar",
   "dasha.sookshma": "Sookshma",

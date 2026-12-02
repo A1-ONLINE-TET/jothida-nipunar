@@ -84,7 +84,7 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
       if (askAI) { try { res = await askAI(question, lastTopicRef.current); } catch (_) { res = null; } }
       if (!res || !asText(res.answer, "")) res = await ask(question, lastTopicRef.current);
       const { answer, category, ai } = res;
-      if (category && category !== "general") lastTopicRef.current = category;
+      if (category) lastTopicRef.current = category; // "general"-உம் சேர்த்து — சுயப் பிரிவின் தொடர் கேள்விக்கு
       setMessages((m) => [...m, { role: "astro", q: question, mode: ai ? "ai" : "engine", text: asText(answer, t("chat.noAnswer")), done: false }]);
     } catch (e) {
       setMessages((m) => [...m, { role: "astro", error: true, text: t("chat.serverErr"), done: true }]);

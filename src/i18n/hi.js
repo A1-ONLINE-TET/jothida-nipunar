@@ -207,6 +207,8 @@ export default {
   "dasha.years": "{n} वर्ष",
   "dasha.currentBadge": "वर्तमान",
   "common.computing": "गणना हो रही है…",
+  "common.retry": "फिर से प्रयास करें",
+  "common.noData": "इस कुंडली में इस उपकरण का डेटा उपलब्ध नहीं है।",
   "common.fetchFail": "प्राप्त नहीं हो सका। पुनः प्रयास करें।",
   "dasha.pratyantar": "प्रत्यंतर",
   "dasha.sookshma": "सूक्ष्म",

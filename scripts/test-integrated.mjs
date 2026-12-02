@@ -231,7 +231,7 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   const walkG = (v) => { if (typeof v === "string") gTexts.push(v); else if (Array.isArray(v)) v.forEach(walkG); else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (!["id", "from", "to", "kind", "effect", "level"].includes(k)) walkG(x); }); };
   walkG(g);
   ok("graph: no Latin in user-facing text", gTexts.every((t) => !/[A-Za-z]/.test(t)) || (console.error("  latin:", gTexts.filter((t) => /[A-Za-z]/.test(t)).slice(0, 5)), false));
-  ok("graph: present in Mode 2, absent in Mode 1", c.computeIntegrated(h, birth, null).graph && c.computeIntegrated(h, birth, null).graph.edges.length === g.edges.length && c.computeIntegrated(h, birth, "career").graph === undefined);
+  ok("graph: present in Mode 2 only when asked, absent in Mode 1 and by default", c.computeIntegrated(h, birth, null, { graph: true }).graph && c.computeIntegrated(h, birth, null, { graph: true }).graph.edges.length === g.edges.length && c.computeIntegrated(h, birth, "career", { graph: true }).graph === undefined && c.computeIntegrated(h, birth, null).graph === undefined);
   const ts = c.computeTimeSensitivity(birth);
   ok("time-sensitivity: 7 factors, status key", ts.factors.length === 7 && ["stable", "caution", "sensitive"].includes(ts.statusKey));
   const ad = c.computeAltDashas(h, birth);

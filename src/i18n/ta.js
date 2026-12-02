@@ -219,6 +219,8 @@ export default {
   "dasha.years": "{n} ஆண்டு",
   "dasha.currentBadge": "நடப்பு",
   "common.computing": "கணக்கிடப்படுகிறது…",
+  "common.retry": "மீண்டும் முயற்சி",
+  "common.noData": "இக்கருவிக்கான தரவு இந்த ஜாதகத்தில் கிடைக்கவில்லை.",
   "common.fetchFail": "பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "dasha.pratyantar": "பிரத்யந்தரம்",
   "dasha.sookshma": "சூட்சுமம்",

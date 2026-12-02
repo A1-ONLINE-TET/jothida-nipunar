@@ -370,6 +370,14 @@ export function computeConsultation(h, birth, category, { full = false } = {}) {
         return buildIntegratedReport(h, birth, r, { category: cat.key, gochara, sadeSati: ss, nakBhava: null, eventTimingFor: null }).block || null;
       } catch (_) { return null; }
     })(),
+    // குடும்பம் / சுயம் / ஆன்மீகம் — நிகழ்வு காலக்கணிப்புத் தலைப்பு இல்லை (CAT_TO_EVENT); ask.js தசைத் தொடர்பால் மட்டும் காலம் சொல்லும்
+    timingAvailable: !!evKey,
+    // தனிப்பட்ட பரிகாரத் திட்டம் (remedy.js — பரிகாரம் tab-இன் அதே கணக்கு; 2026-12-02 ஆடிட்: அரட்டைக்கு வரவில்லை → இப்போது வரும்).
+    // கடைசியில் — computeRemedyPlan engine நேர மண்டலத்தை IST ஆக்கும்; அதன் பின் வேறு கணக்கு இல்லை.
+    remedyPlan: (() => {
+      try { const p = computeRemedyPlan(h, r, birth); return { items: p.items || [], doshas: p.doshas || [], noNeed: p.noNeed || [], areas: p.areas || [], headline: p.headline || null }; }
+      catch (_) { return null; }
+    })(),
   };
 }
 
@@ -391,19 +399,21 @@ function todayContext(h, birth) {
 // ஒருங்கிணைந்த பலன் — Mode 1 (category கொடுத்தால் அந்த ஒரு பிரிவு + நிகழ்வு காலம்) /
 // Mode 2 (எல்லா 18 பிரிவுகளும் + ஒவ்வொரு பிரிவின் நிகழ்வு காலம் + முழு வாழ்க்கைச் சுருக்கம் `overview`;
 // 8 timing scan ≈ 130 ms — அளந்தது 2026-12-01). worker/src/integrate.js.
-export function computeIntegrated(h, birth, category = null) {
+// opts (2026-12-02 ஆடிட்): `graph` (உறவு வரைபடம்) + `nakBhava` (நட்சத்திர-பாவக இணைப்பு) — திரை இவற்றை இங்கிருந்து படிப்பதில்லை
+// (`/api/rel-graph`, `/api/nak-bhava` தனியே) → கேட்டால் மட்டும் கணக்கு; இயல்பில் Mode 2 வேகமாகும்.
+export function computeIntegrated(h, birth, category = null, opts = {}) {
   useZone(birth);
   const r = computeFullReport(h, birth);
   const { gochara, sadeSati } = todayContext(h, birth);
   let nakBhava = null;
-  try { nakBhava = computeNakBhava(h, birth); } catch (_) { nakBhava = null; }
+  if (opts.nakBhava) { try { nakBhava = computeNakBhava(h, birth); } catch (_) { nakBhava = null; } }
   const deps = reportDeps(r, h, birth);
   const etCache = new Map(); // business + career share the "career" topic
   const eventTimingFor = (evKey) => { if (!etCache.has(evKey)) etCache.set(evKey, calcEventTiming(evKey, deps)); return etCache.get(evKey); };
   const modules = moduleContext(h, birth, r, category);
   const out = buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor, modules });
   // Mode 2 carries the relationship graph (structured links the categories were read from)
-  if (!category) { try { out.graph = buildRelationshipGraph(h, r, { gochara }); } catch (_) { out.graph = null; } }
+  if (!category && opts.graph) { try { out.graph = buildRelationshipGraph(h, r, { gochara }); } catch (_) { out.graph = null; } }
   return deepSoften(out);
 }
 

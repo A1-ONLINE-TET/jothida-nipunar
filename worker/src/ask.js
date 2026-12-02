@@ -36,48 +36,53 @@ const TOPICS = {
 // keyword → category (தமிழ் + English + Tanglish). First match wins, checked in order.
 const KEYWORDS = [
   // குறிப்பானவை முதலில் — "சொத்து" செல்வத்துக்கு முன், "வணிகம்" தொழிலுக்கு முன், "தோஷம்/யோகம்" திருமணத்துக்கு முன் (பொருத்தம் → திருமணம் அப்படியே)
-  ["doshas",   ["தோஷ","தோசம்","கால சர்ப்ப","காலசர்ப்ப","ஏழரை","ஏழரைச்","அஷ்டம சனி","அஷ்டமச்","சர்ப்ப","நாக தோஷ","dosha","dosham","kalasarpa","kala sarpa","sade sati","sadesati","manglik","ezharai","thosham"]],
-  ["yogas",    ["யோகங்","யோகம்","யோக ","யோகா","ராஜயோக","ராஜ யோக","தன யோக","பஞ்ச மகாபுருஷ","மகாபுருஷ","yoga","yogam","yogas","rajayoga","raja yoga"]],
-  ["property", ["சொத்து","சொத்","வீடு வாங்","வீடு கட்ட","வீடு வாங்க","புது வீடு","நிலம்","மனை","வாகன","கார்","பைக்","இடம் வாங்","வீட்டு வசதி","property","house purchase","land","plot","vehicle","car ","bike","flat ","sothu","veedu vaang","nilam","vaaganam","car vaang"]],
-  ["business", ["வணிக","வியாபார","பிசினஸ","தொழில் தொடங்","சுயதொழில்","சுய தொழில்","கூட்டாண்மை","பார்ட்னர்ஷிப்","கடை","ஸ்டார்ட்","business","startup","self employ","partnership","shop","trade","vyabaram","vyaabaram","thozhil thodang","suyathozhil","kadai"]],
-  ["family",   ["குடும்ப","பெற்றோர்","அப்பா","அம்மா","தாய்","தந்தை","சகோதர","அண்ணன்","தம்பி","அக்கா","தங்கை","உறவினர்","family","parents","father","mother","sibling","brother","sister","kudumbam","amma","appa","thaai","thandhai","sagotharar"]],
-  ["spirituality", ["ஆன்மீக","தர்ம","மோட்ச","தியான","தெய்வ","இஷ்ட தெய்வ","பக்தி","ஆலய","கோயில் போ","தீட்சை","ஞான","வழிபாடு எது","spiritual","dharma","moksha","meditation","deity","devotion","ishta","aanmeegam","aanmigam","dharmam","moksham","dhyanam","theivam"]],
+  ["doshas",   ["दोष","कालसर्प","काल सर्प","साढ़े साती","साढ़ेसाती","साढ़े-साती","मांगलिक","मंगल दोष","தோஷ","தோசம்","கால சர்ப்ப","காலசர்ப்ப","ஏழரை","ஏழரைச்","அஷ்டம சனி","அஷ்டமச்","சர்ப்ப","நாக தோஷ","dosha","dosham","kalasarpa","kala sarpa","sade sati","sadesati","manglik","ezharai","thosham"]],
+  ["yogas",    ["योग","राजयोग","राज योग","யோகங்","யோகம்","யோக ","யோகா","ராஜயோக","ராஜ யோக","தன யோக","பஞ்ச மகாபுருஷ","மகாபுருஷ","yoga","yogam","yogas","rajayoga","raja yoga"]],
+  ["property", ["संपत्ति","सम्पत्ति","घर खरीद","मकान","जमीन","ज़मीन","प्लॉट","वाहन","गाड़ी","சொத்து","சொத்","வீடு வாங்","வீடு கட்ட","வீடு வாங்க","புது வீடு","நிலம்","மனை","வாகன","கார்","பைக்","இடம் வாங்","வீட்டு வசதி","property","house purchase","land","plot","vehicle","car ","bike","flat ","sothu","veedu vaang","nilam","vaaganam","car vaang"]],
+  ["business", ["व्यापार","व्यवसाय","बिज़नेस","बिजनेस","दुकान","साझेदारी","स्टार्टअप","வணிக","வியாபார","பிசினஸ","தொழில் தொடங்","சுயதொழில்","சுய தொழில்","கூட்டாண்மை","பார்ட்னர்ஷிப்","கடை","ஸ்டார்ட்","business","startup","self employ","partnership","shop","trade","vyabaram","vyaabaram","thozhil thodang","suyathozhil","kadai"]],
+  ["family",   ["परिवार","माता","पिता","माँ","मां","भाई","बहन","रिश्तेदार","குடும்ப","பெற்றோர்","அப்பா","அம்மா","தாய்","தந்தை","சகோதர","அண்ணன்","தம்பி","அக்கா","தங்கை","உறவினர்","family","parents","father","mother","sibling","brother","sister","kudumbam","amma","appa","thaai","thandhai","sagotharar"]],
+  ["spirituality", ["आध्यात्म","अध्यात्म","धर्म","मोक्ष","साधना","भक्ति","इष्ट","मंदिर","पूजा","ஆன்மீக","தர்ம","மோட்ச","தியான","தெய்வ","இஷ்ட தெய்வ","பக்தி","ஆலய","கோயில் போ","தீட்சை","ஞான","வழிபாடு எது","spiritual","dharma","moksha","meditation","deity","devotion","ishta","aanmeegam","aanmigam","dharmam","moksham","dhyanam","theivam"]],
   ["marriage", [
-    "திருமண","கல்யாண","மணம்","மண ","வாழ்க்கைத் துணை","வாழ்க்கை துணை","துணை","கணவ","மனைவ","வரன்","வர ","மாப்பிள்ள","பெண் பார்","பொருத்த","ஜோடி","சம்பந்த","நிச்சயதார்த்த","காதல்","லவ்",
-    "marriage","wedding","spouse","partner","love","match","fiance",
+    "विवाह","वैवाहिक","शादी","जीवनसाथी","पति","पत्नी","प्रेम","सगाई","मंगनी","திருமண","கல்யாண","மணம்","மண ","வாழ்க்கைத் துணை","வாழ்க்கை துணை","துணை","கணவ","மனைவ","வரன்","வர ","மாப்பிள்ள","பெண் பார்","பொருத்த","ஜோடி","சம்பந்த","நிச்சயதார்த்த","காதல்","லவ்",
+    "marriage","married","wedding","spouse","partner","love","match","fiance",
     "thirumanam","thirumana","kalyanam","kalyana","manam","varan","pondatti","pondaatti","purushan","maapillai","kaadhal","jodi"]],
   ["career",   [
-    "தொழில","வேலை","உத்தியோக","பதவி","சம்பள","ஊதிய","பிசினஸ","வியாபார","வணிக","முன்னேற்ற","பதவி உயர்","வேலை வாய்ப்","ராஜினாம","பணி",
-    "job","career","business","work","promotion","boss","salary","office","employment",
+    "नौकरी","करियर","कैरियर","क्षेत्र","पेशा","पदोन्नति","प्रमोशन","वेतन","तनख्वाह","ऑफिस","தொழில","வேலை","துறை","உத்தியோக","பதவி","சம்பள","ஊதிய","பிசினஸ","வியாபார","வணிக","முன்னேற்ற","பதவி உயர்","வேலை வாய்ப்","ராஜினாம","பணி",
+    "job","career","business","work","promotion","field","profession","boss","salary","office","employment",
     "velai","velai","thozhil","thozil","udhyogam","business","sambalam","oodhiyam","padavi","velai vaippu"]],
   ["wealth",   [
-    "பண","செல்வ","கடன்","நிதி","சொத்து","வருமான","லாப","நஷ்ட","வறுமை","ஐஸ்வர்ய","லட்சுமி","சேமிப்","முதலீ","பங்கு","கடனில",
+    "धन","पैसा","पैसे","कर्ज","क़र्ज़","ऋण","उधार","आमदनी","कमाई","इनकम"," आय ","बचत","निवेश","लाभ","பண","செல்வ","கடன்","நிதி","சொத்து","வருமான","லாப","நஷ்ட","வறுமை","ஐஸ்வர்ய","லட்சுமி","சேமிப்","முதலீ","பங்கு","கடனில",
     "money","wealth","finance","loan","income","rich","savings","debt","profit","investment",
     "panam","panakkaran","selvam","kadan","sothu","varumanam","laabam","semippu","mudhaleedu"]],
   ["health",   [
-    "ஆரோக்கிய","உடல்","உடம்","நோய","மருத்துவ","சுகாதார","சுகம்","ஆயுள்","பலம்","பலஹீன","மன அழுத்த","மனநல","அறுவை","சிகிச்ச","வியாதி",
-    "health","disease","sick","body","medical","surgery","stress","illness","fitness","life span","longevity",
+    "स्वास्थ्य","सेहत","बीमारी","रोग","शरीर","इलाज","ऑपरेशन","तनाव","आयु","मन की शांति","मानसिक","ஆரோக்கிய","மன அமைதி","மன நிம்மதி","உடல்","உடம்","நோய","மருத்துவ","சுகாதார","சுகம்","ஆயுள்","பலம்","பலஹீன","மன அழுத்த","மனநல","அறுவை","சிகிச்ச","வியாதி",
+    "health","peace of mind","mental","disease","sick","body","medical","surgery","stress","illness","fitness","life span","longevity",
     "aarokiyam","aarogyam","udal","udambu","noi","sugam","maruthuvam","vyaadhi","aayul"]],
   ["education",[
-    "கல்வி","படிப்","பள்ளி","கல்லூரி","தேர்வு","பரீட்ச","தேர்ச்சி","அறிவு","வித்தை","மாணவ","உயர்கல்வி","ஸ்காலர்","மதிப்பெண்",
-    "education","study","exam","college","school","degree","student","scholarship","marks","learning",
+    "शिक्षा","पढ़ाई","पढाई","परीक्षा","कॉलेज","स्कूल","डिग्री","छात्र","கல்வி","படிப்","பள்ளி","கல்லூரி","தேர்வு","தேர்வ","பரீட்ச","தேர்ச்சி","அறிவு","வித்தை","மாணவ","உயர்கல்வி","ஸ்காலர்","மதிப்பெண்",
+    "education","study","course","exam","college","school","degree","student","scholarship","marks","learning",
     "kalvi","padippu","padipu","palli","kalloori","thervu","maanavan","vidhyai"]],
   ["children", [
-    "குழந்த","பிள்ள","சந்ததி","மகன","மகள","கர்ப்ப","வாரிச","பாக்கிய","சிசு","புத்திர","கருத்தரி",
-    "child","children","baby","son","daughter","pregnan","kid","offspring","conceive",
+    "संतान","बच्चा","बच्चे","बच्चों","बेटा","बेटी","गर्भ","औलाद","குழந்த","பிள்ள","சந்ததி","மகன","மகள","கர்ப்ப","வாரிச","பாக்கிய","சிசு","புத்திர","கருத்தரி",
+    "child","children","progeny","baby","son","daughter","pregnan","kid","offspring","conceive",
     "kuzhandhai","kuzhanthai","pillai","santhathi","magan","magal","varisu","garbam"]],
   ["travel",   [
-    "பயண","வெளிநா","வெளியூர","இடம் மாற்","குடியேற்ற","சொந்த ஊர","ஊர் மாற்","வெளிமாநில","இடமாற்ற",
-    "visa","travel","abroad","foreign","migrat","relocat","settle",
+    "यात्रा","विदेश","वीज़ा","वीजा","प्रवास","स्थानांतरण","तबादला","ट्रांसफर","பயண","வெளிநா","வெளியூர","இடம் மாற்","குடியேற்ற","சொந்த ஊர","ஊர் மாற்","வெளிமாநில","இடமாற்ற",
+    "visa","travel","transfer","abroad","foreign","migrat","relocat","settle",
     "payanam","velinadu","veliyur","velinaadu","kudiyettam","ur maatram","foreign trip"]],
 ];
 
 function classify(q) {
   const s = (q || "").toLowerCase();
+  let first = "";
   for (const [cat, keys] of KEYWORDS) {
-    if (keys.some((k) => s.includes(k.toLowerCase()))) return cat;
+    if (!keys.some((k) => s.includes(k.toLowerCase()))) continue;
+    // "சந்ததி யோகம்", "தன யோகம்", "விவாஹ யோகம்" — யோகச் சொல்லுடன் வாழ்க்கைப் பிரிவுச் சொல்லும் இருந்தால் அந்தப் பிரிவே
+    // (பொதுவான "என்ன யோகம் உள்ளது?" மட்டும் யோகப் பட்டியல்). தோஷம் அப்படியே முதலில் (செவ்வாய் தோஷம் = தோஷப் பதில்).
+    if (cat === "yogas") { first = first || cat; continue; }
+    return cat;
   }
-  return "general";
+  return first || "general";
 }
 const VALID_TOPICS = new Set(["marriage", "career", "wealth", "health", "education", "children", "travel", "property", "business", "family", "spirituality", "yogas", "doshas"]);
 // follow-up கேள்வியின் நோக்கம் — எப்போது / பரிகாரம் / ஏன் / எப்படி
@@ -97,7 +102,8 @@ export const topicLabel = (cat) => (TOPICS[cat] || TOPICS.general).label;
 // "என் முழு வாழ்க்கைப் பலன்" போன்ற கேள்வி — தனித் தலைப்புச் சொல் இல்லாமல் முழுப் பலனைக் கேட்பது
 // (index.js இதற்கு Mode 2 overview-ஐ (integrate.js) கணக்கிட்டு `fullReading` ஆகத் தரும்).
 const FULL_KEYS = ["முழு", "ஒட்டுமொத்த", "முழுமையான", "மொத்தமாக", "எல்லா பிரிவு", "எல்லாப் பிரிவு", "வாழ்க்கை பொதுவாக", "வாழ்க்கைப் பலன்", "வாழ்க்கை பலன்", "ஜாதகப் பலன்", "ஜாதக பலன்",
-  "in general", "whole life", "full reading", "complete reading", "overall", "entire life", "life reading", "muzhu", "mothamaa", "ottumotha", "muzhumaiyana"];
+  "in general", "whole life", "full reading", "complete reading", "overall", "entire life", "life reading", "muzhu", "mothamaa", "ottumotha", "muzhumaiyana",
+  "सामान्यतः", "सामान्य रूप", "पूरा जीवन", "पूरे जीवन", "संपूर्ण", "सम्पूर्ण", "समग्र", "जीवन कैसा", "कुंडली फल", "कुण्डली फल", "पूर्ण फल"];
 export function isFullReadingQuestion(q) {
   const s = (q || "").toLowerCase();
   return classify(q) === "general" && FULL_KEYS.some((k) => s.includes(k));
@@ -189,6 +195,57 @@ function timingLines(et, isCaution) {
   return out;
 }
 
+// ── பரிகாரம் (2026-12-02): remedy.js-இன் தனிப்பட்ட திட்டத்திலிருந்து இப்பிரிவுக்குத் தொடர்புடையவை மட்டும் (≤ max).
+//    ரத்தினம் அரட்டையில் இல்லை (CLAUDE.md) — பரிகாரம் tab-க்குச் சுட்டும். திட்டம் இல்லையெனில் பழைய பொது அட்டவணை (fallback). ──
+function fmtDate(d) {
+  const dt = d instanceof Date ? d : new Date(d);
+  if (Number.isNaN(dt.getTime())) return "";
+  return `${dt.getDate()} ${TA_MONTHS[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+function planRemedyLines(cat, topic, extras, lagnaIdx, max = 2) {
+  const plan = extras.remedyPlan;
+  const out = [];
+  if (plan && Array.isArray(plan.items)) {
+    const want = new Set([topic.karaka, ...topic.houses.map((hn) => RASHI_LORD[houseSign(lagnaIdx, hn)])]);
+    if (cat === "marriage") want.add("செவ்வாய்");
+    const doshaOk = (id) => cat === "doshas" || (id === "dosha-chevvai" && cat === "marriage") || (id === "dosha-kalasarpa" && ["marriage", "children", "career", "spirituality"].includes(cat));
+    const pick = plan.items.filter((it) => (it.kind === "planet" && want.has(it.planet)) || (it.kind === "dosha" && doshaOk(it.id)) || (it.kind === "transit" && (cat === "health" || cat === "doshas" || cat === "general")));
+    for (const it of pick.slice(0, max)) {
+      const step = (it.steps || []).find((st) => st.k === "worship") || (it.steps || [])[0];
+      const when = it.startOn && it.startOn.date ? `${fmtDate(it.startOn.date)} முதல்` : "";
+      out.push(`• ${stripMarks(it.title)}: ${stripMarks(step ? step.text : "")}${when ? ` (${when})` : ""}`);
+    }
+    if (!out.length) {
+      const area = topic.label.split(" / ")[0].trim();
+      const nn = (plan.noNeed || []).find((n) => n.title && n.title === area);
+      if (nn) return { lines: [`இப்பகுதிக்குத் தனிப் பரிகாரம் தேவையில்லை — ${stripMarks(nn.why)}`], none: true };
+      // திட்டத்தில் இப்பிரிவின் கிரகங்களுக்குப் பரிகாரம் இல்லை = தேவையில்லை (remedy.js தீர்ப்பு); முழுத் திட்டம் பரிகாரம் tab-இல்
+      if (cat !== "doshas") return { lines: ["இப்பகுதிக்குத் தனிப் பரிகாரம் தேவையில்லை. உங்கள் முழுப் பரிகாரத் திட்டம்: ஜாதகம் → பரிகாரம் பகுதி."], none: true };
+      return { lines: [], none: true };
+    }
+    return { lines: out, none: false };
+  }
+  // fallback — பொது அட்டவணை (plan கிடைக்காதபோது மட்டும்)
+  if (Array.isArray(extras.remedies)) {
+    const want = new Set([topic.karaka, RASHI_LORD[houseSign(lagnaIdx, topic.houses[0])]]);
+    for (const r of extras.remedies.filter((r) => r.needsRemedy && want.has(r.ta)).slice(0, max)) {
+      const parts = [r.mantra ? `மந்திரம் ${r.mantra}` : "", r.temple || ""].filter(Boolean);
+      if (parts.length) out.push(`• ${r.ta}: ${parts.join(", ")}`);
+    }
+  }
+  return { lines: out, none: !out.length };
+}
+
+// நிகழ்வுக் காலத் தலைப்பு இல்லாத பிரிவுகளுக்கு — ஒருங்கிணைந்த பலனின் தசை/புக்தி தொடர்பு வாக்கியங்கள் (integrate.js), இல்லையேல் ஒரு வரி
+function dashaRelationLines(ig) {
+  const out = [];
+  const d = ig && ig.dasha;
+  const rel = (name, arr, kind) => (name && Array.isArray(arr) && arr.length) ? `நடப்பு ${name} ${kind} இப்பிரிவைத் தூண்டுகிறது (${name} = ${arr.join(", ")}) — இக்காலத்தில் பலன் வெளிப்படும்.` : "";
+  if (d) { const a = rel(d.md, d.mdRelation, "தசை"), b = rel(d.ad, d.adRelation, "புக்தி"); if (a) out.push(a); if (b) out.push(b); }
+  if (!out.length) out.push("இப்பிரிவின் பலன் தசை/புக்தி அதிபதிகள் இதன் வீட்டுடன் தொடர்பு கொள்ளும் காலத்தில் வெளிப்படும்; மேலே உள்ள தசைக் காலத்தைப் பின்பற்றுங்கள்.");
+  return out;
+}
+
 export function buildAskAnswer(h, dashaData, question, extras = {}) {
   // index.js ஏற்கனவே follow-up-ஐ கணக்கில் கொண்டு category-ஐ தீர்மானித்துள்ளது
   const cat = extras.category || classify(question);
@@ -220,24 +277,19 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
       if (md) foc.push(dashaNowLine(dashaData));
       const tl = timingLines(et, isCaution);
       if (tl.length) foc.push(...tl);
+      else if (extras.timingAvailable === false) foc.push(...dashaRelationLines(extras.integrated));
       else foc.push("அடுத்த 12 ஆண்டுகளில் வலுவான தசைத் தூண்டல் குறைவு — பொறுமையுடன் முயற்சி தேவை.");
       foc.push(isCaution ? "இந்தக் காலங்களில் உடல்நலத்தில் கூடுதல் கவனம் வையுங்கள்." : "இந்தக் காலங்களில் முயற்சி செய்தால் பலன் கிடைக்கும்.");
       return { category: cat, label: topic.label, answer: foc.join("\n\n") };
     }
     if (intent === "remedy") {
       const foc = [`${greet}${topic.label} — பரிகாரங்களைப் பார்ப்போம்.`];
-      const rr = [];
-      if (Array.isArray(extras.remedies)) {
-        const want = new Set([topic.karaka, RASHI_LORD[houseSign(lagnaIdx, topic.houses[0])]]);
-        for (const r of extras.remedies.filter((r) => r.needsRemedy && want.has(r.ta)).slice(0, 3)) {
-          // ரத்தினப் பரிந்துரை இங்கே இல்லை — அது லக்னப்படி பரிகாரத் திட்டத்தில் (remedy.js) மட்டும்.
-          const parts = [r.mantra ? `மந்திரம் ${r.mantra}` : "", r.temple || "", r.donate ? `தானம்: ${r.donate}` : ""].filter(Boolean);
-          if (parts.length) rr.push(`• ${r.ta}: ${parts.join(", ")}`);
-        }
-      }
-      if (extras.kalaSarpa && extras.kalaSarpa.present && extras.kalaSarpa.remedy) rr.push(`• கால சர்ப்பம்: ${extras.kalaSarpa.remedy}`);
-      if (cat === "marriage" && extras.chevvai && extras.chevvai.present && !extras.chevvai.cancelled) rr.push("• செவ்வாய் தோஷம்: செவ்வாய் பகவான் வழிபாடு, வைதீஸ்வரன் கோயில்; பொருத்தத்தில் சமன் பார்க்கவும்.");
-      if (rr.length) foc.push(rr.join("\n") + "\nஎது தேவை, எது தேவையில்லை, ரத்தினம் அணியலாமா என்ற முழுத் திட்டம்: ஜாதகம் → பரிகாரம் பகுதி.");
+      // ரத்தினப் பரிந்துரை இங்கே இல்லை — அது லக்னப்படி பரிகாரத் திட்டத்தில் (பரிகாரம் tab) மட்டும்.
+      const pr = planRemedyLines(cat, topic, extras, lagnaIdx, 3);
+      const rr = [...pr.lines];
+      if (!extras.remedyPlan && extras.kalaSarpa && extras.kalaSarpa.present && extras.kalaSarpa.remedy) rr.push(`• கால சர்ப்பம்: ${extras.kalaSarpa.remedy}`);
+      if (rr.length && !pr.none) foc.push(rr.join("\n") + "\nஎது தேவை, எது தேவையில்லை, ரத்தினம் அணியலாமா என்ற முழுத் திட்டம்: ஜாதகம் → பரிகாரம் பகுதி.");
+      else if (rr.length) foc.push(rr.join("\n"));
       else foc.push("உங்கள் ஜாதகத்தில் தனிப் பலவீனம் இல்லை — இஷ்ட தெய்வ வழிபாடு, நல்ல நாளில் காரியம் தொடங்கினால் போதும்.");
       foc.push("பரிகாரம் முழு மனதுடன் செய்தால் பலன் உண்டு.");
       return { category: cat, label: topic.label, answer: foc.join("\n\n") };
@@ -282,7 +334,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     const dl = all.filter((y) => y.type === "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc).replace(/\s*↔\s*/g, " – ")}` : ""}`);
     sec("◆ உங்கள் ஜாதகத்தில் உள்ள யோகங்கள்", yl.length ? yl : ["தனிப்பட்ட பெயரிடப்பட்ட யோகம் இல்லை — அதிபதிகளின் பலமே பலனைத் தீர்மானிக்கும்."]);
     sec("◆ கவனம் தேவை அமைப்புகள்", dl);
-    if (md) sec("◆ நடப்பு தசை", [`தற்போது ${md}${ad ? `-${ad}` : ""} தசை — இந்த அதிபதி தொடர்புடைய யோகம் இக்காலத்தில் வெளிப்படும்.`]);
+    if (md) sec("◆ நடப்பு தசை", [dashaNowLine(dashaData), "தசை/புக்தி அதிபதி தொடர்புடைய யோகம் இக்காலத்தில் வெளிப்படும்."]);
     lines.push("ஒவ்வொரு யோகத்தின் முழு அமைப்பு: ஜாதகம் → கருவிகள் → யோகங்கள்.");
     return { category: cat, label: topic.label, answer: kindText(lines.join("\n\n")) };
   }
@@ -295,11 +347,21 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     dl.push(ks && ks.present ? `• கால சர்ப்பம்: ${ks.type || "உள்ளது"}${ks.partial ? " (பகுதி)" : ""}.` : "• கால சர்ப்பம்: இல்லை.");
     const ss = extras.sadeSati;
     if (ss) dl.push(ss.active ? `• ${ss.isEzharai ? "ஏழரைச் சனி" : ss.phase}: ${ss.phase}${ss.stage ? ` — ${ss.stage}` : ""}. ${stripMarks(ss.desc || "")}` : "• ஏழரைச் சனி: இப்போது இல்லை.");
+    // (2026-12-02) engine கண்டறிந்த மற்ற தோஷ அமைப்புகள் (யோகப் பட்டியலின் type "dosha") + குடும்பப் பிரிவின் பித்ரு குறியீடு
+    const allY = [...(extras.classicalYogas || []), ...(extras.mahapurusha || [])];
+    for (const y of allY.filter((y) => y.type === "dosha")) dl.push(`• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc).replace(/\s*↔\s*/g, " – ")}` : ""}`);
+    const fam = extras.keyAreas && extras.keyAreas.family;
+    const pitru = fam && (fam.factors || []).find((f) => f && /பித்ரு/.test(f.text || ""));
+    if (pitru) dl.push(`• ${stripMarks(pitru.text)}`);
     sec("◆ தோஷ நிலை", dl);
-    const rem = [];
-    if (cv && cv.present && !cv.cancelled && cv.remedy) rem.push(`• ${stripMarks(cv.remedy)}`);
-    if (ks && ks.present && ks.remedy) rem.push(`• ${stripMarks(ks.remedy)}`);
-    if (rem.length) rem.push("முழுத் திட்டம் (எது தேவை, எது தேவையில்லை): ஜாதகம் → பரிகாரம் பகுதி.");
+    if (md) sec("◆ நடப்பு தசை", [dashaNowLine(dashaData)]);
+    const pr = planRemedyLines(cat, topic, extras, lagnaIdx, 3);
+    const rem = [...pr.lines];
+    if (!extras.remedyPlan) {
+      if (cv && cv.present && !cv.cancelled && cv.remedy) rem.push(`• ${stripMarks(cv.remedy)}`);
+      if (ks && ks.present && ks.remedy) rem.push(`• ${stripMarks(ks.remedy)}`);
+    }
+    if (rem.length && !pr.none) rem.push("முழுத் திட்டம் (எது தேவை, எது தேவையில்லை): ஜாதகம் → பரிகாரம் பகுதி.");
     sec("◆ பரிகாரம்", rem);
     if (!rem.length) lines.push("இவற்றுக்குத் தனிப் பரிகாரம் தேவையில்லை. முழு விவரம்: ஜாதகம் → பலன்கள் → தோஷங்கள்.");
     return { category: cat, label: topic.label, answer: kindText(lines.join("\n\n")) };
@@ -358,7 +420,10 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   // ── எப்போது — நிகழ்வு காலக்கணிப்பு (தசா × கோசாரம் × வாக்குறுதி) ──
   const timing = [];
   if (md) timing.push(dashaNowLine(dashaData));
-  timing.push(...timingLines(et, isCaution));
+  const tlMain = timingLines(et, isCaution);
+  timing.push(...tlMain);
+  // குடும்பம் / சுயம் / ஆன்மீகம் — நிகழ்வுக் காலம் இல்லை: ஒருங்கிணைந்த பலனின் தசை/புக்தி தொடர்பே காலத்தைக் காட்டும் (2026-12-02)
+  if (!tlMain.length && extras.timingAvailable === false) timing.push(...dashaRelationLines(extras.integrated));
   // ◆ ஆதரவு / கவனம் — ஒருங்கிணைந்த பலன் (worker/src/integrate.js, Mode 1): இதே பிரிவின் வீடு / அதிபதி /
   // காரகன் / தசை / கோசார உண்மைகள் (±1), முரண்பாடு இருந்தால் அதன் தீர்வு ஒரு வரி. மேலே உள்ள பகுதிகள் மாறவில்லை;
   // AI நடை (engineFindings வழியே) இதையும் பயன்படுத்தும். விளக்க வரிகள் இல்லை — உண்மைகள் மட்டும்.
@@ -407,18 +472,12 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   }
 
   // ── பரிகாரம் ──
-  const rem = [];
-  if (Array.isArray(extras.remedies)) {
-    const want = new Set([topic.karaka, RASHI_LORD[houseSign(lagnaIdx, topic.houses[0])]]);
-    for (const r of extras.remedies.filter((r) => r.needsRemedy && want.has(r.ta)).slice(0, 2)) {
-      const parts = [r.mantra ? `மந்திரம் ${r.mantra}` : "", r.temple || ""].filter(Boolean);
-      if (parts.length) rem.push(`${r.ta}: ${parts.join(", ")}`);
-    }
+  const pr = planRemedyLines(cat, topic, extras, lagnaIdx, 2);
+  const rem = [...pr.lines];
+  if (!extras.remedyPlan && extras.kalaSarpa && extras.kalaSarpa.present && extras.kalaSarpa.remedy && (cat === "marriage" || cat === "children" || cat === "career")) {
+    rem.push(`• கால சர்ப்பம்: ${extras.kalaSarpa.remedy}`);
   }
-  if (extras.kalaSarpa && extras.kalaSarpa.present && extras.kalaSarpa.remedy && (cat === "marriage" || cat === "children" || cat === "career")) {
-    rem.push(`கால சர்ப்பம்: ${extras.kalaSarpa.remedy}`);
-  }
-  if (rem.length) rem.push("முழுத் திட்டம் (எது தேவை, எது தேவையில்லை, ரத்தினம்): ஜாதகம் → பரிகாரம் பகுதி.");
+  if (rem.length && !pr.none) rem.push("முழுத் திட்டம் (எது தேவை, எது தேவையில்லை, ரத்தினம்): ஜாதகம் → பரிகாரம் பகுதி.");
   sec("◆ பரிகாரம்", rem);
 
   // ── நிறைவு — பயன் தரும் ஒரு வரி (அரட்டை முடிவு / சின்னம் இல்லை) ──

@@ -925,7 +925,7 @@ export default function AstrologyApp() {
   const [charaDashaData, setCharaDashaData] = useState(null);
   const [varshaphalaData, setVarshaphalaData] = useState(null);
   const [familyHealthData, setFamilyHealthData] = useState(null);
-  const [prashnaData, setPrashnaData] = useState(null);
+  const [prashnaData, setPrashnaData] = useState(null); // null | "loading" | "error" | data
   const [vimshopakaData, setVimshopakaData] = useState(null);
   const [kalaSarpa, setKalaSarpa] = useState(null);
   const [chevvaiDosham, setChevvaiDosham] = useState(null);
@@ -1055,7 +1055,15 @@ export default function AstrologyApp() {
   const [btSensitivity, setBtSensitivity] = useState(null);
   const [dashaSandhi, setDashaSandhi] = useState(null);
   const [planetContext, setPlanetContext] = useState(null);
-  const [eventTiming, setEventTiming] = useState({});
+  const [eventTiming, setEventTiming] = useState({}); // topic → "loading" | "error" | result
+  // கருவிப் பக்கம் வெற்றாக இருக்கிறதா (தரவு இல்லை / இன்னும் வரவில்லை) — render ஆன பின் DOM-ஐப் பார்த்துத் தீர்மானிக்கும்
+  const deepBodyRef = useRef(null);
+  const [deepEmpty, setDeepEmpty] = useState(false);
+  useEffect(() => {
+    const el = deepBodyRef.current;
+    const empty = !!(resultTab === "deep" && advancedView && el && el.childElementCount === 0);
+    if (empty !== deepEmpty) setDeepEmpty(empty);
+  });
   const [sequenceLinks, setSequenceLinks] = useState(null);
   const [eventTopic, setEventTopic] = useState("marriage");
   const [inauspiciousTimes, setInauspiciousTimes] = useState(null);
@@ -1438,10 +1446,11 @@ export default function AstrologyApp() {
   const runEventTiming = async (topicKey) => {
     if (!horoscope || !dashaData) return;
     const geo = chartMeta?.geo || resolveBirthGeo(formData);
+    setEventTiming(prev => ({ ...prev, [topicKey]: "loading" }));
     try {
       const res = await apiEventTiming(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geo), topicKey);
       setEventTiming(prev => ({ ...prev, [topicKey]: res }));
-    } catch (e) { /* leave unset — UI shows retry */ }
+    } catch (e) { setEventTiming(prev => ({ ...prev, [topicKey]: "error" })); } // 2026-12-02: பிழை + மீண்டும் முயற்சி (முன்பு "கேள்வியைத் தேர்ந்தெடுக்கவும்" என்று தவறாகக் காட்டியது)
   };
 
   // முகப்பு கேள்வியிலிருந்து RESULT-க்கு வந்ததும் — அந்தத் தலைப்பின்
@@ -1452,7 +1461,7 @@ export default function AstrologyApp() {
       setResultTab("deep");
       setAdvancedView("eventtiming");
       setEventTopic(topic);
-      if (!eventTiming[topic]) runEventTiming(topic);
+      if (!eventTiming[topic] || eventTiming[topic] === "error") runEventTiming(topic);
       const timer = setTimeout(() => {
         const el = document.getElementById("jn-eventtiming");
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2562,7 +2571,7 @@ export default function AstrologyApp() {
         `</tbody></table>`, "cTeal") : "";
 
       // 17. நட்சத்திர-பாவக இணைப்பு — view-இல் பார்த்திருந்தால் (4 உட்பிரிவுகளும் நிறம் பிரிந்து)
-      const nakBhavaPart = (nakBhavaData && nakBhavaData!=="loading") ? sec("⭐","நட்சத்திர-பாவக இணைப்பு • பார்வை • கோசார காலம் • பரிகாரம்",
+      const nakBhavaPart = (nakBhavaData && nakBhavaData!=="loading" && nakBhavaData!=="error") ? sec("⭐","நட்சத்திர-பாவக இணைப்பு • பார்வை • கோசார காலம் • பரிகாரம்",
         nakBhavaData.houses.filter(hs=>!hs.isEmpty).map(hs=>
           `<div class="olabox" style="border-left-color:#303f9f;background:#fbfaf3">
             <b style="color:#303f9f">${hs.houseNum}ஆம் வீடு (${hs.houseRashi}) — ${hs.theme}</b>` +
@@ -2673,7 +2682,7 @@ ${aiPart}
       setAdvancedView(v);
       // திறந்து பார்த்த பகுதிகள் மட்டுமே PDF-இல் சேரும்
       if (v) setViewedViews(prev => { const n = new Set(prev); n.add(v); return n; });
-      if (v === "nakbhava" && !nakBhavaData && horoscope && chartMeta) {
+      if (v === "nakbhava" && (!nakBhavaData || nakBhavaData === "error") && horoscope && chartMeta) {
         // Computed server-side (Swiss-precise) — the browser only receives the finished analysis.
         setNakBhavaData("loading");
         (async () => {
@@ -2681,7 +2690,7 @@ ${aiPart}
             const geoNB = chartMeta?.geo || resolveBirthGeo(formData);
             const nb = await apiNakBhava(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoNB));
             setNakBhavaData(nb);
-          } catch (e) { setNakBhavaData(null); }
+          } catch (e) { setNakBhavaData("error"); } // 2026-12-02: வெற்றுப் பக்கம் வேண்டாம் — பிழை + மீண்டும் முயற்சி
         })();
       }
       // ஒருங்கிணைந்த பலன் (18 பிரிவு) — server-side integrate.js; முதல் திறப்பில் மட்டும் கணக்கு
@@ -3508,6 +3517,11 @@ ${aiPart}
 
           {/* ═══ ஆழம் — தேர்ந்த பகுப்பாய்வு ═══ */}
           {resultTab==="deep" && (<>
+          {/* 2026-12-02 ஆடிட்: 20 கருவிகள் தரவு இல்லாதபோது வெற்றுப் பக்கம் காட்டின → எல்லாக் கருவிப் பக்கங்களுக்கும் பொது "தரவு இல்லை" (deepEmpty) */}
+          {advancedView && deepEmpty && (
+            <div data-deep-empty style={{...card,marginBottom:12,padding:"16px",textAlign:"center",fontSize:13.5,color:"#7d6a3f"}}>{t("common.noData")}</div>
+          )}
+          <div ref={deepBodyRef} data-deep-body>
           {/* ═══ 3.5 GRAHA BALA (Planet Strength) ═══ */}
           {advancedView==="grahabala" && grahaBala && grahaBala.length > 0 && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
@@ -4241,12 +4255,13 @@ ${aiPart}
               <div style={{fontSize:13,color:"#4a5365",lineHeight:1.6,marginBottom:10}}>
                 மனதில் ஒரு கேள்வியை நினைத்துக் கொள்ளுங்கள்.
               </div>
-              <button onClick={async ()=>{ const geo=resolveBirthGeo(formData); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){} }}
+              <button disabled={prashnaData==="loading"} onClick={async ()=>{ const geo=resolveBirthGeo(formData); setPrashnaData("loading"); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){ setPrashnaData("error"); } }}
                 className="jn-shine" style={{...btnGold, marginBottom:12}}>
-                இப்போது பிரஸ்னம் போடு
+                {prashnaData==="loading" ? t("common.computing") : "இப்போது பிரஸ்னம் போடு"}
               </button>
+              {prashnaData==="error" && <div style={{fontSize:13.5,color:"#c0564f",marginBottom:10}}>{t("common.fetchFail")}</div>}
 
-              {prashnaData && (
+              {prashnaData && prashnaData!=="loading" && prashnaData!=="error" && (
                 <div>
                   <div style={{padding:"10px 12px",borderRadius:10,background:`${prashnaData.verdictColor}12`,border:`1px solid ${prashnaData.verdictColor}30`,marginBottom:10}}>
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
@@ -4645,7 +4660,7 @@ ${aiPart}
               {/* Topic chips */}
               <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}}>
                 {Object.entries(EVENT_TOPICS).map(([key,t])=>(
-                  <button key={key} onClick={()=>{ setEventTopic(key); if(!eventTiming[key]) runEventTiming(key); }}
+                  <button key={key} onClick={()=>{ setEventTopic(key); if(!eventTiming[key] || eventTiming[key]==="error") runEventTiming(key); }}
                     style={{minHeight:38,padding:"0 14px",borderRadius:999,fontSize:14,fontWeight:600,cursor:"pointer",
                       border:`1px solid ${eventTopic===key?"#e8641a":"#e3e8f2"}`,
                       background:eventTopic===key?"#e8641a":"#fafbfe",
@@ -4656,6 +4671,15 @@ ${aiPart}
               </div>
               {(() => {
                 const et = eventTiming[eventTopic];
+                if (et === "loading") return (
+                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#7d6a3f",background:"#f5f7fb",borderRadius:12}}>{t("common.computing")}</div>
+                );
+                if (et === "error") return (
+                  <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#c0564f",background:"#fbeeed",borderRadius:12}}>
+                    <div style={{marginBottom:8}}>{t("common.fetchFail")}</div>
+                    <button type="button" onClick={()=>runEventTiming(eventTopic)} style={{...btnOutline,minHeight:40}}>{t("common.retry")}</button>
+                  </div>
+                );
                 if (!et) return (
                   <div style={{padding:"14px",textAlign:"center",fontSize:13.5,color:"#7d6a3f",background:"#f5f7fb",borderRadius:12}}>
                     மேலே ஒரு கேள்வியைத் தேர்ந்தெடுக்கவும்
@@ -4770,7 +4794,13 @@ ${aiPart}
               நட்சத்திர-பாவக இணைப்பு கணிக்கப்படுகிறது…
             </div>
           )}
-          {advancedView==="nakbhava" && nakBhavaData && nakBhavaData!=="loading" && (
+          {advancedView==="nakbhava" && nakBhavaData==="error" && (
+            <div style={{...card,marginBottom:12,padding:"16px",textAlign:"center"}}>
+              <div style={{fontSize:13.5,color:"#c0564f",marginBottom:10}}>{t("common.fetchFail")}</div>
+              <button type="button" onClick={()=>pickAdvancedView("nakbhava")} style={{...btnOutline,minHeight:40}}>{t("common.retry")}</button>
+            </div>
+          )}
+          {advancedView==="nakbhava" && nakBhavaData && nakBhavaData!=="loading" && nakBhavaData!=="error" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#e8641a",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
                 நட்சத்திர-பாவக இணைப்பு
@@ -5416,6 +5446,7 @@ ${aiPart}
             </div>
           )}
 
+          </div>
           {/* தொடர்புடைய கருவிகள் — ஒவ்வொரு கருவிப் பக்கத்தின் கீழே (RELATED_TOOLS) */}
           {advancedView && RELATED_TOOLS[advancedView] && (
             <div data-related-tools style={{marginBottom:12}}>

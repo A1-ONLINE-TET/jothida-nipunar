@@ -51,9 +51,8 @@ import * as engine from "../../src/engine.js";
 // calculation (porutham, event-timing, calendar day, backtest, horai…)
 // without shipping the engine. Only functions are exposed; data tables
 // and anything non-function are rejected. Auth + rate-limit still apply.
-const ENGINE_FNS = new Set(
-  Object.keys(engine).filter((k) => typeof engine[k] === "function" && k !== "setEngineTimezone")
-);
+// 2026-12-02 ஆடிட்: client பயன்படுத்துவது பிரச்னம் மட்டும் → allow-list அதற்கு மட்டும் (மற்றவை தனி route-கள் வழியே; ~200 function RPC வெளிப்பாடு வேண்டாம்).
+const ENGINE_FNS = new Set(["calcPrashnaChart"].filter((k) => typeof engine[k] === "function"));
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -207,7 +206,8 @@ async function answerQuestion(env, birth, question, lastTopic, mode, personaRaw 
   let deep = {};
   try { deep = computeConsultation(h, birth, category, { full }) || {}; } catch (_) { deep = {}; }
   // கேள்வியில் தனித் தலைப்புச் சொல் இல்லை ("எப்போது?", "பரிகாரம் என்ன?") = முந்தைய தலைப்பின் தொடர் கேள்வி → குவிந்த பதில்.
-  const followUp = !full && category !== "general" && classifyQuestion(question, "") === "general";
+  // (2026-12-02) பொதுப் பிரிவிலும் (சுயம்) "எப்போது? / பரிகாரம்?" தொடர் கேள்வி குவிந்த பதில் பெறும் — முந்தைய தலைப்பு/உதவியாளர் இருந்தால்
+  const followUp = !full && classifyQuestion(question, "") === "general" && (category !== "general" || !!lastTopic);
   const engineFindings = buildAskAnswer(h, deep.dashaData || dashaData, question, { ...deep, category, name: birth.name, followUp }).answer;
   let answer = engineFindings, ai = false;
   if (mode !== "engine") {
@@ -429,7 +429,7 @@ export default {
         const birth = normalizeBirth(body);
         const category = clampStr(body?.category, 20) || null;
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
-        return json(env, origin, { result: computeIntegrated(h, birth, category) });
+        return json(env, origin, { result: computeIntegrated(h, birth, category, { graph: body?.graph === true, nakBhava: body?.nakBhava === true }) });
       }
 
       // ── /api/porutham — marriage matching (10 porutham + dasha compat) ──
