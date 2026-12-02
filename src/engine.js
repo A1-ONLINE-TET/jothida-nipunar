@@ -8,6 +8,7 @@
 import { PLANET_IN_HOUSE, HOUSE_THEMES, LIFE_AREAS } from "./bhava-phalam.js";
 import { NAK_SPAN, subLordOf, drishtiVirupa, virupaGrade } from "./precision.js";
 import { analyzeKeyLifeAreas, analyzeFamilyHealthIndications } from "./deep-analysis.js";
+import { detectNabhasaYogas } from "./nabhasa-yogas.js";
 
 const NAKSHATRAS = [
   "அசுவினி","பரணி","கார்த்திகை","ரோகிணி","மிருகசீரிடம்",
@@ -2643,6 +2644,8 @@ function detectClassicalYogas(placements, lagnaRashiIdx) {
     }
   }
 
+  // நாபச யோகங்கள் (32; பராசர ஹோரை அத். 35) — src/nabhasa-yogas.js (2026-12-02); group புலம் உள்ளவை
+  try { yogas.push(...detectNabhasaYogas(placements, lagnaRashiIdx)); } catch (_) { /* optional */ }
   return yogas;
 }
 

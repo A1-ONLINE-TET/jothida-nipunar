@@ -571,5 +571,33 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   eq("hora lagna sign", hf.horaLagna.rashiName, "ரிஷபம்"); eq("ghati lagna sign", hf.ghatiLagna.rashiName, "தனுசு");
 }
 
+// ── நாபச யோகங்கள் (பராசர ஹோரை அத். 35; src/nabhasa-yogas.js, 2026-12-02) — synthetic charts, one per family ──
+{
+  const { detectNabhasaYogas } = await import("../src/nabhasa-yogas.js");
+  const mk = (map, lagna = 0) => ({ placements: Object.entries(map).map(([ta, h]) => ({ ta, rashiIdx: (lagna + h - 1) % 12 })), lagna });
+  const names = (c) => detectNabhasaYogas(c.placements, c.lagna).map((y) => y.name);
+  const has = (c, n) => names(c).includes(n);
+  ok("nabhasa: kamala (all 4 kendras) + rajju (all chara from Aries lagna)", (() => { const c = mk({ "சூரியன்":1,"சந்திரன்":4,"செவ்வாய்":7,"புதன்":10,"குரு":1,"சுக்கிரன்":4,"சனி":7 }); return has(c, "கமல யோகம்") && has(c, "ரஜ்ஜு யோகம்"); })());
+  ok("nabhasa: gada (1 & 4)", has(mk({ "சூரியன்":1,"சந்திரன்":4,"செவ்வாய்":1,"புதன்":4,"குரு":1,"சுக்கிரன்":4,"சனி":1 }), "கதா யோகம்"));
+  ok("nabhasa: sakata (1 & 7) distinct from Moon-Jupiter sakata", has(mk({ "சூரியன்":1,"சந்திரன்":7,"செவ்வாய்":1,"புதன்":7,"குரு":1,"சுக்கிரன்":7,"சனி":7 }), "சகட யோகம் (நாபச)"));
+  ok("nabhasa: sringataka (trikonas)", has(mk({ "சூரியன்":1,"சந்திரன்":5,"செவ்வாய்":9,"புதன்":1,"குரு":5,"சுக்கிரன்":9,"சனி":1 }), "சிருங்காடக யோகம்"));
+  ok("nabhasa: vajra (benefics 1/7, malefics 4/10)", has(mk({ "சூரியன்":4,"சந்திரன்":1,"செவ்வாய்":10,"புதன்":7,"குரு":1,"சுக்கிரன்":7,"சனி":4 }), "வஜ்ர யோகம்"));
+  ok("nabhasa: yava (malefics 1/7, benefics 4/10)", has(mk({ "சூரியன்":1,"சந்திரன்":4,"செவ்வாய்":7,"புதன்":10,"குரு":4,"சுக்கிரன்":10,"சனி":1 }), "யவ யோகம்"));
+  ok("nabhasa: yupa (1–4)", has(mk({ "சூரியன்":1,"சந்திரன்":2,"செவ்வாய்":3,"புதன்":4,"குரு":1,"சுக்கிரன்":2,"சனி":3 }), "யூப யோகம்"));
+  ok("nabhasa: nauka (1–7 consecutive)", has(mk({ "சூரியன்":1,"சந்திரன்":2,"செவ்வாய்":3,"புதன்":4,"குரு":5,"சுக்கிரன்":6,"சனி":7 }), "நௌகா யோகம்"));
+  ok("nabhasa: ardha chandra (7 consecutive from a non-kendra)", has(mk({ "சூரியன்":2,"சந்திரன்":3,"செவ்வாய்":4,"புதன்":5,"குரு":6,"சுக்கிரன்":7,"சனி":8 }), "அர்த்தசந்திர யோகம்"));
+  ok("nabhasa: chakra (1,3,5,7,9,11)", has(mk({ "சூரியன்":1,"சந்திரன்":3,"செவ்வாய்":5,"புதன்":7,"குரு":9,"சுக்கிரன்":11,"சனி":1 }), "சக்ர யோகம்"));
+  ok("nabhasa: samudra (2,4,6,8,10,12)", has(mk({ "சூரியன்":2,"சந்திரன்":4,"செவ்வாய்":6,"புதன்":8,"குரு":10,"சுக்கிரன்":12,"சனி":2 }), "சமுத்ர யோகம்"));
+  ok("nabhasa: vapi (all panaparas)", has(mk({ "சூரியன்":2,"சந்திரன்":5,"செவ்வாய்":8,"புதன்":11,"குரு":2,"சுக்கிரன்":5,"சனி":8 }), "வாபி யோகம்"));
+  ok("nabhasa: hala (3,7,11)", has(mk({ "சூரியன்":3,"சந்திரன்":7,"செவ்வாய்":11,"புதன்":3,"குரு":7,"சுக்கிரன்":11,"சனி":3 }), "ஹல யோகம்"));
+  ok("nabhasa: gola (one sign) + musala (fixed sign)", (() => { const c = mk({ "சூரியன்":2,"சந்திரன்":2,"செவ்வாய்":2,"புதன்":2,"குரு":2,"சுக்கிரன்":2,"சனி":2 }); return has(c, "கோல யோகம்") && has(c, "முசல யோகம்"); })());
+  ok("nabhasa: vallaki (7 signs, no akriti)", has(mk({ "சூரியன்":2,"சந்திரன்":3,"செவ்வாய்":5,"புதன்":6,"குரு":8,"சுக்கிரன்":9,"சனி":12 }), "வல்லகி யோகம்"));
+  ok("nabhasa: mala (benefics in 3 kendras, no malefic in kendra)", has(mk({ "குரு":1,"சுக்கிரன்":4,"புதன்":7,"சந்திரன்":1,"சூரியன்":2,"செவ்வாய்":3,"சனி":5 }), "மாலா யோகம்"));
+  ok("nabhasa: sarpa (malefics in 3 kendras, no benefic in kendra)", has(mk({ "சூரியன்":1,"செவ்வாய்":4,"சனி":7,"குரு":2,"சுக்கிரன்":3,"புதன்":5,"சந்திரன்":6 }), "சர்ப்ப யோகம்"));
+  ok("nabhasa: sankhya suppressed when an akriti yoga applies", !names(mk({ "சூரியன்":1,"சந்திரன்":2,"செவ்வாய்":3,"புதன்":4,"குரு":5,"சுக்கிரன்":6,"சனி":7 })).some((n) => /வல்லகி|தாம|பாச|கேதார|சூல|யுக|கோல/.test(n)));
+  ok("nabhasa: every yoga has group + Tamil-only desc", detectNabhasaYogas(mk({ "சூரியன்":1,"சந்திரன்":4,"செவ்வாய்":7,"புதன்":10,"குரு":1,"சுக்கிரன்":4,"சனி":7 }).placements, 0).every((y) => y.group && !/[A-Za-z]/.test(y.desc + y.name)));
+  ok("nabhasa: reachable through detectClassicalYogas", m.detectClassicalYogas(mk({ "சூரியன்":1,"சந்திரன்":4,"செவ்வாய்":7,"புதன்":10,"குரு":1,"சுக்கிரன்":4,"சனி":7, "ராகு":3, "கேது":9 }).placements.map((p) => ({ ...p, house: p.rashiIdx + 1, degExact: 10, nakIdx: 0 })), 0).some((y) => y.name === "கமல யோகம்"));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

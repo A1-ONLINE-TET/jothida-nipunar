@@ -3600,7 +3600,8 @@ ${aiPart}
                       }}>
                         <div style={{display:"flex",alignItems:"center",gap:8}}>
                           <span style={{fontSize:13,fontWeight:700,color:col}}>{y.name}</span>
-                          {isDosha && <span style={{fontSize:12,background:"#d98aa320",color:"#c0564f",padding:"1px 6px",borderRadius:10,marginLeft:"auto",fontWeight:700}}>தோஷம்</span>}
+                          {y.group && <span style={{fontSize:11.5,background:"#fff2e8",color:"#c44f0e",padding:"1px 7px",borderRadius:10,marginLeft:"auto",fontWeight:700}}>{y.group}</span>}
+                          {isDosha && <span style={{fontSize:12,background:"#d98aa320",color:"#c0564f",padding:"1px 6px",borderRadius:10,marginLeft:y.group?0:"auto",fontWeight:700}}>தோஷம்</span>}
                         </div>
                         <div style={{fontSize:13,color:"#27303f",marginTop:4,lineHeight:1.6}}>{y.desc}</div>
                       </div>
