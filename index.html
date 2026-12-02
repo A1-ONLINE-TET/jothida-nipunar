@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#e8641a" />
+  <meta name="theme-color" content="#f07a1f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -31,27 +31,27 @@
          மென்மையான navy + muted gold + வெண் பின்னணி. கண்ணை உறுத்தாத,
          அமைதியான தோற்றம்; எல்லா screen-க்கும் இதே tokens. */
       /* 2026-12-01: AstroSage Kundli போன்ற சாஃப்ரன்–வெள்ளை வடிவம் (உரிமையாளர் கோரிக்கை). பெயர்கள் பழையபடி, மதிப்புகள் புதியவை. */
-      --jn-maroon:      #e8641a;   /* primary — சாஃப்ரன் */
-      --jn-maroon-deep: #c44f0e;
-      --jn-maroon-lit:  #f58a45;
-      --jn-gold:        #c44f0e;
-      --jn-gold-lit:    #f58a45;
-      --jn-gold-soft:   #ffd6bc;
-      --jn-ink:         #27303f;
-      --jn-ink-soft:    #4a5365;
-      --jn-ink-muted:   #76819a;
-      --jn-line:        #e6e8ec;
+      --jn-maroon:      #f07a1f;   /* primary — சாஃப்ரன் */
+      --jn-maroon-deep: #d9610e;
+      --jn-maroon-lit:  #ff9a3c;
+      --jn-gold:        #d9610e;
+      --jn-gold-lit:    #ff9a3c;
+      --jn-gold-soft:   #f6c99c;
+      --jn-ink:         #1f2d4d;
+      --jn-ink-soft:    #3b4a66;
+      --jn-ink-muted:   #6b7a94;
+      --jn-line:        #ece6de;
       --jn-radius:      12px;
-      --jn-shadow-sm:   0 2px 10px rgba(35,55,95,0.05);
-      --jn-shadow-md:   0 10px 34px -12px rgba(35,55,95,0.14), 0 2px 8px rgba(35,55,95,0.04);
-      --jn-shadow-gold: 0 10px 30px -8px rgba(170,140,85,0.28);
+      --jn-shadow-sm:   0 2px 10px rgba(27,58,107,0.05);
+      --jn-shadow-md:   0 10px 34px -12px rgba(27,58,107,0.14), 0 2px 8px rgba(27,58,107,0.04);
+      --jn-shadow-gold: 0 10px 30px -8px rgba(240,122,31,0.28);
       --jn-ease:        cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: 'Noto Sans Tamil', 'Segoe UI', system-ui, sans-serif;
-      background: #f5f6f8;   /* வெளிர் சாம்பல் பக்கம்; அட்டைகள் வெள்ளை (AstroSage போன்று) */
+      background: #fdf9f3;   /* வெளிர் சாம்பல் பக்கம்; அட்டைகள் வெள்ளை (AstroSage போன்று) */
       background-attachment: fixed;
       color: var(--jn-ink);
       -webkit-font-smoothing: antialiased;
@@ -73,10 +73,10 @@
     input, select, textarea { font-family: inherit; transition: border-color .2s var(--jn-ease), box-shadow .2s var(--jn-ease), background .2s; }
     input:focus, select:focus, textarea:focus {
       border-color: var(--jn-gold-lit) !important;
-      box-shadow: 0 0 0 3px rgba(170,140,85,0.14) !important;
-      background: #fcfdff !important;
+      box-shadow: 0 0 0 3px rgba(240,122,31,0.14) !important;
+      background: #fffdfa !important;
     }
-    input::placeholder { color: #a3adc2; }
+    input::placeholder { color: #9aa0ad; }
 
     /* Buttons — universal micro-interaction */
     button { font-family: inherit; transition: transform .16s var(--jn-ease), box-shadow .2s var(--jn-ease), filter .2s, background .2s; -webkit-tap-highlight-color: transparent; }
@@ -87,15 +87,15 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cdd5e4; border-radius: 6px; }
-    ::selection { background: rgba(170,140,85,0.20); }
+    ::selection { background: rgba(240,122,31,0.20); }
     .jn-tabs::-webkit-scrollbar { display: none; }
     /* அகலமான அட்டவணைகள்: பக்கவாட்டில் இன்னும் உள்ளது என்பதைக் காட்டும் விளிம்பு நிழல் */
     .jn-xscroll {
       background:
         linear-gradient(to right, #fff 30%, rgba(255,255,255,0)) left center,
         linear-gradient(to left, #fff 30%, rgba(255,255,255,0)) right center,
-        radial-gradient(farthest-side at 0 50%, rgba(31,63,104,.22), transparent) left center,
-        radial-gradient(farthest-side at 100% 50%, rgba(31,63,104,.22), transparent) right center;
+        radial-gradient(farthest-side at 0 50%, rgba(27,58,107,.22), transparent) left center,
+        radial-gradient(farthest-side at 100% 50%, rgba(27,58,107,.22), transparent) right center;
       background-repeat: no-repeat;
       background-size: 30px 100%, 30px 100%, 12px 100%, 12px 100%;
       background-attachment: local, local, scroll, scroll;

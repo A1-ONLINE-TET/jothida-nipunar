@@ -12,18 +12,18 @@ import { useLang, LANGS } from "../i18n/index.js";
 
 const rowBtn = {
   display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 48, padding: "10px 4px",
-  background: "none", border: "none", borderTop: "1px solid #e3e8f2", cursor: "pointer", textAlign: "left",
-  fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: "#27303f", textDecoration: "none",
+  background: "none", border: "none", borderTop: "1px solid #efe4d6", cursor: "pointer", textAlign: "left",
+  fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: "#1f2d4d", textDecoration: "none",
 };
 const pill = (solid) => ({
   minHeight: 40, padding: "0 18px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 700,
-  border: solid ? "none" : "1px solid #ffd6bc", background: solid ? "#e8641a" : "#ffffff", color: solid ? "#ffffff" : "#e8641a",
+  border: solid ? "none" : "1px solid #f6c99c", background: solid ? "#f07a1f" : "#ffffff", color: solid ? "#ffffff" : "#f07a1f",
 });
 const note = (kind) => ({
   fontSize: 13, lineHeight: 1.65, padding: "10px 12px", borderRadius: 12, marginTop: 10,
-  ...(kind === "good" ? { background: "#eaf5ef", border: "1px solid #cfe6da", color: "#2e7d5b" }
-    : kind === "bad" ? { background: "#fbeeed", border: "1px solid #f0d6d3", color: "#c0564f" }
-    : { background: "#f5f7fb", border: "1px solid #e3e8f2", color: "#4a5365" }),
+  ...(kind === "good" ? { background: "#e6f5e8", border: "1px solid #cfead3", color: "#1e7d32" }
+    : kind === "bad" ? { background: "#fdecea", border: "1px solid #f8d2cf", color: "#d32f2f" }
+    : { background: "#fdf9f3", border: "1px solid #efe4d6", color: "#3b4a66" }),
 });
 
 // இணைப்புப் பிழைக் குறியீடு → மொழி key (காட்சி உரை t() வழியே)
@@ -105,9 +105,9 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
       <div data-lang-card data-no-tx style={{ ...card, marginTop: 14, padding: "16px 16px 6px" }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Languages size={17} /> {t("acct.lang.title")}</div>
         {LANGS.map((l, i) => (
-          <button key={l.code} data-set-lang={l.code} onClick={() => setLang(l.code)} style={{ ...rowBtn, borderTop: i ? "1px solid #e3e8f2" : "none" }}>
-            <span style={{ flex: 1 }} lang={l.code}>{l.label} <span style={{ color: "#55626f", fontWeight: 500, fontSize: 12.5 }}>· {l.sub}</span></span>
-            {lang === l.code ? <Check size={18} color="#2e7d5b" /> : <span style={{ width: 18 }} />}
+          <button key={l.code} data-set-lang={l.code} onClick={() => setLang(l.code)} style={{ ...rowBtn, borderTop: i ? "1px solid #efe4d6" : "none" }}>
+            <span style={{ flex: 1 }} lang={l.code}>{l.label} <span style={{ color: "#5a6478", fontWeight: 500, fontSize: 12.5 }}>· {l.sub}</span></span>
+            {lang === l.code ? <Check size={18} color="#1e7d32" /> : <span style={{ width: 18 }} />}
           </button>
         ))}
       </div>
@@ -126,9 +126,9 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
                 <button key={k} data-notif-toggle={k} onClick={() => togglePush(k)} disabled={busy === "push"} aria-pressed={on} style={{ ...rowBtn, alignItems: "center" }}>
                   <span style={{ flex: 1 }}>
                     <span style={{ display: "block" }}>{title}</span>
-                    <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#55626f", lineHeight: 1.5 }}>{sub}</span>
+                    <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#5a6478", lineHeight: 1.5 }}>{sub}</span>
                   </span>
-                  <span aria-hidden="true" style={{ width: 44, height: 26, borderRadius: 999, flexShrink: 0, position: "relative", background: on ? "#e8641a" : "#d9e0ee", transition: "background .2s" }}>
+                  <span aria-hidden="true" style={{ width: 44, height: 26, borderRadius: 999, flexShrink: 0, position: "relative", background: on ? "#f07a1f" : "#e8dccd", transition: "background .2s" }}>
                     <span style={{ position: "absolute", top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "#fff", transition: "left .2s", boxShadow: "0 1px 2px rgba(0,0,0,.2)" }} />
                   </span>
                 </button>
@@ -142,7 +142,7 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
       <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><CloudUpload size={17} /> {t("acct.protect")}</div>
           {info.linked ? (
             <>
-              <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#27303f" }}>
+              <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#1f2d4d" }}>
                 {t("acct.linkedTo")}{info.email ? <> — <b style={{ wordBreak: "break-all" }}>{info.email}</b></> : null}. {t("acct.linkedSaved")}
               </div>
               <button data-google-signout onClick={doSignOut} disabled={!!busy} style={{ ...pill(false), marginTop: 12, display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -151,7 +151,7 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
             </>
           ) : (
             <>
-              <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#4a5365" }}>
+              <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#3b4a66" }}>
                 {t("acct.linkPrompt")}
               </div>
               <button data-google-link onClick={doLink} disabled={!!busy} style={{ ...pill(true), marginTop: 12, opacity: busy === "link" ? 0.6 : 1 }}>
@@ -166,27 +166,27 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
       <div data-legal-card style={{ ...card, marginTop: 14, padding: "16px 16px 6px" }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><ShieldCheck size={17} /> {t("acct.privacyHelp")}</div>
         <a data-legal="privacy" href="/privacy.html" style={{ ...rowBtn, borderTop: "none" }}>
-          <ShieldCheck size={18} color="#55626f" /><span style={{ flex: 1 }}>{t("acct.privacy")}</span><ChevronRight size={18} color="#a3adc2" />
+          <ShieldCheck size={18} color="#5a6478" /><span style={{ flex: 1 }}>{t("acct.privacy")}</span><ChevronRight size={18} color="#9aa0ad" />
         </a>
         <a data-legal="terms" href="/terms.html" style={rowBtn}>
-          <FileText size={18} color="#55626f" /><span style={{ flex: 1 }}>{t("acct.terms")}</span><ChevronRight size={18} color="#a3adc2" />
+          <FileText size={18} color="#5a6478" /><span style={{ flex: 1 }}>{t("acct.terms")}</span><ChevronRight size={18} color="#9aa0ad" />
         </a>
         <button data-feedback-toggle onClick={() => { setFbOpen((v) => !v); setFbMsg(null); }} style={rowBtn}>
-          <MessageSquare size={18} color="#55626f" /><span style={{ flex: 1 }}>{t("acct.feedback")}</span><ChevronRight size={18} color="#a3adc2" style={{ transform: fbOpen ? "rotate(90deg)" : "none" }} />
+          <MessageSquare size={18} color="#5a6478" /><span style={{ flex: 1 }}>{t("acct.feedback")}</span><ChevronRight size={18} color="#9aa0ad" style={{ transform: fbOpen ? "rotate(90deg)" : "none" }} />
         </button>
         {fbOpen && (
           <div style={{ padding: "4px 0 12px" }}>
             <textarea data-feedback-input value={fbText} onChange={(e) => setFbText(e.target.value)} rows={4} maxLength={1000}
               placeholder={t("acct.fbPlaceholder")}
-              style={{ width: "100%", padding: "11px 13px", borderRadius: 12, border: "1.5px solid #d9e0ee", background: "#fcfdff", color: "#27303f", fontSize: 14, lineHeight: 1.6, resize: "vertical", outline: "none" }} />
+              style={{ width: "100%", padding: "11px 13px", borderRadius: 12, border: "1.5px solid #e8dccd", background: "#fffdfa", color: "#1f2d4d", fontSize: 14, lineHeight: 1.6, resize: "vertical", outline: "none" }} />
             <button data-feedback-send onClick={sendFeedback} disabled={!fbText.trim() || !!busy} style={{ ...pill(true), marginTop: 8, opacity: !fbText.trim() || busy ? 0.5 : 1 }}>
               {busy === "fb" ? t("acct.sending") : t("acct.send")}
             </button>
             {fbMsg && <div data-feedback-msg style={note(fbMsg.kind)}>{fbMsg.text}</div>}
           </div>
         )}
-        <button data-delete-toggle onClick={() => { setDelOpen((v) => !v); setDelMsg(null); }} style={{ ...rowBtn, color: "#c0564f" }}>
-          <Trash2 size={18} color="#c0564f" /><span style={{ flex: 1 }}>{t("acct.deleteData")}</span><ChevronRight size={18} color="#a3adc2" style={{ transform: delOpen ? "rotate(90deg)" : "none" }} />
+        <button data-delete-toggle onClick={() => { setDelOpen((v) => !v); setDelMsg(null); }} style={{ ...rowBtn, color: "#d32f2f" }}>
+          <Trash2 size={18} color="#d32f2f" /><span style={{ flex: 1 }}>{t("acct.deleteData")}</span><ChevronRight size={18} color="#9aa0ad" style={{ transform: delOpen ? "rotate(90deg)" : "none" }} />
         </button>
         {delOpen && (
           <div data-delete-box style={{ padding: "4px 0 14px" }}>
@@ -194,7 +194,7 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
               {t("acct.deleteWarn", { count: profileCount ? ` (${profileCount})` : "", google: info.linked ? t("acct.deleteWarnGoogle") : "" })}
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
-              <button data-delete-confirm onClick={doDelete} disabled={!!busy} style={{ ...pill(true), background: "#c0564f", opacity: busy === "del" ? 0.6 : 1 }}>
+              <button data-delete-confirm onClick={doDelete} disabled={!!busy} style={{ ...pill(true), background: "#d32f2f", opacity: busy === "del" ? 0.6 : 1 }}>
                 {busy === "del" ? t("acct.deleting") : t("acct.deleteConfirm")}
               </button>
               <button data-delete-cancel onClick={() => setDelOpen(false)} disabled={!!busy} style={pill(false)}>{t("acct.cancel")}</button>

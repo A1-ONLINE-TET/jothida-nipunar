@@ -10,17 +10,17 @@ import { useLang } from "../i18n/index.js";
 import { useProse } from "../prose.js";
 
 // ── பகிரப்படும் நடை (App.jsx-இன் card/ink tokens-உடன் ஒத்தது) ──
-const page = { minHeight: "100vh", fontFamily: "'Noto Sans Tamil','Segoe UI',system-ui,sans-serif", color: "#27303f" };
+const page = { minHeight: "100vh", fontFamily: "'Noto Sans Tamil','Segoe UI',system-ui,sans-serif", color: "#1f2d4d" };
 const wrap = { maxWidth: 430, margin: "0 auto", padding: "18px 20px 104px" };
-const card = { background: "#ffffff", border: "1px solid #e3e8f2", borderRadius: 18, padding: 16, boxShadow: "0 10px 34px -14px rgba(35,55,95,0.14), 0 1px 4px rgba(35,55,95,0.04)", marginBottom: 12 };
-const h2 = { fontSize: 20, fontWeight: 700, margin: "0 0 2px", color: "#1e2a3b" };
-const sub = { fontSize: 13, color: "#55626f", margin: "0 0 16px", lineHeight: 1.6 };
-const secTitle = { fontSize: 15, fontWeight: 700, color: "#1e2a3b", marginBottom: 10 };
+const card = { background: "#ffffff", border: "1px solid #efe4d6", borderRadius: 18, padding: 16, boxShadow: "0 10px 34px -14px rgba(27,58,107,0.14), 0 1px 4px rgba(27,58,107,0.04)", marginBottom: 12 };
+const h2 = { fontSize: 20, fontWeight: 700, margin: "0 0 2px", color: "#1b3a6b" };
+const sub = { fontSize: 13, color: "#5a6478", margin: "0 0 16px", lineHeight: 1.6 };
+const secTitle = { fontSize: 15, fontWeight: 700, color: "#1b3a6b", marginBottom: 10 };
 const chip = { fontSize: 12, fontWeight: 600, padding: "4px 11px", borderRadius: 999, lineHeight: 1.5, display: "inline-block" };
-const backBtn = { display: "inline-flex", alignItems: "center", gap: 4, minHeight: 40, padding: "0 16px 0 10px", marginBottom: 12, background: "#ffffff", border: "1px solid #e3e8f2", borderRadius: 999, color: "#e8641a", fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
-const input = { width: "100%", padding: "13px 15px", background: "#fcfdff", border: "1.5px solid #c2cfca", borderRadius: 12, color: "#27303f", fontSize: 16, outline: "none", boxSizing: "border-box" };
-const label = { display: "block", marginBottom: 6, fontSize: 13, color: "#4a5365", fontWeight: 600 };
-const note = { fontSize: 11.5, color: "#a3adc2", textAlign: "center", lineHeight: 1.6, margin: "4px 0 0" };
+const backBtn = { display: "inline-flex", alignItems: "center", gap: 4, minHeight: 40, padding: "0 16px 0 10px", marginBottom: 12, background: "#ffffff", border: "1px solid #efe4d6", borderRadius: 999, color: "#f07a1f", fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
+const input = { width: "100%", padding: "13px 15px", background: "#fffdfa", border: "1.5px solid #e0d4c4", borderRadius: 12, color: "#1f2d4d", fontSize: 16, outline: "none", boxSizing: "border-box" };
+const label = { display: "block", marginBottom: 6, fontSize: 13, color: "#3b4a66", fontWeight: 600 };
+const note = { fontSize: 11.5, color: "#9aa0ad", textAlign: "center", lineHeight: 1.6, margin: "4px 0 0" };
 const iconBox = (bg, fg) => ({ width: 40, height: 40, borderRadius: 12, background: bg, color: fg, display: "grid", placeItems: "center", flexShrink: 0 });
 
 function Back({ onBack, text = "பின்" }) {
@@ -37,7 +37,7 @@ const MODES = ["today", "tomorrow", "week", "month", "year"];
 const dShort = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("ta-IN", { day: "numeric", month: "long" });
 const dWeek = (iso) => ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"][new Date(iso + "T00:00:00").getDay()];
 // நிலை நிறங்கள் (நல்லது / கவனம் / நடுநிலை); காட்சிப் பெயர் t() வழியே (moodLabel)
-const MOOD = { good: { c: "#2e7d5b", bg: "#e9f5ee" }, caution: { c: "#c0564f", bg: "#fbeeed" }, neutral: { c: "#4a5365", bg: "#f3f5f9" } };
+const MOOD = { good: { c: "#1e7d32", bg: "#e6f5e8" }, caution: { c: "#d32f2f", bg: "#fdecea" }, neutral: { c: "#3b4a66", bg: "#faf6f0" } };
 const moodLabel = (t, k) => t(k === "good" ? "rasi.mood.good" : k === "caution" ? "rasi.mood.caution" : "rasi.mood.neutral");
 
 export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetchPeriod, onNav, onShare }) {
@@ -63,7 +63,7 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
   }, [rashi, mode]);
 
   const g = data?.gochara;
-  const mood = g ? (g.overallMood === "good" ? { t: t("rasi.mood.good"), c: "#2e7d5b", bg: "#e9f5ee" } : g.overallMood === "caution" ? { t: t("rasi.mood.cautionDay"), c: "#c0564f", bg: "#fbeeed" } : { t: t("rasi.mood.neutralDay"), c: "#4a5365", bg: "#f3f5f9" }) : null;
+  const mood = g ? (g.overallMood === "good" ? { t: t("rasi.mood.good"), c: "#1e7d32", bg: "#e6f5e8" } : g.overallMood === "caution" ? { t: t("rasi.mood.cautionDay"), c: "#d32f2f", bg: "#fdecea" } : { t: t("rasi.mood.neutralDay"), c: "#3b4a66", bg: "#faf6f0" }) : null;
   const moon = g?.results.find((r) => r.ta === "சந்திரன்");
   const good = g ? g.results.filter((r) => r.effect === "good").map((r) => r.ta) : [];
   const bad = g ? g.results.filter((r) => r.effect === "bad").map((r) => r.ta) : [];
@@ -89,8 +89,8 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
             const on = rashi === i;
             return (
               <button key={i} data-rashi={i} onClick={() => setRashi(i)} style={{ padding: "10px 2px 8px", borderRadius: 14, cursor: "pointer", textAlign: "center",
-                border: on ? "1px solid #e8641a" : "1px solid #e3e8f2", background: on ? "#e8641a" : "#ffffff", color: on ? "#ffffff" : "#27303f" }}>
-                <span style={{ display: "block", fontSize: 18, lineHeight: 1.2, color: on ? "#f7e2a6" : "#c44f0e" }}>{RASHI_GLYPH[i]}</span>
+                border: on ? "1px solid #f07a1f" : "1px solid #efe4d6", background: on ? "#f07a1f" : "#ffffff", color: on ? "#ffffff" : "#1f2d4d" }}>
+                <span style={{ display: "block", fontSize: 18, lineHeight: 1.2, color: on ? "#f7e2a6" : "#d9610e" }}>{RASHI_GLYPH[i]}</span>
                 <span style={{ display: "block", fontSize: 12.5, fontWeight: on ? 700 : 500 }}>{tRashi(r)}</span>
               </button>
             );
@@ -98,7 +98,7 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
         </div>
 
         {rashi == null && (
-          <div style={{ ...card, textAlign: "center", color: "#55626f", fontSize: 13, lineHeight: 1.7 }}>
+          <div style={{ ...card, textAlign: "center", color: "#5a6478", fontSize: 13, lineHeight: 1.7 }}>
             {t("rasi.dontKnow")}
           </div>
         )}
@@ -107,13 +107,13 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
           <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
             {MODES.map((k) => (
               <button key={k} data-mode={k} onClick={() => setMode(k)} style={{ flex: "1 1 auto", minHeight: 38, padding: "9px 2px", borderRadius: 999, fontSize: 12.5, fontWeight: mode === k ? 700 : 500, cursor: "pointer", whiteSpace: "nowrap",
-                border: mode === k ? "1px solid #e8641a" : "1px solid #e3e8f2", background: mode === k ? "#e8641a" : "#ffffff", color: mode === k ? "#ffffff" : "#4a5365" }}>{t("rasi.mode." + k)}</button>
+                border: mode === k ? "1px solid #f07a1f" : "1px solid #efe4d6", background: mode === k ? "#f07a1f" : "#ffffff", color: mode === k ? "#ffffff" : "#3b4a66" }}>{t("rasi.mode." + k)}</button>
             ))}
           </div>
         )}
 
-        {rashi != null && state === "loading" && <div style={{ ...card, textAlign: "center", color: "#55626f", fontSize: 13 }}>{t("common.computing")}</div>}
-        {rashi != null && state === "error" && <div style={{ ...card, textAlign: "center", color: "#c0564f", fontSize: 13 }}>{t("rasi.fetchFail")}</div>}
+        {rashi != null && state === "loading" && <div style={{ ...card, textAlign: "center", color: "#5a6478", fontSize: 13 }}>{t("common.computing")}</div>}
+        {rashi != null && state === "error" && <div style={{ ...card, textAlign: "center", color: "#d32f2f", fontSize: 13 }}>{t("rasi.fetchFail")}</div>}
 
         {rashi != null && state === "idle" && !isDaily && pdata && pdata.period === mode && (
           <PeriodPalan p={pdata} onNav={onNav} onShare={onShare} />
@@ -121,10 +121,10 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
 
         {rashi != null && state === "idle" && isDaily && data && (<>
           <div data-palan style={{ ...card, background: mood.bg, border: "none", boxShadow: "none" }}>
-            <div style={{ fontSize: 12.5, color: "#4a5365", marginBottom: 2 }}>{tRashi(data.rashi)} {t("result.rashi")} · {data.date.dateStr} · {lang === "ta" ? kizhamai(data.date.dayName) : tWeekday(data.date.dayName)}</div>
+            <div style={{ fontSize: 12.5, color: "#3b4a66", marginBottom: 2 }}>{tRashi(data.rashi)} {t("result.rashi")} · {data.date.dateStr} · {lang === "ta" ? kizhamai(data.date.dayName) : tWeekday(data.date.dayName)}</div>
             <div style={{ fontSize: 18, fontWeight: 700, color: mood.c, lineHeight: 1.4 }}>{mood.t}</div>
             {g.isChandrashtama && (
-              <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8, fontSize: 13, color: "#c0564f", lineHeight: 1.6 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8, fontSize: 13, color: "#d32f2f", lineHeight: 1.6 }}>
                 <TriangleAlert size={16} style={{ flexShrink: 0, marginTop: 3 }} />
                 <span><b>{t("pan.chandrashtama")}</b> — {t("rasi.chandrashtamaNote", { day: dayWord })}</span>
               </div>
@@ -133,17 +133,17 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
 
           <div style={card}>
             <div style={secTitle}>{t("rasi.planetState", { day: dayWord })}</div>
-            {moon && <div style={{ fontSize: 13, color: "#4a5365", lineHeight: 1.7, marginBottom: 8 }}>{t("rasi.planetInRashi", { planet: tPlanet("சந்திரன்"), rashi: tRashi(moon.rashi) })} — {t("house.n", { n: moon.houseFromMoon })}</div>}
+            {moon && <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7, marginBottom: 8 }}>{t("rasi.planetInRashi", { planet: tPlanet("சந்திரன்"), rashi: tRashi(moon.rashi) })} — {t("house.n", { n: moon.houseFromMoon })}</div>}
             {good.length > 0 && (
               <div style={{ marginBottom: 8 }}>
-                <div style={{ fontSize: 12, color: "#55626f", marginBottom: 5 }}>{t("rasi.goodPlanets")}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{good.map((p) => <span key={p} style={{ ...chip, background: "#e9f5ee", color: "#2e7d5b" }}>{tPlanet(p)}</span>)}</div>
+                <div style={{ fontSize: 12, color: "#5a6478", marginBottom: 5 }}>{t("rasi.goodPlanets")}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{good.map((p) => <span key={p} style={{ ...chip, background: "#e6f5e8", color: "#1e7d32" }}>{tPlanet(p)}</span>)}</div>
               </div>
             )}
             {bad.length > 0 && (
               <div>
-                <div style={{ fontSize: 12, color: "#55626f", marginBottom: 5 }}>{t("rasi.cautionPlanets")}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{bad.map((p) => <span key={p} style={{ ...chip, background: "#fbeeed", color: "#c0564f" }}>{tPlanet(p)}</span>)}</div>
+                <div style={{ fontSize: 12, color: "#5a6478", marginBottom: 5 }}>{t("rasi.cautionPlanets")}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{bad.map((p) => <span key={p} style={{ ...chip, background: "#fdecea", color: "#d32f2f" }}>{tPlanet(p)}</span>)}</div>
               </div>
             )}
           </div>
@@ -151,17 +151,17 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
           <div style={card}>
             <div style={secTitle}>{t("rasi.longTerm")}</div>
             {data.guruPeyarchi && (
-              <div style={{ fontSize: 13, color: "#4a5365", lineHeight: 1.7, marginBottom: 8 }}>
-                <b style={{ color: "#27303f" }}>{tPlanet("குரு")}</b> — {t("rasi.inRashiHouse", { rashi: tRashi(data.guruPeyarchi.rashi), house: t("house.n", { n: data.guruPeyarchi.houseFromMoon }) })}: {pr(data.guruPeyarchi.desc)}
+              <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7, marginBottom: 8 }}>
+                <b style={{ color: "#1f2d4d" }}>{tPlanet("குரு")}</b> — {t("rasi.inRashiHouse", { rashi: tRashi(data.guruPeyarchi.rashi), house: t("house.n", { n: data.guruPeyarchi.houseFromMoon }) })}: {pr(data.guruPeyarchi.desc)}
               </div>
             )}
             {data.saniTransit && (
-              <div style={{ fontSize: 13, color: "#4a5365", lineHeight: 1.7, marginBottom: 8 }}>
-                <b style={{ color: "#27303f" }}>{tPlanet("சனி")}</b> — {t("rasi.inRashiHouse", { rashi: tRashi(data.saniTransit.rashi), house: t("house.n", { n: data.saniTransit.houseFromMoon }) })}: {pr(data.saniTransit.desc)}
+              <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7, marginBottom: 8 }}>
+                <b style={{ color: "#1f2d4d" }}>{tPlanet("சனி")}</b> — {t("rasi.inRashiHouse", { rashi: tRashi(data.saniTransit.rashi), house: t("house.n", { n: data.saniTransit.houseFromMoon }) })}: {pr(data.saniTransit.desc)}
               </div>
             )}
             {data.sadeSati && (
-              <span style={{ ...chip, background: data.sadeSati.active ? "#fbeeed" : "#e9f5ee", color: data.sadeSati.active ? "#c0564f" : "#2e7d5b" }}>
+              <span style={{ ...chip, background: data.sadeSati.active ? "#fdecea" : "#e6f5e8", color: data.sadeSati.active ? "#d32f2f" : "#1e7d32" }}>
                 {data.sadeSati.active ? `${data.sadeSati.isEzharai ? t("rasi.ezharai") + " — " : ""}${data.sadeSati.phase}${data.sadeSati.stage ? ` (${data.sadeSati.stage})` : ""}` : t("rasi.noEzharai")}
               </span>
             )}
@@ -177,9 +177,9 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
               data.remedy?.dayInfo?.avoid ? [t("rasi.avoid"), data.remedy.dayInfo.avoid] : null,
               data.panchaka ? [t("rasi.panchakam"), pr(`${data.panchaka.name} — ${data.panchaka.avoid}`)] : null,
             ].filter(Boolean).map(([k, v], i) => (
-              <div key={k} style={{ display: "flex", gap: 12, padding: "8px 0", borderTop: i ? "1px solid #eef1f6" : "none", fontSize: 13, lineHeight: 1.6 }}>
-                <span style={{ width: 92, flexShrink: 0, color: "#55626f" }}>{k}</span>
-                <span style={{ color: "#27303f" }}>{v}</span>
+              <div key={k} style={{ display: "flex", gap: 12, padding: "8px 0", borderTop: i ? "1px solid #f6efe6" : "none", fontSize: 13, lineHeight: 1.6 }}>
+                <span style={{ width: 92, flexShrink: 0, color: "#5a6478" }}>{k}</span>
+                <span style={{ color: "#1f2d4d" }}>{v}</span>
               </div>
             ))}
           </div>
@@ -192,20 +192,20 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
                 [t("rasi.color"), data.remedy?.rashiInfo?.color ? tColor(data.remedy.rashiInfo.color) : null], [t("common.gem"), data.remedy?.rashiInfo?.gem ? tGem(data.remedy.rashiInfo.gem) : null],
                 [t("lucky.numbers"), (data.luckyNums || []).join(", ")],
               ].filter(([, v]) => v).map(([k, v]) => (
-                <div key={k} style={{ background: "#f8f9fc", borderRadius: 12, padding: "9px 12px" }}>
-                  <div style={{ fontSize: 11.5, color: "#55626f" }}>{k}</div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1e2a3b" }}>{v}</div>
+                <div key={k} style={{ background: "#fffcf7", borderRadius: 12, padding: "9px 12px" }}>
+                  <div style={{ fontSize: 11.5, color: "#5a6478" }}>{k}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1b3a6b" }}>{v}</div>
                 </div>
               ))}
             </div>
-            {data.remedy?.rashiInfo?.mantra && <div style={{ fontSize: 13, color: "#4a5365", marginTop: 10 }}>{t("common.mantra")}: <b style={{ color: "#27303f" }}>{data.remedy.rashiInfo.mantra}</b></div>}
+            {data.remedy?.rashiInfo?.mantra && <div style={{ fontSize: 13, color: "#3b4a66", marginTop: 10 }}>{t("common.mantra")}: <b style={{ color: "#1f2d4d" }}>{data.remedy.rashiInfo.mantra}</b></div>}
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-            <button data-share onClick={() => onShare(`${data.rashi} ராசி பலன்`, shareText())} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #ffd6bc", background: "#ffffff", color: "#e8641a", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+            <button data-share onClick={() => onShare(`${data.rashi} ராசி பலன்`, shareText())} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #f6c99c", background: "#ffffff", color: "#f07a1f", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
               <Share2 size={16} /> {t("common.share")}
             </button>
-            <button data-personal onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #e8641a", background: "#e8641a", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
+            <button data-personal onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #f07a1f", background: "#f07a1f", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
               {t("rasi.personal")}
             </button>
           </div>
@@ -221,13 +221,13 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
 function PlanetRows({ rows, dated = false }) {
   const { t, tPlanet, tRashi } = useLang();
   return rows.map((r, i) => (
-    <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 0", borderTop: i ? "1px solid #eef1f6" : "none" }}>
-      <div style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.6, color: "#4a5365" }}>
-        {dated && <span style={{ color: "#55626f" }}>{dShort(r.iso)} · </span>}
-        <b style={{ color: "#27303f" }}>{tPlanet(r.ta)}</b> {dated ? "→" : "—"} {tRashi(r.rashi)} ({t("house.n", { n: r.house })})
-        {r.theme && <span style={{ display: "block", fontSize: 12, color: "#55626f" }}>{pr(r.theme)}</span>}
+    <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 0", borderTop: i ? "1px solid #f6efe6" : "none" }}>
+      <div style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.6, color: "#3b4a66" }}>
+        {dated && <span style={{ color: "#5a6478" }}>{dShort(r.iso)} · </span>}
+        <b style={{ color: "#1f2d4d" }}>{tPlanet(r.ta)}</b> {dated ? "→" : "—"} {tRashi(r.rashi)} ({t("house.n", { n: r.house })})
+        {r.theme && <span style={{ display: "block", fontSize: 12, color: "#5a6478" }}>{pr(r.theme)}</span>}
       </div>
-      <span style={{ ...chip, flexShrink: 0, background: r.effect === "good" ? "#e9f5ee" : r.effect === "bad" ? "#fbeeed" : "#f3f5f9", color: r.effect === "good" ? "#2e7d5b" : r.effect === "bad" ? "#c0564f" : "#4a5365" }}>
+      <span style={{ ...chip, flexShrink: 0, background: r.effect === "good" ? "#e6f5e8" : r.effect === "bad" ? "#fdecea" : "#faf6f0", color: r.effect === "good" ? "#1e7d32" : r.effect === "bad" ? "#d32f2f" : "#3b4a66" }}>
         {r.effect === "good" ? t("rasi.effect.good") : r.effect === "bad" ? t("rasi.mood.caution") : t("rasi.effect.neutral")}
       </span>
     </div>
@@ -240,16 +240,16 @@ function PeriodPalan({ p, onNav, onShare }) {
     return (<>
       <div data-period="year" style={card}>
         <div style={secTitle}>{t("rasi.yearState", { rashi: tRashi(p.rashi), year: p.year })}</div>
-        <div style={{ fontSize: 12.5, color: "#55626f", lineHeight: 1.6, marginBottom: 6 }}>{t("rasi.slowPlanets")}</div>
+        <div style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6, marginBottom: 6 }}>{t("rasi.slowPlanets")}</div>
         {p.slow.map((s, i) => (
-          <div key={i} style={{ padding: "11px 0", borderTop: "1px solid #eef1f6" }}>
+          <div key={i} style={{ padding: "11px 0", borderTop: "1px solid #f6efe6" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#27303f" }}>{tPlanet(s.ta)} — {tRashi(s.rashi)} <span style={{ fontWeight: 500, color: "#55626f" }}>({t("house.n", { n: s.house })})</span></div>
-              <span style={{ ...chip, flexShrink: 0, background: s.effect === "good" ? "#e9f5ee" : "#fbeeed", color: s.effect === "good" ? "#2e7d5b" : "#c0564f" }}>{s.effect === "good" ? t("rasi.effect.good") : t("rasi.mood.caution")}</span>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#1f2d4d" }}>{tPlanet(s.ta)} — {tRashi(s.rashi)} <span style={{ fontWeight: 500, color: "#5a6478" }}>({t("house.n", { n: s.house })})</span></div>
+              <span style={{ ...chip, flexShrink: 0, background: s.effect === "good" ? "#e6f5e8" : "#fdecea", color: s.effect === "good" ? "#1e7d32" : "#d32f2f" }}>{s.effect === "good" ? t("rasi.effect.good") : t("rasi.mood.caution")}</span>
             </div>
-            <div style={{ fontSize: 12, color: "#55626f", marginTop: 2 }}>{dShort(s.from)} – {dShort(s.to)}</div>
-            <div style={{ fontSize: 13, color: "#4a5365", lineHeight: 1.65, marginTop: 4 }}>{pr(s.desc || s.theme)}</div>
-            {s.sadeSati?.active && <span style={{ ...chip, marginTop: 6, background: "#fbeeed", color: "#c0564f" }}>{s.sadeSati.isEzharai ? t("rasi.ezharai") + " — " : ""}{s.sadeSati.phase}{s.sadeSati.stage ? ` (${s.sadeSati.stage})` : ""}</span>}
+            <div style={{ fontSize: 12, color: "#5a6478", marginTop: 2 }}>{dShort(s.from)} – {dShort(s.to)}</div>
+            <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.65, marginTop: 4 }}>{pr(s.desc || s.theme)}</div>
+            {s.sadeSati?.active && <span style={{ ...chip, marginTop: 6, background: "#fdecea", color: "#d32f2f" }}>{s.sadeSati.isEzharai ? t("rasi.ezharai") + " — " : ""}{s.sadeSati.phase}{s.sadeSati.stage ? ` (${s.sadeSati.stage})` : ""}</span>}
           </div>
         ))}
       </div>
@@ -266,17 +266,17 @@ function PeriodPalan({ p, onNav, onShare }) {
   return (<>
     <div data-period={p.period} style={card}>
       <div style={secTitle}>{t(isWeek ? "rasi.weekTitle" : "rasi.monthTitle", { rashi: tRashi(p.rashi) })}</div>
-      <div style={{ fontSize: 12.5, color: "#55626f", marginBottom: 10 }}>{t("rasi.range", { from: dShort(p.from), to: dShort(p.to) })}</div>
+      <div style={{ fontSize: 12.5, color: "#5a6478", marginBottom: 10 }}>{t("rasi.range", { from: dShort(p.from), to: dShort(p.to) })}</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
         {[["good", "rasi.goodDays"], ["neutral", "rasi.mood.neutral"], ["caution", "rasi.mood.caution"]].map(([k, lk]) => (
           <div key={k} style={{ background: MOOD[k].bg, borderRadius: 12, padding: "10px 6px", textAlign: "center" }}>
             <div style={{ fontSize: 22, fontWeight: 800, color: MOOD[k].c, lineHeight: 1.2 }}>{p.counts[k] || 0}</div>
-            <div style={{ fontSize: 11.5, color: "#4a5365" }}>{t(lk)}</div>
+            <div style={{ fontSize: 11.5, color: "#3b4a66" }}>{t(lk)}</div>
           </div>
         ))}
       </div>
       {p.chandrashtama.length > 0 && (
-        <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 12, fontSize: 13, color: "#c0564f", lineHeight: 1.6 }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 12, fontSize: 13, color: "#d32f2f", lineHeight: 1.6 }}>
           <TriangleAlert size={16} style={{ flexShrink: 0, marginTop: 3 }} />
           <span><b>{t("pan.chandrashtama")}:</b> {t("rasi.chandrashtamaDates", { dates: p.chandrashtama.map((x) => `${dShort(x)} (${tWeekday(dWeek(x))})`).join(", ") })}</span>
         </div>
@@ -287,13 +287,13 @@ function PeriodPalan({ p, onNav, onShare }) {
       <div style={card}>
         <div style={secTitle}>{t("rasi.dayByDay")}</div>
         {p.days.map((x, i) => (
-          <div key={x.iso} data-pday style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: i ? "1px solid #eef1f6" : "none" }}>
+          <div key={x.iso} data-pday style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: i ? "1px solid #f6efe6" : "none" }}>
             <div style={{ width: 92, flexShrink: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#27303f" }}>{tWeekday(dWeek(x.iso))}</div>
-              <div style={{ fontSize: 12, color: "#55626f" }}>{dShort(x.iso)}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1f2d4d" }}>{tWeekday(dWeek(x.iso))}</div>
+              <div style={{ fontSize: 12, color: "#5a6478" }}>{dShort(x.iso)}</div>
             </div>
-            <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: "#4a5365", lineHeight: 1.5 }}>{t("rasi.planetInRashi", { planet: tPlanet("சந்திரன்"), rashi: tRashi(x.moonRashi) })}{x.moonHouse ? ` (${t("house.n", { n: x.moonHouse })})` : ""}</div>
-            <span style={{ ...chip, flexShrink: 0, background: x.chandrashtama ? "#fbeeed" : MOOD[x.mood].bg, color: x.chandrashtama ? "#c0564f" : MOOD[x.mood].c }}>{x.chandrashtama ? t("pan.chandrashtama") : moodLabel(t, x.mood)}</span>
+            <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: "#3b4a66", lineHeight: 1.5 }}>{t("rasi.planetInRashi", { planet: tPlanet("சந்திரன்"), rashi: tRashi(x.moonRashi) })}{x.moonHouse ? ` (${t("house.n", { n: x.moonHouse })})` : ""}</div>
+            <span style={{ ...chip, flexShrink: 0, background: x.chandrashtama ? "#fdecea" : MOOD[x.mood].bg, color: x.chandrashtama ? "#d32f2f" : MOOD[x.mood].c }}>{x.chandrashtama ? t("pan.chandrashtama") : moodLabel(t, x.mood)}</span>
           </div>
         ))}
       </div>
@@ -301,8 +301,8 @@ function PeriodPalan({ p, onNav, onShare }) {
       <div style={card}>
         <div style={secTitle}>{t("rasi.bestDays")}</div>
         {p.bestDays.length > 0 ? (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{p.bestDays.map((x) => <span key={x} data-best style={{ ...chip, background: "#e9f5ee", color: "#2e7d5b" }}>{dShort(x)} {tWeekday(dWeek(x)).slice(0, 2)}</span>)}</div>
-        ) : <div style={{ fontSize: 13, color: "#55626f" }}>{t("rasi.noBestDays")}</div>}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{p.bestDays.map((x) => <span key={x} data-best style={{ ...chip, background: "#e6f5e8", color: "#1e7d32" }}>{dShort(x)} {tWeekday(dWeek(x)).slice(0, 2)}</span>)}</div>
+        ) : <div style={{ fontSize: 13, color: "#5a6478" }}>{t("rasi.noBestDays")}</div>}
       </div>
     )}
 
@@ -317,8 +317,8 @@ function PeriodPalan({ p, onNav, onShare }) {
       </div>
     )}
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-      <button data-share onClick={share} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #ffd6bc", background: "#ffffff", color: "#e8641a", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Share2 size={16} /> {t("common.share")}</button>
-      <button onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #e8641a", background: "#e8641a", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>{t("rasi.personal")}</button>
+      <button data-share onClick={share} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #f6c99c", background: "#ffffff", color: "#f07a1f", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Share2 size={16} /> {t("common.share")}</button>
+      <button onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #f07a1f", background: "#f07a1f", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>{t("rasi.personal")}</button>
     </div>
   </>);
 }
@@ -353,17 +353,17 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
   }, [year, mode]);
   const todayIso = isoOffset(0);
   const next = list ? list.find((f) => f.iso >= todayIso) : null;
-  const yearBtn = { width: 40, height: 40, borderRadius: "50%", border: "1px solid #e3e8f2", background: "#ffffff", color: "#e8641a", cursor: "pointer", display: "grid", placeItems: "center" };
-  const seg = (on) => ({ flex: 1, minHeight: 40, borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, background: on ? "#e8641a" : "transparent", color: on ? "#ffffff" : "#4a5365" });
-  const chip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #e8641a" : "1px solid #e3e8f2", background: on ? "#fff2e8" : "#ffffff", color: on ? "#e8641a" : "#4a5365" });
+  const yearBtn = { width: 40, height: 40, borderRadius: "50%", border: "1px solid #efe4d6", background: "#ffffff", color: "#f07a1f", cursor: "pointer", display: "grid", placeItems: "center" };
+  const seg = (on) => ({ flex: 1, minHeight: 40, borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, background: on ? "#f07a1f" : "transparent", color: on ? "#ffffff" : "#3b4a66" });
+  const chip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #f07a1f" : "1px solid #efe4d6", background: on ? "#fff7ec" : "#ffffff", color: on ? "#f07a1f" : "#3b4a66" });
   const dateBox = (iso, strong) => (
-    <span style={{ width: 54, flexShrink: 0, textAlign: "center", background: strong ? "#e8641a" : "#f3f5f9", color: strong ? "#ffffff" : "#e8641a", borderRadius: 12, padding: "6px 0" }}>
+    <span style={{ width: 54, flexShrink: 0, textAlign: "center", background: strong ? "#f07a1f" : "#faf6f0", color: strong ? "#ffffff" : "#f07a1f", borderRadius: 12, padding: "6px 0" }}>
       <span style={{ display: "block", fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{new Date(iso + "T00:00:00").getDate()}</span>
       <span style={{ display: "block", fontSize: 11 }}>{new Date(iso + "T00:00:00").toLocaleDateString("ta-IN", { month: "long" })}</span>
     </span>
   );
   const rowBtn = (first, past) => ({ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", cursor: "pointer", padding: "11px 0", fontFamily: "inherit",
-    background: "none", borderLeft: "none", borderRight: "none", borderBottom: "none", borderTop: first ? "none" : "1px solid #eef1f6", opacity: past ? 0.55 : 1 });
+    background: "none", borderLeft: "none", borderRight: "none", borderBottom: "none", borderTop: first ? "none" : "1px solid #f6efe6", opacity: past ? 0.55 : 1 });
   // விரத நாட்கள்: வகைப்படி வடிகட்டி, மாதவாரியாகக் குழுவாக்கு
   const vrItems = vr ? vr.filter((v) => kind === "all" || v.key === kind) : [];
   const vrNext = vrItems.find((v) => v.date >= todayIso) || null;
@@ -381,21 +381,21 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
         <h2 style={h2}>{t("fest.title")}</h2>
         <p style={sub}>{t("fest.sub")}</p>
         {fetchVratham && (
-          <div data-fest-mode style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "#f3f5f9", marginBottom: 12 }}>
+          <div data-fest-mode style={{ display: "flex", gap: 4, padding: 4, borderRadius: 999, background: "#faf6f0", marginBottom: 12 }}>
             <button data-mode="festivals" style={seg(mode === "festivals")} onClick={() => setMode("festivals")}>{t("fest.festivals")}</button>
             <button data-mode="vratham" style={seg(mode === "vratham")} onClick={() => setMode("vratham")}>{t("fest.vrathams")}</button>
           </div>
         )}
-        <div style={{ position: "sticky", top: 0, zIndex: 5, background: "#f5f6f8", margin: "0 -4px 12px", padding: "4px 4px 6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ position: "sticky", top: 0, zIndex: 5, background: "#fdf9f3", margin: "0 -4px 12px", padding: "4px 4px 6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <button data-year-prev aria-label={t("fest.prevYear")} style={yearBtn} onClick={() => setYear((y) => y - 1)}><ChevronLeft size={20} /></button>
-          <div data-year style={{ fontSize: 20, fontWeight: 800, color: "#1e2a3b" }}>{year}</div>
+          <div data-year style={{ fontSize: 20, fontWeight: 800, color: "#1b3a6b" }}>{year}</div>
           <button data-year-next aria-label={t("fest.nextYear")} style={yearBtn} onClick={() => setYear((y) => y + 1)}><ChevronRight size={20} /></button>
         </div>
 
         {mode === "festivals" && (
           <>
-            {err && <div style={{ ...card, textAlign: "center", color: "#c0564f", fontSize: 13 }}>{t("err.fetchList")}</div>}
-            {!err && list === null && <div style={{ ...card, textAlign: "center", color: "#55626f", fontSize: 13 }}>{t("common.computing")}</div>}
+            {err && <div style={{ ...card, textAlign: "center", color: "#d32f2f", fontSize: 13 }}>{t("err.fetchList")}</div>}
+            {!err && list === null && <div style={{ ...card, textAlign: "center", color: "#5a6478", fontSize: 13 }}>{t("common.computing")}</div>}
             {list && (
               <div style={{ ...card, padding: "4px 14px" }}>
                 {list.map((f, i) => {
@@ -404,10 +404,10 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
                     <button key={f.iso + f.name} data-festival onClick={() => onOpenDate(f.iso)} style={rowBtn(i === 0, f.iso < todayIso)}>
                       {dateBox(f.iso, isNext)}
                       <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: "#27303f", lineHeight: 1.4 }}>{tFestival(f.name)}</span>
-                        <span style={{ display: "block", fontSize: 12, color: "#55626f", lineHeight: 1.5 }}>{tWeekday(dWeek(f.iso))} · {f.tamil}{isNext ? ` · ${t("fest.next")}` : ""}</span>
+                        <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: "#1f2d4d", lineHeight: 1.4 }}>{tFestival(f.name)}</span>
+                        <span style={{ display: "block", fontSize: 12, color: "#5a6478", lineHeight: 1.5 }}>{tWeekday(dWeek(f.iso))} · {f.tamil}{isNext ? ` · ${t("fest.next")}` : ""}</span>
                       </span>
-                      <ChevronRight size={16} color="#a3adc2" style={{ flexShrink: 0 }} />
+                      <ChevronRight size={16} color="#9aa0ad" style={{ flexShrink: 0 }} />
                     </button>
                   );
                 })}
@@ -424,12 +424,12 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
                 <button key={k} data-vkind={k} style={chip(kind === k)} onClick={() => setKind(k)}>{t("vk." + k)}</button>
               ))}
             </div>
-            {vrErr && <div style={{ ...card, textAlign: "center", color: "#c0564f", fontSize: 13 }}>{t("err.fetchList")}</div>}
-            {!vrErr && vr === null && <div style={{ ...card, textAlign: "center", color: "#55626f", fontSize: 13 }}>{t("common.computing")}</div>}
-            {vr && vrItems.length === 0 && <div style={{ ...card, textAlign: "center", color: "#55626f", fontSize: 13 }}>{t("fest.emptyYear")}</div>}
+            {vrErr && <div style={{ ...card, textAlign: "center", color: "#d32f2f", fontSize: 13 }}>{t("err.fetchList")}</div>}
+            {!vrErr && vr === null && <div style={{ ...card, textAlign: "center", color: "#5a6478", fontSize: 13 }}>{t("common.computing")}</div>}
+            {vr && vrItems.length === 0 && <div style={{ ...card, textAlign: "center", color: "#5a6478", fontSize: 13 }}>{t("fest.emptyYear")}</div>}
             {vrMonths.map((g) => (
               <div key={g.m} data-vratham-month style={{ ...card, padding: g.m < 0 ? "4px 14px" : "10px 14px 4px" }}>
-                {g.m >= 0 && <div style={{ fontSize: 13, fontWeight: 700, color: "#7d6a3f", paddingBottom: 4 }}>{tList("months")[g.m]}</div>}
+                {g.m >= 0 && <div style={{ fontSize: 13, fontWeight: 700, color: "#c2580c", paddingBottom: 4 }}>{tList("months")[g.m]}</div>}
                 {g.items.map((v, i) => {
                   const isNext = vrNext === v;
                   const extra = [v.paksha, v.note].filter(Boolean).join(" · ");
@@ -437,10 +437,10 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
                     <button key={v.date + v.key} data-vratham={v.key} onClick={() => onOpenDate(v.date)} style={rowBtn(i === 0, v.date < todayIso)}>
                       {dateBox(v.date, isNext)}
                       <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: "#27303f", lineHeight: 1.4 }}>{tFestival(v.name)}</span>
-                        <span style={{ display: "block", fontSize: 12, color: "#55626f", lineHeight: 1.5 }}>{tWeekday(dWeek(v.date))}{extra ? ` · ${extra}` : ""}{isNext ? ` · ${t("fest.next")}` : ""}</span>
+                        <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: "#1f2d4d", lineHeight: 1.4 }}>{tFestival(v.name)}</span>
+                        <span style={{ display: "block", fontSize: 12, color: "#5a6478", lineHeight: 1.5 }}>{tWeekday(dWeek(v.date))}{extra ? ` · ${extra}` : ""}{isNext ? ` · ${t("fest.next")}` : ""}</span>
                       </span>
-                      <ChevronRight size={16} color="#a3adc2" style={{ flexShrink: 0 }} />
+                      <ChevronRight size={16} color="#9aa0ad" style={{ flexShrink: 0 }} />
                     </button>
                   );
                 })}
@@ -477,14 +477,14 @@ export function NavagrahaScreen({ fetchNavagraha, onNav, onBack }) {
         <Back onBack={() => (onBack ? onBack() : onNav("home"))} text={t("common.back")} />
         <h2 style={h2}>{t("svc.navagraha.t")}</h2>
         <p style={sub}>{t("navag.sub")}</p>
-        {err && <div style={{ ...card, textAlign: "center", color: "#c0564f", fontSize: 13 }}>{t("err.fetchInfo")}</div>}
-        {!err && !data && <div style={{ ...card, textAlign: "center", color: "#55626f", fontSize: 13 }}>{t("common.loading")}</div>}
+        {err && <div style={{ ...card, textAlign: "center", color: "#d32f2f", fontSize: 13 }}>{t("err.fetchInfo")}</div>}
+        {!err && !data && <div style={{ ...card, textAlign: "center", color: "#5a6478", fontSize: 13 }}>{t("common.loading")}</div>}
         {today && (
-          <div data-today-worship style={{ ...card, background: "#f6f1e4", border: "none", boxShadow: "none" }}>
-            <div style={{ fontSize: 12.5, color: "#7d6a3f", marginBottom: 2 }}>{t("navag.today", { day: lang === "ta" ? kizhamai(dWeek(isoOffset(0))) : tWeekday(dWeek(isoOffset(0))), lord: tPlanet(today.lord) })}</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#27303f", lineHeight: 1.5 }}>{today.deity}</div>
-            <div style={{ fontSize: 13, color: "#4a5365", lineHeight: 1.7, marginTop: 4 }}>{today.remedy}</div>
-            <div style={{ fontSize: 12.5, color: "#55626f", lineHeight: 1.6, marginTop: 4 }}>{t("common.donate")}: {today.donate}</div>
+          <div data-today-worship style={{ ...card, background: "#fff3e3", border: "none", boxShadow: "none" }}>
+            <div style={{ fontSize: 12.5, color: "#c2580c", marginBottom: 2 }}>{t("navag.today", { day: lang === "ta" ? kizhamai(dWeek(isoOffset(0))) : tWeekday(dWeek(isoOffset(0))), lord: tPlanet(today.lord) })}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#1f2d4d", lineHeight: 1.5 }}>{today.deity}</div>
+            <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7, marginTop: 4 }}>{today.remedy}</div>
+            <div style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6, marginTop: 4 }}>{t("common.donate")}: {today.donate}</div>
           </div>
         )}
         {data && data.planets.map((g) => {
@@ -493,20 +493,20 @@ export function NavagrahaScreen({ fetchNavagraha, onNav, onBack }) {
             <div key={g.ta} style={{ ...card, padding: 0, overflow: "hidden" }}>
               <button data-graha={g.ta} onClick={() => setOpen(on ? null : g.ta)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: "14px 16px" }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#1e2a3b" }}>{tPlanet(g.ta)}</span>
-                  <span style={{ display: "block", fontSize: 12, color: "#55626f" }}>{lang === "ta" ? kizhamai(g.day) : tWeekday(g.day)} · {tGem(g.gem)}</span>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#1b3a6b" }}>{tPlanet(g.ta)}</span>
+                  <span style={{ display: "block", fontSize: 12, color: "#5a6478" }}>{lang === "ta" ? kizhamai(g.day) : tWeekday(g.day)} · {tGem(g.gem)}</span>
                 </span>
-                <ChevronRight size={18} color="#a3adc2" style={{ flexShrink: 0, transform: on ? "rotate(90deg)" : "none", transition: "transform .2s" }} />
+                <ChevronRight size={18} color="#9aa0ad" style={{ flexShrink: 0, transform: on ? "rotate(90deg)" : "none", transition: "transform .2s" }} />
               </button>
               {on && (
                 <div data-graha-detail style={{ padding: "0 16px 14px" }}>
-                  <div style={{ background: "#f8f9fc", borderRadius: 12, padding: "10px 12px", fontSize: 14, fontWeight: 700, color: "#27303f", lineHeight: 1.7, marginBottom: 6 }}>{g.mantra}
-                    <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#55626f" }}>{g.mantraCount}</span>
+                  <div style={{ background: "#fffcf7", borderRadius: 12, padding: "10px 12px", fontSize: 14, fontWeight: 700, color: "#1f2d4d", lineHeight: 1.7, marginBottom: 6 }}>{g.mantra}
+                    <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#5a6478" }}>{g.mantraCount}</span>
                   </div>
                   {[[t("navag.temple"), g.temple], [t("common.gem"), g.gem ? tGem(g.gem) : null], [t("navag.metal"), g.metal], [t("navag.color"), g.color ? tColor(g.color) : null], [t("navag.flower"), g.flower], [t("common.donate"), g.donate], [t("navag.food"), g.food], [t("navag.direction"), g.direction ? tDir(g.direction) : null]].filter(([, v]) => v).map(([k, v], i) => (
-                    <div key={k} style={{ display: "flex", gap: 12, padding: "7px 0", borderTop: i ? "1px solid #eef1f6" : "none", fontSize: 13, lineHeight: 1.6 }}>
-                      <span style={{ width: 76, flexShrink: 0, color: "#55626f" }}>{k}</span>
-                      <span style={{ color: "#27303f" }}>{v}</span>
+                    <div key={k} style={{ display: "flex", gap: 12, padding: "7px 0", borderTop: i ? "1px solid #f6efe6" : "none", fontSize: 13, lineHeight: 1.6 }}>
+                      <span style={{ width: 76, flexShrink: 0, color: "#5a6478" }}>{k}</span>
+                      <span style={{ color: "#1f2d4d" }}>{v}</span>
                     </div>
                   ))}
                 </div>
@@ -556,19 +556,19 @@ export function NumerologyScreen({ defaultDob = "", onNav }) {
           return (
             <div key={title} data-num={title} style={card}>
               <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 10 }}>
-                <span style={{ width: 52, height: 52, borderRadius: 16, background: "#fff2e8", color: "#e8641a", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 800, flexShrink: 0 }}>{v}</span>
+                <span style={{ width: 52, height: 52, borderRadius: 16, background: "#fff7ec", color: "#f07a1f", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 800, flexShrink: 0 }}>{v}</span>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: "#1e2a3b" }}>{title}</div>
-                  <div style={{ fontSize: 12, color: "#55626f", lineHeight: 1.5 }}>{how}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: "#1b3a6b" }}>{title}</div>
+                  <div style={{ fontSize: 12, color: "#5a6478", lineHeight: 1.5 }}>{how}</div>
                 </div>
               </div>
-              <span style={{ ...chip, background: "#f6f1e4", color: "#7d6a3f", marginBottom: 8 }}>{info.planet} · {info.title}</span>
-              <div style={{ fontSize: 13, color: "#4a5365", lineHeight: 1.7 }}>{info.text}</div>
+              <span style={{ ...chip, background: "#fff3e3", color: "#c2580c", marginBottom: 8 }}>{info.planet} · {info.title}</span>
+              <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7 }}>{info.text}</div>
             </div>
           );
         })}
         {n.birth == null && n.name == null && (
-          <div style={{ ...card, textAlign: "center", color: "#55626f", fontSize: 13, lineHeight: 1.7 }}>{t("num.empty")}</div>
+          <div style={{ ...card, textAlign: "center", color: "#5a6478", fontSize: 13, lineHeight: 1.7 }}>{t("num.empty")}</div>
         )}
       </div>
       <BottomNav active="" onNav={onNav} />
@@ -603,23 +603,23 @@ export function NameLettersScreen({ nakshatras, defaultNak = 0, defaultPada = nu
   const syl = NAME_SYLLABLES[nak] || [];
   const cur = syl[pada - 1] || syl[0] || ["", ""];
   const total = namesOf(cur[1], "m", "all", cur[0]).length + namesOf(cur[1], "f", "all", cur[0]).length;
-  const nameChip = { fontSize: 13.5, fontWeight: 600, color: "#27303f", background: "#f5f7fb", border: "1px solid #e3e8f2", borderRadius: 999, padding: "6px 12px", lineHeight: 1.4 };
-  const styleChip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #e8641a" : "1px solid #e3e8f2", background: on ? "#fff2e8" : "#ffffff", color: on ? "#e8641a" : "#4a5365" });
+  const nameChip = { fontSize: 13.5, fontWeight: 600, color: "#1f2d4d", background: "#fdf9f3", border: "1px solid #efe4d6", borderRadius: 999, padding: "6px 12px", lineHeight: 1.4 };
+  const styleChip = (on) => ({ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", border: on ? "1px solid #f07a1f" : "1px solid #efe4d6", background: on ? "#fff7ec" : "#ffffff", color: on ? "#f07a1f" : "#3b4a66" });
   // ஒரு பாலினத்தின் பெயர்கள்: "எல்லாம்" எனில் நடைவாரியாகத் துணைத் தலைப்புடன்; ஒரு நடை எனில் அது மட்டும்.
   const group = (title, g, attr) => {
     const parts = (style === "all" ? NAME_STYLES : NAME_STYLES.filter(([k]) => k === style)).map(([k, label]) => [k, label, namesOf(cur[1], g, k, cur[0])]).filter(([, , list]) => list.length);
     const count = parts.reduce((a, [, , l]) => a + l.length, 0);
     return (
       <div style={{ marginTop: 14 }}>
-        <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1e2a3b", marginBottom: 8 }}>{title}{count ? ` (${count})` : ""}</div>
+        <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1b3a6b", marginBottom: 8 }}>{title}{count ? ` (${count})` : ""}</div>
         {parts.length ? parts.map(([k, label, list]) => (
           <div key={k} {...{ [attr]: k }} style={{ marginBottom: 10 }}>
-            {style === "all" && <div style={{ fontSize: 12, fontWeight: 700, color: "#7d6a3f", marginBottom: 6 }}>{t(label)}</div>}
+            {style === "all" && <div style={{ fontSize: 12, fontWeight: 700, color: "#c2580c", marginBottom: 6 }}>{t(label)}</div>}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {list.map((n) => <span key={n} data-name style={nameChip}>{n}</span>)}
             </div>
           </div>
-        )) : <div style={{ fontSize: 13, color: "#55626f" }}>{t("names.styleEmpty")}</div>}
+        )) : <div style={{ fontSize: 13, color: "#5a6478" }}>{t("names.styleEmpty")}</div>}
       </div>
     );
   };
@@ -642,16 +642,16 @@ export function NameLettersScreen({ nakshatras, defaultNak = 0, defaultPada = nu
             const ex = namesOf(en, "m", "all", ta)[0] || namesOf(en, "f", "all", ta)[0];
             return (
               <button key={i} data-pada={i + 1} aria-pressed={on} onClick={() => setPada(i + 1)}
-                style={{ ...card, marginBottom: 0, textAlign: "center", cursor: "pointer", fontFamily: "inherit", border: on ? "1.5px solid #e8641a" : card.border, background: on ? "#fff2e8" : "#ffffff" }}>
-                <div style={{ fontSize: 12, color: "#55626f" }}>{t("names.pada", { n: i + 1 })}{mine ? ` · ${t("names.mine")}` : ""}</div>
-                <div style={{ fontSize: 30, fontWeight: 800, color: "#1e2a3b", lineHeight: 1.4 }}>{ta}</div>
-                <div data-pada-example style={{ fontSize: 12.5, color: "#7d6a3f", minHeight: 19 }}>{ex ? t("names.eg", { ex }) : ""}</div>
+                style={{ ...card, marginBottom: 0, textAlign: "center", cursor: "pointer", fontFamily: "inherit", border: on ? "1.5px solid #f07a1f" : card.border, background: on ? "#fff7ec" : "#ffffff" }}>
+                <div style={{ fontSize: 12, color: "#5a6478" }}>{t("names.pada", { n: i + 1 })}{mine ? ` · ${t("names.mine")}` : ""}</div>
+                <div style={{ fontSize: 30, fontWeight: 800, color: "#1b3a6b", lineHeight: 1.4 }}>{ta}</div>
+                <div data-pada-example style={{ fontSize: 12.5, color: "#c2580c", minHeight: 19 }}>{ex ? t("names.eg", { ex }) : ""}</div>
               </button>
             );
           })}
         </div>
         <div data-names-card style={card}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#1e2a3b" }}>{t("names.forLetter", { letter: cur[0] })}{total ? ` (${total})` : ""}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "#1b3a6b" }}>{t("names.forLetter", { letter: cur[0] })}{total ? ` (${total})` : ""}</div>
           {total > 0 ? (
             <>
               <div data-name-styles style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
@@ -662,13 +662,13 @@ export function NameLettersScreen({ nakshatras, defaultNak = 0, defaultPada = nu
               {group(t("names.girl"), "f", "data-names-f")}
             </>
           ) : (
-            <div data-names-empty style={{ fontSize: 13, color: "#4a5365", lineHeight: 1.7, marginTop: 8 }}>
+            <div data-names-empty style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7, marginTop: 8 }}>
               {t("names.empty")}
             </div>
           )}
         </div>
-        <div style={{ ...card, display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13, color: "#4a5365", lineHeight: 1.7 }}>
-          <CircleCheck size={18} color="#2e7d5b" style={{ flexShrink: 0, marginTop: 3 }} />
+        <div style={{ ...card, display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13, color: "#3b4a66", lineHeight: 1.7 }}>
+          <CircleCheck size={18} color="#1e7d32" style={{ flexShrink: 0, marginTop: 3 }} />
           <span>{t("names.hint")}</span>
         </div>
         <p style={note}>{t("names.note")}</p>

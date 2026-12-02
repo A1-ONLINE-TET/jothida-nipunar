@@ -62,47 +62,47 @@ export function chartSVGString(planetList, lagnaIdx, chartTitle, isNavamsa=false
 }
 
 export const PDF_BASE_CSS = `*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Noto Sans Tamil',sans-serif;background:#f5f6f8;color:#1e2a3b;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Noto Sans Tamil',sans-serif;background:#fdf9f3;color:#1b3a6b;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{max-width:760px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
-.hdr{background:linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e);text-align:center;padding:20px 20px 16px;color:#ffffff}
+.hdr{background:linear-gradient(135deg,#ff9a3c,#f07a1f 55%,#d9610e);text-align:center;padding:20px 20px 16px;color:#ffffff}
 .hdr img{width:200px;height:auto;object-fit:contain;border-radius:12px;background:#ffffff;padding:6px 10px;margin-bottom:8px}
 .hdr h1{font-size:20px;font-family:'Noto Serif Tamil',serif;letter-spacing:0.5px}
 .hdr .nm{font-size:17px;font-weight:700;margin-top:4px}
 .hdr .sub{font-size:11px;opacity:0.9;margin-top:4px}
 .body{padding:18px 22px}
-.sec{margin-bottom:22px;page-break-inside:avoid;border:1px solid #e3e8f2;border-radius:12px;overflow:hidden;background:#ffffff}
-.sec-hd{display:flex;align-items:center;gap:8px;background:#fff2e8;color:#1e2a3b;border-left:4px solid #e8641a;font-family:'Noto Serif Tamil',serif;font-size:13.5px;font-weight:700;padding:8px 12px}
+.sec{margin-bottom:22px;page-break-inside:avoid;border:1px solid #efe4d6;border-radius:12px;overflow:hidden;background:#ffffff}
+.sec-hd{display:flex;align-items:center;gap:8px;background:#fff7ec;color:#1b3a6b;border-left:4px solid #f07a1f;font-family:'Noto Serif Tamil',serif;font-size:13.5px;font-weight:700;padding:8px 12px}
 .sec-in{padding:10px 12px}
 .info-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-.info-tbl td{padding:5px 8px;border-bottom:1px solid #eef1f6}.info-tbl td:first-child{color:#55626f;font-weight:600;width:38%}
-table.pt{width:100%;border-collapse:collapse;font-size:10px;border:1px solid #e3e8f2;background:#ffffff}
-table.pt th{background:#fff2e8;color:#1e2a3b;padding:5px 6px;text-align:left;font-size:9.5px;border-bottom:1px solid #ffd6bc}
-table.pt td{padding:4px 6px;border-bottom:1px solid #eef1f6}
-table.pt tr.alt td{background:#f5f7fb}
+.info-tbl td{padding:5px 8px;border-bottom:1px solid #f6efe6}.info-tbl td:first-child{color:#5a6478;font-weight:600;width:38%}
+table.pt{width:100%;border-collapse:collapse;font-size:10px;border:1px solid #efe4d6;background:#ffffff}
+table.pt th{background:#fff7ec;color:#1b3a6b;padding:5px 6px;text-align:left;font-size:9.5px;border-bottom:1px solid #f6c99c}
+table.pt td{padding:4px 6px;border-bottom:1px solid #f6efe6}
+table.pt tr.alt td{background:#fdf9f3}
 .mono{font-variant-numeric:tabular-nums}
-.olabox{background:#f5f7fb;border:1px solid #e3e8f2;border-left:3px solid #e8641a;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:10.5px;page-break-inside:avoid}
-.olainote{background:#fff2e8;border:1px solid #ffd6bc;border-radius:8px;padding:5px 10px;margin:6px 0;font-size:9.5px;color:#4a5365}
+.olabox{background:#fdf9f3;border:1px solid #efe4d6;border-left:3px solid #f07a1f;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:10.5px;page-break-inside:avoid}
+.olainote{background:#fff7ec;border:1px solid #f6c99c;border-radius:8px;padding:5px 10px;margin:6px 0;font-size:9.5px;color:#3b4a66}
 .charts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.charts>div{flex:1;min-width:280px;max-width:340px;background:#ffffff;border:1px solid #e3e8f2;border-radius:8px;padding:6px}
-.ftr{background:#f5f7fb;color:#55626f;text-align:center;padding:12px;font-size:9.5px;line-height:1.8;border-top:1px solid #e3e8f2}
+.charts>div{flex:1;min-width:280px;max-width:340px;background:#ffffff;border:1px solid #efe4d6;border-radius:8px;padding:6px}
+.ftr{background:#fdf9f3;color:#5a6478;text-align:center;padding:12px;font-size:9.5px;line-height:1.8;border-top:1px solid #efe4d6}
 @media print{body{padding:0;background:#fff}.page{box-shadow:none;max-width:100%}.no-print{display:none!important}.sec{page-break-inside:avoid}}
-.btn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#f58a45,#e8641a);color:#ffffff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil',sans-serif;box-shadow:0 6px 16px rgba(232,100,26,0.28)}`;
+.btn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#ff9a3c,#f07a1f);color:#ffffff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil',sans-serif;box-shadow:0 6px 16px rgba(232,100,26,0.28)}`;
 // ஆவண அறிக்கைக்கான கூடுதல் பாணி — அதிகாரம் (புதிய பக்கம்), பொருளடக்கம், பத்தி, பெட்டி
 export const PDF_DOC_CSS = `
 .toc{columns:2;column-gap:18px;font-size:11px;line-height:1.9}.toc div{break-inside:avoid}
 .ch{page-break-before:always;margin-top:6px}.ch:first-of-type{page-break-before:auto}
-.ch-hd{background:linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e);color:#fff;border-radius:12px;padding:12px 16px;margin:10px 0 14px;font-family:'Noto Serif Tamil',serif;font-size:16px;font-weight:700}
+.ch-hd{background:linear-gradient(135deg,#ff9a3c,#f07a1f 55%,#d9610e);color:#fff;border-radius:12px;padding:12px 16px;margin:10px 0 14px;font-family:'Noto Serif Tamil',serif;font-size:16px;font-weight:700}
 .ch-hd small{display:block;font-family:'Noto Sans Tamil',sans-serif;font-size:10px;font-weight:400;opacity:.9;margin-top:2px}
-.lead{background:#fff2e8;border:1px solid #ffd6bc;border-radius:10px;padding:8px 12px;font-size:11px;line-height:1.9;margin-bottom:12px}
+.lead{background:#fff7ec;border:1px solid #f6c99c;border-radius:10px;padding:8px 12px;font-size:11px;line-height:1.9;margin-bottom:12px}
 .doc-p{font-size:11px;line-height:1.95;margin:0 0 7px;text-align:justify}
 .doc-ul{margin:4px 0 8px}.doc-ul .olabox{line-height:1.8}
-.box{border-radius:10px;padding:8px 12px;margin-bottom:8px;border:1px solid #e3e8f2;border-left-width:4px;font-size:10.5px;line-height:1.85;page-break-inside:avoid}
+.box{border-radius:10px;padding:8px 12px;margin-bottom:8px;border:1px solid #efe4d6;border-left-width:4px;font-size:10.5px;line-height:1.85;page-break-inside:avoid}
 .box b{display:block;font-size:11.5px;margin-bottom:2px}
-.box.good{background:#eaf5ef;border-color:#cfe6da;border-left-color:#2e7d5b}.box.care{background:#fbeeed;border-color:#f0d6d3;border-left-color:#c0564f}
-.box.neutral{background:#f8f3e6;border-color:#e9dcc0;border-left-color:#7d6a3f}.box.info{background:#f5f7fb;border-color:#e3e8f2;border-left-color:#e8641a}
-.blk-t{font-size:11.5px;font-weight:700;color:#1e2a3b;margin:8px 0 4px}
-.cover{text-align:center;padding:30px 20px 10px}.cover .big{font-family:'Noto Serif Tamil',serif;font-size:26px;font-weight:700;color:#1e2a3b;margin:10px 0 4px}
-.cover .meta{display:inline-block;text-align:left;background:#fff2e8;border:1px solid #ffd6bc;border-radius:12px;padding:10px 18px;margin-top:14px;font-size:12px;line-height:2}
+.box.good{background:#e6f5e8;border-color:#cfead3;border-left-color:#1e7d32}.box.care{background:#fdecea;border-color:#f8d2cf;border-left-color:#d32f2f}
+.box.neutral{background:#fff7ec;border-color:#f4dcc0;border-left-color:#c2580c}.box.info{background:#fdf9f3;border-color:#efe4d6;border-left-color:#f07a1f}
+.blk-t{font-size:11.5px;font-weight:700;color:#1b3a6b;margin:8px 0 4px}
+.cover{text-align:center;padding:30px 20px 10px}.cover .big{font-family:'Noto Serif Tamil',serif;font-size:26px;font-weight:700;color:#1b3a6b;margin:10px 0 4px}
+.cover .meta{display:inline-block;text-align:left;background:#fff7ec;border:1px solid #f6c99c;border-radius:12px;padding:10px 18px;margin-top:14px;font-size:12px;line-height:2}
 `;
 
 
@@ -111,36 +111,36 @@ export const PDF_DOC_CSS = `
 // "கொடுத்த விவரம்" பெட்டி (givenBoxHtml) எல்லா PDF-இலும் தலைப்புக்குக் கீழே.
 // தலைப்புப் பட்டை = எல்லா PDF-க்கும் முதலில் உருவாக்கிய காவி (ஆரஞ்சு) gradient (உரிமையாளர் 2026-12-02: "ஹெடரில் ஆரம்பத்தில் உருவாக்கிய ஆரஞ்சு நிறம்").
 // வகை வாரியான keys அப்படியே (அழைப்புகள் மாறாமல்); நிறம் ஒன்றே.
-const SAFFRON = { g: ["#f58a45", "#e8641a", "#c44f0e"], tint: "#fff2e8", line: "#ffd6bc" };
+const SAFFRON = { g: ["#ff9a3c", "#f07a1f", "#d9610e"], tint: "#fff7ec", line: "#f6c99c" };
 export const PDF_THEMES = { full: SAFFRON, porutham: SAFFRON, yearly: SAFFRON, marriage: SAFFRON, career: SAFFRON, wealth: SAFFRON, health: SAFFRON, education: SAFFRON };
 // பகுதித் தலைப்பு நிறங்கள் — [accent, tint] (நிலை நிறங்கள் அல்ல; தலைப்புக்கு மட்டும்)
-export const SEC_PALETTE = [["#e8641a", "#fff2e8"], ["#c2607c", "#fbeef2"], ["#5565b8", "#eef1fb"], ["#2e7d5b", "#eaf5ef"], ["#1f8a8a", "#e8f5f5"], ["#8a62b0", "#f4eefa"], ["#b8860b", "#fbf4e2"], ["#4a5365", "#f1f3f7"]];
+export const SEC_PALETTE = [["#f07a1f", "#fff7ec"], ["#c2607c", "#fbeef2"], ["#5565b8", "#fff7ec"], ["#1e7d32", "#e6f5e8"], ["#1f8a8a", "#e8f5f5"], ["#8a62b0", "#f4eefa"], ["#b8860b", "#fbf4e2"], ["#3b4a66", "#f1f3f7"]];
 export const PDF_THEME_CSS = `
-.hdr{background:linear-gradient(135deg,var(--g1,#f58a45),var(--g2,#e8641a) 55%,var(--g3,#c44f0e))}
-.sec{--acc:#e8641a;--tint:#fff2e8}
-.sec-hd{background:var(--tint);border-left:4px solid var(--acc);color:#1e2a3b}
+.hdr{background:linear-gradient(135deg,var(--g1,#ff9a3c),var(--g2,#f07a1f) 55%,var(--g3,#d9610e))}
+.sec{--acc:#f07a1f;--tint:#fff7ec}
+.sec-hd{background:var(--tint);border-left:4px solid var(--acc);color:#1b3a6b}
 .sec-hd .n{display:none}
-.given{border:1.5px dashed var(--g2,#e8641a);background:var(--tint,#fff2e8);border-radius:14px;padding:12px 14px;margin:14px 0 18px;page-break-inside:avoid}
-.given-hd{font-family:'Noto Serif Tamil',serif;font-size:13px;font-weight:700;color:var(--g3,#c44f0e);margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.given-hd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g2,#e8641a)}
+.given{border:1.5px dashed var(--g2,#f07a1f);background:var(--tint,#fff7ec);border-radius:14px;padding:12px 14px;margin:14px 0 18px;page-break-inside:avoid}
+.given-hd{font-family:'Noto Serif Tamil',serif;font-size:13px;font-weight:700;color:var(--g3,#d9610e);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.given-hd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g2,#f07a1f)}
 .given-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.given-cell{background:#fff;border:1px solid var(--line,#ffd6bc);border-radius:10px;padding:7px 10px}
-.given-cell span{display:block;font-size:10px;color:#55626f;font-weight:600;margin-bottom:2px}
-.given-cell b{font-size:12.5px;color:#1e2a3b;font-variant-numeric:tabular-nums}
-.given-sub{margin-top:8px;font-size:11px;color:#4a5365;line-height:1.7;border-top:1px dashed var(--line,#ffd6bc);padding-top:6px}
-.given-sub b{color:#1e2a3b}
+.given-cell{background:#fff;border:1px solid var(--line,#f6c99c);border-radius:10px;padding:7px 10px}
+.given-cell span{display:block;font-size:10px;color:#5a6478;font-weight:600;margin-bottom:2px}
+.given-cell b{font-size:12.5px;color:#1b3a6b;font-variant-numeric:tabular-nums}
+.given-sub{margin-top:8px;font-size:11px;color:#3b4a66;line-height:1.7;border-top:1px dashed var(--line,#f6c99c);padding-top:6px}
+.given-sub b{color:#1b3a6b}
 .given-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.given-two .given{margin:0}
 @media (max-width:520px){.given-grid{grid-template-columns:1fr 1fr}.given-two{grid-template-columns:1fr}}
-.olabox{display:block;padding:8px 12px;margin-bottom:8px;font-size:11.5px;line-height:1.85;border-left:3px solid var(--acc,#e8641a)}
-.olabox b{color:#1e2a3b}
+.olabox{display:block;padding:8px 12px;margin-bottom:8px;font-size:11.5px;line-height:1.85;border-left:3px solid var(--acc,#f07a1f)}
+.olabox b{color:#1b3a6b}
 .sec-in{padding:12px 14px}.sec{margin-bottom:26px}
 .doc-p{margin:0 0 10px;line-height:2}.box{padding:10px 14px;margin-bottom:10px;line-height:1.9}.box b{margin-bottom:4px}
 .doc-ul .olabox{margin-bottom:8px}
 table.pt td{padding:6px 8px;line-height:1.6}table.pt th{padding:7px 8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>div{min-width:0}
-.cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:11px}.cmp th{text-align:left;font-size:10.5px;color:#55626f;padding:0 8px}
-.cmp td{vertical-align:top;background:#f5f7fb;border:1px solid #e3e8f2;padding:8px 10px;border-radius:10px;line-height:1.7}
-.cmp td.ok{background:#eaf5ef;border-color:#cfe6da;color:#1f5a41;font-weight:700}
+.cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:11px}.cmp th{text-align:left;font-size:10.5px;color:#5a6478;padding:0 8px}
+.cmp td{vertical-align:top;background:#fdf9f3;border:1px solid #efe4d6;padding:8px 10px;border-radius:10px;line-height:1.7}
+.cmp td.ok{background:#e6f5e8;border-color:#cfead3;color:#1f5a41;font-weight:700}
 `;
 
 // மங்கள அலங்காரம் — ஒவ்வொரு பக்கத்திலும் நான்கு முனையில் கையால் தடவிய மஞ்சள் (turbulence = சீரற்ற விளிம்பு, blur = மென்மை, குங்குமப் புள்ளி)
@@ -149,45 +149,45 @@ table.pt td{padding:6px 8px;line-height:1.6}table.pt th{padding:7px 8px}
 const PDF_DECOR = `<div class="wm1" aria-hidden="true">சரவண பவ</div>`;
 export const PDF_PAGE_CSS = `@page{size:A4;margin:10mm}
 .page{position:relative}
-.wm1{position:absolute;left:0;right:0;top:95mm;text-align:center;font-family:'Noto Serif Tamil',serif;font-size:64px;font-weight:700;color:#e8641a;opacity:.08;transform:rotate(-22deg);pointer-events:none;z-index:2;letter-spacing:5px;white-space:nowrap}`;
+.wm1{position:absolute;left:0;right:0;top:95mm;text-align:center;font-family:'Noto Serif Tamil',serif;font-size:64px;font-weight:700;color:#f07a1f;opacity:.08;transform:rotate(-22deg);pointer-events:none;z-index:2;letter-spacing:5px;white-space:nowrap}`;
 
 // ── "ஹை ப்ரொஃபஷனல்" தோற்றம் (உரிமையாளர் 2026-12-02; பொருத்த PDF-இல் முதலில்): வெள்ளைத் தலைப்பு (சின்னம் இடது, தலைப்பு வலது, காவி மெல்லிய கோடு),
 //    பகுதித் தலைப்பு = எண் + தலைப்பு + மெல்லிய கோடு (பெட்டி/நிறப் பின்னணி இல்லை), அட்டவணை = தலைப்பு வரிக்குக் கீழ் காவிக் கோடு, மெல்லிய zebra; அமைதியான இடைவெளி.
 export const PDF_PRO_CSS = `
 body{background:#fff;padding:0}
 .page{max-width:190mm;margin:0 auto;border-radius:0;box-shadow:none;background:#fff}
-.hdr{background:#fff;color:#1e2a3b;text-align:left;display:flex;align-items:center;gap:18px;padding:14px 4px 12px;border-bottom:3px solid #e8641a}
+.hdr{background:#fff;color:#1b3a6b;text-align:left;display:flex;align-items:center;gap:18px;padding:14px 4px 12px;border-bottom:3px solid #f07a1f}
 .hdr img{width:150px;background:transparent;padding:0;margin:0;border-radius:0}
 .hdr .ttl{flex:1}
-.hdr h1{font-size:19px;letter-spacing:.3px;color:#1e2a3b}
-.hdr .nm{font-size:13.5px;font-weight:600;color:#c44f0e;margin-top:3px}
-.hdr .sub{font-size:10.5px;color:#55626f;opacity:1;margin-top:3px}
+.hdr h1{font-size:19px;letter-spacing:.3px;color:#1b3a6b}
+.hdr .nm{font-size:13.5px;font-weight:600;color:#d9610e;margin-top:3px}
+.hdr .sub{font-size:10.5px;color:#5a6478;opacity:1;margin-top:3px}
 .body{padding:14px 4px 6px}
 .wm1{display:none}
-.given{border:1px solid #e3e8f2;border-left:3px solid #e8641a;background:#fff;border-radius:6px;padding:10px 12px;margin:0 0 6px}
-.given-hd{font-size:12px;color:#1e2a3b;margin-bottom:6px}.given-hd::before{display:none}
-.given-grid{gap:6px}.given-cell{border:none;border-bottom:1px solid #eef1f6;border-radius:0;padding:4px 2px;background:transparent}
+.given{border:1px solid #efe4d6;border-left:3px solid #f07a1f;background:#fff;border-radius:6px;padding:10px 12px;margin:0 0 6px}
+.given-hd{font-size:12px;color:#1b3a6b;margin-bottom:6px}.given-hd::before{display:none}
+.given-grid{gap:6px}.given-cell{border:none;border-bottom:1px solid #f6efe6;border-radius:0;padding:4px 2px;background:transparent}
 .given-cell span{font-size:9.5px;letter-spacing:.2px}.given-cell b{font-size:12px}
-.given-sub{border-top:1px solid #eef1f6;font-size:10.5px}
+.given-sub{border-top:1px solid #f6efe6;font-size:10.5px}
 .given-two{gap:12px;margin:14px 0 10px}
 .sec{border:none;border-radius:0;margin:0 0 22px;background:transparent}
-.sec-hd{background:transparent;border-left:none;border-bottom:1.5px solid #e8641a;padding:4px 0 6px;font-size:13.5px;color:#1e2a3b;counter-increment:sec}
-.sec-hd span::before{content:counter(sec,decimal-leading-zero) "  ";color:#e8641a;font-family:'Noto Sans Tamil',sans-serif;font-weight:700;letter-spacing:1px}
+.sec-hd{background:transparent;border-left:none;border-bottom:1.5px solid #f07a1f;padding:4px 0 6px;font-size:13.5px;color:#1b3a6b;counter-increment:sec}
+.sec-hd span::before{content:counter(sec,decimal-leading-zero) "  ";color:#f07a1f;font-family:'Noto Sans Tamil',sans-serif;font-weight:700;letter-spacing:1px}
 .body{counter-reset:sec}
 .sec-in{padding:10px 0 0}
 table.pt{border:none;font-size:10.5px}
-table.pt th{background:transparent;color:#55626f;font-size:10px;font-weight:600;border-bottom:1.5px solid #ffd6bc;padding:6px 8px;letter-spacing:.2px}
-table.pt td{padding:7px 8px;border-bottom:1px solid #eef1f6;line-height:1.55}
+table.pt th{background:transparent;color:#5a6478;font-size:10px;font-weight:600;border-bottom:1.5px solid #f6c99c;padding:6px 8px;letter-spacing:.2px}
+table.pt td{padding:7px 8px;border-bottom:1px solid #f6efe6;line-height:1.55}
 table.pt tr.alt td{background:#fafbfd}
-.olabox{background:#fff;border:none;border-left:2px solid #e8641a;border-radius:0;padding:4px 10px;margin:0 0 8px;font-size:11px;line-height:1.8}
-.olainote{background:#f8f9fb;border:none;border-left:2px solid #c9d1dc;border-radius:0;color:#4a5365;font-size:10px;padding:6px 10px}
-.box{border:1px solid #e3e8f2;border-left:4px solid #e8641a;border-radius:6px;background:#fff;padding:12px 14px;line-height:1.9;font-size:11.5px}
+.olabox{background:#fff;border:none;border-left:2px solid #f07a1f;border-radius:0;padding:4px 10px;margin:0 0 8px;font-size:11px;line-height:1.8}
+.olainote{background:#f8f9fb;border:none;border-left:2px solid #c9d1dc;border-radius:0;color:#3b4a66;font-size:10px;padding:6px 10px}
+.box{border:1px solid #efe4d6;border-left:4px solid #f07a1f;border-radius:6px;background:#fff;padding:12px 14px;line-height:1.9;font-size:11.5px}
 .box b{font-size:13px;margin-bottom:4px}
-.box.good{background:#fff;border-left-color:#2e7d5b}.box.care{background:#fff;border-left-color:#c0564f}.box.neutral{background:#fff;border-left-color:#b8860b}.box.info{background:#fff}
+.box.good{background:#fff;border-left-color:#1e7d32}.box.care{background:#fff;border-left-color:#d32f2f}.box.neutral{background:#fff;border-left-color:#b8860b}.box.info{background:#fff}
 .two{gap:16px}
-.charts{gap:16px}.charts>div{border:1px solid #e3e8f2;border-radius:6px;padding:8px;max-width:330px}
-.sub-h{font-size:11.5px;font-weight:700;color:#1e2a3b;margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid #eef1f6}
-.ftr{background:#fff;border-top:1.5px solid #e8641a;color:#55626f;font-size:9.5px;padding:10px 4px;text-align:center}
+.charts{gap:16px}.charts>div{border:1px solid #efe4d6;border-radius:6px;padding:8px;max-width:330px}
+.sub-h{font-size:11.5px;font-weight:700;color:#1b3a6b;margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid #f6efe6}
+.ftr{background:#fff;border-top:1.5px solid #f07a1f;color:#5a6478;font-size:9.5px;padding:10px 4px;text-align:center}
 @media print{.sec{page-break-inside:auto}table.pt tr{page-break-inside:avoid}.charts,.given-two,.box{page-break-inside:avoid}}
 `;
 
@@ -200,7 +200,7 @@ export const tobTa = (tob, ampm) => (tob ? `${tob} ${ampm === "PM" ? "மால�
  */
 export function givenBoxHtml(given = {}, derived = [], opts = {}) {
   const cells = [["பெயர்", given.name || "—"], ["பிறந்த தேதி", given.dob || "—"], ["பிறந்த நேரம்", tobTa(given.tob, given.ampm)], ["பிறந்த இடம்", given.pob || "— (சென்னை எனக் கொள்ளப்பட்டது)"], given.gender ? ["பாலினம்", given.gender] : null, given.extra ? [given.extra[0], given.extra[1]] : null].filter(Boolean);
-  const style = opts.accent ? ` style="--g2:${opts.accent};--g3:${opts.accent};--tint:${opts.tint || "#fff"};--line:${opts.line || "#e3e8f2"}"` : "";
+  const style = opts.accent ? ` style="--g2:${opts.accent};--g3:${opts.accent};--tint:${opts.tint || "#fff"};--line:${opts.line || "#efe4d6"}"` : "";
   return `<div class="given"${style}><div class="given-hd">${esc2(opts.title || "கொடுத்த விவரம்")}</div><div class="given-grid">${cells.map(([k, v]) => `<div class="given-cell"><span>${esc2(k)}</span><b>${esc2(v)}</b></div>`).join("")}</div>${derived.length ? `<div class="given-sub">${derived.map(([k, v]) => `${esc2(k)}: <b>${esc2(v)}</b>`).join(" · ")}</div>` : ""}</div>`;
 }
 /** உடலில் உள்ள ஒவ்வொரு `<div class="sec">`-க்கும் palette நிறம் + வரிசை எண் (தலைப்பில்) */
