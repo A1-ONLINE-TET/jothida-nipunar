@@ -767,6 +767,72 @@ const DEEP_GROUPS = [
 // கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
 const FREE_TOOLS = new Set(DEEP_GROUPS.filter((g) => ["charts", "yogadosha", "dayremedy"].includes(g.gkey)).flatMap((g) => g.items));
 
+// ── திருமணப் பொருத்தம் — ஒருவரின் விவர அட்டை (2026-12-02; உரிமையாளர்: "அனைத்து விவரங்களையும் உள்ளீடு செய்து… அழகிய டிசைனில்"):
+//    சேமித்த ஜாதகத்திலிருந்து தேர்வு (பாலினம் பொருந்தியவை), பெயர், தேதி, நேரம் + காலை/மாலை, பிறந்த இடம் (தேடல் — நுழைவின் அதே Nominatim). ──
+function PoruthPerson({ who, accent, tint, value, onChange, profiles, inputStyle }) {
+  const [results, setResults] = useState([]); const [open, setOpen] = useState(false); const [searching, setSearching] = useState(false); const timer = useRef(null);
+  const set = (patch) => onChange({ ...value, ...patch });
+  const pick = (p) => onChange({ name: p.name || "", dob: p.dob || "", tob: p.tob || "", ampm: p.ampm || "AM", pob: p.pob || "", pobLat: p.pobLat ?? null, pobLon: p.pobLon ?? null, pobTz: p.pobTz || "", fromProfile: p.id });
+  const list = (profiles || []).filter((p) => p && p.dob && (!p.gender || p.gender === who));
+  const chip = (on) => ({ padding: "8px 12px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", minHeight: 36, border: `1px solid ${on ? accent : "#e3e8f2"}`, background: on ? tint : "#ffffff", color: on ? accent : "#55626f", fontWeight: 600 });
+  const geoOk = value.pobLat != null && value.pobLon != null;
+  const label = { fontSize: 11.5, color: "#55626f", fontWeight: 600, marginBottom: 4 };
+  const geoHint = () => {
+    if (geoOk) return <div style={{ fontSize: 12, marginTop: 4, color: "#2e7d5b" }}>இடம் உறுதி</div>;
+    if (value.pob.trim() && !searching) { const g = geocodeCity(value.pob); return <div style={{ fontSize: 12, marginTop: 4, color: g.matched ? "#7d6a3f" : "#c0564f" }}>{g.matched ? "தோராய இடம் — பட்டியலிலிருந்து தேர்ந்தெடுத்தால் துல்லியம் கூடும்" : "ஊர் கண்டறியப்படவில்லை — பட்டியலிலிருந்து தேர்ந்தெடுக்கவும்"}</div>; }
+    return <div style={{ fontSize: 12, marginTop: 4, color: "#55626f" }}>இடம் இல்லாவிட்டால் நட்சத்திரப் பொருத்தம் மட்டும் துல்லியம்; தோஷம், 7-ஆம் வீடு தோராயம்</div>;
+  };
+  return (
+    <div data-poruth-person={who} style={{ background: "#ffffff", border: "1px solid #e6e8ec", borderLeft: `4px solid ${accent}`, borderRadius: 12, padding: 16, marginBottom: 12, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+        <span style={{ width: 36, height: 36, borderRadius: "50%", background: tint, color: accent, display: "grid", placeItems: "center", flexShrink: 0 }}><UserRound size={18} /></span>
+        <div style={{ fontSize: 14.5, fontWeight: 700, color: "#1e2a3b" }}>{who === "பெண்" ? "பெண் விவரம்" : "ஆண் விவரம்"}</div>
+      </div>
+      {list.length > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
+          <span style={{ ...label, marginBottom: 0 }}>சேமித்த ஜாதகம்:</span>
+          {list.slice(0, 6).map((p) => <button key={p.id} type="button" data-poruth-pick onClick={() => pick(p)} style={chip(value.fromProfile === p.id)}>{p.name || p.dob}</button>)}
+        </div>
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div><div style={label}>பெயர்</div><input style={inputStyle} placeholder={who === "பெண்" ? "பெண் பெயர்" : "ஆண் பெயர்"} value={value.name} onChange={(e) => set({ name: e.target.value, fromProfile: null })} /></div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ flex: 1.3 }}><div style={label}>பிறந்த தேதி</div><input type="text" inputMode="numeric" maxLength={10} style={{ ...inputStyle, letterSpacing: 1.5, fontVariantNumeric: "tabular-nums" }} placeholder="நாள்.மாதம்.ஆண்டு" value={value.dob} onChange={(e) => set({ dob: formatDateInput(e.target.value), fromProfile: null })} /></div>
+          <div style={{ flex: 1 }}><div style={label}>நேரம்</div><input type="text" inputMode="numeric" maxLength={5} style={{ ...inputStyle, letterSpacing: 1.5, fontVariantNumeric: "tabular-nums" }} placeholder="மணி:நிமிடம்" value={value.tob} onChange={(e) => set({ tob: formatTimeInput(e.target.value), fromProfile: null })} /></div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {["AM", "PM"].map((ap) => <button key={ap} type="button" onClick={() => set({ ampm: ap })} style={{ ...chip(value.ampm === ap), flex: 1 }}>{ap === "AM" ? "காலை / முற்பகல்" : "மாலை / இரவு"}</button>)}
+        </div>
+        <div style={{ position: "relative" }}>
+          <div style={label}>பிறந்த இடம்</div>
+          <input style={inputStyle} placeholder="ஊர் பெயர் (தேட 3 எழுத்து)" value={value.pob}
+            onChange={(e) => {
+              const val = e.target.value; set({ pob: val, pobLat: null, pobLon: null, pobTz: "", fromProfile: null }); setOpen(false);
+              if (timer.current) clearTimeout(timer.current);
+              if (val.trim().length < 3) { setResults([]); return; }
+              setSearching(true);
+              timer.current = setTimeout(async () => { try { const r = await searchPlacesOSM(val); setResults(r); setOpen(r.length > 0); } catch (_) { setResults([]); } setSearching(false); }, 500);
+            }}
+            onBlur={() => setTimeout(() => setOpen(false), 200)} onFocus={() => { if (results.length) setOpen(true); }} />
+          {searching && <div style={{ fontSize: 12, marginTop: 4, color: "#4a5365" }}>தேடுகிறது…</div>}
+          {open && results.length > 0 && (
+            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 20, marginTop: 4, background: "#ffffff", border: "1px solid #e3e8f2", borderRadius: 12, boxShadow: "0 8px 32px rgba(0,0,0,0.15)", maxHeight: 220, overflowY: "auto" }}>
+              {results.map((r, i) => (
+                <div key={i} data-place-result onMouseDown={() => { set({ pob: r.shortLabel, pobLat: r.lat, pobLon: r.lon, pobTz: guessBirthZone(r.countryCode, r.lat, r.lon) }); setOpen(false); setResults([]); }} style={{ padding: "10px 14px", cursor: "pointer", borderBottom: i < results.length - 1 ? "1px solid #eef1f6" : "none" }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#1e2a3b" }}>{r.shortLabel}</div>
+                  <div style={{ fontSize: 11.5, color: "#4a5365", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.displayName}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {geoHint()}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 export default function AstrologyApp() {
   const { lang, t, tList, tNak, tRashi, tPlanet, tTithi, tYogam, tKaranam, tGowri, tWeekday, tDir, tPhase, tMonth, tGem, tColor, tFestival } = useLang();
   const pr = useProse(); // engine உருவாக்கிய தமிழ் கணிப்பு உரை → தேர்ந்த மொழி (வழி A பகுதி 2; தமிழில் மாற்றம் இல்லை)
@@ -1143,8 +1209,8 @@ export default function AstrologyApp() {
   const [showTamilDate, setShowTamilDate] = useState(false);
   const [expandedDasha, setExpandedDasha] = useState(null);
   // Porutham
-  const [poruthBride, setPoruthBride] = useState({ name:"", dob:"", tob:"", ampm:"AM" });
-  const [poruthGroom, setPoruthGroom] = useState({ name:"", dob:"", tob:"", ampm:"AM" });
+  const [poruthBride, setPoruthBride] = useState({ name:"", dob:"", tob:"", ampm:"AM", pob:"", pobLat:null, pobLon:null, pobTz:"", fromProfile:null });
+  const [poruthGroom, setPoruthGroom] = useState({ name:"", dob:"", tob:"", ampm:"AM", pob:"", pobLat:null, pobLon:null, pobTz:"", fromProfile:null });
   const [poruthResult, setPoruthResult] = useState(null);
   const [poruthLoading, setPoruthLoading] = useState(false);
   // Daily prediction
@@ -1363,7 +1429,10 @@ export default function AstrologyApp() {
   const curKey = () => (horoscope && chartMeta ? chartKey(chartBirthNow()) : "");
   const poruthamBirths = () => {
     const parseTob = (tob, ampm) => { const [hh, mm] = String(tob || "").split(":"); let h = parseInt(hh, 10), m = parseInt(mm, 10); if (!Number.isFinite(h)) h = 6; if (ampm === "PM" && h < 12) h += 12; if (ampm === "AM" && h === 12) h = 0; return `${String(h).padStart(2, "0")}:${String(Number.isFinite(m) ? m : 0).padStart(2, "0")}`; };
-    return { bride: { dobISO: parseDDMMYYYY(poruthBride.dob), time24: parseTob(poruthBride.tob, poruthBride.ampm), name: poruthBride.name }, groom: { dobISO: parseDDMMYYYY(poruthGroom.dob), time24: parseTob(poruthGroom.tob, poruthGroom.ampm), name: poruthGroom.name } };
+    // பிறந்த இடம் (2026-12-02): தேர்ந்த இடம் / ஊர்ப் பட்டியல் பொருத்தம் இருந்தால் lat/lon; இல்லையேல் அனுப்பாது (சேவையகம் சென்னை + குறிப்பு)
+    const geoOf = (x) => { if (x.pobLat != null && x.pobLon != null) return { lat: x.pobLat, lon: x.pobLon }; if (x.pob && x.pob.trim()) { const g = geocodeCity(x.pob); if (g.matched) return { lat: g.lat, lon: g.lon }; } return {}; };
+    const one = (x, gender) => ({ dobISO: parseDDMMYYYY(x.dob), time24: parseTob(x.tob, x.ampm), name: x.name, gender, timeGiven: !!(x.tob && x.tob.trim()), tz: x.pobTz || undefined, pob: x.pob || "", ...geoOf(x) });
+    return { bride: one(poruthBride, "பெண்"), groom: one(poruthGroom, "ஆண்") };
   };
   // பூட்டிய பகுதிக்கான வாங்கும் அட்டை: want = பொருள், key = ஜாதகக் குறி/ஜோடி/ஆண்டு, after = வாங்கியதும் மீண்டும் ஏற்ற
   const lockFor = (want, key, after, compact = false) => {
@@ -5671,7 +5740,13 @@ ${sec("ஆண் விவரம்", who(R.groom, R.groomName, "ஆண்"))}
 ${sec("10 பொருத்தம்", `<table class="pt"><thead><tr><th>பொருத்தம்</th><th>நிலை</th><th>விவரம்</th></tr></thead><tbody>${rows}</tbody></table><div class="olainote">மொத்தம் ${R.totalScore}/${R.maxScore} — ${escapeHtml(R.grade || "")}</div>`)}
 ${R.dashaCompat ? sec("தசா-பொருத்தம்", `<div class="olabox">பெண்: ${R.dashaCompat.bride} தசை • ஆண்: ${R.dashaCompat.groom} தசை — ${escapeHtml(R.dashaCompat.text)}</div>`) : ""}
 ${R.papaSamyam ? sec("பாப சாம்யம்", `<div class="olabox">பெண்: ${R.papaSamyam.bridePapam} • ஆண்: ${R.papaSamyam.groomPapam} — ${escapeHtml(R.papaSamyam.verdict)}</div>`) : ""}
-${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead><tr><th></th><th>பெண்</th><th>ஆண்</th></tr></thead><tbody><tr><td>நிலை</td><td>${stT(cv.bride)}</td><td>${stT(cv.groom)}</td></tr><tr class="alt"><td>செவ்வாய் லக்னத்திலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromLagna : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromLagna : "—"}</td></tr><tr><td>செவ்வாய் சந்திரனிலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromMoon : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromMoon : "—"}</td></tr></tbody></table><div class="olainote">பிறந்த இடம் இல்லாததால் லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம். தோஷ சமன் இல்லையெனில் ஜோதிடரிடம் ஆலோசிக்கவும்.</div>`) : ""}
+${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead><tr><th></th><th>பெண்</th><th>ஆண்</th></tr></thead><tbody><tr><td>நிலை</td><td>${stT(cv.bride)}</td><td>${stT(cv.groom)}</td></tr><tr class="alt"><td>செவ்வாய் லக்னத்திலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromLagna : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromLagna : "—"}</td></tr><tr><td>செவ்வாய் சந்திரனிலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromMoon : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromMoon : "—"}</td></tr></tbody></table><div class="olainote">${R.full && R.full.notes && R.full.notes.some((n) => /சென்னை/.test(n)) ? "பிறந்த இடம் இல்லாதவருக்கு லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்." : "இருவரின் பிறந்த இடம் + நேரத்துடன் லக்னம் கணக்கிடப்பட்டது."} தோஷ சமன் இல்லையெனில் ஜோதிடரிடம் ஆலோசிக்கவும்.</div>`) : ""}
+${(() => { const F = R.full; if (!F || !F.bride) return ""; const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
+  const who2 = (x, who) => `<div class="olabox"><b>${escapeHtml(x.name || who)}</b> — ${x.lagna} லக்னம் · ${x.moonRashi} · ${x.nakshatra}<br/><b>${escapeHtml(x.verdict || "")}</b>${x.seventh ? `<br/>7-ஆம் அதிபதி ${x.seventh.lord}${x.seventh.lordHouse ? ` — ${x.seventh.lordHouse}-ஆம் வீட்டில்` : ""}${x.seventh.lordStatus ? ` (${x.seventh.lordStatus})` : ""}` : ""}${x.karaka ? `<br/>காரகன் ${x.karaka.name}${x.karaka.house ? ` — ${x.karaka.house}-ஆம் வீட்டில்` : ""}${x.karaka.status ? ` (${x.karaka.status}${x.karaka.combust ? ", அஸ்தங்கம்" : ""})` : ""}` : ""}${(x.factors || []).slice(0, 3).map((f) => `<br/>• ${escapeHtml(f)}`).join("")}${x.spouse && x.spouse.traits && x.spouse.traits.length ? `<br/>${who === "பெண்" ? "கணவர் இயல்பு" : "மனைவி இயல்பு"}: ${escapeHtml(x.spouse.traits.join("; "))}` : ""}</div>`;
+  const v = F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="olabox" style="border-left-color:${F.verdict.tone === "good" ? "#2e7d5b" : F.verdict.tone === "care" ? "#7d6a3f" : "#c0564f"}"><b style="font-size:13px">${escapeHtml(F.verdict.label)}</b><br/>${escapeHtml(F.verdict.advice || "")}${(F.verdict.reasons || []).map((r) => `<br/>• ${escapeHtml(r)}`).join("")}</div>${(F.notes || []).map((n) => `<div class="olainote">${escapeHtml(n)}</div>`).join("")}`) : "";
+  const t = sec("இருவருக்கும் சாதகமான காலம்", (F.commonWindows || []).length ? F.commonWindows.map((w) => `<div class="olabox" style="border-left-color:#2e7d5b"><b>${win(w)}</b> — பெண்: ${w.bride} · ஆண்: ${w.groom}</div>`).join("") : `<div class="olabox">இருவரின் திருமணத் தூண்டல் காலங்கள் ஒரே காலத்தில் வெட்டவில்லை.${F.bride.timing && F.bride.timing.windows && F.bride.timing.windows.length ? ` பெண்: ${F.bride.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""}${F.groom.timing && F.groom.timing.windows && F.groom.timing.windows.length ? ` ஆண்: ${F.groom.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""}</div>`);
+  const cmpH = F.compare && ((F.compare.good || []).length || (F.compare.care || []).length) ? sec("இரு ஜாதக ஒப்பீடு", (F.compare.good || []).map((g) => `<div class="olabox" style="border-left-color:#2e7d5b">▲ ${escapeHtml(g)}</div>`).join("") + (F.compare.care || []).map((g) => `<div class="olabox" style="border-left-color:#c0564f">▼ ${escapeHtml(g)}</div>`).join("")) : "";
+  return v + sec("இருவரின் திருமண வீடு", who2(F.bride, "பெண்") + who2(F.groom, "ஆண்")) + t + cmpH; })()}
 </div>
 <div class="ftr">Sathya Astro · www.sathyaastro.com<br/>இது கணக்கீட்டு அடிப்படையிலான ஒப்பீடு; இறுதி முடிவுக்கு ஜோதிடரின் நேரடி ஆலோசனை நல்லது.</div>
 </div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`;
@@ -5692,65 +5767,17 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
         <div style={{...container,paddingTop:24,paddingBottom:104}}>
           <BackLink onClick={()=>{ if(toolFrom==="remedy"){ setToolFrom("home"); openResultView("remedy"); } else goTo(SCREEN.HOME); }} />
 
-          <div style={{textAlign:"center",marginBottom:24}}>
-            <div style={{width:52,height:52,borderRadius:16,background:"#fbeef2",color:"#c2607c",display:"grid",placeItems:"center",margin:"0 auto 8px"}}><Heart size={26} strokeWidth={1.8}/></div>
+          <div style={{textAlign:"center",marginBottom:16}}>
+            <div style={{width:56,height:56,borderRadius:18,background:"linear-gradient(135deg,#fbeef2,#fff2e8)",color:"#c2607c",display:"grid",placeItems:"center",margin:"0 auto 8px"}}><Heart size={28} strokeWidth={1.8}/></div>
             <h2 style={{fontSize:20,fontWeight:700,color:"#1e2a3b",margin:"0 0 4px"}}>திருமணப் பொருத்தம்</h2>
-            <p style={{fontSize:12.5,color:"#55626f",margin:0}}>10 பொருத்தம் · தோஷ ஒப்பீடு · தசை ஒத்திசைவு</p>
+            <p style={{fontSize:12.5,color:"#55626f",margin:0}}>10 பொருத்தம் · தோஷ சமநிலை · இருவரின் திருமண வீடு · சாதகக் காலம்</p>
           </div>
-
-          <div style={{...card,marginBottom:12,boxShadow:`inset 3px 0 0 #d98aa3, ${card.boxShadow}`}}>
-            <div style={{fontSize:13,fontWeight:600,color:"#c0564f",marginBottom:10}}>பெண் விவரம்</div>
-            <div style={{display:"flex",flexDirection:"column",gap:10}}>
-              <input style={inputStyle} placeholder="பெண் பெயர்" value={poruthBride.name}
-                onChange={e=>setPoruthBride(d=>({...d,name:e.target.value}))}/>
-              <input type="text" inputMode="numeric" maxLength={10}
-                style={{...inputStyle,letterSpacing:2,fontFamily:"monospace",fontSize:16}}
-                placeholder="நாள்.மாதம்.ஆண்டு" value={poruthBride.dob}
-                onChange={e=>setPoruthBride(d=>({...d,dob:formatDateInput(e.target.value)}))}/>
-              <div style={{display:"flex",gap:8}}>
-                <input type="text" inputMode="numeric" maxLength={5}
-                  style={{...inputStyle,flex:1,letterSpacing:2,fontFamily:"monospace",fontSize:16}}
-                  placeholder="மணி:நிமிடம் (விருப்பம்)" value={poruthBride.tob}
-                  onChange={e=>setPoruthBride(d=>({...d,tob:formatTimeInput(e.target.value)}))}/>
-                {["AM","PM"].map(ap=>(
-                  <button key={ap} onClick={()=>setPoruthBride(d=>({...d,ampm:ap}))} style={{
-                    padding:"8px 12px",borderRadius:8,fontSize:12,cursor:"pointer",
-                    border:`1px solid ${poruthBride.ampm===ap?"#d98aa3":"#d9e0ee"}`,
-                    background:poruthBride.ampm===ap?"#d98aa322":"transparent",
-                    color:poruthBride.ampm===ap?"#c0564f":"#55626f"}}>
-                    {ap==="AM"?"காலை":"மாலை"}
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div style={{background:"#fff2e8",border:"1px solid #ffd6bc",borderRadius:12,padding:"10px 14px",marginBottom:12,fontSize:12.5,color:"#4a5365",lineHeight:1.65}}>
+            பிறந்த தேதி மட்டும் போதும் (10 பொருத்தம்). நேரமும் பிறந்த இடமும் கொடுத்தால் தோஷ சமநிலை, 7-ஆம் வீடு, இருவருக்கும் சாதகமான ஆண்டுகள் துல்லியமாகும்.
           </div>
-
-          <div style={{...card,marginBottom:16,boxShadow:`inset 3px 0 0 #7a93d9, ${card.boxShadow}`}}>
-            <div style={{fontSize:13,fontWeight:600,color:"#7a93d9",marginBottom:10}}>ஆண் விவரம்</div>
-            <div style={{display:"flex",flexDirection:"column",gap:10}}>
-              <input style={inputStyle} placeholder="ஆண் பெயர்" value={poruthGroom.name}
-                onChange={e=>setPoruthGroom(d=>({...d,name:e.target.value}))}/>
-              <input type="text" inputMode="numeric" maxLength={10}
-                style={{...inputStyle,letterSpacing:2,fontFamily:"monospace",fontSize:16}}
-                placeholder="நாள்.மாதம்.ஆண்டு" value={poruthGroom.dob}
-                onChange={e=>setPoruthGroom(d=>({...d,dob:formatDateInput(e.target.value)}))}/>
-              <div style={{display:"flex",gap:8}}>
-                <input type="text" inputMode="numeric" maxLength={5}
-                  style={{...inputStyle,flex:1,letterSpacing:2,fontFamily:"monospace",fontSize:16}}
-                  placeholder="மணி:நிமிடம் (விருப்பம்)" value={poruthGroom.tob}
-                  onChange={e=>setPoruthGroom(d=>({...d,tob:formatTimeInput(e.target.value)}))}/>
-                {["AM","PM"].map(ap=>(
-                  <button key={ap} onClick={()=>setPoruthGroom(d=>({...d,ampm:ap}))} style={{
-                    padding:"8px 12px",borderRadius:8,fontSize:12,cursor:"pointer",
-                    border:`1px solid ${poruthGroom.ampm===ap?"#7a93d9":"#d9e0ee"}`,
-                    background:poruthGroom.ampm===ap?"#7a93d922":"transparent",
-                    color:poruthGroom.ampm===ap?"#7a93d9":"#55626f"}}>
-                    {ap==="AM"?"காலை":"மாலை"}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          <PoruthPerson who="பெண்" accent="#c2607c" tint="#fbeef2" value={poruthBride} onChange={setPoruthBride} profiles={profiles} inputStyle={inputStyle}/>
+          <div style={{textAlign:"center",margin:"-6px 0 6px",color:"#c2607c"}}><Heart size={18}/></div>
+          <PoruthPerson who="ஆண்" accent="#5565b8" tint="#eef1fb" value={poruthGroom} onChange={setPoruthGroom} profiles={profiles} inputStyle={inputStyle}/>
 
           <button style={{...btnGold,opacity:(!isValidDDMMYYYY(poruthBride.dob)||!isValidDDMMYYYY(poruthGroom.dob)||poruthLoading)?0.4:1,
             pointerEvents:(!isValidDDMMYYYY(poruthBride.dob)||!isValidDDMMYYYY(poruthGroom.dob)||poruthLoading)?"none":"auto",
@@ -5760,6 +5787,20 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
 
           {poruthResult&&(
             <div style={{marginTop:20}}>
+              {/* ஒரே வரித் தீர்ப்பு (2026-12-02): 10 பொருத்தம் + ரஜ்ஜு/நாடி + செவ்வாய் சமநிலை + பாப சாம்யம் — சேவையக விதி (compute.js poruthamFull) */}
+              {poruthResult.full && poruthResult.full.verdict && (() => {
+                const v = poruthResult.full.verdict;
+                const col = v.tone === "good" ? { bg: "#eaf5ef", bd: "#cfe6da", fg: "#2e7d5b" } : v.tone === "care" ? { bg: "#f8f3e6", bd: "#e9dcc0", fg: "#7d6a3f" } : { bg: "#fbeeed", bd: "#f0d6d3", fg: "#c0564f" };
+                return (
+                  <div data-porutham-verdict style={{...card,marginBottom:12,background:col.bg,border:`1px solid ${col.bd}`}}>
+                    <div style={{fontSize:12,color:"#55626f",fontWeight:600}}>ஒட்டுமொத்தத் தீர்ப்பு</div>
+                    <div style={{fontSize:21,fontWeight:800,color:col.fg,margin:"2px 0 6px"}}>{v.label}</div>
+                    <div style={{fontSize:13,color:"#27303f",lineHeight:1.65}}>{v.advice}</div>
+                    <ul style={{margin:"8px 0 0",paddingLeft:18,fontSize:12.5,color:"#4a5365",lineHeight:1.7}}>{(v.reasons||[]).map((r,i)=><li key={i}>{r}</li>)}</ul>
+                    {(poruthResult.full.notes||[]).map((n,i)=><div key={i} style={{fontSize:11.5,color:"#7d6a3f",marginTop:6,lineHeight:1.5}}>{n}</div>)}
+                  </div>
+                );
+              })()}
               <div style={{...card,textAlign:"center",marginBottom:14}}>
                 <div style={{position:"relative",width:100,height:100,margin:"0 auto 10px"}}>
                   <svg viewBox="0 0 100 100" style={{width:100,height:100}}>
@@ -5852,8 +5893,47 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                     </div>
                     <div style={{display:"flex",gap:8,marginTop:8}}>{cell(poruthResult.brideName||"பெண்", cv.bride, b)}{cell(poruthResult.groomName||"ஆண்", cv.groom, g)}</div>
                     <div style={{fontSize:12.5,color:both?"#2e7d5b":"#c44f0e",marginTop:8,lineHeight:1.5,fontWeight:600}}>{verdict}</div>
-                    <div style={{fontSize:11,color:"#55626f",marginTop:4}}>பிறந்த இடம் இல்லாததால் லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்.</div>
+                    <div style={{fontSize:11,color:"#55626f",marginTop:4}}>{poruthResult.full && poruthResult.full.notes && poruthResult.full.notes.some((n)=>/சென்னை/.test(n)) ? "பிறந்த இடம் இல்லாதவருக்கு லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்." : "இருவரின் பிறந்த இடம் + நேரத்துடன் லக்னம் கணக்கிடப்பட்டது."}</div>
                   </div>
+                );
+              })()}
+              {/* முழு ஜாதகப் பொருத்தம் (2026-12-02): இருவரின் திருமண வீடு · இருவருக்கும் சாதகமான காலம் · ஜாதக ஒப்பீடு — சேவையக `full` (உரிமம்) */}
+              {poruthResult.full && poruthResult.full.bride && (() => {
+                const F = poruthResult.full; const sub = { fontSize: 11.5, color: "#55626f", fontWeight: 600 }; const line = { fontSize: 12.5, color: "#27303f", lineHeight: 1.6, marginTop: 3 };
+                const person = (x, who, accent) => (
+                  <div style={{flex:"1 1 240px",padding:"10px 12px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",borderLeft:`3px solid ${accent}`}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b"}}>{x.name || who}</div>
+                    <div style={{fontSize:11.5,color:"#55626f"}}>{x.lagna} லக்னம் · {x.moonRashi} · {x.nakshatra}</div>
+                    <div style={{...line,fontWeight:700,color:calmTone(x.verdictColor)}}>{x.verdict}</div>
+                    {x.seventh && <div style={line}>7-ஆம் அதிபதி {x.seventh.lord}{x.seventh.lordHouse ? ` — ${x.seventh.lordHouse}-ஆம் வீட்டில்` : ""}{x.seventh.lordStatus ? ` (${x.seventh.lordStatus})` : ""}{x.seventh.occupants && x.seventh.occupants.length ? ` · 7-இல்: ${x.seventh.occupants.join(", ")}` : ""}</div>}
+                    {x.karaka && <div style={line}>காரகன் {x.karaka.name}{x.karaka.house ? ` — ${x.karaka.house}-ஆம் வீட்டில்` : ""}{x.karaka.status ? ` (${x.karaka.status}${x.karaka.combust ? ", அஸ்தங்கம்" : ""})` : ""}</div>}
+                    {(x.factors||[]).slice(0,3).map((f,i)=><div key={i} style={{...line,color:"#4a5365"}}>• {f}</div>)}
+                    {x.spouse && x.spouse.traits && x.spouse.traits.length > 0 && <div style={{...line,marginTop:6}}><span style={sub}>{who === "பெண்" ? "கணவர் இயல்பு" : "மனைவி இயல்பு"}: </span>{x.spouse.traits.join("; ")}{x.spouse.direction ? ` · திசை ${x.spouse.direction}` : ""}</div>}
+                  </div>
+                );
+                const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
+                return (
+                  <>
+                    <div data-porutham-houses style={{...card,marginBottom:8}}>
+                      <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:8}}>இருவரின் திருமண வீடு</div>
+                      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{person(F.bride, "பெண்", "#c2607c")}{person(F.groom, "ஆண்", "#5565b8")}</div>
+                    </div>
+                    <div data-porutham-timing style={{...card,marginBottom:8}}>
+                      <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>இருவருக்கும் சாதகமான காலம்</div>
+                      {(F.commonWindows||[]).length ? (F.commonWindows.map((w,i)=>(
+                        <div key={i} style={{...line,padding:"6px 10px",borderRadius:10,background:"#eaf5ef",border:"1px solid #cfe6da",marginBottom:6}}><b style={{color:"#2e7d5b"}}>{win(w)}</b><div style={{fontSize:11.5,color:"#4a5365"}}>பெண்: {w.bride} · ஆண்: {w.groom}</div></div>
+                      ))) : (
+                        <div style={line}>இருவரின் திருமணத் தூண்டல் காலங்கள் ஒரே காலத்தில் வெட்டவில்லை.{F.bride.timing && F.bride.timing.windows && F.bride.timing.windows.length ? ` பெண்: ${F.bride.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""}{F.groom.timing && F.groom.timing.windows && F.groom.timing.windows.length ? ` ஆண்: ${F.groom.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""} முகூர்த்த நாளை நாட்காட்டியில் பார்க்கவும்.</div>
+                      )}
+                    </div>
+                    {F.compare && ((F.compare.good||[]).length || (F.compare.care||[]).length) ? (
+                      <div data-porutham-compare style={{...card,marginBottom:8}}>
+                        <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>இரு ஜாதக ஒப்பீடு</div>
+                        {(F.compare.good||[]).map((g,i)=><div key={"g"+i} style={{...line,color:"#2e7d5b"}}>▲ {g}</div>)}
+                        {(F.compare.care||[]).map((g,i)=><div key={"c"+i} style={{...line,color:"#c0564f"}}>▼ {g}</div>)}
+                      </div>
+                    ) : null}
+                  </>
                 );
               })()}
               {/* பொருத்த அறிக்கை = கட்டணம் (porutham/super; 2026-12-02): விளக்கம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம், PDF */}

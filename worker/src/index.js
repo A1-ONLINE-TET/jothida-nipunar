@@ -466,17 +466,21 @@ export default {
 
       // ── /api/porutham — marriage matching (10 porutham + dasha compat) ──
       if (url.pathname === "/api/porutham") {
+        // 2026-12-02: பிறந்த இடம் (lat/lon) client தந்தால் அதுவே; இல்லையேல் சென்னை (geoGiven flag → சேவையகக் குறிப்பு). நேரம் தந்தாரா (timeGiven) → குறிப்பு.
+        const geoOk = (o) => Number.isFinite(Number(o?.lat)) && Number.isFinite(Number(o?.lon)) && Math.abs(Number(o.lat)) <= 90 && Math.abs(Number(o.lon)) <= 180;
         const norm = (o) => {
-          const b = normalizeBirth({ ...o, lat: 13.0827, lon: 80.2707 });
-          return b;
+          const given = geoOk(o);
+          const b = normalizeBirth(given ? { ...o, lat: Number(o.lat), lon: Number(o.lon) } : { ...o, lat: 13.0827, lon: 80.2707 });
+          return given ? b : { ...b, lat: NaN, lon: NaN }; // NaN → computePorutham சென்னை + "இடம் இல்லை" குறிப்பு
         };
         const bride = norm(body?.bride || {});
         const groom = norm(body?.groom || {});
         const ayanamsaKey = AYANAMSAS.has(body?.ayanamsaKey) ? body.ayanamsaKey : "lahiri";
-        const P = computePorutham(bride, groom, ayanamsaKey);
+        const P = computePorutham(bride, groom, ayanamsaKey, { brideTime: !!body?.bride?.timeGiven, groomTime: !!body?.groom?.timeGiven });
         // 2026-12-02: இலவசம் = மதிப்பெண் + 10 பொருத்தம் பொருந்துமா; உரிமம் (porutham/super) = ஒவ்வொன்றின் விளக்கம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம்
         if (!(await licensed(env, body?.lic, "porutham", pairKey(bride, groom)))) {
-          return json(env, origin, { result: { ...P, locked: true, results: (P.results || []).map((r) => ({ ...r, desc: "" })), dashaCompat: null, papaSamyam: null, chevvai: null } });
+          // இலவசம்: மதிப்பெண் + பொருந்துமா + ஒரே வரித் தீர்ப்பு; உரிமம்: விளக்கம், தோஷம், இருவரின் திருமண வீடு, காலம், ஒப்பீடு, PDF
+          return json(env, origin, { result: { ...P, locked: true, results: (P.results || []).map((r) => ({ ...r, desc: "" })), dashaCompat: null, papaSamyam: null, chevvai: null, full: P.full ? { verdict: P.full.verdict, notes: P.full.notes } : null } });
         }
         return json(env, origin, { result: P });
       }

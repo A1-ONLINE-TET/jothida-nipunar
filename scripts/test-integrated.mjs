@@ -301,6 +301,20 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("report: pushkaraMrityu list (each flagged planet has a status)", Array.isArray(r.pushkaraMrityu) && r.pushkaraMrityu.every((x) => (x.isPushkara || x.isMrityu) && typeof x.status === "string"));
   const po = c.computePorutham({ dobISO: "1995-07-14", time24: "23:20", name: "அ" }, { dobISO: birth.dobISO, time24: birth.time24, name: "ஆ" }, "lahiri");
   ok("porutham: papaSamyam counts + verdict", po.papaSamyam && Number.isInteger(po.papaSamyam.bridePapam) && Number.isInteger(po.papaSamyam.groomPapam) && typeof po.papaSamyam.balanced === "boolean" && /பாப/.test(po.papaSamyam.verdict));
+  // முழு ஜாதகப் பொருத்தம் (2026-12-02): இடம் + நேரம் → full (இருவரின் திருமண வீடு, காலம், ஒப்பீடு, ஒரே வரித் தீர்ப்பு); இடம் இல்லையேல் குறிப்பு
+  {
+    const pf = c.computePorutham({ dobISO: "2003-10-19", time24: "21:15", lat: 10.9601, lon: 78.0766, tzOffset: 5.5, name: "அ" }, { dobISO: "2000-07-01", time24: "00:17", lat: 10.9601, lon: 78.0766, tzOffset: 5.5, name: "ஆ" }, "lahiri", { brideTime: true, groomTime: true });
+    const F = pf.full;
+    ok("porutham full: bride/groom blocks with verdict, seventh lord, karaka, factors", F && ["bride", "groom"].every((k) => F[k] && typeof F[k].verdict === "string" && F[k].seventh && F[k].seventh.lord && F[k].karaka && F[k].karaka.name && Array.isArray(F[k].factors)));
+    ok("porutham full: karaka = குரு (பெண்) / சுக்கிரன் (ஆண்)", F.bride.karaka.name === "குரு" && F.groom.karaka.name === "சுக்கிரன்");
+    ok("porutham full: verdict label/tone/reasons/advice", F.verdict && ["good", "care", "bad"].includes(F.verdict.tone) && /பொருந்தும்|பொருத்தம் குறைவு/.test(F.verdict.label) && F.verdict.reasons.length >= 2 && F.verdict.advice.length > 20);
+    ok("porutham full: commonWindows sorted Date ranges", Array.isArray(F.commonWindows) && F.commonWindows.every((w, i) => w.start instanceof Date && w.end > w.start && (i === 0 || w.start >= F.commonWindows[i - 1].start)));
+    ok("porutham full: compare good/care lines, no notes when geo+time given", F.compare && Array.isArray(F.compare.good) && Array.isArray(F.compare.care) && F.notes.length === 0);
+    const prose = [F.verdict.label, F.verdict.advice, ...F.verdict.reasons, ...F.compare.good, ...F.compare.care, ...F.notes, ...["bride", "groom"].flatMap((k) => [F[k].verdict, F[k].summary, ...F[k].factors, ...(F[k].spouse ? F[k].spouse.traits : [])])];
+    ok("porutham full: Latin-free prose", prose.every((t) => typeof t === "string" && !/[A-Za-z]/.test(t)));
+    const pn = c.computePorutham({ dobISO: "2003-10-19", time24: "06:00", name: "அ" }, { dobISO: "2000-07-01", time24: "06:00", name: "ஆ" }, "lahiri", {});
+    ok("porutham no geo/time: notes mention சென்னை + காலை 6", pn.full && pn.full.notes.length === 2 && /சென்னை/.test(pn.full.notes[0]) && /6 மணி/.test(pn.full.notes[1]));
+  }
   // தனிப்பட்ட பரிகாரத் திட்டம் அரட்டைக்கு வருகிறது; காலம் இல்லாத பிரிவுகளுக்கு (குடும்பம்/சுயம்/ஆன்மீகம்) தசைத் தொடர்பு வரி
   for (const cat of ["family", "general", "spirituality"]) {
     const d = c.computeConsultation(h, birth, cat);

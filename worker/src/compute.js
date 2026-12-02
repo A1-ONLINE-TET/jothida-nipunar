@@ -688,16 +688,21 @@ export function computeNakBhava(h, birth) {
 }
 
 // Marriage matching — mirrors the client's runPorutham (Chennai default geo).
-export function computePorutham(bride, groom, ayanamsaKey) {
+export function computePorutham(bride, groom, ayanamsaKey, opts = {}) {
   useZone(null);
-  const tzOf = (x) => (Number.isFinite(x.tzOffset) ? x.tzOffset : 5.5);
-  const h1 = generateHoroscope(bride.dobISO, bride.time24, 13.0827, 80.2707, false, ayanamsaKey, tzOf(bride));
-  const h2 = generateHoroscope(groom.dobISO, groom.time24, 13.0827, 80.2707, false, ayanamsaKey, tzOf(groom));
+  // பிறந்த இடம் (2026-12-02 — உரிமையாளர்: "முழு விவரத்துடன் பார்த்தால் துல்லியம்"): client lat/lon அனுப்பினால் அதுவே;
+  // இல்லையேல் சென்னை (நட்சத்திர/ராசிப் பொருத்தத்தை இடம் பாதிக்காது; லக்னம் சார்ந்த தோஷம்/7-ஆம் வீடு மட்டும்).
+  const geoOk = (x) => Number.isFinite(x.lat) && Number.isFinite(x.lon) && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180;
+  const mk = (x, gender) => ({ ...x, lat: geoOk(x) ? x.lat : 13.0827, lon: geoOk(x) ? x.lon : 80.2707, tzOffset: Number.isFinite(x.tzOffset) ? x.tzOffset : 5.5,
+    ayanamsaKey, nodeType: "mean", gender: x.gender || gender, name: x.name || "" });
+  const b1 = mk(bride, "பெண்"), b2 = mk(groom, "ஆண்");
+  const h1 = buildHoroscope(b1, null);
+  const h2 = buildHoroscope(b2, null);
   const nak1 = NAKSHATRAS.indexOf(h1.nakshatra), nak2 = NAKSHATRAS.indexOf(h2.nakshatra);
   const rashi1 = RASHIS.indexOf(h1.moonRashi), rashi2 = RASHIS.indexOf(h2.moonRashi);
   let dashaCompat = null;
   try {
-    const moonLong = (hh) => { const mp = hh.placements.find((p) => p.ta === "சந்திரன்"); return mp ? (mp.fullLong ?? mp.rashiIdx * 30 + (mp.degExact || 0)) : null; };
+    const moonLong = (hh) => { const mp = hh.placements.find((p) => p.ta === "சந்திரன்"); return mp ? (mp.fullLongExact ?? mp.fullLong ?? mp.rashiIdx * 30 + (mp.degExact || 0)) : null; };
     const bd1 = bride.dobISO.split("-").map(Number), bd2 = groom.dobISO.split("-").map(Number);
     const [bh1, bm1] = bride.time24.split(":").map(Number), [bh2, bm2] = groom.time24.split(":").map(Number);
     const ml1 = moonLong(h1), ml2 = moonLong(h2);
@@ -722,14 +727,112 @@ export function computePorutham(bride, groom, ayanamsaKey) {
       }
     }
   } catch (_) { /* optional */ }
-  // பாப சாம்யம் (2026-12-02 ஆடிட்: engine இருந்தது, இணைக்கப்படவில்லை) — லக்னம்/சந்திரன்/சுக்கிரனிலிருந்து 1,2,4,7,8,12-இல் பாபர் எண்ணிக்கை இருவருக்கும்; மதிப்பெண்ணில் சேராது
+  // பாப சாம்யம் (2026-12-02 ஆடிட்: engine இருந்தது, இணைக்கப்படவில்லை) — லக்னம்/சந்திரன்/சுக்கிரனிலிருந்து 1,2,4,7,8,12 பாப அழுத்தம்
   let papaSamyam = null;
   try { papaSamyam = calcPapaSamyam(h1.placements, h1.lagna, h2.placements, h2.lagna); } catch (_) { papaSamyam = null; }
-  // செவ்வாய் தோஷம் இருவருக்கும் பக்கம் பக்கமாக (2026-12-02) — பொருத்தத்தில் பிறந்த இடம் கேட்கப்படாததால் லக்னம் தோராயம்; சந்திரன்/சுக்கிரன் அடிப்படை துல்லியம்
+  // செவ்வாய் தோஷம் இருவருக்கும் பக்கம் பக்கமாக (2026-12-02)
   let chevvai = null;
   try { chevvai = { bride: detectChevvaiDosham(h1.placements, h1.lagna), groom: detectChevvaiDosham(h2.placements, h2.lagna) }; } catch (_) { chevvai = null; }
-  // deepSoften — "⚠" போன்ற குறிகள் / கடுஞ்சொற்கள் பொருத்த விவர வரிகளிலும் (desc) மென்மையாக (2026-12-02)
-  return deepSoften({ ...calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0), bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam, chevvai });
+  const ten = calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0);
+  // ── முழு ஜாதகப் பொருத்தம் (2026-12-02) — இருவரின் 7-ஆம் வீடு/காரகன்/துணை இயல்பு, இருவருக்கும் சாதகக் காலம், ஜாதக ஒப்பீடு, ஒரே வரித் தீர்ப்பு ──
+  let full = null;
+  if (opts.full !== false) { try { full = poruthamFull(h1, b1, h2, b2, { ten, chevvai, papaSamyam, dashaCompat, geo: { bride: geoOk(bride), groom: geoOk(groom) }, timeGiven: { bride: !!opts.brideTime, groom: !!opts.groomTime } }); } catch (e) { full = null; } }
+  return deepSoften({ ...ten, bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam, chevvai, full });
+}
+
+// முழு ஜாதகப் பொருத்தம் — இருக்கும் engine மதிப்புகளின் இணைப்பு மட்டும் (புதிய ஜோதிட விதி இல்லை):
+//   each: keyAreas.marriage (தீர்ப்பு, 3 காரணி, துணை இயல்பு) · 7-ஆம் அதிபதி நிலை · காரகன் (பெண்: குரு, ஆண்: சுக்கிரன்) பலம் · திருமணத் தூண்டல் காலங்கள் (integrated Mode 1)
+//   compare: சந்திரன்/லக்ன இடைவெளி + ஒருவரின் குரு/சுக்கிரன்/சனி/செவ்வாய்/ராகு-கேது மற்றவரின் எந்த வீட்டில் (3+3 வரி)
+//   commonWindows: இருவரின் சாதகக் காலங்கள் வெட்டும் பகுதி (≤3)
+//   verdict (ஒரே வரி): 10 பொருத்த மதிப்பெண் + ரஜ்ஜு/நாடி + செவ்வாய் சமநிலை + பாப சாம்யம் → good/care/bad (விதி கீழே)
+function poruthamFull(h1, b1, h2, b2, ctx) {
+  const each = (h, b, karakaName) => {
+    useZone(b);
+    const R = computeFullReport(h, b);
+    const ka = R.keyAreas?.marriage || null;
+    const lord = RASHI_LORD_NAME[(h.lagna + 6) % 12];
+    const lp = h.placements.find((p) => p.ta === lord);
+    const gb = (ta) => (R.grahaBala || []).find((g) => g.ta === ta) || null;
+    const un = (ta) => (R.unifiedStrength || []).find((u) => u.ta === ta) || null;
+    const kp = h.placements.find((p) => p.ta === karakaName);
+    const occupants = h.placements.filter((p) => p.house === 7).map((p) => p.ta);
+    let timing = null;
+    try { const ig = computeIntegrated(h, b, "marriage"); const cat = ig.block || (ig.categories || []).find((c) => c.key === "marriage"); timing = cat && cat.timing ? cat.timing : null; } catch (_) { timing = null; }
+    return {
+      name: b.name || "", lagna: h.lagnaName, moonRashi: h.moonRashi, nakshatra: h.nakshatra, pada: h.nakshatraPada || 1,
+      verdict: ka ? ka.verdict : "", verdictColor: ka ? ka.verdictColor : "", summary: ka ? ka.summary : "",
+      factors: ka ? (ka.factors || []).slice(0, 4).map((f) => (typeof f === "string" ? f : f.text || "")) : [],
+      spouse: ka && ka.spouseProfile ? { traits: (ka.spouseProfile.traits || []).map((t) => t.trait), direction: ka.spouseProfile.direction || "", distance: ka.spouseProfile.distance || "" } : null,
+      seventh: { rashi: RASHIS[(h.lagna + 6) % 12], lord, lordHouse: lp ? lp.house : null, lordRashi: lp ? lp.rashi : "", lordStatus: gb(lord) ? gb(lord).status : "", lordTier: un(lord) ? un(lord).tier : "", occupants },
+      karaka: { name: karakaName, rashi: kp ? kp.rashi : "", house: kp ? kp.house : null, status: gb(karakaName) ? gb(karakaName).status : "", tier: un(karakaName) ? un(karakaName).tier : "", combust: !!(kp && kp.isCombust), retro: !!(kp && kp.isRetrograde) },
+      timing: timing ? { mood: timing.mood, windows: (timing.windows || []).map((w) => ({ start: w.start, end: w.end, md: w.md, ad: w.ad })), next: timing.next || null } : null,
+    };
+  };
+  const bride = each(h1, b1, "குரு");
+  const groom = each(h2, b2, "சுக்கிரன்");
+  // ── ஜாதக ஒப்பீடு ──
+  const cmp = computeCompare(h1, b1, h2, b2);
+  const good = [], care = [];
+  const dist = (d, what) => {
+    if (d === 1) good.push(`இருவரின் ${what} ஒரே ராசியில் — மன இணக்கம் இயல்பாக அமையும்.`);
+    else if (d === 7) good.push(`இருவரின் ${what} எதிர் ராசியில் (1–7) — ஒருவரை ஒருவர் நிறைவு செய்யும் அமைப்பு.`);
+    else if ([3, 11, 5, 9, 4, 10].includes(d)) good.push(`இருவரின் ${what} ${d}–${14 - d} இடைவெளியில் — ஆதரவான இணைப்பு.`);
+    else if (d === 6 || d === 8) care.push(`இருவரின் ${what} 6–8 இடைவெளியில் — கருத்து வேறுபாடுகள் வரலாம்; பேசித் தீர்க்கும் பழக்கம் தேவை.`);
+    else if (d === 2 || d === 12) care.push(`இருவரின் ${what} 2–12 இடைவெளியில் — பணம்/செலவு விஷயங்களில் புரிதல் தேவை.`);
+  };
+  dist(cmp.moonDistance, "சந்திரன் (ராசி)");
+  dist(cmp.lagnaDistance, "லக்னம்");
+  const side = (list, ownerName, otherName) => {
+    for (const p of list) {
+      if (p.ta === "குரு" && [1, 5, 7, 9].includes(p.house)) good.push(`${ownerName}-இன் குரு ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — பாதுகாப்பும் நல்லெண்ணமும் தரும் இணைப்பு.`);
+      else if (p.ta === "சுக்கிரன்" && [1, 5, 7].includes(p.house)) good.push(`${ownerName}-இன் சுக்கிரன் ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — அன்பும் ஈர்ப்பும் நிலைக்கும்.`);
+      else if (p.ta === "சந்திரன்" && [1, 7].includes(p.house)) good.push(`${ownerName}-இன் சந்திரன் ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — மன ஒற்றுமை.`);
+      else if (p.ta === "சனி" && [1, 7, 8].includes(p.house)) care.push(`${ownerName}-இன் சனி ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — உறவில் பொறுப்பும் தாமதமும்; பொறுமை தேவை.`);
+      else if (p.ta === "செவ்வாய்" && [7, 8].includes(p.house)) care.push(`${ownerName}-இன் செவ்வாய் ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — வாக்குவாதம் வரலாம்; சொல்லில் மென்மை தேவை.`);
+      else if ((p.ta === "ராகு" || p.ta === "கேது") && p.house === 7) care.push(`${ownerName}-இன் ${p.ta} ${otherName}-இன் 7-ஆம் வீட்டில் — புரிதலில் குழப்பம் வரலாம்; வெளிப்படையான பேச்சு உதவும்.`);
+    }
+  };
+  const nB = b1.name || "பெண்", nG = b2.name || "ஆண்";
+  side(cmp.overlay.aInB, nB, nG);
+  side(cmp.overlay.bInA, nG, nB);
+  // ── இருவருக்கும் சாதகமான காலம் (வெட்டும் பகுதி) ──
+  const commonWindows = [];
+  const w1 = bride.timing && bride.timing.mood !== "caution" ? bride.timing.windows : [];
+  const w2 = groom.timing && groom.timing.mood !== "caution" ? groom.timing.windows : [];
+  for (const a of w1) for (const b of w2) {
+    const s = new Date(Math.max(+new Date(a.start), +new Date(b.start))), e = new Date(Math.min(+new Date(a.end), +new Date(b.end)));
+    if (e - s > 45 * 86400000) commonWindows.push({ start: s, end: e, bride: `${a.md}–${a.ad}`, groom: `${b.md}–${b.ad}` });
+  }
+  commonWindows.sort((x, y) => x.start - y.start);
+  // ── ஒரே வரித் தீர்ப்பு ──
+  // விதி: மதிப்பெண் ≥7/10 + ரஜ்ஜு/நாடி பொருந்தும் + செவ்வாய் தோஷம் சமநிலை → "பொருந்தும்"; ரஜ்ஜு/நாடி ஒன்று பொருந்தாவிட்டால் அல்லது
+  //       செவ்வாய்/பாப சாம்யம் சமநிலை இல்லையேல் அல்லது மதிப்பெண் 5–6 → "கவனத்துடன் பொருந்தும்"; மதிப்பெண் <5 அல்லது ரஜ்ஜு+நாடி இரண்டும்
+  //       பொருந்தாவிட்டால் → "பொருத்தம் குறைவு". ஜோதிடரிடம் நேரில் என்ற குறிப்பு care/bad-இல்.
+  const ten = ctx.ten; const score = ten.totalScore, max = ten.maxScore || 10;
+  const miss = (n) => ten.results.some((r) => r.name === n && !r.ok);
+  const eff = (c) => !!(c && c.present && !c.cancelled);
+  const chevvaiMismatch = ctx.chevvai ? eff(ctx.chevvai.bride) !== eff(ctx.chevvai.groom) : false;
+  const papaOk = ctx.papaSamyam ? ctx.papaSamyam.balanced !== false : true;
+  const reasons = [];
+  reasons.push(`10 பொருத்தத்தில் ${score}/${max} — ${ten.grade}`);
+  if (miss("ரஜ்ஜு")) reasons.push("ரஜ்ஜுப் பொருத்தம் இல்லை — மரபில் முக்கியமாகப் பார்க்கப்படும் பொருத்தம்");
+  if (miss("நாடி")) reasons.push("நாடிப் பொருத்தம் இல்லை — ஆரோக்கிய/சந்ததி விஷயத்தில் கவனம்");
+  if (ctx.chevvai) reasons.push(chevvaiMismatch ? "செவ்வாய் தோஷம் ஒருவருக்கு மட்டும் — சமநிலை இல்லை" : eff(ctx.chevvai.bride) ? "இருவருக்கும் செவ்வாய் தோஷம் — சமநிலை" : "செவ்வாய் தோஷம் இருவருக்கும் தடை இல்லை");
+  if (ctx.papaSamyam) reasons.push(papaOk ? "பாப சாம்யம் — சமநிலை" : "பாப சாம்யம் — சமநிலை இல்லை");
+  if (ctx.dashaCompat && !ctx.dashaCompat.ok && !ctx.dashaCompat.neutral) reasons.push("நடப்பு தசாதிபதிகள் பகை நிலை");
+  if (bride.verdictColor === "#cc1a1a" && groom.verdictColor === "#cc1a1a") reasons.push("இருவரின் ஜாதகத்திலும் திருமண வீட்டுக்குக் கவனம் தேவை");
+  let tone = "good";
+  const critical = (miss("ரஜ்ஜு") ? 1 : 0) + (miss("நாடி") ? 1 : 0);
+  if (score < 5 || critical === 2) tone = "bad";
+  else if (score < 7 || critical === 1 || chevvaiMismatch || !papaOk) tone = "care";
+  const label = tone === "good" ? "பொருந்தும்" : tone === "care" ? "கவனத்துடன் பொருந்தும்" : "பொருத்தம் குறைவு";
+  const advice = tone === "good" ? "இந்தப் பொருத்தம் மரபு விதிகளின்படி நன்றாக அமைகிறது. முகூர்த்த நாள் பார்த்து முன்னேறலாம்."
+    : tone === "care" ? "பெரும்பாலானவை பொருந்துகின்றன; கவனம் தேவைப்படும் இடங்களை ஜோதிடரிடம் நேரில் இரு ஜாதகத்தையும் காட்டி உறுதி செய்த பின் முடிவெடுப்பது நல்லது."
+    : "முக்கியப் பொருத்தங்கள் குறைவாக உள்ளன. அவசரப்பட வேண்டாம் — அனுபவமுள்ள ஜோதிடரிடம் இரு ஜாதகத்தையும் நேரில் காட்டி ஆலோசிக்கவும்.";
+  const notes = [];
+  if (!ctx.geo.bride || !ctx.geo.groom) notes.push("பிறந்த இடம் இல்லாதவருக்குச் சென்னை இடத்தில் லக்னம் கணக்கிடப்பட்டது — தோஷ/7-ஆம் வீட்டுப் பகுதிகள் தோராயம்.");
+  if (!ctx.timeGiven.bride || !ctx.timeGiven.groom) notes.push("பிறந்த நேரம் இல்லாதவருக்கு காலை 6 மணி எனக் கொள்ளப்பட்டது — நட்சத்திரம் எல்லையில் இருந்தால் மாறலாம்; லக்னம் சார்ந்த பகுதிகள் தோராயம்.");
+  return { bride, groom, compare: { good: good.slice(0, 4), care: care.slice(0, 4), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, reasons, advice }, notes };
 }
 
 // ═══════════════════════════════════════════════════════════════════
