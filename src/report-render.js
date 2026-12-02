@@ -109,16 +109,10 @@ export const PDF_DOC_CSS = `
 // ── PDF தோற்ற அமைப்பு (2026-12-02 — உரிமையாளர்: "ஒவ்வொரு PDF-உம் தனித்துவமாக; கொடுத்த விவரம் தனிக் கட்டமாக; தலைப்புகள் தனி நிறம்") ──
 // ஒவ்வொரு அறிக்கை வகைக்கும் தலைப்புப் பட்டை நிறம் (theme); பகுதித் தலைப்புகள் palette-இல் சுழற்சி (colorizeSections);
 // "கொடுத்த விவரம்" பெட்டி (givenBoxHtml) எல்லா PDF-இலும் தலைப்புக்குக் கீழே.
-export const PDF_THEMES = {
-  full:      { g: ["#f58a45", "#e8641a", "#c44f0e"], tint: "#fff2e8", line: "#ffd6bc" },
-  porutham:  { g: ["#e58aa6", "#c2607c", "#8e3f5a"], tint: "#fbeef2", line: "#f2cdd8" },
-  yearly:    { g: ["#6f8cf7", "#3b5bdb", "#2b3f9e"], tint: "#eef1fb", line: "#cfd8f5" },
-  marriage:  { g: ["#e58aa6", "#c2607c", "#8e3f5a"], tint: "#fbeef2", line: "#f2cdd8" },
-  career:    { g: ["#7d8fe0", "#5565b8", "#3a478c"], tint: "#eef1fb", line: "#cfd8f5" },
-  wealth:    { g: ["#d9a068", "#c07a4a", "#8f552e"], tint: "#faf0e8", line: "#ecd3bd" },
-  health:    { g: ["#5fb39a", "#2e7d5b", "#1f5a41"], tint: "#eaf5ef", line: "#cfe6da" },
-  education: { g: ["#a98ad0", "#8a62b0", "#5f4280"], tint: "#f4eefa", line: "#dfd0ee" },
-};
+// தலைப்புப் பட்டை = எல்லா PDF-க்கும் முதலில் உருவாக்கிய காவி (ஆரஞ்சு) gradient (உரிமையாளர் 2026-12-02: "ஹெடரில் ஆரம்பத்தில் உருவாக்கிய ஆரஞ்சு நிறம்").
+// வகை வாரியான keys அப்படியே (அழைப்புகள் மாறாமல்); நிறம் ஒன்றே.
+const SAFFRON = { g: ["#f58a45", "#e8641a", "#c44f0e"], tint: "#fff2e8", line: "#ffd6bc" };
+export const PDF_THEMES = { full: SAFFRON, porutham: SAFFRON, yearly: SAFFRON, marriage: SAFFRON, career: SAFFRON, wealth: SAFFRON, health: SAFFRON, education: SAFFRON };
 // பகுதித் தலைப்பு நிறங்கள் — [accent, tint] (நிலை நிறங்கள் அல்ல; தலைப்புக்கு மட்டும்)
 export const SEC_PALETTE = [["#e8641a", "#fff2e8"], ["#c2607c", "#fbeef2"], ["#5565b8", "#eef1fb"], ["#2e7d5b", "#eaf5ef"], ["#1f8a8a", "#e8f5f5"], ["#8a62b0", "#f4eefa"], ["#b8860b", "#fbf4e2"], ["#4a5365", "#f1f3f7"]];
 export const PDF_THEME_CSS = `
