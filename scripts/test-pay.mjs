@@ -2,8 +2,8 @@
 import { PRICES, payEnabled, priceTable, verifySignature, verifyPaid, createOrder } from "../worker/src/pay.js";
 import { createHmac } from "node:crypto";
 let fails = 0; const ok = (c, l) => { if (c) console.log("  ✓", l); else { fails++; console.log("  ✗", l); } };
-ok(PRICES.chat === 4900 && PRICES.predict === 4900 && PRICES.daily === 1900, "விலைகள்: chat ₹49 · predict ₹49 · daily ₹19");
-ok(JSON.stringify(priceTable()) === JSON.stringify({ chat: 49, predict: 49, daily: 19 }), "priceTable ரூபாயில்");
+ok(PRICES.chat === 4900 && PRICES.predict === 4900 && PRICES.daily === 1200, "விலைகள்: chat ₹49 · predict ₹49 · daily ₹12");
+ok(JSON.stringify(priceTable()) === JSON.stringify({ chat: 49, predict: 49, daily: 12 }), "priceTable ரூபாயில்");
 ok(payEnabled({}) === false && payEnabled({ RAZORPAY_KEY_ID: "a" }) === false && payEnabled({ RAZORPAY_KEY_ID: "a", RAZORPAY_KEY_SECRET: "b" }) === true, "payEnabled = இரு key-யும் இருந்தால் மட்டும்");
 ok((await verifyPaid({}, { razorpay_order_id: "o", razorpay_payment_id: "p", razorpay_signature: "s" }, "chat")) === false, "keys இல்லாமல் verifyPaid false");
 let threw = false; try { await createOrder({}, "chat"); } catch (_) { threw = true; } ok(threw, "keys இல்லாமல் createOrder பிழை");

@@ -26,7 +26,7 @@ const handle = async (path, body) => {
     case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
     case "/api/ask": case "/api/ask-ai": case "/api/ask-deep": { const hh = h(); const ask = await import("../worker/src/ask.js"); const cat = ask.classifyQuestion(body.question || "", body.lastTopic || ""); const d = c.computeConsultation(hh, birth, cat); const r = ask.buildAskAnswer(hh, d.dashaData, body.question || "", { ...d, category: cat, name: birth.name }); return { category: r.category, label: r.label, answer: r.answer, ai: false }; }
     case "/api/festivals": case "/api/vratham": return { result: [] };
-    case "/api/pay/status": return { enabled: true, prices: { chat: 49, predict: 49, daily: 19 } }; // கட்டணப் பொத்தான்கள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
+    case "/api/pay/status": return { enabled: true, prices: { chat: 49, predict: 49, daily: 12 } }; // கட்டணப் பொத்தான்கள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
     default: return { result: null };
   }
 };

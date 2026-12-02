@@ -5,7 +5,7 @@
 //     (KV `RL` இருந்தால் `pay:<id>` 2 நாள்; இல்லையேல் isolate நினைவகம் — best-effort).
 //   • key_secret client-க்கு ஒருபோதும் போகாது. RAZORPAY_KEY_ID/SECRET இல்லையெனில் `payEnabled` false → client AI பொத்தான்களைக் காட்டாது.
 // ═══════════════════════════════════════════════════════════════════
-export const PRICES = { chat: 4900, predict: 4900, daily: 1900 }; // பைசா: அரட்டை விரிவான பதில் ₹49 · ஜாதக விரிவான பலன் ₹49 · இன்றைய விரிவான பலன் ₹19
+export const PRICES = { chat: 4900, predict: 4900, daily: 1200 }; // பைசா: அரட்டை விரிவான பதில் ₹49 · ஜாதக விரிவான பலன் ₹49 · இன்றைய விரிவான பலன் ₹12 (உரிமையாளர் 2026-12-02)
 export const payEnabled = (env) => !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 export const priceTable = () => Object.fromEntries(Object.entries(PRICES).map(([k, v]) => [k, v / 100]));
 
