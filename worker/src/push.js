@@ -6,7 +6,8 @@
 //   • VAPID: public key (wrangler.toml var) + VAPID_PRIVATE_KEY (secret). பயனரின் பிறப்பு விவரம் முழுவதும் சேமிக்கப்படுவதில்லை —
 //     அறிவிப்புக்குத் தேவையான நட்சத்திர/ராசி எண், இடம் (தோராயம்), மொழி மட்டும்.
 // ═══════════════════════════════════════════════════════════════════
-import { buildPushPayload } from "@block65/webcrypto-web-push";
+// நூலகம் cron பாதையில் மட்டும் (dynamic import) — சோதனைகள் worker/node_modules இல்லாமலும் push.js-ஐ இறக்கலாம்; wrangler bundle-இல் சேரும்
+const loadPush = () => import("@block65/webcrypto-web-push");
 import { getTodayTranist, calcMuhurtham, calcTaraBala, civilNow, NAKSHATRAS, RASHIS } from "../../src/engine.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
@@ -83,6 +84,7 @@ export function eveningMessage(now = civilNow()) {
 export async function sendScheduled(env, kind, ctx) {
   if (!pushEnabled(env)) return { sent: 0, skipped: "disabled" };
   const vapid = { subject: env.VAPID_SUBJECT || "https://www.sathyaastro.com", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
+  const { buildPushPayload } = await loadPush();
   const evening = kind === "evening" ? eveningMessage() : null;
   if (kind === "evening" && !evening) return { sent: 0, skipped: "no special tomorrow" };
   let cursor, sent = 0, removed = 0, failed = 0;
