@@ -599,5 +599,19 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("nabhasa: reachable through detectClassicalYogas", m.detectClassicalYogas(mk({ "சூரியன்":1,"சந்திரன்":4,"செவ்வாய்":7,"புதன்":10,"குரு":1,"சுக்கிரன்":4,"சனி":7, "ராகு":3, "கேது":9 }).placements.map((p) => ({ ...p, house: p.rashiIdx + 1, degExact: 10, nakIdx: 0 })), 0).some((y) => y.name === "கமல யோகம்"));
 }
 
+// ── பராசர ஹோரை அத். 36 "மற்ற யோகங்கள்" (src/bphs-yogas.js, 2026-12-02) — synthetic charts (Aries lagna; house = rashiIdx+1) ──
+{
+  const mk = (map) => map.map(([ta, h, deg]) => ({ ta, rashiIdx: (h - 1) % 12, house: h, degExact: deg ?? 10, isCombust: false, nakIdx: 0 }));
+  const names = (pl) => m.detectClassicalYogas(pl, 0).filter((y) => y.group && /பராசர/.test(y.group)).map((y) => y.name);
+  const base = [["சூரியன்",3],["சந்திரன்",2],["செவ்வாய்",9],["புதன்",11],["குரு",5],["சுக்கிரன்",11],["சனி",10],["ராகு",6],["கேது",12]];
+  ok("bphs36: kahala (4L Moon & Jupiter mutual kendra, lagna lord in trikona) + kalanidhi (Jupiter 5th aspected by Me & Ve) + chandra dhana", (() => { const n = names(mk(base)); return n.includes("காஹல யோகம்") && n.includes("கலாநிதி யோகம்") && n.includes("சந்திர தன யோகம்"); })());
+  ok("bphs36: subha (benefic in lagna)", names(mk([["சூரியன்",3],["சந்திரன்",6],["செவ்வாய்",9],["புதன்",1],["குரு",5],["சுக்கிரன்",11],["சனி",10],["ராகு",6],["கேது",12]])).includes("சுப யோகம்"));
+  ok("bphs36: asubha (malefic alone in lagna) is a dosha", (() => { const y = m.detectClassicalYogas(mk([["சூரியன்",1],["சந்திரன்",6],["செவ்வாய்",9],["புதன்",3],["குரு",5],["சுக்கிரன்",11],["சனி",10],["ராகு",6],["கேது",12]]), 0).find((x) => x.name === "அசுப யோகம்"); return !!y && y.type === "dosha"; })());
+  ok("bphs36: khadga (2L Venus in Jupiter's sign & 9L Jupiter in Venus's sign exchange, lagna lord in kendra)", names(mk([["சூரியன்",3],["சந்திரன்",6],["செவ்வாய்",10],["புதன்",3],["குரு",2],["சுக்கிரன்",9],["சனி",11],["ராகு",6],["கேது",12]])).includes("கட்க யோகம்"));
+  ok("bphs36: parvata (benefic in kendra, 7 & 8 free of malefics)", names(mk([["சூரியன்",3],["சந்திரன்",6],["செவ்வாய்",9],["புதன்",4],["குரு",5],["சுக்கிரன்",11],["சனி",10],["ராகு",6],["கேது",12]])).includes("பர்வத யோகம்"));
+  ok("bphs36: no parvata when Saturn sits in the 8th", !names(mk([["சூரியன்",3],["சந்திரன்",6],["செவ்வாய்",9],["புதன்",4],["குரு",5],["சுக்கிரன்",11],["சனி",8],["ராகு",6],["கேது",12]])).includes("பர்வத யோகம்"));
+  ok("bphs36: every yoga Tamil-only with a group", m.detectClassicalYogas(mk(base), 0).every((y) => !/[A-Za-z]/.test(y.name + (y.desc || ""))));
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

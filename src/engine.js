@@ -9,6 +9,7 @@ import { PLANET_IN_HOUSE, HOUSE_THEMES, LIFE_AREAS } from "./bhava-phalam.js";
 import { NAK_SPAN, subLordOf, drishtiVirupa, virupaGrade } from "./precision.js";
 import { analyzeKeyLifeAreas, analyzeFamilyHealthIndications } from "./deep-analysis.js";
 import { detectNabhasaYogas } from "./nabhasa-yogas.js";
+import { detectBphsOtherYogas } from "./bphs-yogas.js";
 
 const NAKSHATRAS = [
   "அசுவினி","பரணி","கார்த்திகை","ரோகிணி","மிருகசீரிடம்",
@@ -2646,6 +2647,18 @@ function detectClassicalYogas(placements, lagnaRashiIdx) {
 
   // நாபச யோகங்கள் (32; பராசர ஹோரை அத். 35) — src/nabhasa-yogas.js (2026-12-02); group புலம் உள்ளவை
   try { yogas.push(...detectNabhasaYogas(placements, lagnaRashiIdx)); } catch (_) { /* optional */ }
+  // பராசர ஹோரை அத். 36 "மற்ற யோகங்கள்" + 37.6 — src/bphs-yogas.js (2026-12-02); ஏற்கனவே மேலே உள்ள பெயர்கள் (அமல, லக்ஷ்மி, கஜகேசரி…) மீண்டும் வரா
+  try {
+    const have = new Set(yogas.map((y) => y.name));
+    let navCache = null;
+    const navamsaIdxOf = (name) => { if (!navCache) navCache = calculateNavamsa(placements); const q = navCache.find((p) => p.ta === name); return q ? q.navRashiIdx : null; };
+    const extra = detectBphsOtherYogas(placements, lagnaRashiIdx, {
+      RASHI_LORD_NAME, OWN_RASHI, EXALT_RASHI, DEBIL_RASHI, isMoolaTrikona,
+      friendsOf: (n) => (GRAHA_FRIENDSHIP[n] || {}).friends || [],
+      navamsaIdxOf, aspects: aspectsFrom,
+    });
+    for (const y of extra) if (!have.has(y.name)) yogas.push(y);
+  } catch (_) { /* optional */ }
   return yogas;
 }
 
