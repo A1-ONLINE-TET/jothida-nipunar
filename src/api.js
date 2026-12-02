@@ -119,6 +119,12 @@ export async function apiYearlyReport(birth, year) {
   return reviveDates(result);
 }
 
+// முழு ஜாதக அறிக்கை ஆவணம் (2026-12-02; உரிமம் full/super — post() lic அனுப்பும்): { title, name, meta, chapters[] }
+export async function apiFullReport(birth) {
+  const { doc } = await post("/api/report/full", { ...birth });
+  return doc;
+}
+
 // கட்டணம் இயக்கத்தில் உள்ளதா + விலைகள் (ரூபாய்): { enabled, prices: {chat, predict, daily} }
 export async function apiPayStatus() {
   return post("/api/pay/status", {});

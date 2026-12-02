@@ -19,6 +19,7 @@ import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeS
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
+import { buildFullReportDoc } from "./report-doc.js";
 import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
@@ -564,6 +565,15 @@ export default {
         if (!(await licensed(env, body?.lic, "yearly", yearlyKey(birth, year)))) return json(env, origin, LOCKED, 402);
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computeYearlyReport(h, birth, year) });
+      }
+
+      // ── /api/report/full — முழு ஜாதக அறிக்கை ஆவணம் (2026-12-02; உரிமம் full/super, key = ஜாதகக் குறி). ஜோதிடர் சொல்வது போன்ற
+      //    15 அதிகாரம் — engine மட்டும் (AI இல்லை); client renderDocHtml → PDF ──
+      if (url.pathname === "/api/report/full") {
+        const birth = normalizeBirth(body);
+        if (await needFull(birth)) return json(env, origin, LOCKED, 402);
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { doc: buildFullReportDoc(h, birth) });
       }
 
       if (url.pathname === "/api/alt-dashas") {

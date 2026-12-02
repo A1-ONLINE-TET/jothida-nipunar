@@ -28,6 +28,7 @@ const handle = async (path, body) => {
     case "/api/festivals": case "/api/vratham": return { result: [] };
     case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
+    case "/api/report/full": { const rd = await import("../worker/src/report-doc.js"); return { doc: rd.buildFullReportDoc(h(), birth) }; }
     default: return { result: null };
   }
 };
