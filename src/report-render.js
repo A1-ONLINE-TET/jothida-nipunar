@@ -150,6 +150,47 @@ const PDF_DECOR = `<div class="wm1" aria-hidden="true">சரவண பவ</div>
 export const PDF_PAGE_CSS = `@page{size:A4;margin:10mm}
 .page{position:relative}
 .wm1{position:absolute;left:0;right:0;top:95mm;text-align:center;font-family:'Noto Serif Tamil',serif;font-size:64px;font-weight:700;color:#e8641a;opacity:.08;transform:rotate(-22deg);pointer-events:none;z-index:2;letter-spacing:5px;white-space:nowrap}`;
+
+// ── "ஹை ப்ரொஃபஷனல்" தோற்றம் (உரிமையாளர் 2026-12-02; பொருத்த PDF-இல் முதலில்): வெள்ளைத் தலைப்பு (சின்னம் இடது, தலைப்பு வலது, காவி மெல்லிய கோடு),
+//    பகுதித் தலைப்பு = எண் + தலைப்பு + மெல்லிய கோடு (பெட்டி/நிறப் பின்னணி இல்லை), அட்டவணை = தலைப்பு வரிக்குக் கீழ் காவிக் கோடு, மெல்லிய zebra; அமைதியான இடைவெளி.
+export const PDF_PRO_CSS = `
+body{background:#fff;padding:0}
+.page{max-width:190mm;margin:0 auto;border-radius:0;box-shadow:none;background:#fff}
+.hdr{background:#fff;color:#1e2a3b;text-align:left;display:flex;align-items:center;gap:18px;padding:14px 4px 12px;border-bottom:3px solid #e8641a}
+.hdr img{width:150px;background:transparent;padding:0;margin:0;border-radius:0}
+.hdr .ttl{flex:1}
+.hdr h1{font-size:19px;letter-spacing:.3px;color:#1e2a3b}
+.hdr .nm{font-size:13.5px;font-weight:600;color:#c44f0e;margin-top:3px}
+.hdr .sub{font-size:10.5px;color:#55626f;opacity:1;margin-top:3px}
+.body{padding:14px 4px 6px}
+.wm1{display:none}
+.given{border:1px solid #e3e8f2;border-left:3px solid #e8641a;background:#fff;border-radius:6px;padding:10px 12px;margin:0 0 6px}
+.given-hd{font-size:12px;color:#1e2a3b;margin-bottom:6px}.given-hd::before{display:none}
+.given-grid{gap:6px}.given-cell{border:none;border-bottom:1px solid #eef1f6;border-radius:0;padding:4px 2px;background:transparent}
+.given-cell span{font-size:9.5px;letter-spacing:.2px}.given-cell b{font-size:12px}
+.given-sub{border-top:1px solid #eef1f6;font-size:10.5px}
+.given-two{gap:12px;margin:14px 0 10px}
+.sec{border:none;border-radius:0;margin:0 0 22px;background:transparent}
+.sec-hd{background:transparent;border-left:none;border-bottom:1.5px solid #e8641a;padding:4px 0 6px;font-size:13.5px;color:#1e2a3b;counter-increment:sec}
+.sec-hd span::before{content:counter(sec,decimal-leading-zero) "  ";color:#e8641a;font-family:'Noto Sans Tamil',sans-serif;font-weight:700;letter-spacing:1px}
+.body{counter-reset:sec}
+.sec-in{padding:10px 0 0}
+table.pt{border:none;font-size:10.5px}
+table.pt th{background:transparent;color:#55626f;font-size:10px;font-weight:600;border-bottom:1.5px solid #ffd6bc;padding:6px 8px;letter-spacing:.2px}
+table.pt td{padding:7px 8px;border-bottom:1px solid #eef1f6;line-height:1.55}
+table.pt tr.alt td{background:#fafbfd}
+.olabox{background:#fff;border:none;border-left:2px solid #e8641a;border-radius:0;padding:4px 10px;margin:0 0 8px;font-size:11px;line-height:1.8}
+.olainote{background:#f8f9fb;border:none;border-left:2px solid #c9d1dc;border-radius:0;color:#4a5365;font-size:10px;padding:6px 10px}
+.box{border:1px solid #e3e8f2;border-left:4px solid #e8641a;border-radius:6px;background:#fff;padding:12px 14px;line-height:1.9;font-size:11.5px}
+.box b{font-size:13px;margin-bottom:4px}
+.box.good{background:#fff;border-left-color:#2e7d5b}.box.care{background:#fff;border-left-color:#c0564f}.box.neutral{background:#fff;border-left-color:#b8860b}.box.info{background:#fff}
+.two{gap:16px}
+.charts{gap:16px}.charts>div{border:1px solid #e3e8f2;border-radius:6px;padding:8px;max-width:330px}
+.sub-h{font-size:11.5px;font-weight:700;color:#1e2a3b;margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid #eef1f6}
+.ftr{background:#fff;border-top:1.5px solid #e8641a;color:#55626f;font-size:9.5px;padding:10px 4px;text-align:center}
+@media print{.sec{page-break-inside:auto}table.pt tr{page-break-inside:avoid}.charts,.given-two,.box{page-break-inside:avoid}}
+`;
+
 const esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /** 12-மணி நேரத்தைத் தமிழில் — "09:15 மாலை" / "12:17 காலை"; காலி எனில் "—" */
 export const tobTa = (tob, ampm) => (tob ? `${tob} ${ampm === "PM" ? "மாலை" : "காலை"}` : "—");
@@ -179,8 +220,8 @@ export function pdfShellHtml(opts) {
   const vars = `--g1:${th.g[0]};--g2:${th.g[1]};--g3:${th.g[2]};--tint:${th.tint};--line:${th.line}`;
   return `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${esc2(opts.name)} — ${esc2(opts.title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}</style></head><body>${PDF_DECOR}<div class="page" style="${vars}">
-<div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div>
+<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}</style></head><body>${PDF_DECOR}<div class="page" style="${vars}">
+<div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<div class="ttl"><h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div></div>
 <div class="body">${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
 <div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc2(opts.generatedOn || "")}${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}</div>
 </div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
