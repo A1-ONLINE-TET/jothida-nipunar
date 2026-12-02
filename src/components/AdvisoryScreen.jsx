@@ -1,62 +1,53 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, MessageCircleQuestionMark, ChevronRight } from "lucide-react";
 
 import "./home.css";
 import BottomNav from "./BottomNav.jsx";
-import { PERSONAS, localizePersona } from "./personas.js";
+import { NEEDS } from "./needs.js";
 import { useLang } from "../i18n/index.js";
 
-// ஆலோசனை — ஒவ்வொரு தேவைக்கும் ஓர் உதவியாளர் (படம், பெயர், துறை); "AI" குறி திரையில் இல்லை (உரிமையாளர் 2026-12-01) —
-// அறிவிப்பு ஒரு வரி (`adv.aiNotice`) மட்டும். தட்டினால் அந்த உதவியாளருடன்
-// அரட்டை திறக்கும்; worker/src/ask.js அந்தத் தலைப்பின் வீடுகள், காரகன், தசையை வைத்துப் பதிலளிக்கும்.
+// ஆலோசனை (2026-12-02 — உரிமையாளர்: "ஆலோசனைப் பகுதியும் முகப்பும் இரட்டை இடங்களில்"): தேவை ஓடுகள் இப்போது இங்கே மட்டும் —
+// முழு வாழ்க்கைப் பலன் + 14 வாழ்க்கைத் தேவைகள் (needs.js `kind:"life"`; கருவித் தேவைகள் — முகூர்த்தம்/பொருத்தம்/தசை — அவற்றின்
+// சொந்த இடத்தில்) + "உங்கள் சொந்தக் கேள்வி" (பொது உதவியாளருடன் அரட்டை). உதவியாளர்கள் (personas.js) திரையில் அட்டையாக இல்லை —
+// ஒவ்வொரு தேவையும் அதற்குரிய உதவியாளரிடம் தானாகச் செல்லும் (`openNeed`). "AI" குறி இல்லை; அறிவிப்பு ஒரு வரி (`adv.aiNotice`) மட்டும் (Play Store).
 export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
+  const life = NEEDS.filter((n) => n.kind === "life");
   return (
     <main className="app-shell">
-      <div className="sky-stars" aria-hidden="true" />
-      <div className="sky-moon" aria-hidden="true" />
-      <div className="sky-glow sky-glow-gold" aria-hidden="true" />
-      <div className="sky-glow sky-glow-blue" aria-hidden="true" />
-      <div className="ambient ambient-left" />
-      <div className="ambient ambient-right" />
-
       <header className="topbar topbar-center">
         <span className="brand brand-logo">
-          <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254" style={{ maxWidth: 270, maxHeight: "none", WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, transparent 100%)", maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, transparent 100%)" }} />
+          <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254" style={{ maxWidth: 200, maxHeight: "none" }} />
         </span>
       </header>
 
-      <section className="hero" style={{ minHeight: "auto", paddingBottom: 8, flex: "0 0 auto" }}>
-        <div className="hero-copy">
-          <h1>{t("adv.title")}</h1>
-          <p style={{ color: "#c9a84a", fontSize: 13, marginTop: 6, fontWeight: 600 }}>
-            {t("adv.pick")}
-          </p>
-          <p data-ai-notice style={{ fontSize: 12, lineHeight: 1.6, marginTop: 8, color: "#55626f", maxWidth: 330, marginLeft: "auto", marginRight: "auto" }}>
-            {t("adv.aiNotice")}
-          </p>
-          <div className="gold-divider">
-            <span />
-            <Sparkles size={17} />
-            <span />
-          </div>
-        </div>
-      </section>
+      <div className="adv-head">
+        <h1>{t("adv.title")}</h1>
+        <p>{t("adv.pick")}</p>
+        <p className="adv-ai" data-ai-notice>{t("adv.aiNotice")}</p>
+      </div>
 
-      <section className="persona-grid" aria-label={t("adv.assistants")}>
-        {PERSONAS.map((p0) => {
-          const p = localizePersona(p0, lang);
-          const Icon = p.icon;
-          return (
-            <button className="persona-card" key={p.key} data-persona={p.key} onClick={() => onPick(p.key)}>
-              <span className="persona-pic" style={{ background: p.tint }}>
-                <img src={p.image} alt="" loading="lazy" width="96" height="96" />
-                <span className="persona-topic" style={{ color: p.color }}><Icon size={15} strokeWidth={2} /></span>
-              </span>
-              <span className="persona-name">{p.name}</span>
-              <span className="persona-role">{p.role}</span>
-            </button>
-          );
-        })}
+      <section className="adv-body" aria-label={t("adv.title")}>
+        <button className="need-card need-full" data-adv-need="full" onClick={() => onNav("fullreading")}>
+          <span className="need-icon"><Sparkles size={22} strokeWidth={1.9} /></span>
+          <span className="need-copy"><b>{t("need.full")}</b><small>{t("need.fullSub")}</small></span>
+          <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+        <div className="needs-grid">
+          {life.map((n) => {
+            const Icon = n.icon;
+            return (
+              <button className={`need-card ${n.theme}`} key={n.key} data-adv-need={n.key} onClick={() => onNav(`need:${n.key}`)}>
+                <span className="need-icon"><Icon size={22} strokeWidth={1.9} /></span>
+                <span className="need-title">{t(`need.${n.key}`)}</span>
+              </button>
+            );
+          })}
+        </div>
+        <button className="need-card need-ask" data-adv-ask onClick={() => onPick("general")}>
+          <span className="need-icon"><MessageCircleQuestionMark size={22} strokeWidth={1.9} /></span>
+          <span className="need-copy"><b>{t("adv.ask")}</b><small>{t("adv.askSub")}</small></span>
+          <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
+        </button>
       </section>
 
       <div style={{ flex: "1 1 auto" }} />

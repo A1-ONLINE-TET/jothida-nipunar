@@ -477,8 +477,10 @@ export default {
   "common.send": "Send",
 
   // ── Advisory (AI assistants page) ──
-  "adv.title": "Astrology assistants",
-  "adv.pick": "What topic would you like advice on?",
+  "adv.title": "Consultation",
+  "adv.pick": "Which need would you like a reading for?",
+  "adv.ask": "Your own question",
+  "adv.askSub": "Ask about any topic",
   "adv.aiNotice": "The answers come from an AI assistant, not a human astrologer.",
   "adv.assistants": "Assistants",
   "adv.aiAssistant": "Assistant",

@@ -54,7 +54,7 @@ try {
   const nav = () => page.locator("nav.bottom-nav button");
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
   await page.locator(".home-v2").waitFor({ timeout: 60000 });
-  ok((await page.locator("[data-home-need]").count()) >= 17, "home: need tiles"); await bad("home");
+  ok((await page.locator("[data-home-service]").count()) === 6, "home: 6 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
   await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
   ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); await bad("summary");
@@ -65,8 +65,8 @@ try {
     await page.locator(`[data-deep=${k}]`).click(); await settled(); await page.waitForTimeout(600); await bad(`tool ${k}`);
     await page.locator("[data-deep-back]").first().click(); await page.waitForTimeout(300);
   }
-  await nav().nth(3).click(); await settled(); ok((await page.locator("[data-persona]").count()) === 8, "advisory: 8 personas"); ok((await page.locator("[data-ai-notice], .adv-ai-notice").count()) >= 0, "advisory ok");
-  await page.locator("[data-persona]").first().click(); await page.waitForTimeout(1200); await bad("chat");
+  await nav().nth(3).click(); await settled(); ok((await page.locator("[data-adv-need]").count()) >= 14, "advisory: need tiles"); ok((await page.locator("[data-adv-ask]").count()) === 1, "advisory: free question"); ok((await page.locator("[data-ai-notice], .adv-ai-notice").count()) >= 0, "advisory ok");
+  await page.locator("[data-adv-ask]").click(); await page.waitForTimeout(1200); await bad("chat");
   await page.locator(".chat-back").click(); await page.waitForTimeout(500);
   await nav().nth(4).click(); await settled(); await bad("account");
   await nav().nth(0).click(); await page.locator(".home-v2").waitFor({ timeout: 30000 });

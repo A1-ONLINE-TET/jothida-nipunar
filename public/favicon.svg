@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <radialGradient id="g" cx="40%" cy="40%">
-      <stop offset="0%" stop-color="#f0c75e"/>
-      <stop offset="100%" stop-color="#8b6914"/>
-    </radialGradient>
-  </defs>
-  <circle cx="50" cy="50" r="45" fill="url(#g)"/>
-  <text x="50" y="62" text-anchor="middle" font-size="40" fill="#0a0518">☉</text>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f58a45"/><stop offset=".55" stop-color="#e8641a"/><stop offset="1" stop-color="#c44f0e"/></linearGradient></defs>
+  <rect width="100" height="100" rx="22" fill="url(#g)"/>
+  <circle cx="50" cy="50" r="32" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="12 4.76" stroke-linecap="round"/>
+  <path d="M50 26 C51.6 40 54.8 43 68 50 C54.8 57 51.6 60 50 74 C48.4 60 45.2 57 32 50 C45.2 43 48.4 40 50 26Z" fill="#fff"/>
 </svg>

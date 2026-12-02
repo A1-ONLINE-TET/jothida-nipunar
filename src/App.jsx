@@ -1,14 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy } from "react";
 // PDF தலைப்புப் படம் (61 KB base64) — PDF உருவாக்கும்போது மட்டும் ஏற்றப்படும்.
-let MURUGAN_IMG = "";
-const loadPdfImage = () => MURUGAN_IMG ? Promise.resolve() : import("./murugan-b64.js").then((m) => { MURUGAN_IMG = m.MURUGAN_IMG; }).catch(() => {});
 // SATHYA ASTRO logo — splash 3-layer composite (background removed, separate
 // layers in public/logo/): zodiac ring + compass counter-rotate behind the
 // fixed brand text. Public assets → referenced by URL, not import.
-const zodiacRingImg = "/logo/zodiac-ring.webp";
-const compassImg = "/logo/compass.webp";
-const logoFullImg = "/logo/logo-full.webp"; // static composite — welcome/header
-const newZodiacWheelImg = "/logo/new-zodiac-wheel.webp";
 import HomeScreen from "./components/HomeScreen";
 // முகப்பு உடனே தேவை; மற்ற திரைகள் திறக்கும்போது ஏற்றப்படும் (முதல் திறப்பு வேகமாக).
 const AdvisoryScreen = lazy(() => import("./components/AdvisoryScreen"));
@@ -629,7 +623,7 @@ const PDF_BASE_CSS = `*{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Noto Sans Tamil',sans-serif;background:#f5f6f8;color:#1e2a3b;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{max-width:760px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
 .hdr{background:linear-gradient(135deg,#f58a45,#e8641a 55%,#c44f0e);text-align:center;padding:20px 20px 16px;color:#ffffff}
-.hdr img{width:64px;height:64px;object-fit:contain;border-radius:50%;background:#ffffff;padding:4px;margin-bottom:8px}
+.hdr img{width:200px;height:auto;object-fit:contain;border-radius:12px;background:#ffffff;padding:6px 10px;margin-bottom:8px}
 .hdr h1{font-size:20px;font-family:'Noto Serif Tamil',serif;letter-spacing:0.5px}
 .hdr .nm{font-size:17px;font-weight:700;margin-top:4px}
 .hdr .sub{font-size:11px;opacity:0.9;margin-top:4px}
@@ -898,7 +892,6 @@ export default function AstrologyApp() {
   };
   const [horoscope, setHoroscope] = useState(null);
   // ஜாதகம் தயாரானதும் PDF தலைப்புப் படத்தை முன்கூட்டியே ஏற்று — "PDF பதிவிறக்கு" தட்டும்போது காத்திருக்க வேண்டாம்.
-  useEffect(() => { if (horoscope) loadPdfImage(); }, [horoscope]);
   const [prediction, setPrediction] = useState("");
   const [predictionLoading, setPredictionLoading] = useState(false);
   // ஜாதக முடிவுப் பக்கத்தின் உள்-tabs: summary | chart | palan | dasha | deep
@@ -1734,7 +1727,7 @@ export default function AstrologyApp() {
       case "festivals":   goTo(SCREEN.FESTIVALS); break;
       case "navagraha":   setToolFrom("home"); goTo(SCREEN.NAVAGRAHA); break;
       case "remedy":      openResultView("remedy"); break;
-      default:            if (String(key).startsWith("need:")) openNeed(key.slice(5), "home"); break;
+      default:            if (String(key).startsWith("need:")) openNeed(key.slice(5), "advisory"); break; // தேவை ஓடுகள் இப்போது ஆலோசனைப் பக்கத்தில் மட்டும் (2026-12-02)
     }
   };
   // தேவைப் பலன் (18 தேவைகள்; needs.js): life → ஜாதகம் தயாரான பின் அரட்டைத் திரையில் அந்தத் தேவையின் முழுப் பலன் தானாக;
@@ -1874,8 +1867,7 @@ export default function AstrologyApp() {
           display:"flex", flexDirection:"column", alignItems:"center"}}>
           {/* logo/brand — SATHYA ASTRO full logo */}
           <div style={{position:"relative", marginTop:12, marginBottom:18}}>
-            <img src={logoFullImg} alt="SATHYA ASTRO — ஜோதிட நிபுணர்" style={{position:"relative", width:220, maxWidth:"72vw",
-              height:"auto", objectFit:"contain", filter:"drop-shadow(0 8px 26px rgba(170,140,85,0.32))"}}/>
+            <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254" style={{position:"relative", width:300, maxWidth:"80vw", height:"auto", objectFit:"contain"}}/>
           </div>
           <h1 className="jn-serif" style={{fontSize:30, fontWeight:700, margin:"0 0 6px", letterSpacing:1,
             background:"linear-gradient(180deg,#f58a45,#e8641a 60%,#c44f0e)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text"}}>ஜோதிட நிபுணர்</h1>
@@ -1927,19 +1919,19 @@ export default function AstrologyApp() {
         style={{display:"flex", flexDirection:"column", alignItems:"center",
           animation:"splashIn 1.0s ease-out"}}>
 
-        {/* புதிய சின்னம் (முகப்பின் தலைப்புப் படத்திலுள்ள அதே "Sathya Astro") — விளிம்புகள் மெல்லக் கரையும் */}
+        {/* சின்னம் (2026-12-02 நவீன வடிவம் — /logo/sathya-astro.webp, alpha; mask இல்லை) */}
         <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254"
-          style={{width:"min(94vw,430px)", height:"auto", objectFit:"contain", WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, transparent 100%)", maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 76%, transparent 100%)"}}/>
+          style={{width:"min(80vw,360px)", height:"auto", objectFit:"contain"}}/>
       </div>
 
       {/* tagline + loader */}
       <div style={{textAlign:"center", zIndex:3, marginTop:20, animation:"splashIn 1.5s ease-out"}}>
         <div style={{display:"flex", alignItems:"center", justifyContent:"center", gap:12, margin:"0 0 8px"}}>
-          <span style={{width:30, height:1, background:"linear-gradient(90deg,transparent,#bba368)"}}/>
+          <span style={{width:30, height:1, background:"linear-gradient(90deg,transparent,#f58a45)"}}/>
           <p className="jn-serif" style={{fontSize:15, color:"#1e2a3b", letterSpacing:2, fontWeight:700, margin:0}}>ஜோதிட நிபுணர்</p>
-          <span style={{width:30, height:1, background:"linear-gradient(90deg,#bba368,transparent)"}}/>
+          <span style={{width:30, height:1, background:"linear-gradient(90deg,#f58a45,transparent)"}}/>
         </div>
-        <p style={{fontSize:12, color:"#a08a55", letterSpacing:2.4, margin:0, textTransform:"uppercase"}}>பாரம்பரிய வேத ஜோதிடம்</p>
+        <p style={{fontSize:12, color:"#76819a", letterSpacing:2.4, margin:0, textTransform:"uppercase"}}>பாரம்பரிய வேத ஜோதிடம்</p>
         <div style={{width:148, height:3, borderRadius:3, background:"rgba(170,140,85,0.15)",
           overflow:"hidden", margin:"18px auto 0"}}>
           <div className="jn-load-bar" style={{height:"100%", width:"42%", borderRadius:3,
@@ -2169,7 +2161,7 @@ export default function AstrologyApp() {
         )}
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}>
           <div>
-            <h2 style={{fontSize:20,fontWeight:700,margin:"0 0 2px",color:"#3e4c99",letterSpacing:0.5}}>{t("form.title")}</h2>
+            <h2 style={{fontSize:20,fontWeight:700,margin:"0 0 2px",color:"#1e2a3b",letterSpacing:0.5}}>{t("form.title")}</h2>
             <p style={{fontSize:12,color:T.accent,margin:0,fontWeight:500}}>{t("form.sub")}</p>
           </div>
           {profiles.length > 0 && (
@@ -2460,7 +2452,6 @@ export default function AstrologyApp() {
     const birthTime = formData.tob ? `${formData.tob} ${formData.ampm === "PM" ? t("ob.time.pm") : t("ob.time.am")}` : "—";
 
     const downloadPDF = async () => {
-      await loadPdfImage();
       const h = horoscope;
       const fmtD = (d) => d ? d.toLocaleDateString("ta-IN") : "";
       // முழு வாழ்க்கைப் பலன் (/api/integrated Mode 2) — PDF-க்குத் தேவை; இன்னும் ஏற்றப்படவில்லை எனில் இப்போது ஏற்று

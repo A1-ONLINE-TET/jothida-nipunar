@@ -48,7 +48,7 @@ export async function renderShareCard({ title, subtitle, headline, headlineTone 
   // தலைப்புப் பட்டை (காவி gradient)
   const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, ORANGE); g.addColorStop(1, DEEP);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 200);
-  if (logo) { const s = 120; ctx.save(); ctx.beginPath(); ctx.arc(PAD + s / 2, 100, s / 2, 0, Math.PI * 2); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); ctx.drawImage(logo, PAD, 40, s, s); ctx.restore(); }
+  if (logo) { const w = 300, h = Math.round(w * 254 / 780); ctx.save(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(PAD, 100 - h / 2 - 8, w + 24, h + 16, 16); ctx.fill(); ctx.drawImage(logo, PAD + 12, 100 - h / 2, w, h); ctx.restore(); }
   ctx.fillStyle = "#fff"; ctx.textBaseline = "middle";
   ctx.font = `800 54px ${FONT}`; ctx.fillText(title || "", PAD + 150, 82);
   ctx.font = `500 34px ${FONT}`; ctx.fillText(subtitle || "", PAD + 150, 136);

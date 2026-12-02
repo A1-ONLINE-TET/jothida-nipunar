@@ -1,14 +1,14 @@
 /* SATHYA ASTRO — முகப்பு (.home-v2), ஆலோசனைப் பக்கத்தின் மேற்பகுதி (.app-shell), கீழ்ப்பட்டை, உதவியாளர் அட்டைகள். */
 :root {
   --h-navy: #1e2a3b;
-  --h-gold: #e6aa43;
-  --h-gold-dark: #ad6d21;
+  --h-gold: #e8641a;
+  --h-gold-dark: #c44f0e;
   --h-cream: #fffaf1;
   --h-muted: #777777;
 }
 
 .app-shell button:focus-visible,
-.app-shell a:focus-visible { outline: 3px solid #e6aa43; outline-offset: 2px; }
+.app-shell a:focus-visible { outline: 3px solid #f58a45; outline-offset: 2px; }
 
 .app-shell {
   position: relative;
@@ -24,12 +24,13 @@
   box-sizing: border-box;
   color: var(--h-navy);
   font-family: "Noto Sans Tamil", "Latha", system-ui, sans-serif;
-  background: linear-gradient(180deg, #ffffff 0%, #fdfdff 55%, #f7f9ff 100%);
+  background: #f5f6f8;
 }
 
 .app-shell * { box-sizing: border-box; }
 
 /* ── modern digital-celestial backdrop (pure white + vibrant pops) ── */
+.sky-glow, .sky-moon, .sky-stars { display: none; }
 .sky-glow { position: absolute; z-index: -3; border-radius: 50%; pointer-events: none; filter: blur(48px); }
 .sky-glow-gold { top: -130px; right: -70px; width: 360px; height: 360px;
   background: radial-gradient(circle, rgba(124, 92, 246, 0.16), transparent 68%); }
@@ -71,29 +72,24 @@
 /* ══ முகப்பு (பயனர் கொடுத்த வடிவமைப்பு, 2026-11): வானம்–மலை தலைப்புப் படம், பச்சை–தங்க நிறங்கள்,
    வண்ண ஓடுகள், கீழே அலை. இந்தப் பகுதி முகப்புக்கு மட்டும் (.home-v2). ══ */
 .app-shell.home-v2 {
-  --t-teal: #0b5f66; --t-teal-dark: #024b5b; --t-gold: #e9b25a; --t-orange: #d9822b; --t-ink: #0f2233; --t-muted: #55626f;
+  --t-saffron: #e8641a; --t-saffron-deep: #c44f0e; --t-gold: #ffd6bc; --t-orange: #e8641a; --t-ink: #1e2a3b; --t-muted: #55626f;
   padding: 0; color: var(--t-ink);
-  background: linear-gradient(180deg, #e2eeea 0%, #ecf4ef 32%, #f2f8f2 58%, #f4f9f3 100%);
+  background: #f5f6f8;
 }
-.home-banner { position: relative; flex: 0 0 auto; width: 100%; margin: 0; line-height: 0; }
+.home-banner { position: relative; flex: 0 0 auto; width: 100%; margin: 0; line-height: 0; border-radius: 0 0 26px 26px; overflow: hidden; box-shadow: 0 10px 26px -12px rgba(196, 79, 14, 0.45); }
 .home-banner img { display: block; width: 100%; height: auto; aspect-ratio: 1038 / 362; object-fit: cover; }
-/* படத்தின் கீழ் விளிம்பு (ஏரி நிறம்) பக்கப் பின்னணியில் மெல்லக் கரையும் */
-.home-banner::after {
-  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(100% - 1px); height: 64px; pointer-events: none;
-  background: linear-gradient(180deg, #6cb3b6 0%, rgba(226, 238, 234, 0) 100%);
-}
-.home-body { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 0 16px; margin-top: -4px; }
+.home-body { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 0 16px 24px; margin-top: 14px; }
 
 /* ── புதிய பயனர் அழைப்பு ── */
 .start-card {
   display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 10px 11px;
-  border: 1.5px solid var(--t-gold); border-radius: 22px; background: linear-gradient(180deg, #fff7e8, #feecd0);
+  border: 1.5px solid #ffd6bc; border-radius: 18px; background: linear-gradient(180deg, #ffffff, #fff2e8);
   color: var(--t-ink); cursor: pointer; text-align: left; font-family: inherit;
-  box-shadow: 0 8px 20px rgba(150, 105, 30, 0.16), 0 1px 0 #ffffff inset;
+  box-shadow: 0 8px 20px rgba(196, 79, 14, 0.12), 0 1px 0 #ffffff inset;
 }
 .start-icon {
   display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 13px;
-  background: linear-gradient(145deg, #028490, var(--t-teal-dark)); color: #f6cf7a; box-shadow: 0 4px 10px rgba(2, 75, 91, 0.3);
+  background: linear-gradient(145deg, #f58a45, #c44f0e); color: #ffffff; box-shadow: 0 4px 10px rgba(196, 79, 14, 0.3);
 }
 .start-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .start-copy b { font-size: clamp(12.5px, 3.3vw, 16px); letter-spacing: -0.2px; font-weight: 800; line-height: 1.35; }
@@ -106,15 +102,15 @@
 /* ── இன்றைய பஞ்சாங்கம் ── */
 .today-card {
   display: block; width: 100%; margin: 0; padding: 12px 14px 13px;
-  border: 1px solid #ffffff; border-radius: 22px; background: #ffffff; color: var(--t-ink);
-  box-shadow: 0 10px 26px rgba(20, 70, 70, 0.10); cursor: pointer; text-align: left; font-family: inherit;
+  border: 1px solid #ffffff; border-radius: 18px; background: #ffffff; color: var(--t-ink);
+  box-shadow: 0 2px 10px rgba(35, 55, 95, 0.06); cursor: pointer; text-align: left; font-family: inherit;
 }
 .today-head { display: flex; align-items: center; gap: 10px; }
-.today-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: #d3f4eb; color: #0a5e5b; }
+.today-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: #fff2e8; color: #e8641a; }
 .today-date { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .today-date b { font-size: clamp(14.5px, 3.9vw, 17px); font-weight: 800; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
 .today-date small { font-size: 11.5px; color: var(--t-muted); line-height: 1.45; letter-spacing: -0.1px; }
-.today-more { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; min-height: 30px; padding: 0 9px 0 11px; border-radius: 999px; background: #fdefd4; color: var(--t-orange); }
+.today-more { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; min-height: 30px; padding: 0 9px 0 11px; border-radius: 999px; background: #fff2e8; color: #c44f0e; }
 .today-more small { font-size: 11.5px; font-weight: 800; }
 .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 0; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e6ece9; }
 .today-cell { display: flex; align-items: flex-start; gap: 7px; min-width: 0; padding-right: 6px; }
@@ -160,17 +156,6 @@
 .today-grid b { font-size: clamp(13.5px, 3.7vw, 15.5px); font-weight: 800; color: var(--t-ink); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .today-grid i { font-style: normal; font-size: 11px; color: var(--t-muted); line-height: 1.35; }
 
-/* ── கீழ் அலை (அலங்காரம்) — நிலையான கீழ்ப்பட்டைக்குப் பின்னால் அதே நிறம் தொடரும் ── */
-.home-wave { flex: 0 0 auto; margin-top: auto; padding-top: 12px; line-height: 0; }
-.home-wave-art {
-  background: linear-gradient(90deg, #046a76 0%, #2a9799 50%, #178d8f 100%) bottom / 100% 45% no-repeat;
-}
-.home-wave img {
-  display: block; width: 100%; height: auto; aspect-ratio: 1038 / 153;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent 100%);
-}
-.home-wave-fill { height: calc(58px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #046a76 0%, #2a9799 50%, #178d8f 100%); }
 
 .round-button {
   display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%;
@@ -232,9 +217,9 @@
   position: relative; display: flex; align-items: center; flex-direction: column; justify-content: flex-start;
   min-width: 0; padding: 9px 4px 10px; border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 20px; font-family: inherit;
   background: #ffffff; color: var(--t-ink, #0f2233); text-align: center; cursor: pointer;
-  box-shadow: 0 8px 18px rgba(20, 70, 70, 0.09); transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow: 0 2px 10px rgba(35, 55, 95, 0.06); transition: transform 180ms ease, box-shadow 180ms ease;
 }
-.service-card:hover { transform: translateY(-3px); box-shadow: 0 12px 22px rgba(20, 70, 70, 0.14); }
+.service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(35, 55, 95, 0.12); }
 .service-card:active { transform: scale(0.98); }
 .service-icon {
   display: grid; place-items: center; width: clamp(44px, 12.6vw, 56px); height: clamp(44px, 12.6vw, 56px);
@@ -332,18 +317,14 @@
 .today-lines b { font-weight: 700; color: #1e2a3b; font-variant-numeric: tabular-nums; }
 .today-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 10px; }
 .today-actions button.today-share { background: #fff; border-color: #ffd6bc; color: #e8641a; min-width: 44px; padding: 6px 10px; }
-.today-brief { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: #3f4b58; }
-.today-brief b { font-weight: 700; color: #1e2a3b; font-variant-numeric: tabular-nums; }
-.today-brief .good b { color: #2e7d5b; } .today-brief .bad b { color: #c0564f; }
-.today-actions button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 12px; border: 1px solid #cfe6da; background: #eaf5ef; color: #e8641a; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 6px 8px; }
-.today-actions button:last-child { background: #f8f3e6; border-color: #e9dcc0; }
+.today-actions button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 12px; border: 1px solid #ffd6bc; background: #ffffff; color: #c44f0e; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 6px 8px; }
 .home-section-title { display: flex; flex-direction: column; gap: 2px; margin: 14px 2px 8px; }
 .home-section-title b { font-size: 15px; font-weight: 800; color: #1e2a3b; line-height: 1.3; }
 .home-section-title small { font-size: 12px; color: #55626f; line-height: 1.45; }
 .needs-section { width: 100%; }
-.need-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border-radius: 16px; border: 1px solid rgba(20, 70, 70, 0.08); background: #ffffff; box-shadow: 0 6px 14px rgba(20, 70, 70, 0.08); cursor: pointer; font-family: inherit; text-align: center; }
+.need-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border-radius: 16px; border: 1px solid #eef1f6; background: #ffffff; box-shadow: 0 2px 10px rgba(35, 55, 95, 0.06); cursor: pointer; font-family: inherit; text-align: center; }
 .need-card:active { transform: scale(0.98); }
-.need-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #e9f5f4; color: #2e8b84; flex: 0 0 auto; }
+.need-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff2e8; color: #e8641a; flex: 0 0 auto; }
 .need-title { font-size: clamp(11.5px, 3vw, 12.5px); line-height: 1.3; font-weight: 700; color: #1e2a3b; letter-spacing: -0.1px; overflow-wrap: anywhere; }
 .needs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .need-full { flex-direction: row; justify-content: flex-start; text-align: left; gap: 12px; padding: 12px 14px; margin-bottom: 8px; min-height: 64px; background: linear-gradient(135deg, #e8641a, #f58a45); color: #ffffff; border: none; }
@@ -358,3 +339,15 @@
 .peach .need-icon  { background: #fbdcbb; color: #dd6b1a; }
 .yellow .need-icon { background: #e9efcd; color: #3f8f2f; }
 .blue .need-icon   { background: #cfe8fb; color: #1a8fe3; }
+
+/* ── ஆலோசனைப் பக்கம் (2026-12-02): தேவை ஓடுகள் இங்கே மட்டும் (முகப்பில் இல்லை — ஒரு சேவை ஒரே இடத்தில்) ── */
+.adv-head { text-align: center; padding: 6px 4px 2px; }
+.adv-head h1 { margin: 0; font-size: clamp(18px, 4.8vw, 22px); font-weight: 800; color: #1e2a3b; line-height: 1.25; }
+.adv-head p { margin: 4px 0 0; font-size: 13px; color: #55626f; line-height: 1.5; }
+.adv-head .adv-ai { font-size: 12px; color: #76819a; }
+.adv-body { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.need-ask { flex-direction: row; justify-content: flex-start; text-align: left; gap: 12px; padding: 12px 14px; min-height: 60px; background: #ffffff; border: 1.5px solid #ffd6bc; }
+.need-ask .need-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.need-ask .need-copy b { font-size: 14px; font-weight: 800; line-height: 1.3; color: #1e2a3b; }
+.need-ask .need-copy small { font-size: 11.5px; line-height: 1.4; color: #55626f; }
+.need-ask svg:last-child { color: #e8641a; flex: 0 0 auto; }

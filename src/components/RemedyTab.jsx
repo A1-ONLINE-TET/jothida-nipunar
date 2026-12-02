@@ -13,7 +13,7 @@ import { useLang } from "../i18n/index.js";
 import { useProse } from "../prose.js";
 
 const INK = "#27303f", SOFT = "#4a5365", MUTED = "#55626f", LINE = "#e3e8f2", NAVY = "#1e2a3b";
-const TEAL = "#2e8b84", TEAL_DARK = "#226b66", TEAL_TINT = "#e9f5f4";
+const TEAL = "#e8641a", TEAL_DARK = "#c44f0e", TEAL_TINT = "#fff2e8";
 const GREEN = "#2e7d5b", RED = "#c0564f", GOLD = "#c44f0e";
 
 const STAGE = {

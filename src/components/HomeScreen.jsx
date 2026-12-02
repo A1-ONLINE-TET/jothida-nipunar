@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  Heart, CalendarDays, ChevronRight, Hash, Baby, PartyPopper, Flame, LayoutGrid, Star, Sunrise, Moon, Sparkles,
+  Heart, CalendarDays, ChevronRight, Hash, Baby, PartyPopper, Flame, LayoutGrid, Star, Sunrise, Moon,
   CircleCheck, Ban, Compass, Clock, Bell, ChevronDown, Share2,
 } from "lucide-react";
 import { shareCardOrText } from "../share-card.js";
@@ -9,7 +9,6 @@ import "./home.css";
 import BottomNav from "./BottomNav.jsx";
 import { kizhamai } from "./tools-data.js";
 import { useLang } from "../i18n/index.js";
-import { NEEDS } from "./needs.js";
 
 // "12 ராசி பலன்" ஓட்டின் சின்னம்: 12 பிரிவுச் சக்கரம், நடுவில் சூரியன் (lucide-இல் இல்லாததால் இங்கே).
 function ZodiacIcon(props) {
@@ -138,14 +137,6 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
               </span>
               <span className="today-more" aria-hidden="true"><small>{t(todayOpen ? "common.less" : "common.more")}</small><ChevronDown size={16} strokeWidth={2.4} style={{ transition: "transform .18s", transform: todayOpen ? "rotate(180deg)" : "none" }} /></span>
             </button>
-            {/* மடங்கியிருக்கும்போதும் நாளின் சாரம் ஒரு வரி — நல்ல நேரம் · ராகு காலம் (2026-12-02) */}
-            {!todayOpen && (
-              <div className="today-brief" data-home-brief>
-                <span><b>{tTithi(today.tithi)}</b> · {tNak(today.nakshatra)}</span>
-                {today.gowri && <span className="good">{t("pan.goodTime")} <b>{goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai]).split(" · ")[0]}</b></span>}
-                <span className="bad">{t("pan.rahu")} <b>{spaced(today.rahuKalam)}</b></span>
-              </div>
-            )}
             {todayOpen && (<>
             {/* இன்றைய விசேஷம் + வரும் நாட்கள் (பட்டியல் கிடைத்திருந்தால் மட்டும்) */}
             {special && (special.today.length > 0 || special.upcoming.length > 0) && (
@@ -192,27 +183,6 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
           </div>
         )}
 
-        {/* உங்கள் தேவைகள் — 18 ஓடுகள் + முழு வாழ்க்கைப் பலன் (ஒவ்வொன்றும் ஜாதகத்தின் அந்தப் பகுதிக்கு ஒரே தட்டு) */}
-        <section className="needs-section" aria-label={t("home.needs.title")}>
-          <div className="home-section-title"><b>{t("home.needs.title")}</b></div>
-          <button className="need-card need-full" data-home-need="full" onClick={() => handle("fullreading")}>
-            <span className="need-icon"><Sparkles size={22} strokeWidth={1.9} /></span>
-            <span className="need-copy"><b>{t("need.full")}</b><small>{t("need.fullSub")}</small></span>
-            <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
-          </button>
-          <div className="needs-grid">
-            {NEEDS.map((n) => {
-              const Icon = n.icon;
-              return (
-                <button className={`need-card ${n.theme}`} key={n.key} data-home-need={n.key} onClick={() => handle(`need:${n.key}`)}>
-                  <span className="need-icon"><Icon size={22} strokeWidth={1.9} /></span>
-                  <span className="need-title">{t(`need.${n.key}`)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
         <div className="home-section-title"><b>{t("home.services.title")}</b></div>
         <section className="services-grid" aria-label={t("home.servicesAria")}>
           {services.map((service) => {
@@ -230,10 +200,6 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
         </section>
       </div>
 
-      <div className="home-wave" aria-hidden="true">
-        <div className="home-wave-art"><img src="/logo/home-wave.webp" alt="" width="1038" height="153" loading="lazy" decoding="async" /></div>
-        <div className="home-wave-fill" />
-      </div>
 
       <BottomNav active="home" onNav={handle} />
     </main>
