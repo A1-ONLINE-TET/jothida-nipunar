@@ -307,6 +307,7 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
     const F = pf.full;
     ok("porutham full: bride/groom blocks with verdict, seventh lord, karaka, factors", F && ["bride", "groom"].every((k) => F[k] && typeof F[k].verdict === "string" && F[k].seventh && F[k].seventh.lord && F[k].karaka && F[k].karaka.name && Array.isArray(F[k].factors)));
     ok("porutham full: karaka = குரு (பெண்) / சுக்கிரன் (ஆண்)", F.bride.karaka.name === "குரு" && F.groom.karaka.name === "சுக்கிரன்");
+    ok("porutham full: doshas table 6 rows (செவ்வாய், கால சர்ப்பம், ஏழரைச் சனி, நாடி, ரஜ்ஜு, பாப சாம்யம்) both sides", Array.isArray(F.doshas) && F.doshas.length === 6 && F.doshas.every((d) => d.name && d.bride && d.groom && typeof d.bride.t === "string" && ["good", "care", "mid"].includes(d.bride.tone)));
     ok("porutham full: verdict label/tone/reasons/advice", F.verdict && ["good", "care", "bad"].includes(F.verdict.tone) && /பொருந்தும்|பொருத்தம் குறைவு/.test(F.verdict.label) && F.verdict.reasons.length >= 2 && F.verdict.advice.length > 20);
     ok("porutham full: commonWindows sorted Date ranges", Array.isArray(F.commonWindows) && F.commonWindows.every((w, i) => w.start instanceof Date && w.end > w.start && (i === 0 || w.start >= F.commonWindows[i - 1].start)));
     ok("porutham full: compare good/care lines, no notes when geo+time given", F.compare && Array.isArray(F.compare.good) && Array.isArray(F.compare.care) && F.notes.length === 0);

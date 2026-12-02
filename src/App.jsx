@@ -26,7 +26,7 @@ import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport 
 import { payStatus, payFor } from "./pay.js";
 import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED } from "./products.js";
 import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
-import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml } from "./report-render.js";
+import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa } from "./report-render.js";
 
 // ── FREE MODE ──────────────────────────────────────────────────────
 // இப்போது எல்லாம் இலவசம். ஆழமான AI பதிலுக்கு பணம் தேவையில்லை.
@@ -583,7 +583,7 @@ const shareOut = (title, text) => {
 const calmTone = (c) => { const k = String(c || "").toLowerCase(); return k === "#0d7a30" ? "#2e7d5b" : k === "#cc1a1a" ? "#c0564f" : k === "#b8860b" ? "#c44f0e" : (c || "#27303f"); };
 // தேதி — தேர்ந்த மொழியின் locale-இல் (மாதப் பெயர் தானாக மொழிபெயர்ப்பாகும்: ஜூன்/Jun/जून)
 const DATE_LOCALE = { ta: "ta-IN", en: "en-GB", hi: "hi-IN" };
-const fmtDateTa = (d) => d ? new Date(d).toLocaleDateString(DATE_LOCALE[getLang()] || "ta-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+const fmtDateTa = (d) => d ? new Date(d).toLocaleDateString(DATE_LOCALE[getLang()] || "ta-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
 // பிறந்த இடத்தின் நேர மண்டலம் (IANA பெயர்) — "" = இந்தியா. Offset-ஐ server கணக்கிடும்
 // (கோடைக்கால நேரம், வரலாற்று மாற்றங்கள் உட்பட); இங்கே பெயர் மட்டும்.
 const BIRTH_ZONES = [
@@ -718,7 +718,7 @@ function MoreBtn({ open, onClick, dataKey }) {
 }
 // 12 பிரிவுகளின் வரிசை — அதிகம் கேட்கப்படுபவை முதலில் (சுருக்கம், பலன்கள், சுருக்க அட்டை மூன்றிலும் இதே வரிசை; 2026-12-01 மறுவடிவமைப்பு)
 const AREA_ORDER = ["marriage","career","health","wealth","education","children","family","property","business","foreign","self","spirituality"];
-const fmtMYta = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year: "numeric", month: "short" }) : "");
+const fmtMYta = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString("ta-IN", { year: "numeric", month: "long" }) : "");
 const AREA_STYLE = {
   self:      { icon: UserRound,     color: "#5565b8", tint: "#fff2e8", short: "குணநலன்" },
   wealth:    { icon: Coins,         color: "#c07a4a", tint: "#faf0e8", short: "தனம்" },
@@ -832,6 +832,15 @@ function PoruthPerson({ who, accent, tint, value, onChange, profiles, inputStyle
   );
 }
 
+
+// PDF-ஐப் புதிய சாளரத்தில் திறத்தல் (module-level — எல்லாத் திரைகளுக்கும்; popup தடை எனில் document.write)
+function openPdfWindowG(html) {
+  try {
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" }); const url = URL.createObjectURL(blob);
+    const opened = window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (!opened) throw new Error("popup-blocked");
+  } catch (e) { const w = window.open("", "_blank"); if (w) { w.document.write(html); w.document.close(); } }
+}
 
 export default function AstrologyApp() {
   const { lang, t, tList, tNak, tRashi, tPlanet, tTithi, tYogam, tKaranam, tGowri, tWeekday, tDir, tPhase, tMonth, tGem, tColor, tFestival } = useLang();
@@ -1200,7 +1209,7 @@ export default function AstrologyApp() {
     const upcoming = [];
     for (let i = 1; i <= 7 && upcoming.length < 3; i++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), n = names(isoOf(d));
-      if (n.length) upcoming.push({ when: i === 1 ? "நாளை" : d.toLocaleDateString("ta-IN", { day: "numeric", month: "short" }), names: n });
+      if (n.length) upcoming.push({ when: i === 1 ? "நாளை" : d.toLocaleDateString("ta-IN", { day: "numeric", month: "long" }), names: n });
     }
     return { today: names(isoOf(now)), upcoming };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2592,7 +2601,7 @@ export default function AstrologyApp() {
     const TONE3 = { good:["#eaf5ef","#cfe6da","#2e7d5b"], caution:["#fbeeed","#f0d6d3","#c0564f"], neutral:["#f8f3e6","#e9dcc0","#7d6a3f"] };
     const toneChip = (tone) => { const [bg, bd, fg] = TONE3[tone] || TONE3.neutral; return { fontSize:12, fontWeight:600, padding:"4px 11px", borderRadius:999, background:bg, border:`1px solid ${bd}`, color:fg, lineHeight:1.5 }; };
     const fmtRange = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
-    const fmtDay = (iso) => { const [y,m,dd] = String(iso).split("-").map(Number); return y && m ? new Date(y, m-1, dd||1).toLocaleDateString("ta-IN", { day:"numeric", month:"short" }) : String(iso); };
+    const fmtDay = (iso) => { const [y,m,dd] = String(iso).split("-").map(Number); return y && m ? new Date(y, m-1, dd||1).toLocaleDateString("ta-IN", { day:"numeric", month:"long" }) : String(iso); };
     const catToArea = (k) => (k === "personal" ? "self" : k === "finance" ? "wealth" : k);
     const scrollToArea = (k) => { const el = document.querySelector(`[data-area="${k}"]`); if (el) { setOpenAreas(prev => { const n = new Set(prev); n.add(k === "family" ? "__family" : k); return n; }); el.scrollIntoView({ block:"start", behavior:"smooth" }); } };
     // ஒரே மடக்கு/விரி சொல் எல்லா அட்டைகளிலும்
@@ -2604,16 +2613,11 @@ export default function AstrologyApp() {
         if (!opened) throw new Error("popup-blocked");
       } catch (e) { const w = window.open("", "_blank"); if (w) { w.document.write(html); w.document.close(); } else alert(title); }
     };
-    const pdfShell = (title, name, bodyHtml) => `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${escapeHtml(name)} — ${title}</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>${PDF_BASE_CSS}</style></head><body><div class="page">
-<div class="hdr"><img src="${location.origin}/logo/sathya-astro.webp" alt=""/><h1>${title}</h1><div class="nm">${escapeHtml(name)}</div><div class="sub">ஜோதிட நிபுணர் · SATHYA ASTRO</div></div>
-<div class="body">${bodyHtml}</div>
-<div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${(AYANAMSA_SYSTEMS[ayanamsaKey]||AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம் • உருவாக்கம்: ${new Date().toLocaleDateString("ta-IN")}</div>
-</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
+    // எல்லா PDF-க்கும் ஒரே கூடு (2026-12-02): theme நிறம் + "கொடுத்த விவரம்" பெட்டி + நிறப் பகுதிகள் + மஞ்சள் முனைகள் + சரவண பவ (src/report-render.js)
+    const pdfShell = (title, name, bodyHtml, theme = "full", givenHtml = "", sub = "") => pdfShellHtml({ title, name, bodyHtml, theme, givenHtml, sub, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) });
     const pdfSec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;
     const pdfLine = (txt) => `<div class="olabox">${escapeHtml(stripEmoji(String(txt)))}</div>`;
-    const pdfInfo = (h) => pdfSec("பிறப்பு விவரம்", `<table class="info-tbl"><tr><td>பெயர்</td><td>: ${escapeHtml(formData.name)}</td></tr><tr><td>பிறந்த நாள் / நேரம்</td><td>: ${formData.dob} • ${birthTime}</td></tr><tr><td>பிறந்த இடம்</td><td>: ${escapeHtml(formData.pob||"—")}</td></tr><tr><td>லக்னம்</td><td>: ${h.lagnaName}</td></tr><tr><td>ராசி / நட்சத்திரம்</td><td>: ${h.moonRashi} / ${h.nakshatra}, பாதம் ${h.nakshatraPada||1}</td></tr></table>`);
+    const pdfInfo = (h) => givenBoxHtml({ name: formData.name, dob: formData.dob, tob: formData.tob, ampm: formData.ampm, pob: formData.pob, gender: formData.gender }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]]);
     const pdfDasha = () => dashaData && dashaData.dashas ? pdfSec("விம்சோத்தரி தசை", `<table class="pt"><thead><tr><th>தசை</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${dashaData.dashas.map((d,i)=>`<tr${d.isCurrent?' style="background:#fff2e8;font-weight:700"':i%2?' class="alt"':''}><td>${d.name}</td><td>${d.startDate instanceof Date ? d.startDate.toLocaleDateString("ta-IN") : ""}</td><td>${d.endDate instanceof Date ? d.endDate.toLocaleDateString("ta-IN") : ""}</td></tr>`).join("")}</tbody></table>`) : "";
     // ஒரு வாழ்க்கைப் பிரிவின் அறிக்கை — தீர்ப்பு, எல்லாக் காரணிகள், ஒருங்கிணைந்த ஆதரவு/கவனம், எல்லாக் காலங்கள், தசை/கோசாரம், தோஷம், பரிகாரம், engine விரிவுரை (அரட்டையின் அதே பதில்), தசை அட்டவணை
     const downloadAreaPDF = async (areaKey) => {
@@ -2643,7 +2647,7 @@ export default function AstrologyApp() {
       }
       if (narrative) parts.push(pdfSec("விரிவுரை", `<p style="font-size:11px;line-height:1.9;white-space:pre-wrap">${escapeHtml(narrative)}</p>`));
       parts.push(pdfDasha());
-      openPdfWindow(pdfShell(`${st.short || areaKey} அறிக்கை`, formData.name, parts.join("")), "PDF");
+      openPdfWindow(pdfShell(`${st.short || areaKey} அறிக்கை`, formData.name, parts.slice(1).join(""), areaKey === "wealth" ? "wealth" : areaKey, parts[0], `${st.short || areaKey} · ஜோதிட நிபுணர் · SATHYA ASTRO`), "PDF");
     };
     // ஆண்டுப் பலன் அறிக்கை — /api/report/yearly (உரிமம்): வர்ஷபலன் + 12 மாதம்
     const downloadYearlyPDF = async (year) => {
@@ -2668,7 +2672,7 @@ export default function AstrologyApp() {
         }
         parts.push(pdfSec(`${mName(M.month)} ${year}`, rows.length ? rows.map(pdfLine).join("") : pdfLine("—")));
       }
-      openPdfWindow(pdfShell(`${year} ஆண்டுப் பலன்`, formData.name, parts.join("")), "PDF");
+      openPdfWindow(pdfShell(`${year} ஆண்டுப் பலன்`, formData.name, parts.slice(1).join(""), "yearly", parts[0], `${year} · ஜோதிட நிபுணர் · SATHYA ASTRO`), "PDF");
     };
     // அறிக்கைகள் அட்டை (சுருக்கம் tab): ஒவ்வொரு அறிக்கையும் — உரிமம் இருந்தால் PDF, இல்லையேல் விலை/வாங்கு
     const renderReportsCard = () => {
@@ -5639,7 +5643,7 @@ export default function AstrologyApp() {
                           <span style={{fontSize: 13,flex:1,color:ad.isCurrent?"#c44f0e":"#27303f"}}>{tPlanet(ad.name)}
                             {ad.isCurrent&&<span style={{fontSize: 11,background:"#e8dcc0",color:"#c44f0e",padding:"0 4px",borderRadius:3,marginLeft:4,fontWeight:700}}>{t("dasha.currentBadge")}</span>}
                           </span>
-                          <span style={{fontSize: 11.5,color:"#55626f"}}>{ad.startDate.toLocaleDateString(DATE_LOCALE[lang]||"ta-IN",{month:"short",year:"2-digit"})}</span>
+                          <span style={{fontSize: 11.5,color:"#55626f"}}>{ad.startDate.toLocaleDateString(DATE_LOCALE[lang]||"ta-IN",{month:"long",year:"2-digit"})}</span>
                           <span style={{fontSize: 11.5,color:"#55626f",transition:"transform 0.2s",transform:expandedDasha===`${i}-${j}`?"rotate(180deg)":"rotate(0)"}}>▾</span>
                         </div>
                         {(expandedDasha===`${i}-${j}`||String(expandedDasha).startsWith(`${i}-${j}-`))&&ad.pratyantardashas&&(
@@ -5725,41 +5729,35 @@ export default function AstrologyApp() {
     const downloadPoruthamPDF = () => {
       const R = poruthResult; if (!R) return;
       const sec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;
-      const who = (h, name, label) => `<table class="info-tbl"><tr><td>${label}</td><td>: ${escapeHtml(name || label)}</td></tr><tr><td>ராசி / நட்சத்திரம்</td><td>: ${h.moonRashi} / ${h.nakshatra}${h.nakshatraPada ? `, பாதம் ${h.nakshatraPada}` : ""}</td></tr><tr><td>லக்னம்</td><td>: ${h.lagnaName}</td></tr></table>`;
+      const li = (txt, tone) => `<div class="olabox"${tone ? ` style="--acc:${tone === "good" ? "#2e7d5b" : tone === "care" ? "#c0564f" : "#7d6a3f"}"` : ""}>${txt}</div>`;
+      const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
+      const F = R.full;
+      // "கொடுத்த விவரம்" — பெண்/ஆண் இரு பெட்டி (பயனர் தட்டச்சு செய்தவை அப்படியே + கணக்கிட்ட லக்னம்/ராசி/நட்சத்திரம்)
+      const gv = (x, h, who, accent, tint, line) => givenBoxHtml({ name: x.name, dob: x.dob, tob: x.tob, ampm: x.ampm, pob: x.pob, gender: who }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]], { title: `${who} — கொடுத்த விவரம்`, accent, tint, line });
+      const givenHtml = `<div class="given-two">${gv(poruthBride, R.bride, "பெண்", "#c2607c", "#fbeef2", "#f2cdd8")}${gv(poruthGroom, R.groom, "ஆண்", "#5565b8", "#eef1fb", "#cfd8f5")}</div>`;
       const rows = R.results.map((r, i) => `<tr${i % 2 ? ' class="alt"' : ''}><td>${r.name}</td><td style="font-weight:700;color:${r.ok ? "#1b5e20" : "#a02020"}">${r.ok ? "பொருந்தும்" : "பொருந்தாது"}</td><td>${escapeHtml(r.desc || "")}</td></tr>`).join("");
       const cv = R.chevvai; const stT = (c) => !c || !c.present ? "இல்லை" : c.cancelled ? `உண்டு — நிவர்த்தி${c.cancelReason ? ` (${c.cancelReason})` : ""}` : (c.severityText || "உள்ளது");
-      const html = `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${escapeHtml(R.brideName || "பெண்")} — ${escapeHtml(R.groomName || "ஆண்")} பொருத்தம்</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>${PDF_BASE_CSS}</style></head><body><div class="page">
-<div class="hdr"><img src="${location.origin}/logo/sathya-astro.webp" alt=""/>
-<h1>திருமணப் பொருத்தம்</h1><div class="nm">${escapeHtml(R.brideName || "பெண்")} — ${escapeHtml(R.groomName || "ஆண்")}</div>
-<div class="sub">${R.totalScore}/${R.maxScore} · ${escapeHtml(R.grade || "")} · SATHYA ASTRO</div></div>
-<div class="body">
-${sec("பெண் விவரம்", who(R.bride, R.brideName, "பெண்"))}
-${sec("ஆண் விவரம்", who(R.groom, R.groomName, "ஆண்"))}
-${sec("10 பொருத்தம்", `<table class="pt"><thead><tr><th>பொருத்தம்</th><th>நிலை</th><th>விவரம்</th></tr></thead><tbody>${rows}</tbody></table><div class="olainote">மொத்தம் ${R.totalScore}/${R.maxScore} — ${escapeHtml(R.grade || "")}</div>`)}
-${R.dashaCompat ? sec("தசா-பொருத்தம்", `<div class="olabox">பெண்: ${R.dashaCompat.bride} தசை • ஆண்: ${R.dashaCompat.groom} தசை — ${escapeHtml(R.dashaCompat.text)}</div>`) : ""}
-${R.papaSamyam ? sec("பாப சாம்யம்", `<div class="olabox">பெண்: ${R.papaSamyam.bridePapam} • ஆண்: ${R.papaSamyam.groomPapam} — ${escapeHtml(R.papaSamyam.verdict)}</div>`) : ""}
-${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead><tr><th></th><th>பெண்</th><th>ஆண்</th></tr></thead><tbody><tr><td>நிலை</td><td>${stT(cv.bride)}</td><td>${stT(cv.groom)}</td></tr><tr class="alt"><td>செவ்வாய் லக்னத்திலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromLagna : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromLagna : "—"}</td></tr><tr><td>செவ்வாய் சந்திரனிலிருந்து</td><td>${cv.bride ? cv.bride.marsHouseFromMoon : "—"}</td><td>${cv.groom ? cv.groom.marsHouseFromMoon : "—"}</td></tr></tbody></table><div class="olainote">${R.full && R.full.notes && R.full.notes.some((n) => /சென்னை/.test(n)) ? "பிறந்த இடம் இல்லாதவருக்கு லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்." : "இருவரின் பிறந்த இடம் + நேரத்துடன் லக்னம் கணக்கிடப்பட்டது."} தோஷ சமன் இல்லையெனில் ஜோதிடரிடம் ஆலோசிக்கவும்.</div>`) : ""}
-${(() => { const F = R.full; if (!F || !F.bride) return ""; const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
-  const who2 = (x, who) => `<div class="olabox"><b>${escapeHtml(x.name || who)}</b> — ${x.lagna} லக்னம் · ${x.moonRashi} · ${x.nakshatra}<br/><b>${escapeHtml(x.verdict || "")}</b>${x.seventh ? `<br/>7-ஆம் அதிபதி ${x.seventh.lord}${x.seventh.lordHouse ? ` — ${x.seventh.lordHouse}-ஆம் வீட்டில்` : ""}${x.seventh.lordStatus ? ` (${x.seventh.lordStatus})` : ""}` : ""}${x.karaka ? `<br/>காரகன் ${x.karaka.name}${x.karaka.house ? ` — ${x.karaka.house}-ஆம் வீட்டில்` : ""}${x.karaka.status ? ` (${x.karaka.status}${x.karaka.combust ? ", அஸ்தங்கம்" : ""})` : ""}` : ""}${(x.factors || []).slice(0, 3).map((f) => `<br/>• ${escapeHtml(f)}`).join("")}${x.spouse && x.spouse.traits && x.spouse.traits.length ? `<br/>${who === "பெண்" ? "கணவர் இயல்பு" : "மனைவி இயல்பு"}: ${escapeHtml(x.spouse.traits.join("; "))}` : ""}</div>`;
-  const v = F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="olabox" style="border-left-color:${F.verdict.tone === "good" ? "#2e7d5b" : F.verdict.tone === "care" ? "#7d6a3f" : "#c0564f"}"><b style="font-size:13px">${escapeHtml(F.verdict.label)}</b><br/>${escapeHtml(F.verdict.advice || "")}${(F.verdict.reasons || []).map((r) => `<br/>• ${escapeHtml(r)}`).join("")}</div>${(F.notes || []).map((n) => `<div class="olainote">${escapeHtml(n)}</div>`).join("")}`) : "";
-  const t = sec("இருவருக்கும் சாதகமான காலம்", (F.commonWindows || []).length ? F.commonWindows.map((w) => `<div class="olabox" style="border-left-color:#2e7d5b"><b>${win(w)}</b> — பெண்: ${w.bride} · ஆண்: ${w.groom}</div>`).join("") : `<div class="olabox">இருவரின் திருமணத் தூண்டல் காலங்கள் ஒரே காலத்தில் வெட்டவில்லை.${F.bride.timing && F.bride.timing.windows && F.bride.timing.windows.length ? ` பெண்: ${F.bride.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""}${F.groom.timing && F.groom.timing.windows && F.groom.timing.windows.length ? ` ஆண்: ${F.groom.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""}</div>`);
-  const cmpH = F.compare && ((F.compare.good || []).length || (F.compare.care || []).length) ? sec("இரு ஜாதக ஒப்பீடு", (F.compare.good || []).map((g) => `<div class="olabox" style="border-left-color:#2e7d5b">▲ ${escapeHtml(g)}</div>`).join("") + (F.compare.care || []).map((g) => `<div class="olabox" style="border-left-color:#c0564f">▼ ${escapeHtml(g)}</div>`).join("")) : "";
-  return v + sec("இருவரின் திருமண வீடு", who2(F.bride, "பெண்") + who2(F.groom, "ஆண்")) + t + cmpH; })()}
-</div>
-<div class="ftr">Sathya Astro · www.sathyaastro.com<br/>இது கணக்கீட்டு அடிப்படையிலான ஒப்பீடு; இறுதி முடிவுக்கு ஜோதிடரின் நேரடி ஆலோசனை நல்லது.</div>
-</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`;
-      try {
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const opened = window.open(url, '_blank');
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        if (!opened) throw new Error("popup-blocked");
-      } catch (e) {
-        const w = window.open('', '_blank');
-        if (w) { w.document.write(html); w.document.close(); }
-      }
+      const geoNote = F && F.notes && F.notes.some((n) => /சென்னை/.test(n)) ? "பிறந்த இடம் இல்லாதவருக்கு லக்னம் தோராயம்; சந்திரன் அடிப்படை துல்லியம்." : "இருவரின் பிறந்த இடம் + நேரத்துடன் லக்னம் கணக்கிடப்பட்டது.";
+      const person = (x, who) => `<div><div class="box info" style="--acc:${who === "பெண்" ? "#c2607c" : "#5565b8"}"><b>${escapeHtml(x.name || who)} — ${x.lagna} லக்னம் · ${x.moonRashi} · ${x.nakshatra}</b><b style="color:${calmTone(x.verdictColor)}">${escapeHtml(x.verdict || "")}</b></div>${x.seventh ? li(`7-ஆம் அதிபதி <b>${x.seventh.lord}</b>${x.seventh.lordHouse ? ` — ${x.seventh.lordHouse}-ஆம் வீட்டில்` : ""}${x.seventh.lordStatus ? ` (${x.seventh.lordStatus})` : ""}${x.seventh.occupants && x.seventh.occupants.length ? ` · 7-இல்: ${x.seventh.occupants.join(", ")}` : ""}`) : ""}${x.karaka ? li(`காரகன் <b>${x.karaka.name}</b>${x.karaka.house ? ` — ${x.karaka.house}-ஆம் வீட்டில்` : ""}${x.karaka.status ? ` (${x.karaka.status}${x.karaka.combust ? ", அஸ்தங்கம்" : ""})` : ""}`) : ""}${(x.factors || []).slice(0, 3).map((f) => li(escapeHtml(f))).join("")}${x.spouse && x.spouse.traits && x.spouse.traits.length ? li(`<b>${who === "பெண்" ? "கணவர் இயல்பு" : "மனைவி இயல்பு"}:</b> ${escapeHtml(x.spouse.traits.join("; "))}${x.spouse.direction ? ` · திசை ${x.spouse.direction}` : ""}`) : ""}</div>`;
+      const wins = (x) => (x.timing && x.timing.windows ? x.timing.windows.slice().sort((a, b) => a.start - b.start).slice(0, 3) : []);
+      const timingCmp = F && F.bride ? (() => {
+        const wb = wins(F.bride), wg = wins(F.groom), cw = F.commonWindows || [];
+        const n = Math.max(wb.length, wg.length, 1);
+        const body = Array.from({ length: n }, (_, i) => `<tr><td>${wb[i] ? `${win(wb[i])}<br><span style="font-size:10px;color:#55626f">${wb[i].md} தசை · ${wb[i].ad} புக்தி</span>` : "—"}</td><td>${wg[i] ? `${win(wg[i])}<br><span style="font-size:10px;color:#55626f">${wg[i].md} தசை · ${wg[i].ad} புக்தி</span>` : "—"}</td></tr>`).join("");
+        return `<table class="cmp"><thead><tr><th>${escapeHtml(R.brideName || "பெண்")} — சாதகக் காலம்</th><th>${escapeHtml(R.groomName || "ஆண்")} — சாதகக் காலம்</th></tr></thead><tbody>${body}</tbody></table>`
+          + (cw.length ? `<div style="font-size:11.5px;font-weight:700;color:#1f5a41;margin:8px 0 4px">இருவருக்கும் பொதுவான காலம்</div>` + cw.map((w) => li(`<b>${win(w)}</b> — பெண்: ${w.bride} · ஆண்: ${w.groom}`, "good")).join("") : li("இருவரின் திருமணத் தூண்டல் காலங்கள் ஒரே காலத்தில் வெட்டவில்லை — மேலே உள்ள காலங்களில் இருவருக்கும் அருகில் வரும் மாதங்களை முகூர்த்தத்துக்குப் பார்க்கலாம்.", "mid"));
+      })() : "";
+      const body = [
+        F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b style="font-size:14px">${escapeHtml(F.verdict.label)}</b>${escapeHtml(F.verdict.advice || "")}</div>${(F.verdict.reasons || []).map((r) => li(escapeHtml(r))).join("")}${(F.notes || []).map((n) => `<div class="olainote">${escapeHtml(n)}</div>`).join("")}`) : "",
+        sec("10 பொருத்தம்", `<table class="pt"><thead><tr><th>பொருத்தம்</th><th>நிலை</th><th>விவரம்</th></tr></thead><tbody>${rows}</tbody></table><div class="olainote">மொத்தம் ${R.totalScore}/${R.maxScore} — ${escapeHtml(R.grade || "")}</div>`),
+        F && F.doshas && F.doshas.length ? sec("தோஷ நிலைகள் — இருவரும்", `<table class="pt"><thead><tr><th>தோஷம்</th><th>${escapeHtml(R.brideName || "பெண்")}</th><th>${escapeHtml(R.groomName || "ஆண்")}</th></tr></thead><tbody>${F.doshas.map((d, i) => { const tc = (x) => x.tone === "good" ? "#1b5e20" : x.tone === "care" ? "#a02020" : "#7d6a3f"; return `<tr${i % 2 ? ' class="alt"' : ""}><td>${escapeHtml(d.name)}${d.note ? `<div style="font-size:9.5px;color:#55626f;font-weight:400">${escapeHtml(d.note)}</div>` : ""}</td><td style="font-weight:700;color:${tc(d.bride)}">${escapeHtml(d.bride.t)}</td><td style="font-weight:700;color:${tc(d.groom)}">${escapeHtml(d.groom.t)}</td></tr>`; }).join("")}</tbody></table>`
+          + (cv ? `<table class="pt" style="margin-top:8px"><thead><tr><th>செவ்வாய் எங்கிருந்து</th><th>${escapeHtml(R.brideName || "பெண்")}</th><th>${escapeHtml(R.groomName || "ஆண்")}</th></tr></thead><tbody><tr><td>லக்னத்திலிருந்து</td><td>${cv.bride && cv.bride.present ? cv.bride.marsHouseFromLagna : "—"}</td><td>${cv.groom && cv.groom.present ? cv.groom.marsHouseFromLagna : "—"}</td></tr><tr class="alt"><td>சந்திரனிலிருந்து</td><td>${cv.bride && cv.bride.present ? cv.bride.marsHouseFromMoon : "—"}</td><td>${cv.groom && cv.groom.present ? cv.groom.marsHouseFromMoon : "—"}</td></tr><tr><td>நிவர்த்திக் காரணம்</td><td>${escapeHtml(cv.bride && cv.bride.cancelReason || "—")}</td><td>${escapeHtml(cv.groom && cv.groom.cancelReason || "—")}</td></tr></tbody></table><div class="olainote">${geoNote} தோஷ சமன் இல்லையெனில் ஜோதிடரிடம் ஆலோசிக்கவும்.</div>` : "")
+          + (R.dashaCompat ? li(`<b>தசா-பொருத்தம்:</b> பெண் ${R.dashaCompat.bride} தசை · ஆண் ${R.dashaCompat.groom} தசை — ${escapeHtml(R.dashaCompat.text)}`, R.dashaCompat.ok ? "good" : R.dashaCompat.neutral ? "mid" : "care") : "")) : (R.dashaCompat || R.papaSamyam || cv ? sec("தோஷ சமநிலை · தசை", (cv ? `<table class="pt"><thead><tr><th>செவ்வாய் தோஷம்</th><th>${escapeHtml(R.brideName || "பெண்")}</th><th>${escapeHtml(R.groomName || "ஆண்")}</th></tr></thead><tbody><tr><td>நிலை</td><td>${stT(cv.bride)}</td><td>${stT(cv.groom)}</td></tr></tbody></table>` : "") + (R.papaSamyam ? li(`<b>பாப சாம்யம்:</b> பெண் ${R.papaSamyam.bridePapam} · ஆண் ${R.papaSamyam.groomPapam} — ${escapeHtml(R.papaSamyam.verdict)}`, R.papaSamyam.balanced ? "good" : "care") : "") + (R.dashaCompat ? li(`<b>தசா-பொருத்தம்:</b> பெண் ${R.dashaCompat.bride} தசை · ஆண் ${R.dashaCompat.groom} தசை — ${escapeHtml(R.dashaCompat.text)}`, R.dashaCompat.ok ? "good" : R.dashaCompat.neutral ? "mid" : "care") : "")) : ""),
+        F && F.bride ? sec("இருவரின் திருமண வீடு — ஒப்பீடு", `<div class="two">${person(F.bride, "பெண்")}${person(F.groom, "ஆண்")}</div>`) : "",
+        F && F.bride ? sec("சாதகமான காலம் — ஒப்பீடு", timingCmp) : "",
+        F && F.compare && ((F.compare.good || []).length || (F.compare.care || []).length) ? sec("இரு ஜாதக ஒப்பீடு", (F.compare.good || []).map((g) => li(escapeHtml(g), "good")).join("") + (F.compare.care || []).map((g) => li(escapeHtml(g), "care")).join("")) : "",
+      ].join("");
+      openPdfWindowG(pdfShellHtml({ title: "திருமணப் பொருத்தம்", name: `${R.brideName || "பெண்"} — ${R.groomName || "ஆண்"}`, bodyHtml: body, theme: "porutham", givenHtml, sub: `${R.totalScore}/${R.maxScore} · ${R.grade || ""} · SATHYA ASTRO`, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }), footNote: "இது கணக்கீட்டு அடிப்படையிலான ஒப்பீடு; இறுதி முடிவுக்கு ஜோதிடரின் நேரடி ஆலோசனை நல்லது." }));
     };
 
     return(
@@ -5912,18 +5910,45 @@ ${(() => { const F = R.full; if (!F || !F.bride) return ""; const win = (w) => `
                   </div>
                 );
                 const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
+                const tcol = (x) => x.tone === "good" ? "#2e7d5b" : x.tone === "care" ? "#c0564f" : "#7d6a3f";
                 return (
                   <>
+                    {(F.doshas||[]).length > 0 && (
+                      <div data-porutham-doshas style={{...card,marginBottom:8}}>
+                        <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:8}}>தோஷ நிலைகள் — இருவரும்</div>
+                        <div className="jn-xscroll" style={{overflowX:"auto"}}>
+                          <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
+                            <thead><tr style={{background:"#fff2e8"}}><th style={{textAlign:"left",padding:"6px 8px"}}>தோஷம்</th><th style={{textAlign:"left",padding:"6px 8px",color:"#c2607c"}}>{F.bride.name || "பெண்"}</th><th style={{textAlign:"left",padding:"6px 8px",color:"#5565b8"}}>{F.groom.name || "ஆண்"}</th></tr></thead>
+                            <tbody>{F.doshas.map((d,i)=>(
+                              <tr key={i} style={{borderBottom:"1px solid #eef1f6"}}>
+                                <td style={{padding:"7px 8px",fontWeight:600,color:"#27303f"}}>{d.name}{d.note ? <div style={{fontSize:11,fontWeight:400,color:"#55626f"}}>{d.note}</div> : null}</td>
+                                <td style={{padding:"7px 8px",color:tcol(d.bride),fontWeight:600}}>{d.bride.t}</td>
+                                <td style={{padding:"7px 8px",color:tcol(d.groom),fontWeight:600}}>{d.groom.t}</td>
+                              </tr>))}</tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
                     <div data-porutham-houses style={{...card,marginBottom:8}}>
                       <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:8}}>இருவரின் திருமண வீடு</div>
                       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{person(F.bride, "பெண்", "#c2607c")}{person(F.groom, "ஆண்", "#5565b8")}</div>
                     </div>
                     <div data-porutham-timing style={{...card,marginBottom:8}}>
                       <div style={{fontSize:14,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>இருவருக்கும் சாதகமான காலம்</div>
+                      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:8}}>
+                        {[["பெண்", F.bride, "#c2607c"], ["ஆண்", F.groom, "#5565b8"]].map(([who, x, accent]) => (
+                          <div key={who} style={{flex:"1 1 200px",padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",borderLeft:`3px solid ${accent}`}}>
+                            <div style={{fontSize:11.5,fontWeight:700,color:accent}}>{x.name || who} — சாதகக் காலம்</div>
+                            {(x.timing && x.timing.windows && x.timing.windows.length ? x.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,3) : []).map((w,i)=><div key={i} style={{...line,marginTop:4}}>{win(w)}<div style={{fontSize:11,color:"#55626f"}}>{w.md} தசை · {w.ad} புக்தி</div></div>)}
+                            {!(x.timing && x.timing.windows && x.timing.windows.length) && <div style={line}>—</div>}
+                          </div>
+                        ))}
+                      </div>
+                      <div style={{fontSize:12,fontWeight:700,color:"#2e7d5b",marginBottom:4}}>இருவருக்கும் பொதுவான காலம்</div>
                       {(F.commonWindows||[]).length ? (F.commonWindows.map((w,i)=>(
                         <div key={i} style={{...line,padding:"6px 10px",borderRadius:10,background:"#eaf5ef",border:"1px solid #cfe6da",marginBottom:6}}><b style={{color:"#2e7d5b"}}>{win(w)}</b><div style={{fontSize:11.5,color:"#4a5365"}}>பெண்: {w.bride} · ஆண்: {w.groom}</div></div>
                       ))) : (
-                        <div style={line}>இருவரின் திருமணத் தூண்டல் காலங்கள் ஒரே காலத்தில் வெட்டவில்லை.{F.bride.timing && F.bride.timing.windows && F.bride.timing.windows.length ? ` பெண்: ${F.bride.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""}{F.groom.timing && F.groom.timing.windows && F.groom.timing.windows.length ? ` ஆண்: ${F.groom.timing.windows.slice().sort((a,b)=>a.start-b.start).slice(0,2).map(win).join("; ")}.` : ""} முகூர்த்த நாளை நாட்காட்டியில் பார்க்கவும்.</div>
+                        <div style={line}>இருவரின் திருமணத் தூண்டல் காலங்கள் ஒரே காலத்தில் வெட்டவில்லை — மேலே உள்ள காலங்களில் இருவருக்கும் அருகில் வரும் மாதங்களை முகூர்த்தத்துக்கு நாட்காட்டியில் பார்க்கலாம்.</div>
                       )}
                     </div>
                     {F.compare && ((F.compare.good||[]).length || (F.compare.care||[]).length) ? (

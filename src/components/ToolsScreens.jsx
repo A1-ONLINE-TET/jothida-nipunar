@@ -34,7 +34,7 @@ const RASHI_GLYPH = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "�
 const isoOffset = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
 const MODES = ["today", "tomorrow", "week", "month", "year"];
-const dShort = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("ta-IN", { day: "numeric", month: "short" });
+const dShort = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("ta-IN", { day: "numeric", month: "long" });
 const dWeek = (iso) => ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"][new Date(iso + "T00:00:00").getDay()];
 // நிலை நிறங்கள் (நல்லது / கவனம் / நடுநிலை); காட்சிப் பெயர் t() வழியே (moodLabel)
 const MOOD = { good: { c: "#2e7d5b", bg: "#e9f5ee" }, caution: { c: "#c0564f", bg: "#fbeeed" }, neutral: { c: "#4a5365", bg: "#f3f5f9" } };
@@ -359,7 +359,7 @@ export function FestivalsScreen({ fetchFestivals, fetchVratham, onNav, onOpenDat
   const dateBox = (iso, strong) => (
     <span style={{ width: 54, flexShrink: 0, textAlign: "center", background: strong ? "#e8641a" : "#f3f5f9", color: strong ? "#ffffff" : "#e8641a", borderRadius: 12, padding: "6px 0" }}>
       <span style={{ display: "block", fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{new Date(iso + "T00:00:00").getDate()}</span>
-      <span style={{ display: "block", fontSize: 11 }}>{new Date(iso + "T00:00:00").toLocaleDateString("ta-IN", { month: "short" })}</span>
+      <span style={{ display: "block", fontSize: 11 }}>{new Date(iso + "T00:00:00").toLocaleDateString("ta-IN", { month: "long" })}</span>
     </span>
   );
   const rowBtn = (first, past) => ({ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", cursor: "pointer", padding: "11px 0", fontFamily: "inherit",

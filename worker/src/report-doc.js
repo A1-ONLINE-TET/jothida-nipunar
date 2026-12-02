@@ -475,7 +475,9 @@ export function buildFullReportDoc(h, birth, opts = {}) {
     title: "முழு ஜாதக அறிக்கை",
     name,
     generated: fmtD(now),
-    meta: { lagna: h.lagnaName, moonRashi: h.moonRashi, nakshatra: h.nakshatra, pada: h.nakshatraPada || 1, dob: fmtDMY(birth.dobISO), time: to24(birth.time24), pob: birth.pob || "", ayanamsaKey: R.chartMeta?.ayanamsaKey || "lahiri" },
+    meta: { lagna: h.lagnaName, moonRashi: h.moonRashi, nakshatra: h.nakshatra, pada: h.nakshatraPada || 1, dob: fmtDMY(birth.dobISO), time: to24(birth.time24), pob: birth.pob || "", ayanamsaKey: R.chartMeta?.ayanamsaKey || "lahiri",
+      // பயனர் கொடுத்த விவரம் அப்படியே (PDF "கொடுத்த விவரம்" பெட்டி) — இல்லாத புலம் கணக்கிலிருந்து
+      given: { name, dob: birth.dob || fmtDMY(birth.dobISO), tob: birth.tob || to24(birth.time24), ampm: birth.ampm || (Number(String(birth.time24).split(":")[0]) >= 12 ? "PM" : "AM"), pob: birth.pob || "", gender: birth.gender || "" } },
     chapters,
   };
 }
@@ -485,7 +487,7 @@ export function docStrings(doc) {
   const out = [];
   const walk = (v, key) => {
     if (v == null) return;
-    if (typeof v === "string") { if (!["key", "kind", "tone", "type", "ayanamsaKey"].includes(key)) out.push(v); return; }
+    if (typeof v === "string") { if (!["key", "kind", "tone", "type", "ayanamsaKey", "ampm"].includes(key)) out.push(v); return; }
     if (Array.isArray(v)) { v.forEach((x) => walk(x, key)); return; }
     if (typeof v === "object") { if (v.type === "chart") return; for (const [k, x] of Object.entries(v)) walk(x, k); }
   };

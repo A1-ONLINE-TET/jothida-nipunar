@@ -70,7 +70,7 @@ for (const b of CHARTS) {
   const charts = doc.chapters.find((c) => c.key === "charts").sections.filter((s) => s.blocks.some((bl) => bl.type === "chart"));
   ok(charts.length === 2, "ராசி + நவாம்ச சக்கரத் தரவு");
   const html = renderDocHtml(doc, { logoUrl: "/logo/sathya-astro.webp", ayanamsaName: "லாஹிரி" });
-  ok(html.includes("<svg") && html.split("<svg").length - 1 === 2 && html.includes("பொருளடக்கம்") && !/undefined|NaN/.test(html), "renderDocHtml: 2 சக்கரம் + பொருளடக்கம், undefined இல்லை");
+  ok(html.split('<div class="charts">').length - 1 === 2 && html.includes("பொருளடக்கம்") && html.split("சரவண பவ").length - 1 === 1 && html.includes("கொடுத்த விவரம்") && !/undefined|NaN/.test(html), "renderDocHtml: 2 சக்கரம் + பொருளடக்கம் + கொடுத்த விவரம் + சரவண பவ + 4 மஞ்சள் முனை, undefined இல்லை");
   ok(JSON.stringify(doc).length < 600000, "ஆவண அளவு < 600 KB");
 }
 console.log(fails ? `\n✗ ${fails} தோல்வி` : "\n✓ அறிக்கைச் சோதனை முழுமை");

@@ -756,6 +756,8 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     const un = (ta) => (R.unifiedStrength || []).find((u) => u.ta === ta) || null;
     const kp = h.placements.find((p) => p.ta === karakaName);
     const occupants = h.placements.filter((p) => p.house === 7).map((p) => p.ta);
+    let kalaSarpa = null; try { kalaSarpa = detectKalaSarpa(h.placements); } catch (_) { kalaSarpa = null; }
+    const sani = R.planetTransitAnalysis ? R.planetTransitAnalysis.sani : null;
     let timing = null;
     try { const ig = computeIntegrated(h, b, "marriage"); const cat = ig.block || (ig.categories || []).find((c) => c.key === "marriage"); timing = cat && cat.timing ? cat.timing : null; } catch (_) { timing = null; }
     return {
@@ -766,6 +768,8 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
       seventh: { rashi: RASHIS[(h.lagna + 6) % 12], lord, lordHouse: lp ? lp.house : null, lordRashi: lp ? lp.rashi : "", lordStatus: gb(lord) ? gb(lord).status : "", lordTier: un(lord) ? un(lord).tier : "", occupants },
       karaka: { name: karakaName, rashi: kp ? kp.rashi : "", house: kp ? kp.house : null, status: gb(karakaName) ? gb(karakaName).status : "", tier: un(karakaName) ? un(karakaName).tier : "", combust: !!(kp && kp.isCombust), retro: !!(kp && kp.isRetrograde) },
       timing: timing ? { mood: timing.mood, windows: (timing.windows || []).map((w) => ({ start: w.start, end: w.end, md: w.md, ad: w.ad })), next: timing.next || null } : null,
+      kalaSarpa: kalaSarpa ? { present: !!kalaSarpa.present, type: kalaSarpa.type || "", partial: !!kalaSarpa.partial } : null,
+      saniNow: sani ? { isSadeSati: !!sani.isSadeSati, phase: sani.sadeSatiPhase || "", isAshtama: !!sani.isAshtama, isKandaka: !!sani.isKandaka, houseFromMoon: sani.houseFromMoon, rashi: sani.currentRashi } : null,
     };
   };
   const bride = each(h1, b1, "குரு");
@@ -795,6 +799,20 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const nB = b1.name || "பெண்", nG = b2.name || "ஆண்";
   side(cmp.overlay.aInB, nB, nG);
   side(cmp.overlay.bInA, nG, nB);
+  // ── தோஷ நிலைகள் — இருவருக்கும் பக்கம் பக்கமாக (செவ்வாய், கால சர்ப்பம், ஏழரைச் சனி இப்போது, நாடி/ரஜ்ஜு) ──
+  const eff = (c) => !!(c && c.present && !c.cancelled);
+  const cvT = (c) => !c ? { t: "—", tone: "mid" } : !c.present ? { t: "இல்லை", tone: "good" } : c.cancelled ? { t: "உண்டு — நிவர்த்தி", tone: "mid" } : { t: c.severityText || "உண்டு", tone: "care" };
+  const ksT = (k) => !k ? { t: "—", tone: "mid" } : k.present ? { t: `${k.type || "உண்டு"}${k.partial ? " (பகுதி)" : ""}`, tone: "care" } : { t: "இல்லை", tone: "good" };
+  const snT = (x) => !x ? { t: "—", tone: "mid" } : x.isSadeSati ? { t: `ஏழரைச் சனி — ${x.phase || ""}`.trim(), tone: "care" } : x.isAshtama ? { t: "அஷ்டமச் சனி", tone: "care" } : x.isKandaka ? { t: "கண்டகச் சனி", tone: "mid" } : { t: `இல்லை (சனி ${x.houseFromMoon}-இல்)`, tone: "good" };
+  const tenR = (n) => { const r = ctx.ten.results.find((x) => x.name === n); return r ? { t: r.ok ? "பொருந்தும்" : "பொருந்தாது", tone: r.ok ? "good" : "care" } : { t: "—", tone: "mid" }; };
+  const doshas = [
+    { name: "செவ்வாய் தோஷம்", bride: cvT(ctx.chevvai && ctx.chevvai.bride), groom: cvT(ctx.chevvai && ctx.chevvai.groom), note: ctx.chevvai ? (eff(ctx.chevvai.bride) === eff(ctx.chevvai.groom) ? "சமநிலை" : "சமநிலை இல்லை — பரிகாரம் / ஜோதிடர் ஆலோசனை") : "" },
+    { name: "கால சர்ப்ப அமைப்பு", bride: ksT(bride.kalaSarpa), groom: ksT(groom.kalaSarpa), note: "" },
+    { name: "ஏழரைச் சனி (இப்போது)", bride: snT(bride.saniNow), groom: snT(groom.saniNow), note: "திருமண முகூர்த்த காலத்தைத் தேர்வு செய்யும்போது கவனிக்க" },
+    { name: "நாடி தோஷம்", bride: tenR("நாடி"), groom: tenR("நாடி"), note: "" },
+    { name: "ரஜ்ஜு தோஷம்", bride: tenR("ரஜ்ஜு"), groom: tenR("ரஜ்ஜு"), note: "" },
+    { name: "பாப சாம்யம்", bride: { t: ctx.papaSamyam ? String(ctx.papaSamyam.bridePapam) : "—", tone: "mid" }, groom: { t: ctx.papaSamyam ? String(ctx.papaSamyam.groomPapam) : "—", tone: "mid" }, note: ctx.papaSamyam ? (ctx.papaSamyam.balanced ? "சமநிலை" : "சமநிலை இல்லை") : "" },
+  ];
   // ── இருவருக்கும் சாதகமான காலம் (வெட்டும் பகுதி) ──
   const commonWindows = [];
   const w1 = bride.timing && bride.timing.mood !== "caution" ? bride.timing.windows : [];
@@ -810,7 +828,6 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   //       பொருந்தாவிட்டால் → "பொருத்தம் குறைவு". ஜோதிடரிடம் நேரில் என்ற குறிப்பு care/bad-இல்.
   const ten = ctx.ten; const score = ten.totalScore, max = ten.maxScore || 10;
   const miss = (n) => ten.results.some((r) => r.name === n && !r.ok);
-  const eff = (c) => !!(c && c.present && !c.cancelled);
   const chevvaiMismatch = ctx.chevvai ? eff(ctx.chevvai.bride) !== eff(ctx.chevvai.groom) : false;
   const papaOk = ctx.papaSamyam ? ctx.papaSamyam.balanced !== false : true;
   const reasons = [];
@@ -832,7 +849,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const notes = [];
   if (!ctx.geo.bride || !ctx.geo.groom) notes.push("பிறந்த இடம் இல்லாதவருக்குச் சென்னை இடத்தில் லக்னம் கணக்கிடப்பட்டது — தோஷ/7-ஆம் வீட்டுப் பகுதிகள் தோராயம்.");
   if (!ctx.timeGiven.bride || !ctx.timeGiven.groom) notes.push("பிறந்த நேரம் இல்லாதவருக்கு காலை 6 மணி எனக் கொள்ளப்பட்டது — நட்சத்திரம் எல்லையில் இருந்தால் மாறலாம்; லக்னம் சார்ந்த பகுதிகள் தோராயம்.");
-  return { bride, groom, compare: { good: good.slice(0, 4), care: care.slice(0, 4), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, reasons, advice }, notes };
+  return { bride, groom, doshas, compare: { good: good.slice(0, 4), care: care.slice(0, 4), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, reasons, advice }, notes };
 }
 
 // ═══════════════════════════════════════════════════════════════════

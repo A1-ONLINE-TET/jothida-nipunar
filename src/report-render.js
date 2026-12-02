@@ -105,6 +105,93 @@ export const PDF_DOC_CSS = `
 .cover .meta{display:inline-block;text-align:left;background:#fff2e8;border:1px solid #ffd6bc;border-radius:12px;padding:10px 18px;margin-top:14px;font-size:12px;line-height:2}
 `;
 
+
+// ── PDF தோற்ற அமைப்பு (2026-12-02 — உரிமையாளர்: "ஒவ்வொரு PDF-உம் தனித்துவமாக; கொடுத்த விவரம் தனிக் கட்டமாக; தலைப்புகள் தனி நிறம்") ──
+// ஒவ்வொரு அறிக்கை வகைக்கும் தலைப்புப் பட்டை நிறம் (theme); பகுதித் தலைப்புகள் palette-இல் சுழற்சி (colorizeSections);
+// "கொடுத்த விவரம்" பெட்டி (givenBoxHtml) எல்லா PDF-இலும் தலைப்புக்குக் கீழே.
+export const PDF_THEMES = {
+  full:      { g: ["#f58a45", "#e8641a", "#c44f0e"], tint: "#fff2e8", line: "#ffd6bc" },
+  porutham:  { g: ["#e58aa6", "#c2607c", "#8e3f5a"], tint: "#fbeef2", line: "#f2cdd8" },
+  yearly:    { g: ["#6f8cf7", "#3b5bdb", "#2b3f9e"], tint: "#eef1fb", line: "#cfd8f5" },
+  marriage:  { g: ["#e58aa6", "#c2607c", "#8e3f5a"], tint: "#fbeef2", line: "#f2cdd8" },
+  career:    { g: ["#7d8fe0", "#5565b8", "#3a478c"], tint: "#eef1fb", line: "#cfd8f5" },
+  wealth:    { g: ["#d9a068", "#c07a4a", "#8f552e"], tint: "#faf0e8", line: "#ecd3bd" },
+  health:    { g: ["#5fb39a", "#2e7d5b", "#1f5a41"], tint: "#eaf5ef", line: "#cfe6da" },
+  education: { g: ["#a98ad0", "#8a62b0", "#5f4280"], tint: "#f4eefa", line: "#dfd0ee" },
+};
+// பகுதித் தலைப்பு நிறங்கள் — [accent, tint] (நிலை நிறங்கள் அல்ல; தலைப்புக்கு மட்டும்)
+export const SEC_PALETTE = [["#e8641a", "#fff2e8"], ["#c2607c", "#fbeef2"], ["#5565b8", "#eef1fb"], ["#2e7d5b", "#eaf5ef"], ["#1f8a8a", "#e8f5f5"], ["#8a62b0", "#f4eefa"], ["#b8860b", "#fbf4e2"], ["#4a5365", "#f1f3f7"]];
+export const PDF_THEME_CSS = `
+.hdr{background:linear-gradient(135deg,var(--g1,#f58a45),var(--g2,#e8641a) 55%,var(--g3,#c44f0e))}
+.sec{--acc:#e8641a;--tint:#fff2e8}
+.sec-hd{background:var(--tint);border-left:4px solid var(--acc);color:#1e2a3b}
+.sec-hd .n{display:none}
+.given{border:1.5px dashed var(--g2,#e8641a);background:var(--tint,#fff2e8);border-radius:14px;padding:12px 14px;margin:14px 0 18px;page-break-inside:avoid}
+.given-hd{font-family:'Noto Serif Tamil',serif;font-size:13px;font-weight:700;color:var(--g3,#c44f0e);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.given-hd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g2,#e8641a)}
+.given-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.given-cell{background:#fff;border:1px solid var(--line,#ffd6bc);border-radius:10px;padding:7px 10px}
+.given-cell span{display:block;font-size:10px;color:#55626f;font-weight:600;margin-bottom:2px}
+.given-cell b{font-size:12.5px;color:#1e2a3b;font-variant-numeric:tabular-nums}
+.given-sub{margin-top:8px;font-size:11px;color:#4a5365;line-height:1.7;border-top:1px dashed var(--line,#ffd6bc);padding-top:6px}
+.given-sub b{color:#1e2a3b}
+.given-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.given-two .given{margin:0}
+@media (max-width:520px){.given-grid{grid-template-columns:1fr 1fr}.given-two{grid-template-columns:1fr}}
+.olabox{display:block;padding:8px 12px;margin-bottom:8px;font-size:11.5px;line-height:1.85;border-left:3px solid var(--acc,#e8641a)}
+.olabox b{color:#1e2a3b}
+.sec-in{padding:12px 14px}.sec{margin-bottom:26px}
+.doc-p{margin:0 0 10px;line-height:2}.box{padding:10px 14px;margin-bottom:10px;line-height:1.9}.box b{margin-bottom:4px}
+.doc-ul .olabox{margin-bottom:8px}
+table.pt td{padding:6px 8px;line-height:1.6}table.pt th{padding:7px 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>div{min-width:0}
+.cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:11px}.cmp th{text-align:left;font-size:10.5px;color:#55626f;padding:0 8px}
+.cmp td{vertical-align:top;background:#f5f7fb;border:1px solid #e3e8f2;padding:8px 10px;border-radius:10px;line-height:1.7}
+.cmp td.ok{background:#eaf5ef;border-color:#cfe6da;color:#1f5a41;font-weight:700}
+`;
+
+// மங்கள அலங்காரம் — ஒவ்வொரு பக்கத்திலும் நான்கு முனையில் கையால் தடவிய மஞ்சள் (turbulence = சீரற்ற விளிம்பு, blur = மென்மை, குங்குமப் புள்ளி)
+// + "சரவண பவ" பின்னணி எழுத்து. ஒரு பக்க அளவு (A4 உள்ளடக்கம் 190×277mm) SVG-ஐ body பின்னணியாக repeat-y → அச்சில் ஒவ்வொரு பக்கமும்.
+// "சரவண பவ" — முகப்புப் பக்கத்தில் மட்டும் (அறிக்கையின் முதல் பக்கம்), மெல்லிய பின்னணி எழுத்து (உரிமையாளர் 2026-12-02)
+const PDF_DECOR = `<div class="wm1" aria-hidden="true">சரவண பவ</div>`;
+export const PDF_PAGE_CSS = `@page{size:A4;margin:10mm}
+.page{position:relative}
+.wm1{position:absolute;left:0;right:0;top:95mm;text-align:center;font-family:'Noto Serif Tamil',serif;font-size:64px;font-weight:700;color:#e8641a;opacity:.08;transform:rotate(-22deg);pointer-events:none;z-index:2;letter-spacing:5px;white-space:nowrap}`;
+const esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/** 12-மணி நேரத்தைத் தமிழில் — "09:15 மாலை" / "12:17 காலை"; காலி எனில் "—" */
+export const tobTa = (tob, ampm) => (tob ? `${tob} ${ampm === "PM" ? "மாலை" : "காலை"}` : "—");
+/**
+ * "கொடுத்த விவரம்" பெட்டி. given = { name, dob, tob, ampm, pob, gender } (பயனர் தட்டச்சு செய்தவை அப்படியே);
+ * derived = [[label, value], …] (லக்னம், ராசி, நட்சத்திரம் …); opts.title, opts.accent/tint/line (ஒரு நபர் அட்டைக்குத் தனி நிறம்)
+ */
+export function givenBoxHtml(given = {}, derived = [], opts = {}) {
+  const cells = [["பெயர்", given.name || "—"], ["பிறந்த தேதி", given.dob || "—"], ["பிறந்த நேரம்", tobTa(given.tob, given.ampm)], ["பிறந்த இடம்", given.pob || "— (சென்னை எனக் கொள்ளப்பட்டது)"], given.gender ? ["பாலினம்", given.gender] : null, given.extra ? [given.extra[0], given.extra[1]] : null].filter(Boolean);
+  const style = opts.accent ? ` style="--g2:${opts.accent};--g3:${opts.accent};--tint:${opts.tint || "#fff"};--line:${opts.line || "#e3e8f2"}"` : "";
+  return `<div class="given"${style}><div class="given-hd">${esc2(opts.title || "கொடுத்த விவரம்")}</div><div class="given-grid">${cells.map(([k, v]) => `<div class="given-cell"><span>${esc2(k)}</span><b>${esc2(v)}</b></div>`).join("")}</div>${derived.length ? `<div class="given-sub">${derived.map(([k, v]) => `${esc2(k)}: <b>${esc2(v)}</b>`).join(" · ")}</div>` : ""}</div>`;
+}
+/** உடலில் உள்ள ஒவ்வொரு `<div class="sec">`-க்கும் palette நிறம் + வரிசை எண் (தலைப்பில்) */
+export function colorizeSections(html) {
+  let i = 0;
+  return html.replace(/<div class="sec"(?![^>]*--acc)([^>]*)>(\s*<div class="sec-hd"><span>)/g, (m, attrs, hd) => {
+    const [acc, tint] = SEC_PALETTE[i % SEC_PALETTE.length]; i += 1;
+    return `<div class="sec"${attrs} style="--acc:${acc};--tint:${tint}">${hd}<i class="n">${i}</i>`;
+  });
+}
+/**
+ * அறிக்கை HTML கூடு — எல்லா PDF-க்கும் ஒன்றே: theme தலைப்புப் பட்டை + "கொடுத்த விவரம்" பெட்டி + நிறப் பகுதிகள்.
+ * opts: { title, name, sub, bodyHtml, theme (PDF_THEMES key or {g,tint,line}), givenHtml, logoUrl, ayanamsaName, generatedOn, footNote }
+ */
+export function pdfShellHtml(opts) {
+  const th = (typeof opts.theme === "object" && opts.theme) || PDF_THEMES[opts.theme] || PDF_THEMES.full;
+  const vars = `--g1:${th.g[0]};--g2:${th.g[1]};--g3:${th.g[2]};--tint:${th.tint};--line:${th.line}`;
+  return `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${esc2(opts.name)} — ${esc2(opts.title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
+<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}</style></head><body>${PDF_DECOR}<div class="page" style="${vars}">
+<div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div>
+<div class="body">${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
+<div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc2(opts.generatedOn || "")}${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}</div>
+</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
+}
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /**
@@ -123,16 +210,16 @@ export function renderDocHtml(doc, opts = {}) {
   };
   const section = (s) => `<div class="sec"><div class="sec-hd"><span>${esc(s.title || "")}</span></div><div class="sec-in">${(s.blocks || []).map(block).join("")}</div></div>`;
   const sectionNoTitle = (s) => `<div style="margin-bottom:14px">${(s.blocks || []).map(block).join("")}</div>`;
-  const chapters = (doc.chapters || []).map((ch, i) => `<div class="ch"><div class="ch-hd">${i + 1}. ${esc(ch.title)}<small>${esc(doc.name)} · ${esc(doc.title)}</small></div>${ch.lead ? `<div class="lead">${esc(ch.lead)}</div>` : ""}${(ch.sections || []).map((s) => (s.title ? section(s) : sectionNoTitle(s))).join("")}</div>`).join("");
-  const toc = `<div class="sec"><div class="sec-hd"><span>பொருளடக்கம்</span></div><div class="sec-in toc">${(doc.chapters || []).map((ch, i) => `<div>${i + 1}. ${esc(ch.title)}</div>`).join("")}</div></div>`;
+  // அதிகாரத் தலைப்பு = palette நிறம் (சுழற்சி); அதன் பகுதிகளும் அதே நிறக் குடும்பம்
+  const chapters = (doc.chapters || []).map((ch, i) => {
+    const [acc, tint] = SEC_PALETTE[i % SEC_PALETTE.length];
+    const inner = (ch.sections || []).map((s) => (s.title ? section(s) : sectionNoTitle(s))).join("").replace(/<div class="sec">/g, `<div class="sec" style="--acc:${acc};--tint:${tint}">`);
+    return `<div class="ch"><div class="ch-hd" style="background:linear-gradient(135deg,${acc},${acc}cc)">${i + 1}. ${esc(ch.title)}<small>${esc(doc.name)} · ${esc(doc.title)}</small></div>${ch.lead ? `<div class="lead" style="background:${tint};border-color:${acc}55">${esc(ch.lead)}</div>` : ""}${inner}</div>`;
+  }).join("");
+  const toc = `<div class="sec"><div class="sec-hd"><span>பொருளடக்கம்</span></div><div class="sec-in toc">${(doc.chapters || []).map((ch, i) => `<div><span style="color:${SEC_PALETTE[i % SEC_PALETTE.length][0]};font-weight:700">${i + 1}.</span> ${esc(ch.title)}</div>`).join("")}</div></div>`;
   const m = doc.meta || {};
-  const cover = `<div class="cover">${opts.logoUrl ? `<img src="${esc(opts.logoUrl)}" alt="" style="width:220px"/>` : ""}<div class="big">${esc(doc.title)}</div><div style="font-size:15px;font-weight:700">${esc(doc.name)}</div>
-<div class="meta">பிறந்த நாள்: ${esc(m.dob)} · ${esc(m.time)}${m.pob ? `<br>பிறந்த இடம்: ${esc(m.pob)}` : ""}<br>லக்னம்: ${esc(m.lagna)} · ராசி: ${esc(m.moonRashi)}<br>நட்சத்திரம்: ${esc(m.nakshatra)} ${esc(m.pada)}ஆம் பாதம்</div></div>`;
-  return `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${esc(doc.name)} — ${esc(doc.title)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>${PDF_BASE_CSS}${PDF_DOC_CSS}</style></head><body><div class="page">
-<div class="hdr">${opts.logoUrl ? `<img src="${esc(opts.logoUrl)}" alt=""/>` : ""}<h1>${esc(doc.title)}</h1><div class="nm">${esc(doc.name)}</div><div class="sub">ஜோதிட நிபுணர் · SATHYA ASTRO</div></div>
-<div class="body">${cover}${toc}${chapters}</div>
-<div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc(opts.generatedOn || doc.generated || "")}</div>
-</div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
+  const given = m.given || { name: doc.name, dob: m.dob, tob: m.time, ampm: "", pob: m.pob };
+  const givenHtml = givenBoxHtml(given, [["லக்னம்", m.lagna], ["ராசி", m.moonRashi], ["நட்சத்திரம்", `${m.nakshatra} ${m.pada}ஆம் பாதம்`], ["அயனாம்சம்", opts.ayanamsaName || "லாஹிரி"]]);
+  const cover = `<div class="cover">${opts.logoUrl ? `<img src="${esc(opts.logoUrl)}" alt="" style="width:220px"/>` : ""}<div class="big">${esc(doc.title)}</div><div style="font-size:15px;font-weight:700">${esc(doc.name)}</div></div>`;
+  return pdfShellHtml({ title: doc.title, name: doc.name, bodyHtml: cover + givenHtml + toc + chapters, theme: opts.theme || "full", logoUrl: opts.logoUrl, ayanamsaName: opts.ayanamsaName, generatedOn: opts.generatedOn || doc.generated || "" });
 }
