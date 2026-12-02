@@ -57,7 +57,7 @@ try {
   const bad = async (label) => { const t = (await page.textContent("body")) || ""; ok(!/undefined|NaN|\[object Object\]/.test(t), `${label}: no undefined/NaN`); };
   const nav = () => page.locator("nav.bottom-nav button");
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
-  await page.locator(".home-v2").waitFor({ timeout: 60000 });
+  await page.locator(".home-v2, .home-v3").waitFor({ timeout: 60000 });
   ok((await page.locator("[data-home-service]").count()) === 6, "home: 6 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
   await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); ok((await page.locator("[data-pay-daily]").count()) === 1, "daily: paid AI button"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
@@ -76,7 +76,7 @@ try {
   await page.locator("[data-adv-ask]").click(); await page.waitForTimeout(1200); await bad("chat"); ok((await page.locator(".chat-premium-btn").count()) === 1, "chat: paid AI button shown when pay enabled");
   await page.locator(".chat-back").click(); await page.waitForTimeout(500);
   await nav().nth(4).click(); await settled(); await bad("account");
-  await nav().nth(0).click(); await page.locator(".home-v2").waitFor({ timeout: 30000 });
+  await nav().nth(0).click(); await page.locator(".home-v2, .home-v3").waitFor({ timeout: 30000 });
   // இன்றைய பஞ்சாங்க அட்டை இயல்பில் மடங்கியது (2026-12-02) — முதலில் விரித்து, பின் நாட்காட்டிப் பொத்தான்
   await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").waitFor({ timeout: 5000 });
   await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");
