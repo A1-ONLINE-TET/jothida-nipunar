@@ -100,7 +100,7 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
     setMessages((m) => [...m, { role: "user", text: question, done: true }]);
     setBusy(true);
     try {
-      const { answer } = await askPremium(question);
+      const { answer } = await askPremium(question, lastTopicRef.current);
       setMessages((m) => [...m, { role: "astro", q: question, mode: "deep", text: asText(answer, t("chat.noAnswer2")), done: false, premium: true }]);
     } catch (e) {
       const msg = String(e?.message || "");

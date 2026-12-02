@@ -8,7 +8,8 @@ import { useLang } from "../i18n/index.js";
 // ஆலோசனை (2026-12-02 — உரிமையாளர்: "ஆலோசனைப் பகுதியும் முகப்பும் இரட்டை இடங்களில்"): தேவை ஓடுகள் இப்போது இங்கே மட்டும் —
 // முழு வாழ்க்கைப் பலன் + 14 வாழ்க்கைத் தேவைகள் (needs.js `kind:"life"`; கருவித் தேவைகள் — முகூர்த்தம்/பொருத்தம்/தசை — அவற்றின்
 // சொந்த இடத்தில்) + "உங்கள் சொந்தக் கேள்வி" (பொது உதவியாளருடன் அரட்டை). உதவியாளர்கள் (personas.js) திரையில் அட்டையாக இல்லை —
-// ஒவ்வொரு தேவையும் அதற்குரிய உதவியாளரிடம் தானாகச் செல்லும் (`openNeed`). "AI" குறி இல்லை; அறிவிப்பு ஒரு வரி (`adv.aiNotice`) மட்டும் (Play Store).
+// ஒவ்வொரு தேவையும் அதற்குரிய உதவியாளரிடம் தானாகச் செல்லும் (`openNeed`). "AI" குறி/அறிவிப்பு இந்தப் பக்கத்தில் இல்லை (உரிமையாளர் 2026-12-02) —
+// AI அறிவிப்பு அரட்டையின் கீழ் (`chat.aiNotice`) + AI உரையின் கீழ் (`AiTextFooter`) மட்டும்.
 export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) {
   const { t } = useLang();
   const life = NEEDS.filter((n) => n.kind === "life");
@@ -23,7 +24,6 @@ export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) 
       <div className="adv-head">
         <h1>{t("adv.title")}</h1>
         <p>{t("adv.pick")}</p>
-        <p className="adv-ai" data-ai-notice>{t("adv.aiNotice")}</p>
       </div>
 
       <section className="adv-body" aria-label={t("adv.title")}>

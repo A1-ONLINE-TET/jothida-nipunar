@@ -143,7 +143,11 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
   நடுநிலை `#f8f3e6/#e9dcc0/#7d6a3f`, பொது `#f5f7fb/#e3e8f2`. புதிய நிறம் சேர்க்காதே.
 - கிரகம் × வர்க்கம் அட்டவணை: `<VargaGrid />` (சுருக்க ராசிப் பெயர் `rashiShort`); பல நெடுவரிசை உள்ள பட்டியல் = அட்டவணை அல்ல,
   வரிசை அட்டைகள் (கோசாரம், அவஸ்தை, பாவ சக்கரம், ஷட்பலம் போல). engine-இன் "4:38 PM" நேரங்கள் `to24h()` வழியே.
-- Premium பக்கம் `PAYMENTS_ENABLED` true ஆனால் மட்டும் இணைக்கப்படும்; இல்லையேல் கணக்குப் பக்கத்தில் "எல்லாம் இலவசம்" குறிப்பு.
+- **கட்டணம் (2026-12-02 — உரிமையாளர்: "AI பகுதிகளுக்குப் பணம் செலுத்தும் ஆப்ஷன்"):** engine பலன் எல்லாம் இலவசம்; **AI = கட்டணம் மட்டும்** — இலவச AI routes (`/api/ask-ai`, `/api/ask-deep`) நீக்கம்; அரட்டை இயல்புப் பதில் = `/api/ask` engine (எல்லா மொழிக்கும்; en/hi DOM மொழிபெயர்ப்பி).
+  விலை அட்டவணை **சேவையகத்தில் மட்டும்** `worker/src/pay.js` `PRICES` (பைசா: chat 4900 · predict 4900 · daily 1900; மாற்ற = இங்கே மட்டும்); `/api/pay/status` → `{enabled, prices}` (keys `RAZORPAY_KEY_ID/SECRET` இருந்தால் மட்டும் enabled); `/api/order {kind}` (தொகை client-இலிருந்து வராது; order notes.kind);
+  `verifyPaid(env, body, kind)` = HMAC கையொப்பம் + Razorpay-இடம் order paid/தொகை/kind + replay தடை (KV `RL` இருந்தால் `pay:<id>`, இல்லையேல் isolate நினைவகம்) → `/api/ask-premium` (chat), `/api/predict` (predict), `/api/daily` withText (daily) மூன்றும் 402 கட்டணம் இல்லாமல்.
+  Client: `src/pay.js` (`payStatus` cache, `payFor(kind)` → razorpay_* சான்று, `isTwa()` = Android app-இல் எப்போதும் enabled:false — Play Billing விதி); App.jsx `pay` state/`payOn`/`priceOf`; பொத்தான்கள் `data-pay-predict`, `data-pay-daily`, `.chat-premium-btn` payOn எனில் மட்டும்; கணக்குப் பக்கம் → விலைப் பக்கம் (`SCREEN.PREMIUM`, `data-pay-price`; பழைய ₹149/₹999 சந்தா அட்டைகள் நீக்கம்). சோதனை `scripts/test-pay.mjs` (`npm test`-இல்); smoke pay/status mock enabled:true.
+  **உரிமையாளர் செய்ய வேண்டியது:** Razorpay கணக்கு → Cloudflare Worker secrets `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` — அதுவரை AI பொத்தான்கள் எங்கும் வராது (AI செலவும் இல்லை). மொழிபெயர்ப்பு (`/api/translate`) மட்டும் இலவச AI (மொழி வசதி).
 - திதி/நட்சத்திரம் காட்டும் இடங்களில் `dayPanchang()` (panchang-lite.js) — உதய காலத் திதி + "… வரை · பின் …"; முகப்பு,
   நாட்காட்டி, தினப்பலன் மூன்றும் ஒரே மதிப்பைக் காட்ட வேண்டும்.
 
@@ -345,8 +349,8 @@ Design மாற்றம் secure engine-ஐ தொடாது — பாத�
 ## 📱 Play Store / AI கொள்கை விதிகள் (2026-11 — மீறாதே)
 - **AI அறிவிப்பு (2026-12-01 மாற்றம் — உரிமையாளர்):** திரையில் "AI" என்ற சொல் முன்னிலைப்படுத்தப்படுவதில்லை — "AI-இடம் கேள்" பொத்தான்கள், AI இயக்கு/அணை தேர்வு,
   உதவியாளர் அட்டைகளின் "AI" குறி, "AI பலன்" தலைப்புகள் நீக்கப்பட்டன ("விரிவான பலன்" என்று). **இருக்க வேண்டியவை (Play Store):** ஆலோசனைப் பக்கத்தில் ஒரு வரி
-  `adv.aiNotice`, அரட்டையின் கீழே ஒரு வரி `chat.aiNotice` (`data-ai-notice`), AI உரையின் கீழ் `AiTextFooter` ("இந்த உரை AI உருவாக்கியது") — இவற்றை நீக்காதே.
-  "நேரடி ஜோதிடர்" / மனிதர் போன்ற சொற்களைச் சேர்க்காதே. அரட்டைப் பதில் எப்போதும் மொழிநடை (`askAI`); கிடைக்காவிட்டால் கணக்கின் பதில் (`ask`).
+  அரட்டையின் கீழே ஒரு வரி `chat.aiNotice` (`data-ai-notice`), AI உரையின் கீழ் `AiTextFooter` ("இந்த உரை AI உருவாக்கியது") — இவற்றை நீக்காதே. (ஆலோசனைப் பக்கத்தின் `adv.aiNotice` வரி உரிமையாளர் கோரிக்கையால் 2026-12-02 நீக்கப்பட்டது — மீண்டும் சேர்க்காதே.)
+  "நேரடி ஜோதிடர்" / மனிதர் போன்ற சொற்களைச் சேர்க்காதே. அரட்டைப் பதில் இயல்பில் engine (`ask`, இலவசம்); AI மொழிநடை = கட்டண "விரிவான பதில்" மட்டும் (2026-12-02).
   **தேவைப் பலன் (needs.js):** ஒவ்வொரு தேவையும் → `openNeed(key, from)` (App.jsx): ஜாதகம் தயாரான பின் `ChatScreen` `needTitle` முறையில் — தலைப்பு = தேவை,
   கேள்வி தானாக (திரையில் வராது), `computeConsultation`-இன் எல்லா engine மதிப்புகளின் மொழிநடைப் பலன்; பின் தொடர் கேள்வி. முகப்பு ஓடுகள் `need:<key>`,
   பலன்கள் அட்டையின் பொத்தான் (`data-area-ask`), குடும்ப அட்டையிலும். "பின்" → வந்த இடம் (`chatFrom`: home / result / advisory).

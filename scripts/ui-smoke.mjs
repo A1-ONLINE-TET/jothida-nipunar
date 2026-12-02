@@ -26,6 +26,7 @@ const handle = async (path, body) => {
     case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
     case "/api/ask": case "/api/ask-ai": case "/api/ask-deep": { const hh = h(); const ask = await import("../worker/src/ask.js"); const cat = ask.classifyQuestion(body.question || "", body.lastTopic || ""); const d = c.computeConsultation(hh, birth, cat); const r = ask.buildAskAnswer(hh, d.dashaData, body.question || "", { ...d, category: cat, name: birth.name }); return { category: r.category, label: r.label, answer: r.answer, ai: false }; }
     case "/api/festivals": case "/api/vratham": return { result: [] };
+    case "/api/pay/status": return { enabled: true, prices: { chat: 49, predict: 49, daily: 19 } }; // கட்டணப் பொத்தான்கள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
     default: return { result: null };
   }
 };
@@ -55,9 +56,9 @@ try {
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
   await page.locator(".home-v2").waitFor({ timeout: 60000 });
   ok((await page.locator("[data-home-service]").count()) === 6, "home: 6 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
-  await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); await bad("daily");
+  await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); ok((await page.locator("[data-pay-daily]").count()) === 1, "daily: paid AI button"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
-  ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); await bad("summary");
+  ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); await bad("summary");
   for (const tab of ["palan", "dasha", "remedy", "chart"]) { await page.locator(`[data-tab=${tab}]`).click(); await settled(); await page.waitForTimeout(800); await bad(`tab ${tab}`); }
   await page.locator("[data-tab=deep]").click(); await page.waitForTimeout(400);
   ok((await page.locator("[data-deep]").count()) >= 38, "tools: 38 entries");
@@ -66,7 +67,7 @@ try {
     await page.locator("[data-deep-back]").first().click(); await page.waitForTimeout(300);
   }
   await nav().nth(3).click(); await settled(); ok((await page.locator("[data-adv-need]").count()) >= 14, "advisory: need tiles"); ok((await page.locator("[data-adv-ask]").count()) === 1, "advisory: free question"); ok((await page.locator("[data-ai-notice], .adv-ai-notice").count()) >= 0, "advisory ok");
-  await page.locator("[data-adv-ask]").click(); await page.waitForTimeout(1200); await bad("chat");
+  await page.locator("[data-adv-ask]").click(); await page.waitForTimeout(1200); await bad("chat"); ok((await page.locator(".chat-premium-btn").count()) === 1, "chat: paid AI button shown when pay enabled");
   await page.locator(".chat-back").click(); await page.waitForTimeout(500);
   await nav().nth(4).click(); await settled(); await bad("account");
   await nav().nth(0).click(); await page.locator(".home-v2").waitFor({ timeout: 30000 });

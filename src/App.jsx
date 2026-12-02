@@ -22,14 +22,12 @@ const NavagrahaScreen = toolScreen("NavagrahaScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
 import { shareCardOrText } from "./share-card.js";
 import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane } from "lucide-react";
-import { apiAsk, apiAskAI, apiAskDeep } from "./api.js";
-import { payThenAskPremium } from "./components/razorpay.js";
+import { apiAsk, apiAskPremium } from "./api.js";
+import { payStatus, payFor } from "./pay.js";
 
 // ── FREE MODE ──────────────────────────────────────────────────────
 // இப்போது எல்லாம் இலவசம். ஆழமான AI பதிலுக்கு பணம் தேவையில்லை.
-// பணம் enable செய்ய வேண்டியபோது: PAYMENTS_ENABLED = true ஆக்கவும்
-// (premium பட்டன் மீண்டும் Razorpay checkout-க்கு செல்லும்).
-const PAYMENTS_ENABLED = false;
+// கட்டணம் (2026-12-02): AI விரிவான பலன் மட்டும் கட்டணம்; இயக்கம்/விலை சேவையகம் (`/api/pay/status`) → `pay` state. Razorpay keys இல்லையெனில் AI பொத்தான்களே வராது.
 const APP_VERSION = "1.0.0";
 // ── The proprietary interpretive engine runs ONLY in the Cloudflare
 // Worker. The browser talks to it through api.js and never imports the
@@ -891,6 +889,11 @@ export default function AstrologyApp() {
     setProfiles(prev => { const next = prev.filter(p => p.id !== id); persistProfiles(next); return next; });
   };
   const [horoscope, setHoroscope] = useState(null);
+  // கட்டண நிலை (AI விரிவான பலன்): { enabled, prices: {chat, predict, daily} } — Android app (TWA)-இல் எப்போதும் enabled:false
+  const [pay, setPay] = useState({ enabled: false, prices: {} });
+  useEffect(() => { payStatus().then(setPay).catch(() => {}); }, []);
+  const payOn = !!pay.enabled;
+  const priceOf = (k) => pay.prices && pay.prices[k] != null ? pay.prices[k] : "";
   // ஜாதகம் தயாரானதும் PDF தலைப்புப் படத்தை முன்கூட்டியே ஏற்று — "PDF பதிவிறக்கு" தட்டும்போது காத்திருக்க வேண்டாம்.
   const [prediction, setPrediction] = useState("");
   const [predictionLoading, setPredictionLoading] = useState(false);
@@ -1503,18 +1506,18 @@ export default function AstrologyApp() {
 
   const fetchAIPrediction = async () => {
     if(!horoscope)return;
+    if (!payOn) return;
+    // கட்டணம் முதலில் (Razorpay); ரத்து எனில் அமைதியாக நிறுத்து. பின் Worker கட்டணத்தைச் சரிபார்த்து AI பலன் தரும் (prompt/key சேவையகத்தில்).
+    let proof = null;
+    try { proof = await payFor("predict", { name: formData.name, description: t("pay.kind.predict") }); }
+    catch (e) { if (String(e?.message) !== "cancelled") setPrediction(t("pay.failed")); return; }
     setPredictionLoading(true); setPrediction("");
-    // Server-side path: prompt is built inside the Worker (no prompt leaves
-    // the browser), the Claude key stays on the server.
-    if (USE_API) {
-      try {
-        const geo = chartMeta?.geo || resolveBirthGeo(formData);
-        const birth = buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geo);
-        setPrediction(await apiPredict(birth) || "பலன் கிடைக்கவில்லை.");
-      } catch (e) { setPrediction("விரிவான பலன் பெற இணைய இணைப்பு தேவை."); }
-      setPredictionLoading(false);
-      return;
-    }
+    try {
+      const geo = chartMeta?.geo || resolveBirthGeo(formData);
+      const birth = buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geo);
+      setPrediction(await apiPredict(birth, proof) || t("pay.failed"));
+    } catch (e) { setPrediction(t("pay.failed")); }
+    setPredictionLoading(false);
   };
 
   // ── DAILY PREDICTION (தினப்பலன்) ── targetDate: null = "இப்போது" (live now), or a Date object for a future/past date
@@ -1547,21 +1550,21 @@ export default function AstrologyApp() {
   };
 
   const fetchDailyPrediction = async () => {
-    if (!horoscope || !dailyData) return;
+    if (!horoscope || !dailyData || !payOn) return;
+    let proof = null;
+    try { proof = await payFor("daily", { name: formData.name, description: t("pay.kind.daily") }); }
+    catch (e) { if (String(e?.message) !== "cancelled") { setDailyAiOk(false); setDailyPrediction(t("pay.failed")); } return; }
     setDailyLoading(true); setDailyPrediction("");
-    if (USE_API) {
-      try {
-        const geo = chartMeta?.geo || resolveBirthGeo(formData);
-        const birth = buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geo);
-        const dObj = dailyData.today?.dateObj ? new Date(dailyData.today.dateObj) : null;
-        const targetISO = dObj ? `${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}-${String(dObj.getDate()).padStart(2,'0')}` : null;
-        const { text } = await apiDaily(birth, targetISO, true);
-        setDailyAiOk(!!text);
-        setDailyPrediction(text || "இன்றைய பலன் கிடைக்கவில்லை.");
-      } catch (e) { setDailyAiOk(false); setDailyPrediction("இணைய இணைப்பு தேவை."); }
-      setDailyLoading(false);
-      return;
-    }
+    try {
+      const geo = chartMeta?.geo || resolveBirthGeo(formData);
+      const birth = buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geo);
+      const dObj = dailyData.today?.dateObj ? new Date(dailyData.today.dateObj) : null;
+      const targetISO = dObj ? `${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}-${String(dObj.getDate()).padStart(2,'0')}` : null;
+      const { text } = await apiDaily(birth, targetISO, true, proof);
+      setDailyAiOk(!!text);
+      setDailyPrediction(text || t("pay.failed"));
+    } catch (e) { setDailyAiOk(false); setDailyPrediction(t("pay.failed")); }
+    setDailyLoading(false);
   };
 
 
@@ -1798,18 +1801,15 @@ export default function AstrologyApp() {
     const clean = (r) => (r && typeof r.answer === "string" ? { ...r, answer: stripEmoji(r.answer).replace(/[ \t]+\n/g, "\n").trim() } : r);
     const persona = personaFor(chatPersona);
     const askAstrologer = async (question, lastTopic = "") => clean(await apiAsk(chatBirth(), question, lastTopic, persona.key));
-    const askAstrologerAI = async (question, lastTopic = "") => clean(await apiAskAI(chatBirth(), question, lastTopic, persona.key));
-    const askPremiumAstrologer = async (question) => {
-      const birth = chatBirth();
-      // FREE mode: deep answer with no payment. When payments are on,
-      // route through Razorpay checkout as before.
-      if (!PAYMENTS_ENABLED) return clean(await apiAskDeep(birth, question, "", persona.key));
-      return payThenAskPremium({ birth, question, name: formData.name, amountPaise: 4900 });
-    };
-    return <ChatScreen key={`${persona.key}:${chatNeed}`} persona={persona} ask={askAstrologer} askAI={askAstrologerAI} askPremium={askPremiumAstrologer} personName={formData.name || ""}
+    // AI விரிவான பதில் = கட்டணம் (Razorpay → Worker சரிபார்ப்பு → AI). கட்டணம் இயக்கத்தில் இல்லையெனில் பொத்தானே வராது; இயல்புப் பதில் எப்போதும் engine (இலவசம்).
+    const askPremiumAstrologer = payOn ? async (question, lastTopic = "") => {
+      const proof = await payFor("chat", { name: formData.name, description: t("pay.kind.chat") });
+      return clean(await apiAskPremium(chatBirth(), question, proof, lastTopic, persona.key));
+    } : undefined;
+    return <ChatScreen key={`${persona.key}:${chatNeed}`} persona={persona} ask={askAstrologer} askPremium={askPremiumAstrologer} personName={formData.name || ""}
       initialQuestion={chatInitialQ} needTitle={chatNeed ? t(`need.${chatNeed}`) : ""}
       onReport={(r) => sendReport({ ...r, kind: "answer", app: APP_VERSION })}
-      premiumLabel={PAYMENTS_ENABLED ? t("chat.premiumLabelPaid") : t("chat.premiumLabel")}
+      premiumLabel={t("pay.chatBtn", { p: priceOf("chat") })}
       onBack={()=>{ setChatInitialQ(""); setChatNeed(""); goTo(chatFrom === "home" ? SCREEN.HOME : chatFrom === "result" && chartIsCurrent() ? SCREEN.RESULT : SCREEN.ADVISORY); }} />;
   }
 
@@ -2110,12 +2110,12 @@ export default function AstrologyApp() {
           </div>
 
           {/* கட்டணத் திட்டங்கள் இயக்கத்தில் இருக்கும்போது மட்டும் Premium பக்கத்துக்கான இணைப்பு (விலை காட்டி "விரைவில்" என்று சொல்லும் பக்கம் வேண்டாம்) */}
-          {PAYMENTS_ENABLED ? (
+          {payOn ? (
           <button data-premium-link onClick={()=>goTo(SCREEN.PREMIUM)} style={{...card,display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",padding:"14px 16px",cursor:"pointer",marginBottom:14}}>
             <span style={{width:40,height:40,borderRadius:12,background:"#f6f1e4",color:"#c44f0e",display:"grid",placeItems:"center",flexShrink:0}}><Star size={20} strokeWidth={1.8}/></span>
             <span style={{flex:1,minWidth:0}}>
               <span style={{display:"block",fontSize: 14.5,fontWeight:700,color:"#1e2a3b"}}>{t("prem.title")}</span>
-              <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{PAYMENTS_ENABLED ? t("acct.moreFeatures") : t("acct.allFreeShort")}</span>
+              <span style={{display:"block",fontSize: 12,color:"#55626f"}}>{t("acct.payLine", { p: priceOf("chat") })}</span>
             </span>
             <ChevronRight size={18} color="#a3adc2" style={{flexShrink:0}}/>
           </button>
@@ -2404,43 +2404,25 @@ export default function AstrologyApp() {
     </div>
   );
 
-  // ═══════ PREMIUM ═══════
+  // ═══════ கட்டணம் — AI விரிவான பலன் விலைகள் (2026-12-02; சந்தா இல்லை — ஒரு பதிலுக்கு ஒரு கட்டணம்) ═══════
   if(screen===SCREEN.PREMIUM) return (
     <div style={base}>
       <div style={{...container,paddingTop:24,paddingBottom:104}}>
         <BackLink onClick={()=>goTo(SCREEN.ACCOUNT)} label={t("acct.title")} />
-        <div style={{textAlign:"center",marginBottom:28}}>
-          <div style={{width:56,height:56,borderRadius:18,background:"#f4eefa",color:"#6f4c92",display:"grid",placeItems:"center",margin:"0 auto 10px"}}><Star size={28} strokeWidth={1.7}/></div>
-          <h2 style={{fontSize:22,fontWeight:700,margin:"0 0 6px",color:"#6f4c92"}}>{t("prem.title")}</h2>
+        <div style={{textAlign:"center",marginBottom:22}}>
+          <div style={{width:56,height:56,borderRadius:18,background:"#fff2e8",color:"#c44f0e",display:"grid",placeItems:"center",margin:"0 auto 10px"}}><Star size={28} strokeWidth={1.7}/></div>
+          <h2 style={{fontSize:22,fontWeight:700,margin:"0 0 6px",color:"#1e2a3b"}}>{t("prem.title")}</h2>
           <p style={{fontSize:13,color:"#55626f",margin:0}}>{t("prem.sub")}</p>
         </div>
-        {!PAYMENTS_ENABLED && (
-          <div style={{fontSize: 13,color:"#2e7d5b",background:"#e9f5ee",borderRadius:14,padding:"12px 14px",marginBottom:18,lineHeight:1.6,textAlign:"center"}}>
-            {t("acct.premiumSoon")}
-          </div>
-        )}
-        {[
-          {name:"மாதாந்திர",price:"₹149",period:"/மாதம்",features:["வரம்பற்ற ஜாதகங்கள்","விரிவான பலன்கள்","தினப்பலன்"],popular:false},
-          {name:"ஆண்டு",price:"₹999",period:"/ஆண்டு",features:["எல்லா மாதாந்திர அம்சங்கள்","பரிகாரங்கள்","முன்னுரிமை ஆதரவு","திருமணப் பொருத்தம்"],popular:true}
-        ].map((plan,i)=>(
-          <div key={i} style={{...card,marginBottom:16,border:plan.popular?"1.5px solid #f58a4550":card.border,position:"relative"}}>
-            {plan.popular&&(<div style={{position:"absolute",top:-10,left:"50%",transform:"translateX(-50%)",
-              background:"linear-gradient(135deg,#e8641a,#f58a45)",color:"#fafbfe",
-              fontSize:12,fontWeight:700,padding:"3px 14px",borderRadius:20}}>பிரபலமானது</div>)}
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:14}}>
-              <h3 style={{fontSize:16,fontWeight:600,color:"#27303f",margin:0}}>{plan.name}</h3>
-              <div><span style={{fontSize:26,fontWeight:700,color:"#1e2a3b"}}>{plan.price}</span>
-              <span style={{fontSize:12,color:"#c44f0e"}}>{plan.period}</span></div>
+        <div style={{...card,marginBottom:14,padding:"4px 16px"}}>
+          {["chat","predict","daily"].map((k)=>(
+            <div key={k} data-pay-price={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"13px 0",borderBottom:k==="daily"?"none":"1px solid #eef1f6"}}>
+              <span style={{fontSize:14,fontWeight:600,color:"#27303f",lineHeight:1.4}}>{t(`pay.kind.${k}`)}</span>
+              <span style={{fontSize:16,fontWeight:800,color:"#c44f0e",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>₹{priceOf(k)}</span>
             </div>
-            {plan.features.map((f,fi)=>(<div key={fi} style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
-              <span style={{color:"#f58a45",fontSize:14}}>✓</span>
-              <span style={{fontSize:13,color:"#27303f"}}>{f}</span>
-            </div>))}
-            <button disabled={!PAYMENTS_ENABLED} style={{...btnGold,marginTop:14,fontSize:14,opacity:PAYMENTS_ENABLED?1:0.45,cursor:PAYMENTS_ENABLED?"pointer":"default"}}>
-              {PAYMENTS_ENABLED ? "தொடங்கு →" : "விரைவில் வருகிறது"}
-            </button>
-          </div>
-        ))}
+          ))}
+        </div>
+        <div style={{fontSize:13,color:"#27303f",background:"#eaf5ef",border:"1px solid #cfe6da",borderRadius:14,padding:"12px 14px",lineHeight:1.7}}>{t("pay.note")}</div>
       </div>
       <BottomNav active="account" onNav={handleNav} />
     </div>
@@ -3256,9 +3238,9 @@ ${aiPart}
             )}
 
             {/* AI பலன் + PDF */}
-            {!prediction && !predictionLoading && (
-              <button style={{...btnGold,marginBottom:10,fontSize: 14.5,padding:"14px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:8}}
-                onClick={fetchAIPrediction}><Sparkles size={18}/> {t("result.getAI")}</button>
+            {payOn && !prediction && !predictionLoading && (
+              <button data-pay-predict style={{...btnGold,marginBottom:10,fontSize: 14.5,padding:"14px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:8}}
+                onClick={fetchAIPrediction}><Sparkles size={18}/> {t("pay.predictBtn", { p: priceOf("predict") })}</button>
             )}
             {predictionLoading&&(<div style={{...card,marginBottom:10,textAlign:"center",padding:16}}>
               <div style={{width:24,height:24,margin:"0 auto 8px",border:"2px solid #f58a4520",borderTop:"2px solid #f58a45",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
@@ -6162,9 +6144,8 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
             </div>
           )}
 
-          {/* ═══ 4. AI தினப்பலன் ═══ */}
-          {/* AI Daily Prediction */}
-          <div style={{...card,marginBottom:12,padding:"14px 16px"}}>
+          {/* ═══ 4. AI தினப்பலன் — கட்டணம் (payOn எனில் மட்டும்) ═══ */}
+          {payOn && (<div data-daily-card="ai" style={{...card,marginBottom:12,padding:"14px 16px"}}>
             <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
               <div style={{width:32,height:32,borderRadius:10,background:"linear-gradient(135deg,#f58a4530,#c44f0e20)",
                 display:"flex",alignItems:"center",justifyContent:"center",color:"#c44f0e"}}><Sparkles size={17}/></div>
@@ -6182,11 +6163,11 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                 {dailyAiOk && <AiTextFooter onReport={(reason, comment) => sendReport({ kind: "answer", mode: "daily", question: "AI தினப்பலன்", answer: dailyPrediction, reason, comment, app: APP_VERSION })} />}
               </>
             ) : (
-              <button style={{...btnGold,width:"auto",padding:"10px 24px",display:"inline-block",fontSize:13}} onClick={fetchDailyPrediction}>
-                {today.isOtherDate?t("daily.getAiThat"):t("daily.getAiToday")} →
+              <button data-pay-daily style={{...btnGold,width:"auto",padding:"10px 24px",display:"inline-block",fontSize:13}} onClick={fetchDailyPrediction}>
+                {t("pay.dailyBtn", { p: priceOf("daily") })}
               </button>
             )}
-          </div>
+          </div>)}
 
 
           {/* ═══ 5. இந்தக் காலம் — நடப்பு தசை · ஏழரைச் சனி · தாரா · குரு (மடங்கியது) ═══ */}

@@ -80,33 +80,22 @@ export async function apiCompute(birth) {
 }
 
 // AI birth-chart reading (prompt built server-side).
-export async function apiPredict(birth) {
-  const { text } = await post("/api/predict", { ...birth, lang: getLang() });
+// AI விரிவான ஜாதகப் பலன் — கட்டணச் சான்று (`pay`: razorpay_* புலங்கள்) கட்டாயம் (2026-12-02)
+export async function apiPredict(birth, pay) {
+  const { text } = await post("/api/predict", { ...birth, ...(pay || {}), lang: getLang() });
   return text;
 }
 
-// Daily / specific-date bundle + optional AI reading.
-export async function apiDaily(birth, targetDateISO = null, withText = true) {
-  const { daily, text } = await post("/api/daily", { ...birth, targetDateISO, withText, lang: getLang() });
+// Daily / specific-date bundle (இலவசம்) + விருப்பமாக AI உரை (withText:true + கட்டணச் சான்று `pay`).
+export async function apiDaily(birth, targetDateISO = null, withText = true, pay = null) {
+  const { daily, text } = await post("/api/daily", { ...birth, ...(pay || {}), targetDateISO, withText, lang: getLang() });
   return { daily: reviveDates(daily), text };
 }
 
-// Rule-based astrologer chat — chart-grounded answer (தமிழ்: engine; en/hi: AI மொழியாக்கம்).
+// ஆலோசனை அரட்டை — engine கணக்கிட்ட பதில் (LLM இல்லை; எல்லா மொழிக்கும் — en/hi-இல் DOM மொழிபெயர்ப்பி).
 export async function apiAsk(birth, question, lastTopic = "", persona = "") {
   const { category, label, answer, ai } = await post("/api/ask", { ...birth, question, lastTopic, persona, lang: getLang() });
   return { category, label, answer, ai };
-}
-
-// Hybrid: engine துல்லியம் + Gemini இயல்பு மொழி. key இல்லையேல் engine பதில் (ai:false).
-export async function apiAskAI(birth, question, lastTopic = "", persona = "") {
-  const { category, label, answer, ai } = await post("/api/ask-ai", { ...birth, question, lastTopic, persona, lang: getLang() });
-  return { category, label, answer, ai };
-}
-
-// FREE deep answer (no payment) — engine findings phrased deeply by the LLM.
-export async function apiAskDeep(birth, question, lastTopic = "", persona = "") {
-  const { answer, ai } = await post("/api/ask-deep", { ...birth, question, lastTopic, persona, lang: getLang() });
-  return { answer, ai };
 }
 
 // engine உருவாக்கிய தமிழ் உரையை en/hi-க்கு மொழிபெயர் (வழி A பகுதி 2). பிழையில் மூலமே.
@@ -117,15 +106,20 @@ export async function apiTranslate(texts, lang) {
   } catch (_) { return texts; }
 }
 
-// Create a Razorpay order (amount in paise). Returns {orderId, amount, keyId}.
-export async function apiOrder(amount) {
-  return post("/api/order", { amount });
+// கட்டணம் இயக்கத்தில் உள்ளதா + விலைகள் (ரூபாய்): { enabled, prices: {chat, predict, daily} }
+export async function apiPayStatus() {
+  return post("/api/pay/status", {});
 }
 
-// Premium AI answer — only returned after the Worker verifies the payment.
-export async function apiAskPremium(birth, question, pay) {
-  const { answer } = await post("/api/ask-premium", { ...birth, question, ...pay, lang: getLang() });
-  return { answer };
+// Razorpay order — தொகை சேவையகத்தின் விலை அட்டவணையிலிருந்து (kind: chat | predict | daily). Returns {orderId, amount, keyId, kind}.
+export async function apiOrder(kind) {
+  return post("/api/order", { kind });
+}
+
+// AI விரிவான பதில் — Worker கட்டணத்தைச் சரிபார்த்த பின் மட்டும்.
+export async function apiAskPremium(birth, question, pay, lastTopic = "", persona = "") {
+  const { answer, category } = await post("/api/ask-premium", { ...birth, question, ...pay, lastTopic, persona, lang: getLang() });
+  return { answer, category };
 }
 
 // On-demand proprietary analyses (deps recomputed server-side).

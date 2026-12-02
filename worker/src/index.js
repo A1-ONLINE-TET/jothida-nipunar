@@ -22,7 +22,7 @@ import { computeRemedyPlan } from "./remedy.js";
 import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
-import { createOrder, verifyPayment } from "./pay.js";
+import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
 import { buildGeminiAstrologerPrompt, isPersona } from "./gemini.js";
 import { callClaude } from "./claude.js";
 import { callGemini } from "./gemini.js";
@@ -281,7 +281,7 @@ export default {
       if (!local && !(await rateLimit(env, `ip:${ip}`, 3000, 3600))) {
         return json(env, origin, { error: "rate limited" }, 429);
       }
-      const AI_PATHS = ["/api/predict", "/api/ask-ai", "/api/ask-premium", "/api/ask-deep"];   // /api/daily: AI உரை கேட்கும்போது மட்டும் (கீழே)
+      const AI_PATHS = ["/api/predict", "/api/ask-premium"];   // /api/daily: AI உரை கேட்கும்போது மட்டும் (கீழே). (2026-12-02: ask-ai/ask-deep இலவச AI routes நீக்கம் — AI = கட்டணம் மட்டும்)
       if (AI_PATHS.includes(url.pathname) && !(await rateLimit(env, `ai:${user.sub}`, 40, 3600))) {
         return json(env, origin, { error: "rate limited" }, 429);
       }
@@ -308,6 +308,8 @@ export default {
 
       // ── /api/predict — birth-chart AI reading (prompt built server-side) ──
       if (url.pathname === "/api/predict") {
+        // 2026-12-02: AI பலன் = கட்டணம் (kind "predict"); கட்டணம் இல்லாமல் AI அழைப்பு இல்லை
+        if (!(await verifyPaid(env, body, "predict"))) return json(env, origin, { error: "payment required" }, 402);
         const birth = normalizeBirth(body);
         const swiss = await fetchSwiss(env, birth);
         const h = buildHoroscope(birth, swiss);
@@ -332,6 +334,8 @@ export default {
         const dashaData = computeDasha(h, birth);
         const daily = computeDailyBundle(h, dashaData, birth, targetDateISO);
         let text = "";
+        // AI உரை = கட்டணம் (kind "daily", 2026-12-02); கட்டணம் சரியில்லை எனில் 402 — கணக்கு மட்டும் கேட்கும் அழைப்பு (withText:false) இலவசம்
+        if (withText && !(await verifyPaid(env, body, "daily"))) return json(env, origin, { error: "payment required" }, 402);
         // AI வரம்பு தாண்டினால் கணக்கு மட்டும் திரும்பும் (AI உரை இல்லாமல்) — தினப்பலன் பக்கம் தடைபடாது
         if (withText && (await rateLimit(env, `ai:${user.sub}`, 40, 3600))) {
           const lang = okLang(body?.lang);
@@ -527,42 +531,36 @@ export default {
         return json(env, origin, { result: computeAltDashas(h, birth) });
       }
 
-      // ── /api/ask, /api/ask-ai, /api/ask-deep — ஆலோசனை அரட்டை ──
-      //   ask      : engine கணக்கிட்ட பதில் (LLM இல்லை)
-      //   ask-ai   : அதே engine முடிவுகளை AI இயல்பு மொழியில் சொல்கிறது
-      //   ask-deep : அதன் விரிவான வடிவம் (கட்டணம் இல்லை)
-      // மூன்றுக்கும் ஒரே பாதுகாப்பு வரிசை (worker/src/safety.js): கேள்விச் சோதனை →
-      // engine பதில் → (AI) → AI பதிலின் சோதனை → எச்சரிக்கைக் குறிப்பு.
-      if (url.pathname === "/api/ask" || url.pathname === "/api/ask-ai" || url.pathname === "/api/ask-deep") {
+      // ── /api/ask — ஆலோசனை அரட்டை: engine கணக்கிட்ட பதில் (LLM இல்லை; எல்லா மொழிக்கும் — en/hi-க்கு client-இன் DOM மொழிபெயர்ப்பி) ──
+      //   2026-12-02: ask-ai / ask-deep (இலவச AI) நீக்கம். AI விரிவான பதில் = /api/ask-premium (கட்டணத்துக்குப் பின்).
+      //   பாதுகாப்பு வரிசை (worker/src/safety.js): கேள்விச் சோதனை → engine பதில் → (AI) → AI பதிலின் சோதனை → எச்சரிக்கைக் குறிப்பு.
+      if (url.pathname === "/api/ask") {
         const birth = normalizeBirth(body);
         const question = clampStr(body?.question, 300);
         const lastTopic = clampStr(body?.lastTopic, 40);
-        // en/hi: engine-only பதில் தமிழாக இருக்கும் என்பதால் AI மொழியாக்கம் தேவை → engine mode-ஐ ai ஆக்கு.
-        const lang = okLang(body?.lang);
-        let mode = url.pathname === "/api/ask" ? "engine" : url.pathname === "/api/ask-ai" ? "ai" : "deep";
-        if (mode === "engine" && lang !== "ta") mode = "ai";
-        const out = await answerQuestion(env, birth, question, lastTopic, mode, clampStr(body?.persona, 20), lang);
+        const out = await answerQuestion(env, birth, question, lastTopic, "engine", clampStr(body?.persona, 20), okLang(body?.lang));
         return json(env, origin, out);
       }
 
-      // ── /api/order — create a Razorpay order for the premium answer ──
+      // ── /api/pay/status — கட்டணம் இயக்கத்தில் உள்ளதா + விலைகள் (ரூபாய்) ──
+      if (url.pathname === "/api/pay/status") {
+        return json(env, origin, { enabled: payEnabled(env), prices: priceTable(), currency: "INR" });
+      }
+
+      // ── /api/order {kind} — Razorpay order (தொகை சேவையகத்தின் விலை அட்டவணையிலிருந்து மட்டும்) ──
       if (url.pathname === "/api/order") {
-        const amount = Math.min(Math.max(parseInt(body?.amount, 10) || 4900, 100), 100000);
+        const kind = clampStr(body?.kind, 12);
         try {
-          const order = await createOrder(env, amount);
-          return json(env, origin, { orderId: order.id, amount: order.amount, keyId: env.RAZORPAY_KEY_ID });
+          const order = await createOrder(env, kind);
+          return json(env, origin, { orderId: order.id, amount: order.amount, kind, keyId: env.RAZORPAY_KEY_ID });
         } catch (_) {
           return json(env, origin, { error: "payment not available" }, 503);
         }
       }
 
-      // ── /api/ask-premium — deep AI answer, only after verified payment ──
+      // ── /api/ask-premium — AI விரிவான பதில், கட்டணச் சரிபார்ப்புக்குப் பின் மட்டும் (kind "chat") ──
       if (url.pathname === "/api/ask-premium") {
-        const orderId = clampStr(body?.razorpay_order_id, 64);
-        const paymentId = clampStr(body?.razorpay_payment_id, 64);
-        const signature = clampStr(body?.razorpay_signature, 128);
-        const ok = await verifyPayment(env, orderId, paymentId, signature);
-        if (!ok) return json(env, origin, { error: "payment verification failed" }, 402);
+        if (!(await verifyPaid(env, body, "chat"))) return json(env, origin, { error: "payment verification failed" }, 402);
         const birth = normalizeBirth(body);
         const question = clampStr(body?.question, 300);
         const lastTopic = clampStr(body?.lastTopic, 40);
