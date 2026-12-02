@@ -803,7 +803,7 @@ const RELATED_TOOLS = {
   funcnature: ["grahabala","planetcontext","yogas"], planetcontext: ["drishti","avasthas","funcnature"], drishti: ["planetcontext","relgraph","nakbhava"],
   relgraph: ["drishti","nakbhava","eventtiming"],
   bhava: ["divisional","timesens","bhavabala"], divisional: ["shodashavarga","d10","navamsastrength"], d10: ["divisional","shodashavarga","eventtiming"],
-  shodashavarga: ["divisional","d10","ashtakavarga"], ashtakavarga: ["bhavabala","transitoverlay","shodashavarga"], upagrahas: ["bhava","divisional"],
+  shodashavarga: ["divisional","d10","ashtakavarga"], ashtakavarga: ["bhavabala","transitoverlay","shodashavarga"], upagrahas: ["bhava","divisional"], kp: ["bhava","nakbhava","eventtiming"],
   jaimini: ["compare","divisional"], prashna: ["muhurtha","rahukalam"], compare: ["jaimini","divisional"],
   rahukalam: ["muhurtha","prashna"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
 };
@@ -814,7 +814,7 @@ const DEEP_GROUPS = [
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","chevvai","kalasarpa"] },
   { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext","drishti","relgraph"] },
-  { gkey: "charts", color: "#226b66", items: ["bhava","divisional","d10","shodashavarga","ashtakavarga","upagrahas"] },
+  { gkey: "charts", color: "#226b66", items: ["bhava","kp","divisional","d10","shodashavarga","ashtakavarga","upagrahas"] },
   { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","compare"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
@@ -1078,6 +1078,7 @@ export default function AstrologyApp() {
   const [gulikaData, setGulikaData] = useState(null);
   const [pushkaraMrityu, setPushkaraMrityu] = useState([]); // புஷ்கர / மிருத்யு பாகை (2026-12-02)
   const [houseSystems, setHouseSystems] = useState(null);   // ஸ்ரீபதி / பிளாசிடஸ் / சமபாவம் cusps (report.houseSystems)
+  const [kpData, setKpData] = useState(null);                // கிருஷ்ணமூர்த்தி முறை (report.kp, 2026-12-02)
   const [bhavaSys, setBhavaSys] = useState("sripati");
   const [upagrahas, setUpagrahas] = useState(null);         // உபக்கிரகங்கள் (report.upagrahas)
   const [sudarshana, setSudarshana] = useState(null);       // சுதர்சன சக்கரம் (report.sudarshana)
@@ -1417,7 +1418,7 @@ export default function AstrologyApp() {
     setFamilyHealthData(r.familyHealthData); setPlanetContext(r.planetContext);
     setSequenceLinks(r.sequenceLinks); setRemediesData(r.remediesData);
     setGulikaData(r.gulikaData); setBtSensitivity(r.btSensitivity); setPushkaraMrityu(Array.isArray(r.pushkaraMrityu) ? r.pushkaraMrityu : []);
-    setHouseSystems(r.houseSystems || null); setUpagrahas(r.upagrahas || null); setSudarshana(r.sudarshana || null);
+    setHouseSystems(r.houseSystems || null); setUpagrahas(r.upagrahas || null); setSudarshana(r.sudarshana || null); setKpData(r.kp || null);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
     setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setTimeSensData(null); setRelGraphData(null); setTtData(null); setCmpData(null); setViewedViews(new Set());
@@ -4387,6 +4388,54 @@ ${aiPart}
 
           {/* ═══ பாவ சக்கரம் ═══ */}
           {/* ═══ பாவ சக்கரம் — ஸ்ரீபதி (இயல்பு) / பிளாசிடஸ்-கிருஷ்ணமூர்த்தி (துணை அதிபதி) / சமபாவம்; தரவு report.houseSystems ═══ */}
+          {/* ═══ கிருஷ்ணமூர்த்தி முறை (2026-12-02) — report.kp (worker/src/kp.js) ═══ */}
+          {advancedView==="kp" && kpData && (() => {
+            const K = kpData;
+            const chip = (name, strong) => (<span key={name} style={{display:"inline-block",padding:"2px 8px",borderRadius:10,fontSize:12.5,fontWeight:700,margin:"2px 4px 2px 0",background:strong?"#eaf5ef":"#f5f7fb",color:strong?"#2e7d5b":"#27303f",border:`1px solid ${strong?"#cfe6da":"#e3e8f2"}`}}>{tPlanet(name)}</span>);
+            const rowStyle = (i) => ({display:"flex",gap:10,padding:"8px 0",borderTop:i?"1px solid #eef1f6":"none",fontSize:13,lineHeight:1.5,alignItems:"flex-start"});
+            const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுள்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
+            const rp = new Set(K.ruling ? K.ruling.planets : []);
+            return (<>
+              {K.ruling && (
+                <div data-kp-ruling style={{...card,marginBottom:12,padding:"16px"}}>
+                  <div style={{...secTitle,marginBottom:4}}>{t("kp.ruling")}</div>
+                  <div style={{fontSize:12,color:"#55626f",marginBottom:8}}>{t("kp.rulingAt",{t:K.ruling.at.slice(11)})}</div>
+                  {K.ruling.roles.map((r,i)=>(<div key={i} style={rowStyle(i)}><span style={{width:150,flexShrink:0,color:"#55626f"}}>{t(`kp.role.${r.role}`)}</span><b style={{color:"#1e2a3b"}}>{tPlanet(r.planet)}</b></div>))}
+                </div>
+              )}
+              <div data-kp-planets style={{...card,marginBottom:12,padding:"16px"}}>
+                <div style={{...secTitle,marginBottom:8}}>{t("kp.planets")}</div>
+                <div className="jn-xscroll" style={{overflowX:"auto"}}>
+                  <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
+                    <thead><tr style={{color:"#55626f",textAlign:"left"}}><th style={{padding:"4px 6px"}}>{t("pos.planet")}</th><th style={{padding:"4px 6px"}}>{t("kp.signLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.starLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.subLord")}</th><th style={{padding:"4px 6px"}}>{t("kp.house")}</th></tr></thead>
+                    <tbody>{K.planets.map((p,i)=>(<tr key={i} style={{borderTop:"1px solid #eef1f6"}}><td style={{padding:"6px",fontWeight:700,color:"#1e2a3b"}}>{tPlanet(p.ta)}</td><td style={{padding:"6px"}}>{tPlanet(p.signLord)}</td><td style={{padding:"6px"}}>{tPlanet(p.starLord)}</td><td style={{padding:"6px",fontWeight:700,color:"#c44f0e"}}>{tPlanet(p.subLord)}</td><td style={{padding:"6px",fontVariantNumeric:"tabular-nums"}}>{p.house}</td></tr>))}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div data-kp-cusps style={{...card,marginBottom:12,padding:"16px"}}>
+                <div style={{...secTitle,marginBottom:8}}>{t("kp.cusps")}</div>
+                {K.cusps.map((c,i)=>(
+                  <div key={i} style={rowStyle(i)}>
+                    <span style={{width:28,height:28,borderRadius:9,background:"#fff2e8",color:"#3e4c99",fontSize:13,fontWeight:700,display:"grid",placeItems:"center",flexShrink:0}}>{c.house}</span>
+                    <span style={{flex:1}}><b style={{color:"#27303f"}}>{names[i]} · {tRashi(c.rashi)}</b><span style={{display:"block",fontSize:12.5,color:"#55626f"}}>{t("kp.signLord")} {tPlanet(c.signLord)} · {t("kp.starLord")} {tPlanet(c.starLord)} · {t("kp.subLord")} <b style={{color:"#c44f0e"}}>{tPlanet(c.subLord)}</b></span></span>
+                  </div>
+                ))}
+              </div>
+              <div data-kp-sig style={{...card,marginBottom:12,padding:"16px"}}>
+                <div style={{...secTitle,marginBottom:4}}>{t("kp.sig")}</div>
+                <div style={{fontSize:12,color:"#55626f",marginBottom:8}}>{t("kp.lvlA")} · {t("kp.lvlB")} · {t("kp.lvlC")} · {t("kp.lvlD")} — {t("kp.strong")}: <span style={{color:"#2e7d5b",fontWeight:700}}>பச்சை</span></div>
+                {K.significators.map((sg,i)=>(
+                  <div key={i} style={{padding:"8px 0",borderTop:i?"1px solid #eef1f6":"none"}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:4}}>{sg.house}. {names[i]}</div>
+                    {[["A",sg.A,t("kp.lvlA")],["B",sg.B,t("kp.lvlB")],["C",sg.C,t("kp.lvlC")],["D",sg.D,t("kp.lvlD")]].map(([k,list,label])=>(
+                      <div key={k} style={{display:"flex",gap:8,alignItems:"flex-start",fontSize:12.5,lineHeight:1.6}}><span style={{width:150,flexShrink:0,color:"#55626f"}}>{label}</span><span style={{flex:1}}>{list.length?list.map((nm)=>chip(nm, rp.has(nm))):t("kp.none")}</span></div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </>);
+          })()}
+
           {advancedView==="bhava" && (houseSystems || (bhavaChart && bhavaChart.cusps)) && (() => {
             const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுள்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
             const hsData = houseSystems ? houseSystems[bhavaSys] : {

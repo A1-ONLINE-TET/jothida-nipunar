@@ -225,6 +225,7 @@ import { deepSoften, kindText } from "../../src/kind-tone.js";
 import { buildRelationshipGraph } from "./relgraph.js";
 import { categoryForAskTopic } from "./topics18.js";
 import { activityFit } from "./muhurta-activities.js";
+import { computeKp } from "./kp.js";
 
 export function buildHoroscope(birth, swissJson) {
   useZone(birth);
@@ -328,6 +329,8 @@ export function computeFullReport(h, birth) {
     };
     R.houseSystems = { mc: Math.round(mc * 100) / 100, sripati: sys("sripati", "madhya"), placidus: sys("placidus", "cusp"), equal: sys("equal", "cusp") };
   } catch (_) { R.houseSystems = null; }
+  // ── கிருஷ்ணமூர்த்தி முறை (2026-12-02): கிரக/பாவ அதிபதிகள், பாவக் காரகர்கள், இப்போதைய ஆளும் கிரகங்கள் — worker/src/kp.js ──
+  try { R.kp = computeKp(h, R, { lat, lon, ayanamsaKey, tzOffset: typeof birth.tzOffset === "number" ? birth.tzOffset : 5.5 }); } catch (_) { R.kp = null; }
   // ── உபக்கிரகங்கள் (BPHS அத். 3) + சுதர்சன சக்கரம் (அத். 74) ──
   try { R.upagrahas = calcUpagrahas(dobISO, finalTime, lat, lon, ayanamsaKey, birth.tzOffset, placements); } catch (_) { R.upagrahas = null; }
   try {

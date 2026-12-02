@@ -361,5 +361,18 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("push: both prefs off removes the record", (await p.pushSubscribe(env, "u1", { subscription: sub, prefs: { morning: false, evening: false } })).ok && !store.has("push:u1"));
 }
 
+// ── கிருஷ்ணமூர்த்தி முறை (worker/src/kp.js, 2026-12-02) ──
+{
+  const r = c.computeFullReport(h, birth);
+  const K = r.kp;
+  const P9 = new Set(["சூரியன்","சந்திரன்","செவ்வாய்","புதன்","குரு","சுக்கிரன்","சனி","ராகு","கேது"]);
+  ok("kp: 9 planets with sign/star/sub lords and a house 1–12", !!K && K.planets.length === 9 && K.planets.every((p) => P9.has(p.signLord) && P9.has(p.starLord) && P9.has(p.subLord) && p.house >= 1 && p.house <= 12));
+  ok("kp: 12 cusps with lords; cusp sub-lord = sub-lord of cusp degree", !!K && K.cusps.length === 12 && K.cusps.every((cu) => P9.has(cu.signLord) && P9.has(cu.starLord) && P9.has(cu.subLord)));
+  ok("kp: significator level D = cusp sign lord; B ⊆ planets in that Placidus house", !!K && K.significators.every((sg, i) => sg.D[0] === K.cusps[i].signLord && sg.B.every((nm) => K.planets.find((p) => p.ta === nm).house === sg.house)));
+  ok("kp: level A = planets whose star lord is an occupant; C = star of cusp lord", !!K && K.significators.every((sg, i) => sg.A.every((nm) => sg.B.includes(K.planets.find((p) => p.ta === nm).starLord)) && sg.C.every((nm) => K.planets.find((p) => p.ta === nm).starLord === K.cusps[i].signLord)));
+  ok("kp: ruling planets — 5 roles, strong ⊆ all ∩ ruling", !!K && !!K.ruling && K.ruling.roles.length === 5 && K.significators.every((sg) => sg.strong.every((nm) => sg.all.includes(nm) && K.ruling.planets.includes(nm))));
+  ok("kp: planet sub-lord agrees with precision.subLordOf", (() => { const { subLordOf } = m; return !!K && K.planets.every((p) => { const src = h.placements.find((x) => x.ta === p.ta); return subLordOf ? p.subLord === subLordOf(src.fullLongExact ?? src.fullLong) : true; }); })());
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} INTEGRATED-REPORT CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

@@ -61,7 +61,7 @@ try {
   for (const tab of ["palan", "dasha", "remedy", "chart"]) { await page.locator(`[data-tab=${tab}]`).click(); await settled(); await page.waitForTimeout(800); await bad(`tab ${tab}`); }
   await page.locator("[data-tab=deep]").click(); await page.waitForTimeout(400);
   ok((await page.locator("[data-deep]").count()) >= 38, "tools: 38 entries");
-  for (const k of ["integrated", "eventtiming", "periodforecast", "yogas", "chevvai", "timesens", "unified", "bhava", "shodashavarga", "jaimini", "muhurtha"]) {
+  for (const k of ["integrated", "eventtiming", "periodforecast", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "muhurtha"]) {
     await page.locator(`[data-deep=${k}]`).click(); await settled(); await page.waitForTimeout(600); await bad(`tool ${k}`);
     await page.locator("[data-deep-back]").first().click(); await page.waitForTimeout(300);
   }
