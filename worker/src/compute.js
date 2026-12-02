@@ -113,8 +113,56 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
   } catch (_) { /* optional */ }
   // தியாஜ்ய காலம் — இன்றைய நட்சத்திரத்தின் (உதயத்திலிருந்து) + இன்று தொடங்கும் அடுத்த நட்சத்திரத்தின் தவிர்க்கும் காலம், இன்றைய நாளுக்குள் வருபவை மட்டும்
   try { muhurtham.tyajya = tyajyaWindowsForDay(today.dateObj, lat, lon, ayanamsaKey, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5); } catch (_) { muhurtham.tyajya = []; }
+  // பிரம்ம முகூர்த்தம் + சந்திரோதயம்/அஸ்தமனம் (2026-12-02; போட்டி ஒப்பீட்டு இடைவெளி 5)
+  try {
+    const tzD = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
+    muhurtham.brahma = brahmaMuhurtham(calcSunriseSunset(today.dateObj, lat, lon, tzD).sunrise);
+    Object.assign(muhurtham, moonRiseSet(today.dateObj, lat, lon, ayanamsaKey, tzD));
+  } catch (_) { /* optional */ }
 
   return { today, gochara, remedy, muhurtham, sadeSati, guruPeyarchi, taraBala, currentDasha, luckyNums, doubleTransit };
+}
+
+// ── பிரம்ம முகூர்த்தம் (2026-12-02): உதயத்துக்கு 2 முகூர்த்தம் (96 நிமி) முன் தொடங்கி 1 முகூர்த்தம் (48 நிமி) — பொது மரபு (முகூர்த்தம் = 48 நிமி) ──
+function brahmaMuhurtham(sunrise /* {h,m} */) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const srMin = sunrise.h * 60 + sunrise.m;
+  const f = (m) => { const x = ((m % 1440) + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(Math.round(x % 60))}`; };
+  return `${f(srMin - 96)} – ${f(srMin - 48)}`;
+}
+
+// ── சந்திரோதயம் / சந்திராஸ்தமனம் (2026-12-02): engine-இன் சந்திர நிலை (தீர்க்காம்சம் + அட்சம்) → அடிவானக் கோணம்; vratham.js-இன் அதே 0.95° விதி
+//    (Drik-இன் 124 சந்திரோதய நேரங்களுடன் ≤1 நிமி — test-vratham). 15 நிமி scan + 1 நிமி bisect; நாள் = உள்ளூர் நள்ளிரவு முதல் 24 மணி ──
+function moonRiseSet(dateObj, lat, lon, ayanamsaKey, tz) {
+  const RAD = Math.PI / 180, pad = (n) => String(n).padStart(2, "0");
+  const midnight = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()).getTime();
+  const alt = (ms) => {
+    const d = new Date(ms);
+    const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const hs = generateHoroscope(iso, hm, lat, lon, true, ayanamsaKey, tz);
+    const m = hs.placements.find((p) => p.ta === "சந்திரன்"); if (!m) return null;
+    const jd = jdUtOf(iso, hm, tz), T = (jd - 2451545) / 36525;
+    const lam = ((m.fullLongExact ?? m.fullLong) + ayanamsaAt(ayanamsaKey || "lahiri", jd)) * RAD;
+    const beta = (typeof m.lat === "number" ? m.lat : 0) * RAD;
+    const eps = (typeof hs.obliquity === "number" ? hs.obliquity : 23.4393 - 0.013 * T) * RAD;
+    const dec = Math.asin(Math.sin(beta) * Math.cos(eps) + Math.cos(beta) * Math.sin(eps) * Math.sin(lam));
+    const ra = Math.atan2(Math.sin(lam) * Math.cos(eps) - Math.tan(beta) * Math.sin(eps), Math.cos(lam));
+    const lst = (280.46061837 + 360.98564736629 * (jd - 2451545) + lon) * RAD;
+    return Math.asin(Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(lst - ra)) / RAD;
+  };
+  const H = 0.95, STEP = 15 * 60000, MIN = 60000;
+  const f = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  let rise = null, set = null, prev = alt(midnight);
+  for (let t = midnight + STEP; t <= midnight + 24 * 3600000 && prev != null; t += STEP) {
+    const cur = alt(t); if (cur == null) break;
+    if ((prev < H) !== (cur < H)) {
+      let a = t - STEP, b = t;
+      while (b - a > MIN) { const mid = (a + b) / 2; if ((alt(mid) < H) === (prev < H)) a = mid; else b = mid; }
+      if (prev < H) { if (rise == null) rise = f(b); } else { if (set == null) set = f(b); }
+    }
+    prev = cur;
+  }
+  return { moonrise: rise, moonset: set };
 }
 
 // நாளின் தியாஜ்ய காலங்கள் — சந்திரனின் நட்சத்திர எல்லைகளை நிமிடத்துக்கு bisect செய்து (lightweight generateHoroscope),
@@ -733,7 +781,10 @@ export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, b
     const tara = birthNakIdx != null && m.nakIdx >= 0 ? calcTaraBala(birthNakIdx, m.nakIdx) : null;
     const _mT = h.placements.find((p) => p.ta === "சந்திரன்");
     const pk = m.nakIdx >= 0 ? checkPanchaka(m.nakIdx, dt.getDay(), _mT ? (_mT.fullLongExact ?? _mT.fullLong) : null) : null;
+    let extra = {};
+    try { const srs = calcSunriseSunset(dt, lat, lon, 5.5); extra = { brahma: brahmaMuhurtham(srs.sunrise), ...moonRiseSet(dt, lat, lon, "lahiri", 5.5) }; } catch (_) { extra = {}; }
     out.push({
+      ...extra,
       d, score: m.score, verdict: m.verdict, vaaram: m.vaaram, tithiName: m.tithiName, tithiIdx: m.tithiIdx,
       paksham: m.tithiIdx <= 15 ? "வளர்பிறை" : "தேய்பிறை",
       nakIdx: m.nakIdx, nakshatra: NAKSHATRAS[m.nakIdx] || "", yogam: m.yogam, isYogaBad: !!m.isYogaBad,

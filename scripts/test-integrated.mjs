@@ -286,6 +286,16 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   const daily = c.computeDailyBundle(h, dd, birth, null);
   ok("daily: doubleTransit array of houses 1–12", Array.isArray(daily.doubleTransit) && daily.doubleTransit.every((d) => d.houseFromLagna >= 1 && d.houseFromLagna <= 12 && d.houseFromMoon >= 1 && d.houseFromMoon <= 12 && typeof d.meaning === "string"));
   ok("daily: tyajya windows HH:MM with nakshatra, inside the day", Array.isArray(daily.muhurtham.tyajya) && daily.muhurtham.tyajya.every((w) => HM.test(w.start) && HM.test(w.end) && w.start <= w.end && m.NAKSHATRAS.includes(w.nakshatra)));
+  ok("daily: brahma muhurtham = sunrise−96..−48 min, moonrise/moonset HH:MM or null", /^\d{2}:\d{2} – \d{2}:\d{2}$/.test(daily.muhurtham.brahma || "") && [daily.muhurtham.moonrise, daily.muhurtham.moonset].every((x) => x == null || HM.test(x)));
+  {
+    // சந்திரோதயம்: vratham.js-இன் Drik-சரிபார்த்த சங்கடஹர சந்திரோதயத்துடன் ≤2 நிமி (சென்னை)
+    const v = await import("../worker/src/vratham.js");
+    const chennai = { ...birth, lat: 13.0827, lon: 80.2707 };
+    const hc = c.buildHoroscope(chennai, null); const dc = c.computeDasha(hc, chennai);
+    const items = v.computeVratham(2026).items.filter((x) => /சந்திரோதயம் \d{2}:\d{2}/.test(x.note || "")).slice(0, 4);
+    const toMin = (t) => { const [a, b] = t.split(":").map(Number); return a * 60 + b; };
+    ok("daily moonrise matches vratham Sankatahara moonrise (≤2 min, 4 dates)", items.length === 4 && items.every((x) => { const want = x.note.match(/(\d{2}:\d{2})/)[1]; const got = c.computeDailyBundle(hc, dc, chennai, x.date).muhurtham.moonrise; return got && Math.abs(toMin(got) - toMin(want)) <= 2; }));
+  }
   ok("daily: every gochara planet carries an ashtakavarga transit score", daily.gochara.results.every((g) => g.av && typeof g.av.sav === "number" && typeof g.av.interpretation === "string" && /[\u0B80-\u0BFF]/.test(g.av.interpretation)));
   const r = c.computeFullReport(h, birth);
   ok("report: pushkaraMrityu list (each flagged planet has a status)", Array.isArray(r.pushkaraMrityu) && r.pushkaraMrityu.every((x) => (x.isPushkara || x.isMrityu) && typeof x.status === "string"));

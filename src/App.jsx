@@ -6249,7 +6249,11 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                   [t("pan.yogam"),tYogam(today.yogam)],
                   [t("pan.karanam"),tKaranam(today.karanam)],
                   [t("daily.moonRashiLabel"),tRashi(today.moonRashi)],
-                ]; })().map(([l,v],i)=>(
+                  // 2026-12-02: பிரம்ம முகூர்த்தம் · சந்திரோதயம்/அஸ்தமனம் · தியாஜ்யம் (Drik அளவுப் பஞ்சாங்க நுணுக்கம் — முகப்பில் அல்ல, இங்கே)
+                  muhurtham?.brahma ? [t("pan.brahma"), muhurtham.brahma] : null,
+                  muhurtham && (muhurtham.moonrise || muhurtham.moonset) ? [`${t("pan.moonrise")} / ${t("pan.moonset")}`, `${muhurtham.moonrise || "—"} / ${muhurtham.moonset || "—"}`] : null,
+                  Array.isArray(muhurtham?.tyajya) && muhurtham.tyajya.length ? [t("daily.tyajya"), muhurtham.tyajya.map((w)=>`${w.start} – ${w.end} (${tNak(w.nakshatra)})`).join(" · ")] : null,
+                ].filter(Boolean); })().map(([l,v],i)=>(
                   <tr key={i} style={{borderTop:i?"1px solid #eef1f6":"none"}}>
                     <td style={{padding:"7px 0",color:"#55626f",width:"34%",fontSize:13,verticalAlign:"top"}}>{l}</td>
                     <td style={{padding:"7px 0 7px 6px",color:"#27303f",fontWeight:600,fontSize:13,lineHeight:1.5}}>{v}</td>
@@ -6560,6 +6564,8 @@ ${cv ? sec("செவ்வாய் தோஷம்", `<table class="pt"><thead
                   md?.panchaka ? [t("cal.panchaka"), md.panchaka, "#c0564f"] : null,
                   md?.tara ? [t("cal.taraBala"), `${md.tara.name} — ${md.tara.desc}`, md.tara.mood === "good" ? "#2e7d5b" : md.tara.mood === "bad" ? "#c0564f" : "#4a5365"] : null,
                   md?.chandrashtama ? [t("cal.chandrashtama"), t("cal.chandrashtamaNote"), "#c0564f"] : null,
+                  md?.brahma ? [t("pan.brahma"), md.brahma, "#2e7d5b"] : null,
+                  md && (md.moonrise || md.moonset) ? [`${t("pan.moonrise")} / ${t("pan.moonset")}`, `${md.moonrise || "—"} / ${md.moonset || "—"}`, "#4a5365"] : null,
                 ].filter(Boolean);
                 return (
                   <div data-day-nature style={{padding:"4px 14px 10px",borderTop:"1px solid #eef1f6"}}>
