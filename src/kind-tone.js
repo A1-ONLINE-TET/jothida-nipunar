@@ -58,7 +58,7 @@ export function kindText(s) {
 
 // பதில் JSON-இல் உரைப் புலங்கள் (இவற்றின் string / string[] மதிப்புகள் மட்டும்)
 export const PROSE_KEYS = new Set(["verdict", "summary", "text", "desc", "description", "advice", "remedy", "note", "notes", "reason", "reasons",
-  "avoid", "hint", "detail", "lean", "specialNote", "answer", "effectText", "severityText", "cancelReason", "explanation", "meaning", "lines", "effects", "stage", "guidance", "tip"]);
+  "avoid", "hint", "detail", "lean", "specialNote", "answer", "effectText", "severityText", "cancelReason", "explanation", "meaning", "lines", "effects", "stage", "guidance", "tip", "topicLine"]);
 
 /** JSON-ஐ நடந்து PROSE_KEYS புலங்களின் உரையை மென்மையாக்கு — மாற்றம் இல்லாத கிளைகள் அதே reference. */
 export function deepSoften(v, key = null, depth = 0) {

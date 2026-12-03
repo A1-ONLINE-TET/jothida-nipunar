@@ -32,7 +32,7 @@ eq(a.udayam.name, "கடகம்", "10.10.93 உதயம்"); eq(a.kavippu.n
 eq(a.when.tamilMonth, "புரட்டாசி", "தமிழ் மாதம்"); eq(a.when.tamilDate, 24, "தமிழ்த் தேதி"); eq(a.when.L, 59, "உதய நீளம்"); eq(a.jamam.index, 7, "ஜாமம்");
 const o = Object.fromEntries(a.outer.map((p) => [p.planet, RASHIS[p.rasi]]));
 eq(o["செவ்வாய்"], "மேஷம்", "சேய் ஆட்சி மேஷத்தில் (வரி 2361)"); eq(o["ராகு"], "கடகம்", "உதயத்தில் பாம்பு (வரி 2362)"); eq(o["சனி"], "துலாம்", "துலாத்தில் மந்தன் உச்சம்"); eq(o["குரு"], "மீனம்", "மீனத்தில் பொன் ஆட்சி");
-eq(a.arudam.house, 10, "ஆருடம் 10ஆம் இடம்"); eq(a.verdict.timeOfQuestion, "எதிர்காலம்", "1/4/7/10 எதிர்காலம்");
+eq(a.arudam.house, 10, "ஆருடம் 10ஆம் இடம்"); eq(a.verdict.timeOfQuestion, "வரும் காலம் சார்ந்தது", "1/4/7/10 வரும் காலம்");
 ok(a.inner.find((p) => p.planet === "சந்திரன்").rasi === R("கடகம்"), "உள்கட்டம் சந்திரன் கடகம் ஆட்சி (வரி 2361)");
 ok(a.check, "7-ஆம் இடச் சரிபார்ப்பு");
 // கணக்கிட்ட உதய/அஸ்தமனத்துடனும் அதே முடிவு
@@ -86,7 +86,7 @@ for (const topic of Object.keys(J.JK_TOPICS)) {
   const r = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 7, topic });
   const txt = JSON.stringify(r, (k, v) => (k === "oldName" ? undefined : v));
   ok(!/undefined|NaN|null,"text"/.test(txt), `${topic}: undefined/NaN இல்லை`);
-  const strs = []; JSON.stringify(r, (k, v) => { if (typeof v === "string" && !["tone", "method"].includes(k) && !/^(good|care|neutral|info)$/.test(v)) strs.push(v); return v; });
+  const strs = []; JSON.stringify(r, (k, v) => { if (typeof v === "string" && !["tone", "method", "topic", "kind"].includes(k) && !/^(good|care|neutral|info)$/.test(v)) strs.push(v); return v; });
   ok(strs.every((s) => !LATIN.test(s) || /^\d{4}-\d{2}-\d{2}$|^\d{2}:\d{2}$/.test(s)), `${topic}: Latin இல்லை — ${strs.filter((s) => LATIN.test(s) && !/^\d{4}-\d{2}-\d{2}$|^\d{2}:\d{2}$/.test(s)).slice(0, 3).join(" | ")}`);
   ok(["good", "care", "neutral"].includes(r.verdict.tone) && r.verdict.label, `${topic}: தீர்ப்பு`);
   ok(r.timing.lines.length >= 2 && r.timing.summary, `${topic}: காலம்`);
@@ -102,6 +102,67 @@ ok(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "
 ok(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "அவள் கற்பு?" }).refused, "கற்பு மறுப்பு");
 ok(!J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "வேலை கிடைக்குமா?" }).refused, "சாதாரணக் கேள்வி");
 let threw = false; try { J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 12 }); } catch (_) { threw = true; } ok(threw, "ஆருடம் வரம்பு");
+
+// ── ஆடிட் 2026-12-03 ──
+// மறுப்பு குறுகியது: போன பொருள் கேள்வி பதில் பெறும்; குற்றம் சாட்டும் கேள்வி மட்டும் மறுப்பு (நூல் வரி 5841)
+const stolen = J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "திருட்டுப் போன என் பொருள் கிடைக்குமா?" });
+ok(!stolen.refused, "திருட்டுப் போன பொருள் — மறுக்கப்படவில்லை"); eq(stolen.topic, "lost", "திருட்டுப் போன பொருள் → lost வகை");
+ok(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "யார் எடுத்தார்கள்?" }).refused, "யார் எடுத்தார் — மறுப்பு");
+ok(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "who stole my phone" }).refused, "who stole — மறுப்பு");
+// கேள்வியிலிருந்து வகை ஊகம்
+eq(J.topicFromQuestion("எனக்கு வேலை கிடைக்குமா?"), "job", "வேலை → job");
+eq(J.topicFromQuestion("கர்ப்பம் உண்டா?"), "pregnancy", "கர்ப்பம் → pregnancy");
+eq(J.topicFromQuestion("வழக்கில் வெற்றி கிடைக்குமா"), "case", "வழக்கு → case");
+eq(J.topicFromQuestion(""), null, "வெற்று → null");
+eq(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 3, topic: "health", question: "வேலை கிடைக்குமா?" }).topic, "health", "கொடுத்த வகை முதன்மை");
+eq(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 3, topic: "nonsense" }).topic, "general", "அறியாத வகை → general");
+// ஆயுள்/மரணம்/கண்டம்/சூத்திரம் எந்த வெளியீட்டிலும் இல்லை; உதய அட்டவணை முதல் வரிசை நேர்மறை; கவிப்பு-11 சந்திர விலக்கு ஒரு முறையாவது
+const BAD_WORD = /ஆயுள்|மரண|கண்டம்|இறந்த காலம்|×|=/u;
+let badWord = 0, negRow = 0, badLabel = 0;
+const topics2 = Object.keys(J.JK_TOPICS);
+for (const date of ["2026-07-15", "2026-07-31", "2026-08-15", "2026-12-28", "2027-01-13", "2027-04-14"]) for (let hh = 0; hh < 24; hh += 3) for (const ar of [0, 4, 7, 10]) {
+  const r = J.computeJamakkol({ date, time: `${String(hh).padStart(2, "0")}:20`, lat: 13.08, lon: 80.27, arudam: ar, topic: topics2[(hh + ar) % topics2.length] });
+  const txt = JSON.stringify([r.verdict, r.timing, r.special, r.strength]);
+  if (BAD_WORD.test(txt)) badWord++;
+  if (/கவிப்த்|உள்க்கட்டம்|வெளிக்க்கட்டம்/.test(txt)) badLabel++;
+  const t0 = r.udayam.table[0]; const m = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
+  if (((m(t0.end) - m(t0.start) + 1440) % 1440) <= 0 || ((m(t0.end) - m(t0.start) + 1440) % 1440) > 120) negRow++;
+}
+eq(badWord, 0, "ஆயுள்/மரணம்/கண்டம்/சூத்திரம் சொற்கள் இல்லை"); eq(badLabel, 0, "உரைப் பிழை (கவிப்த்/உள்க்கட்டம்) இல்லை"); eq(negRow, 0, "உதய அட்டவணை முதல் வரிசை நேர்மறை");
+const mx = J.computeJamakkol({ date: "2026-06-01", time: "11:30", lat: 13.08, lon: 80.27, arudam: 2 });
+eq(mx.kavippu.house, 11, "1.6.2026 11:30 ஆருடம் மிதுனம் — கவிப்பு 11"); ok(mx.verdict.lines.some((l) => l.tone === "good" && l.text === "கவிப்பு சந்திர ராசிக்கு 11ஆம் இடம் — லாபம்"), "கவிப்பு 11 சந்திர விலக்கு — லாபம் (பாடம் 16 வரி 2687)");
+const mn = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: (J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 0 }).udayam.rasi + 10) % 12 });
+ok(mn.kavippu.house !== 11 || mn.verdict.lines.some((l) => l.text.startsWith("கவிப்பு")), "கவிப்பு வரி உண்டு");
+// நூல் ஒப்பீட்டுத் திருத்தங்கள் (2026-12-03)
+eq(J.RASI_RAYS[9], 4, "மகரம் கதிர் 4 (பாடம் 49 வரி 6500: 7×4=28)");
+{ // கவிப்பு 3 = வீட்டு விதி (சுபம்); கண்டம் என்பது கவனம் வகைக்கு மட்டும் (பாடம் 17 வரி 2795)
+  let k3 = null;
+  for (let hh = 6; hh < 24 && !k3; hh++) for (let ar = 0; ar < 12 && !k3; ar++) { const r = J.computeJamakkol({ date: "2026-12-05", time: `${String(hh).padStart(2, "0")}:10`, lat: 13.08, lon: 80.27, arudam: ar }); if (r.kavippu.house === 3) k3 = r; }
+  ok(k3 && k3.verdict.lines.some((l) => l.text.startsWith("கவிப்பு 3ஆம் இடம்") && l.tone === "good"), "கவிப்பு 3 → சுபம் (பொதுக் கேள்வி)");
+  ok(k3 && !k3.verdict.lines.some((l) => /கண்டம்|கவனம் தேவை/.test(l.text) && l.text.startsWith("கவிப்பு 3")), "கவிப்பு 3-இல் கண்டம் வரி இல்லை");
+}
+{ // ஸ்திர உதயமே கவிப்பு → பயம் இல்லை; grade 0 (பாடம் 44 வரி 5606–5626)
+  let sc = null;
+  for (let d = 1; d <= 28 && !sc; d++) for (let hh = 0; hh < 24 && !sc; hh += 2) for (const ar of [0, 1, 2]) { const r = J.computeJamakkol({ date: `2026-05-${String(d).padStart(2, "0")}`, time: `${String(hh).padStart(2, "0")}:15`, lat: 13.08, lon: 80.27, arudam: ar, topic: "danger" }); if ([1, 4, 7, 10].includes(r.udayam.rasi) && r.kavippu.rasi === r.udayam.rasi) { sc = r; break; } }
+  ok(sc, "ஸ்திர உதயமே கவிப்பு — ஒரு நிகழ்வு"); if (sc) { eq(sc.special.danger.level, 0, "தன்னைத்தானே கவிப்பு → கவனம் நிலை 0"); ok(sc.special.danger.lines[0].includes("உதயமே கவிப்பு"), "வரி"); }
+}
+{ // கிழமை = கடிகாரம் 06:00 வரை முந்தைய நாள் (வரி 7255–7260); உதயம் உண்மை உதயத்தால்
+  const a = J.computeJamakkol({ date: "2026-12-04", time: "05:50", lat: 13.08, lon: 80.27, arudam: 2 }), b = J.computeJamakkol({ date: "2026-12-04", time: "06:10", lat: 13.08, lon: 80.27, arudam: 2 });
+  eq(a.when.weekday, "வியாழன்", "05:50 = வியாழன் இரவு"); eq(b.when.weekday, "வெள்ளி", "06:10 = வெள்ளி (ஜாமம் 1)"); eq(b.jamam.index, 1, "06:10 ஜாமம் 1"); ok(!b.when.isDay, "06:10 உதயத்துக்கு முன் → இரவு உதயம்");
+}
+{ // காலம்: நூலின் 3 முறை (ராசி · நட்சத்திரம் · நவாம்சம்); உதயம்→ஆருடம் வரி இல்லை
+  const r = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5 });
+  ok(r.timing.lines.some((l) => l.method === "நட்சத்திரம்") && r.timing.lines.some((l) => l.method === "நவாம்சம்") && r.timing.lines.some((l) => l.method === "சந்திரன்–உதயம்"), "மூன்று கால முறைகள்");
+  ok(!r.timing.lines.some((l) => l.method === "உதயம்–ஆருடம்"), "ஆதாரமில்லாத உதயம்–ஆருடம் முறை இல்லை"); ok(/நாள்/.test(r.timing.summary), "சுருக்கம் நாள்");
+}
+{ // காரிய சித்தி 7 விதி: விதி 1 (இருவரும் உதயத்தில்) செயற்கை ctx-இல்லாமல் — "உதயாதிபதி" வரி உள்ள ஒரு நிகழ்வு
+  let ks = 0;
+  for (let d = 1; d <= 20; d += 2) for (let hh = 6; hh < 20; hh += 2) { const r = J.computeJamakkol({ date: `2026-03-${String(d).padStart(2, "0")}`, time: `${String(hh).padStart(2, "0")}:00`, lat: 13.08, lon: 80.27, arudam: 3 }); if (r.verdict.lines.some((l) => l.text.includes("காரிய சித்தி"))) ks++; }
+  ok(ks > 0, `காரிய சித்தி விதி சில நேரங்களில் (${ks})`);
+}
+// கேது வலிமை வரிசையில் கடைசி (ராகுவுக்கு மேல் வராது)
+const anyK = J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0 });
+ok(anyK.strength.strongestPlanet !== "கேது" || !anyK.inner.some((p) => p.planet === "ராகு" && p.dignity === anyK.inner.find((q) => q.planet === "கேது").dignity), "கேது ராகுவை முந்தாது");
 
 console.log(`test-jamakkol: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

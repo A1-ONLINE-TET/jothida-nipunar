@@ -33,7 +33,7 @@ const PRISHTODAYA = [0, 1, 3, 8, 9];           // மேஷம் ரிஷப�
 export const udayaKind = (r) => SIRODAYA.includes(r) ? "சிரோதயம்" : PRISHTODAYA.includes(r) ? "பிருஷ்டோதயம்" : "உபயோதயம்";
 const PLANET_UDAYA = { புதன்: "சிரோதயம்", குரு: "சிரோதயம்", சுக்கிரன்: "சிரோதயம்", ராகு: "சிரோதயம்", சூரியன்: "பிருஷ்டோதயம்", செவ்வாய்: "பிருஷ்டோதயம்", சனி: "பிருஷ்டோதயம்", சந்திரன்: "உபயோதயம்", கேது: "உபயோதயம்" };
 // ராசிக் கதிர்கள் (பாடம் 46 வரி 6304–6306 + பாடம் 48 வரி 7963–7966). ⚠ மகரம்/கும்பம்: பாடம் 46 OCR "2, 2", பாடம் 48 "89, 8" — பாடம் 48 (கடைசிப் பாடம்) பின்பற்றப்பட்டது.
-export const RASI_RAYS = [7, 5, 5, 3, 7, 11, 2, 4, 6, 8, 8, 21];
+export const RASI_RAYS = [7, 5, 5, 3, 7, 11, 2, 4, 6, 4, 8, 21]; // மகரம் 4 = பாடம் 49 உதாரணம் (செவ் 7 × மகரம் 4 = 28 நாள், வரி 6500); கும்பம் ⚠ OCR 2/8 — 8
 // கோள் கதிர்கள் (பாடம் 7 வரி 1259–1260; பாடம் 46-இல் மீண்டும்)
 export const PLANET_RAYS = { சூரியன்: 5, சந்திரன்: 21, செவ்வாய்: 7, புதன்: 9, குரு: 10, சுக்கிரன்: 16, சனி: 4, ராகு: 4, கேது: 4 };
 const RASI_LEGS = ["நாற்கால்", "நாற்கால்", "இருகால்", "பல்கால்", "நாற்கால்", "இருகால்", "இருகால்", "பல்கால்", "நாற்கால்", "பறவை", "இருகால்", "இருகால்"];
@@ -88,7 +88,7 @@ const BENEFICS = ["குரு", "சுக்கிரன்", "சந்த�
 // ── பலம் (பாடம் 20) ──
 const DIGNITY_SCORE = { உச்சம்: 10, ஆட்சி: 2, நட்பு: 1, பகை: 0.5, நீசம்: 0.25 };
 const RASI_TYPE_SCORE = { உபய: 3, ஸ்திர: 2, சர: 1 };
-const PLANET_RANK = ["ராகு", "சூரியன்", "சந்திரன்", "சுக்கிரன்", "குரு", "சனி", "செவ்வாய்", "புதன்"]; // வலிமை இறங்கு
+const PLANET_RANK = ["ராகு", "சூரியன்", "சந்திரன்", "சுக்கிரன்", "குரு", "சனி", "செவ்வாய்", "புதன்", "கேது"]; // வலிமை இறங்கு (கேது நூலில் இல்லை — கடைசி)
 // ராசிப் பார்வை: உபய→7 முழு, ஸ்திர→9 அரை, சர→11 கால்
 function rasiAspects(r) {
   const t = rasiType(r);
@@ -102,16 +102,38 @@ function aspectsRasi(p, from, to) { return PLANET_ASPECT_H[p].includes(((to - fr
 const LOSS_TABLE = { "6-0": false, "0-6": true, "1-7": true, "7-1": false, "8-2": true, "2-8": false, "9-3": false, "3-9": true, "4-10": false, "10-4": true, "11-5": true, "5-11": false };
 
 // ── வீடுகள் (பாடம் 22/44) ──
-const HOUSE_MEANING = ["தன்னிலை", "குடும்பம் · பேச்சு · உணவு", "உடன்பிறப்பு · மறைவு", "தாய் · வீடு · நிலம் · வாகனம்", "புத்திரர் · காதல் · பூர்வ புண்ணியம்", "பகை · பிணி · கடன் · வேலை", "துணை · கூட்டாளி · எதிரி", "ஆயுள் · குலதெய்வம் · ஐயம்", "தந்தை · தர்மம் · அதிர்ஷ்டம்", "தொழில் · அரசு · ஆக்கம்", "லாபம்", "விரயம் · செலவு"];
+const HOUSE_MEANING = ["தன்னிலை", "குடும்பம் · பேச்சு · உணவு", "உடன்பிறப்பு · மறைவு", "தாய் · வீடு · நிலம் · வாகனம்", "புத்திரர் · காதல் · பூர்வ புண்ணியம்", "பகை · பிணி · கடன் · வேலை", "துணை · கூட்டாளி · எதிரி", "குலதெய்வம் · ஐயம் · மறைவு", "தந்தை · தர்மம் · அதிர்ஷ்டம்", "தொழில் · அரசு · ஆக்கம்", "லாபம்", "விரயம் · செலவு"];
 
 // ── கேள்வி வகைகள் ──
 export const JK_TOPICS = {
   general: "பொதுக் கேள்வி", work: "காரியம் கைகூடுமா", lost: "காணாமல் போன பொருள்", health: "நோய் தீருமா", case: "வழக்கு · பகை",
   travel: "பிரயாணம் · சென்றவர் திரும்புவது", money: "பணம் · லாபம்", marriage: "திருமணம்", job: "வேலை · தொழில்", education: "கல்வி",
-  pregnancy: "கர்ப்பம்", danger: "கண்டம் · ஆயுள் பயம்", sports: "விளையாட்டு · போட்டி",
+  pregnancy: "கர்ப்பம்", danger: "கவனம் தேவையான காலமா", sports: "விளையாட்டு · போட்டி",
 };
-// ஆசிரியர் விலக்கியவை (பாடம் 12): திருட்டு வழக்கு (குற்றம் சாட்டுதல்), கற்பு — engine மறுக்கும்
-const REFUSE_RE = /திருட|திருடன|களவு|திருட்டு|கற்பு|ஒழுக்கம|கள்ளக்காதல|கள்ள உறவு|theft|thief|stole|chastity|affair/iu;
+// ஆசிரியர் விலக்கியவை (பாடம் 12): திருடன் யார் என்று குற்றம் சாட்டுதல், கற்பு/ஒழுக்கம் — engine மறுக்கும்.
+// "திருட்டுப் போன பொருள் கிடைக்குமா" போன்ற போன பொருள் கேள்விகள் மறுக்கப்படா (நூல் வரி 5841 — பதில் சொல்கிறது).
+const REFUSE_RE = /திருடியவ|திருடினா|திருடின|திருடன|திருடி விட்ட|கள்வன|கள்வர|யார் (எடுத்த|திருடி)|எடுத்தவர் யார்|கற்பு|ஒழுக்கம|கள்ளக்காதல|கள்ள உறவு|கள்ளத் தொடர்பு|who (stole|took)|thief|chastity|affair|cheating on/iu;
+// கேள்வி உரையிலிருந்து வகை ஊகம் (பொதுக் கேள்வி எனில் மட்டும்)
+const TOPIC_RE = [
+  ["pregnancy", /கர்ப்ப|கருவுற|கருத்தரி|குழந்தை பிறக்|pregnan|conceiv|गर्भ/iu],
+  ["lost", /காணாமல்|தொலைந்|தொலைத்|போன பொருள|திருட்டுப் போன|திருடு போன|மீண்டும் கிடை|lost|missing|stolen|खो/iu],
+  ["health", /நோய|பிணி|வியாதி|உடல்நல|ஆரோக்கிய|தீருமா|குணமா|சிகிச்ச|health|illness|disease|cure|रोग|बीमारी/iu],
+  ["case", /வழக்க|கோர்ட்|நீதிமன்ற|பகை|எதிரி|சண்டை|court|case|enemy|lawsuit|मुकदमा|शत्रु/iu],
+  ["travel", /பிரயாண|பயண|திரும்பி வரு|திரும்புவா|வெளிநாடு|சென்றவர்|travel|return|abroad|journey|यात्रा|विदेश/iu],
+  ["marriage", /திருமண|கல்யாண|மண|marriage|wedding|marry|शादी|विवाह/iu],
+  ["job", /வேலை|உத்தியோக|தொழில்|பதவி|வியாபார|job|work|business|career|promotion|नौकरी|व्यापार/iu],
+  ["education", /கல்வி|படிப்பு|தேர்வு|பரீட்சை|படிக்க|exam|study|education|college|पढ़ाई|परीक्षा/iu],
+  ["money", /பணம்|லாபம்|கடன்|வரவு|செலவு|சம்பளம்|money|profit|loan|salary|पैसा|लाभ|कर्ज/iu],
+  ["sports", /விளையாட்டு|போட்டி|ஆட்டம்|அணி|வெல்லும்|match|game|team|win|खेल|मैच/iu],
+  ["danger", /ஆபத்து|கண்டம்|பாதுகாப்பா|கவனம்|danger|safe|risk|खतरा/iu],
+  ["work", /கைகூடுமா|நடக்குமா|முடியுமா|வெற்றி|கிடைக்குமா|succeed|possible|होगा/iu],
+];
+export function topicFromQuestion(q) {
+  const s = String(q || "");
+  if (!s.trim()) return null;
+  for (const [k, re] of TOPIC_RE) if (re.test(s)) return k;
+  return null;
+}
 
 // ═══════════════════════════════════════════════════════════════════
 // 1. ஜாமக்கோள் அமைவு
@@ -180,7 +202,7 @@ export function udayaRasi(t, { sunrise, sunset, nextSunrise, monthIdx, tamilDate
     base = ss; L = udayaLength(nsr - ss); subtract = 2 * tamilDate;
     t = tt;
   }
-  const firstEnd = base + L - subtract;
+  const firstEnd = Math.max(base + 1, base + L - subtract); // மாத இறுதி நாட்களில் முதல் ராசி முடிவு தொடக்கத்துக்கு முன் வராது
   const table = [];
   let start = base, end = firstEnd, r = monthIdx, found = null;
   for (let i = 0; i < 14; i++) {
@@ -209,10 +231,13 @@ export const kavippuOf = (udayam, arudam, veethi) => (udayam + countFrom(arudam,
  *         sunrise/sunset/nextSunrise ({h,m}), tamilDate — நூலின் பஞ்சாங்க மதிப்புகளைச் சோதனைக்குத் தர }
  */
 export function computeJamakkol(opts) {
-  const { date, time, lat = 13.0827, lon = 80.2707, tz = 5.5, topic = "general", question = "" } = opts;
-  if (REFUSE_RE.test(question || "") || topic === "theft" || topic === "chastity") {
-    return { refused: true, reason: "திருட்டுக் குற்றச்சாட்டு, கற்பு போன்ற கேள்விகளுக்கு ஜாமக்கோள் ஆருடம் சொல்லப்படுவதில்லை. வேறு கேள்வியைக் கேளுங்கள்." };
+  const { date, time, lat = 13.0827, lon = 80.2707, tz = 5.5, question = "" } = opts;
+  if (REFUSE_RE.test(question || "") || opts.topic === "theft" || opts.topic === "chastity") {
+    return { refused: true, reason: "யார் எடுத்தார் என்று குற்றம் சாட்டும் கேள்விகளுக்கும், ஒழுக்கம் பற்றிய கேள்விகளுக்கும் ஜாமக்கோள் ஆருடம் சொல்லப்படுவதில்லை. போன பொருள் கிடைக்குமா என்று கேட்கலாம்." };
   }
+  // வகை: கொடுத்தது; பொதுக் கேள்வி எனில் கேள்வி உரையிலிருந்து ஊகம்
+  const givenTopic = JK_TOPICS[opts.topic] ? opts.topic : "general";
+  const topic = givenTopic === "general" ? (topicFromQuestion(question) || "general") : givenTopic;
   if (!Number.isInteger(opts.arudam) || opts.arudam < 0 || opts.arudam > 11) throw new Error("arudam 0–11 தேவை");
   const arudam = opts.arudam;
   const [y, mo, d] = date.split("-").map(Number);
@@ -224,10 +249,12 @@ export function computeJamakkol(opts) {
   // நள்ளிரவுக்குப் பின் (உதயத்துக்கு முன்) = முந்தைய நாளின் இரவு → அந்த நாளின் கிழமை/உதயம்/அஸ்தமனம்
   let dayObj = dateObj, tDay = t;
   if (t < hm2min(sunrise) && !opts.sunrise) { dayObj = new Date(dateObj.getTime() - 86400000); tDay = t + 1440; }
+  // கிழமை/ஜாமக்கோள் = கடிகாரம் 06:00 வரை முந்தைய நாள் (நூல் வரி 7255–7260); உதயம் மட்டும் உண்மை உதயத்தால்
+  const weekdayObj = t < 360 ? new Date(dateObj.getTime() - 86400000) : dateObj;
   const dSrs = dayObj === dateObj ? srs : calcSunriseSunset(dayObj, lat, lon, tz);
   const daySunrise = dayObj === dateObj ? sunrise : dSrs.sunrise, daySunset = dayObj === dateObj ? sunset : dSrs.sunset;
   const nextSunrise = opts.nextSunrise || calcSunriseSunset(new Date(dayObj.getTime() + 86400000), lat, lon, tz).sunrise;
-  const weekday = dayObj.getDay();
+  const weekday = weekdayObj.getDay();
   const isDay = tDay >= hm2min(daySunrise) && tDay < hm2min(daySunset);
 
   // தமிழ்த் தேதி (நாளின்); மாத ராசி = அன்றைய அஸ்தமனத்தின் சூரிய ராசி (சங்கராந்தி அஸ்தமனத்துக்கு முன் = அன்றே 1)
@@ -251,7 +278,7 @@ export function computeJamakkol(opts) {
   const inner = h.placements.map((p) => ({ planet: p.ta, rasi: p.rashiIdx, deg: Math.round(p.degExact * 100) / 100, nak: p.nakshatraTa, pada: p.pada, retro: !!p.isRetrograde, dignity: dignity(p.ta, p.rashiIdx), house: countFrom(udayam, p.rashiIdx) }));
   const outerList = JK_ORDER.map((p) => ({ planet: p, oldName: JK_OLD_NAME[p], rasi: outer[p], dignity: dignity(p, outer[p]), house: countFrom(udayam, outer[p]) }));
 
-  const ctx = { udayam, arudam, kavippu, veethi, inner, outer: outerList, topic, isDay, sports: topic === "sports", opponent: topic === "sports" ? (Number.isInteger(opts.opponentArudam) ? opts.opponentArudam : (udayam + 6) % 12) : null };
+  const ctx = { udayam, arudam, kavippu, veethi, inner, outer: outerList, topic, isDay, udayaDeg: ud.deg, sports: topic === "sports", opponent: topic === "sports" ? (Number.isInteger(opts.opponentArudam) ? opts.opponentArudam : (udayam + 6) % 12) : null };
   const strength = computeStrength(ctx); ctx.strength = strength;
   const special = computeSpecial(ctx); ctx.special = special;
   const verdict = computeVerdict(ctx, strength);
@@ -259,7 +286,7 @@ export function computeJamakkol(opts) {
   const dmj = computeDMJ(ctx);
 
   return {
-    refused: false,
+    refused: false, topic,
     when: { date, time, weekday: WEEKDAY_TA[weekday], weekdayLord: WEEKDAY_LORD[weekday], tamilMonth: td.month, tamilDate: td.date, sunrise: daySunrise.label, sunset: daySunset.label, isDay, L: ud.L },
     jamam: { index: jamam, part: jamam <= 8 ? "பகல்" : "இரவு", start: fmtMin(jamamStart), end: fmtMin(jamamStart + 90) },
     udayam: { rasi: udayam, name: RASHIS[udayam], deg: Math.round(ud.deg * 10) / 10, navamsa: ud.navamsa + 1, start: ud.start, end: ud.end, type: rasiType(udayam), udaya: udayaKind(udayam), lord: RASI_LORD[udayam], table: ud.table },
@@ -288,20 +315,22 @@ function aspectingPlanets(ctx, rasi) {
   ctx.outer.forEach((p) => { if (p.rasi !== rasi && aspectsRasi(p.planet, p.rasi, rasi)) list.push({ ...p, where: "வெளி" }); });
   return list;
 }
+const POINT_IN = { உதய: "உதயத்தில்", ஆருட: "ஆருடத்தில்", "கவிப்": "கவிப்பில்", எதிர்: "எதிரணியில்" };
+const POINT_OBJ = { உதய: "உதயத்தை", ஆருட: "ஆருடத்தை", "கவிப்": "கவிப்பை", எதிர்: "எதிரணியை" };
 function pointStrength(ctx, rasi, label) {
   let score = RASI_TYPE_SCORE[rasiType(rasi)];
   const lines = [];
   const { inner, outer } = planetsIn(ctx, rasi);
   [...inner.map((p) => ({ ...p, where: "உள்" })), ...outer.map((p) => ({ ...p, where: "வெளி" }))].forEach((p) => {
     let s = DIGNITY_SCORE[p.dignity] || 1;
-    if (p.retro) { s = p.dignity === "உச்சம்" ? DIGNITY_SCORE["நீசம்"] : 0; } // உள்கட்ட வக்ரம் பலன் தராது; உச்ச வக்ரம் = நீச பலன்
+    if (p.retro) { s = p.dignity === "உச்சம்" ? DIGNITY_SCORE["நீசம்"] : p.dignity === "நீசம்" ? DIGNITY_SCORE["உச்சம்"] : 0; } // வக்ரம் பலன் தராது; உச்ச வக்ரம் = நீச பலன், நீச வக்ரம் = உச்ச பலன் (வரி 3237)
     score += s;
-    lines.push(`${label === "எதிர்" ? "எதிரணியில்" : label + "த்தில்"} ${p.planet} ${p.dignity}${p.retro ? " (வக்ரம்)" : ""} — ${p.where}க்கட்டம்`);
+    lines.push(`${POINT_IN[label] || label} ${p.planet} ${p.dignity}${p.retro ? " (வக்ரம்)" : ""} — ${p.where}கட்டம்`);
   });
   aspectingPlanets(ctx, rasi).forEach((p) => {
     const frac = BENEFICS.includes(p.planet) ? 0.5 : -0.5;
     score += frac;
-    lines.push(`${label === "எதிர்" ? "எதிரணியை" : label + "த்தை"} ${p.planet} ${p.dignity === "நீசம்" ? "நீச " : p.dignity === "உச்சம்" ? "உச்ச " : ""}பார்வை (${countFrom(p.rasi, rasi)}ஆம் இடத்திலிருந்து)`);
+    lines.push(`${POINT_OBJ[label] || label} ${p.planet} ${p.dignity === "நீசம்" ? "நீச " : p.dignity === "உச்சம்" ? "உச்ச " : ""}பார்வை (${countFrom(p.rasi, rasi)}ஆம் இடத்திலிருந்து)`);
   });
   const ra = rasiAspects(rasi);
   return { rasi, name: RASHIS[rasi], score: Math.round(score * 100) / 100, lines, rasiAspect: { to: RASHIS[ra.to], frac: ra.frac } };
@@ -330,7 +359,7 @@ const ARUDA_HOUSE_RULE = {
   11: { tone: "good", text: "எல்லாம் நன்மை; லாபம்" },
   12: { tone: "care", text: "நஷ்டம்; பகை வெல்லும்" },
 };
-const TIME_OF_HOUSE = (h) => [3, 6, 9, 12].includes(h) ? "இறந்த காலம்" : [1, 4, 7, 10].includes(h) ? "எதிர்காலம்" : "நிகழ்காலம்";
+const TIME_OF_HOUSE = (h) => [3, 6, 9, 12].includes(h) ? "கடந்த காலம் சார்ந்தது" : [1, 4, 7, 10].includes(h) ? "வரும் காலம் சார்ந்தது" : "இப்போதைய காலம் சார்ந்தது";
 // கோள் பலன் (பாடம் 16 வரி 2697–2713, பாடம் 46 வரி 6110–6130)
 const PLANET_EFFECT = {
   குரு: { tone: "good", text: "பொருள் வரவு; சென்றவர் திரும்புவார்; பிணி தீரும்; பகை அடங்கும்" },
@@ -353,11 +382,15 @@ function computeVerdict(ctx, strength) {
   // 1) ஆருடம் உதயத்திலிருந்து எந்த வீடு
   const ar = ARUDA_HOUSE_RULE[ah];
   push(ar.tone, `ஆருடம் உதயத்திற்கு ${ah}ஆம் இடம் (${HOUSE_MEANING[ah - 1]}) — ${ar.text}`, 2);
-  lines.push({ tone: "info", text: `கேள்வியின் காலம்: ${TIME_OF_HOUSE(ah)}` });
+  lines.push({ tone: "info", text: `கேள்வி ${TIME_OF_HOUSE(ah)}` });
   // 2) கவிப்பு
-  if (kh === 1) push("care", "கவிப்பு உதயத்திலேயே — நஷ்டமான பொருள் கிட்டாது; பிணி தீரும்; முயற்சி பலிக்காது" + (planetsIn(ctx, udayam).inner.some((p) => BENEFICS.includes(p.planet)) ? " (சுபர் இருப்பதால் சிறு நன்மை)" : ""), 1);
-  else if (kh === 11) push("care", "கவிப்பு 11ஆம் இடம் — நஷ்டம்; கைப்பொருளும் போகும்", 1);
-  else if (kh === 3) push("care", "கவிப்பு 3ஆம் இடம் — கண்டம்; கவனம்", 1);
+  if (kh === 1) push("care", "கவிப்பு உதயத்திலேயே — நஷ்டமான பொருள் கிட்டாது; பிணி தீரும்; முயற்சி பலிக்காது" + ([...planetsIn(ctx, udayam).inner, ...planetsIn(ctx, udayam).outer].some((p) => BENEFICS.includes(p.planet)) ? " (சுபர் இருப்பதால் சிறு நன்மை)" : ""), 1);
+  else if (kh === 11) {
+    // பாடம் 16 வரி 2687: கவிப்பு 11 → நஷ்டம்; சந்திர ராசிக்கு 11ஆம் இடமாக வந்தால் மட்டும் லாபம்
+    const moonI = ctx.inner.find((p) => p.planet === "சந்திரன்");
+    if (moonI && countFrom(moonI.rasi, kavippu) === 11) push("good", "கவிப்பு சந்திர ராசிக்கு 11ஆம் இடம் — லாபம்", 1);
+    else push("care", "கவிப்பு 11ஆம் இடம் — நஷ்டம்; கைப்பொருளும் போகும்", 1);
+  }
   else { const kr = ARUDA_HOUSE_RULE[kh]; push(kr.tone, `கவிப்பு ${kh}ஆம் இடம் — ${kr.text}`, 1); }
   // 3) ராசி வகை (பாடம் 45)
   const uk = udayaKind(udayam);
@@ -381,10 +414,20 @@ function computeVerdict(ctx, strength) {
       const ef = PLANET_EFFECT[p.planet];
       let tone = ef.tone, text = `${lab} ${p.planet} (${p.where}, ${p.dignity}${p.retro ? ", வக்ரம்" : ""}) — ${ef.text}`;
       if (p.dignity === "நீசம்") { tone = "care"; text += "; நீசம் — கைகூடுவது கடினம்"; }
+      if (p.dignity === "பகை") { tone = "care"; text += "; பகை நிலை — காரியத்தில் தடை, போன பொருள் கிட்டாது"; }
       if (p.dignity === "உச்சம்" && !p.retro) { text += "; உச்சம் — பலன் விரைவு, உறுதி"; if (tone === "care") tone = "neutral"; }
       if (p.retro && p.where === "உள்கட்டம்") { text += "; வக்ரம் — பலன் தராது"; tone = "neutral"; }
       push(tone, text, w);
     });
+  });
+  // 5அ) உதயம்/ஆருடத்தின் மீது பார்வை (பாடம் 16 வரி 2715–2725): சுபர் பார்வை நன்மை; பகை/நீசக் கோள் பார்வை பயம், தடை
+  [["உதயத்தை", udayam, 0.75], ["ஆருடத்தை", arudam, 0.5], ["கவிப்பை", kavippu, 0.25]].forEach(([lab, r, w]) => {
+    const asp = aspectingPlanets(ctx, r).filter((p) => !seen.has(`asp-${p.planet}`));
+    const good = asp.filter((p) => p.dignity !== "நீசம்" && p.dignity !== "பகை" && (BENEFICS.includes(p.planet) || ["நட்பு", "ஆட்சி", "உச்சம்"].includes(p.dignity)));
+    const bad = asp.filter((p) => p.dignity === "பகை" || p.dignity === "நீசம்");
+    good.forEach((p) => seen.add(`asp-${p.planet}`)); bad.forEach((p) => seen.add(`asp-${p.planet}`));
+    if (good.length) push("good", `${lab} ${[...new Set(good.map((p) => p.planet))].join(", ")} பார்வை — நன்மை; காரியம் முன்னேறும்`, w);
+    if (bad.length) push("care", `${lab} ${[...new Set(bad.map((p) => p.planet))].join(", ")} ${bad[0].dignity} நிலையில் பார்வை — தடை, கவனம்`, w);
   });
   // 6) கேந்திரம் (1,4,7,10) சந்திரன்/குரு → பயமில்லை; பாபர் → தீது — ஆனால் 10/11-இல் சுபர் எனில் தீங்கில்லை
   const houseOf = (p) => countFrom(udayam, p.rasi);
@@ -404,9 +447,18 @@ function computeVerdict(ctx, strength) {
   const posOf = (pl) => ctx.inner.find((p) => p.planet === pl);
   const p1 = posOf(l1), p10 = posOf(l10);
   if (p1 && p10) {
-    const h1 = houseOf(p1), h10 = houseOf(p10);
-    if ([1, 10].includes(h1) && [1, 10].includes(h10)) push("good", `உதயாதிபதி ${l1}, 10ஆம் அதிபதி ${l10} உதயம்/10-இல் — காரிய சித்தி`, 1.5);
-    else if (aspectsRasi(l1, p1.rasi, p10.rasi) && aspectsRasi(l10, p10.rasi, p1.rasi)) push("good", `உதயாதிபதி ${l1} · 10ஆம் அதிபதி ${l10} பரஸ்பர பார்வை — காரிய சித்தி`, 1);
+    const h1 = houseOf(p1), h10 = houseOf(p10), r10 = (udayam + 9) % 12;
+    const a1L = aspectsRasi(l1, p1.rasi, udayam), a1T = aspectsRasi(l1, p1.rasi, r10), a10L = aspectsRasi(l10, p10.rasi, udayam), a10T = aspectsRasi(l10, p10.rasi, r10);
+    const sees = (a, b) => aspectsRasi(a.planet, a.rasi, b.rasi);
+    let why = null;
+    if (h1 === 1 && h10 === 1) why = "இருவரும் உதயத்தில்";                       // 1
+    else if (h1 === 10 && h10 === 10) why = "இருவரும் 10-இல்";                     // 2
+    else if (a1L && a10T) why = "உதயாதிபதி உதயத்தையும் 10ஆம் அதிபதி 10-ஐயும் பார்க்க"; // 3
+    else if (h10 === 1 && sees(p10, p1)) why = "10ஆம் அதிபதி உதயத்தில் நின்று உதயாதிபதியைப் பார்க்க"; // 4
+    else if (h1 === 10 && sees(p1, p10)) why = "உதயாதிபதி 10-இல் நின்று 10ஆம் அதிபதியைப் பார்க்க";  // 5
+    else if (a1T && a10L) why = "உதயாதிபதி 10-ஐயும் 10ஆம் அதிபதி உதயத்தையும் பார்க்க";  // 6
+    else if (l1 !== l10 && sees(p1, p10) && sees(p10, p1)) why = "பரஸ்பர பார்வை";      // 7
+    if (why) push("good", `உதயாதிபதி ${l1} · 10ஆம் அதிபதி ${l10} — ${why} — காரிய சித்தி`, 1.5);
   }
   // 8) விளையாட்டு: உதயம் = முதல் அணி, எதிரணி = 7 (அல்லது கொடுத்த ஆருடம்)
   let sports = null;
@@ -430,11 +482,13 @@ function topicLineOf(ctx, ah, kh, uk, ut) {
       const found = (ut === "ஸ்திர" || ah === 1 || inUAK(["சந்திரன்", "குரு"]).length) && kh !== 1 && ut !== "உபய";
       const dir = RASI_DIR[ctx.arudam], place = RASI_PLACE[ctx.arudam];
       const strongest = ctx.strength?.strongestPlanet;
-      return `${found ? "பொருள் கிட்டும்" : "பொருள் கிட்டுவது கடினம்"} · திசை ${dir} · இடம் ${place}${strongest ? ` · ${PLANET_PLACE[strongest]} போன்ற இடம்` : ""}`;
+      const quick = found && all.some((p) => BENEFICS.includes(p.planet) && [ctx.udayam, ctx.arudam].includes(p.rasi)); // வரி 2544: உதய/ஆருடத்தில் சுபர் → விரைந்து
+      return `${found ? (quick ? "பொருள் விரைவில் கிட்டும்" : "பொருள் கிட்டும்") : "பொருள் கிட்டுவது கடினம்"} · திசை ${dir} · இடம் ${place}${strongest ? ` · ${PLANET_PLACE[strongest]} போன்ற இடம்` : ""}`;
     }
     case "health": {
-      const cured = ut === "சர" || ah === 1 || kh === 1 || inUAK(["குரு", "சந்திரன்", "சுக்கிரன்", "புதன்"]).length > inUAK(["சனி", "செவ்வாய்", "சூரியன்"]).length;
-      return cured ? "பிணி தீரும்" : "பிணி தீர தாமதம்; கவனம்";
+      // சர உதயம் → தீரும்; ஸ்திர உதயம் → தீர தாமதம் (வரி 5851–5853); உபயம் → மற்ற குறிகளால்
+      const cured = ut === "சர" || (ut !== "ஸ்திர" && (ah === 1 || kh === 1 || inUAK(["குரு", "சந்திரன்", "சுக்கிரன்", "புதன்"]).length > inUAK(["சனி", "செவ்வாய்", "சூரியன்"]).length));
+      return cured ? "பிணி தீரும்" : "பிணி தீர தாமதம் வரலாம்; கவனம்";
     }
     case "case": {
       const win = [5, 10, 11, 3].includes(ah) || inUAK(["புதன்", "சுக்கிரன்"]).length;
@@ -448,8 +502,9 @@ function topicLineOf(ctx, ah, kh, uk, ut) {
     case "pregnancy": return ctx.special?.pregnancy?.confirmed ? "கர்ப்பம் உறுதி" : "இப்போது கர்ப்பக் குறி இல்லை";
     case "marriage": return [4, 5, 7, 10, 11].includes(ah) && inUAK(["சுக்கிரன்", "குரு", "சந்திரன்"]).length ? "திருமணம் கைகூடும்" : [4, 5, 7, 10, 11].includes(ah) ? "திருமண முயற்சி முன்னேறும்" : "திருமணம் தாமதம்";
     case "job": return [10, 11, 4].includes(ah) || inUAK(["குரு", "சூரியன்", "புதன்"]).some((p) => p.dignity === "உச்சம்" || p.dignity === "ஆட்சி") ? "வேலை · தொழில் கைகூடும்" : "வேலை முயற்சியில் தாமதம்";
-    case "education": return ut !== "உபய" && [4, 5, 10, 11].includes(ah) ? "கல்வி முழுமை பெறும்" : "கல்வியில் தடை · தாமதம்";
+    case "education": return ut !== "உபய" && [4, 5, 10, 11].includes(ah) ? "கல்வி முழுமை பெறும்" : "கல்வியில் தாமதம் வரலாம்";
     case "danger": return ctx.special?.danger?.text || "";
+    case "general": return "";
     case "work": return [1, 3, 4, 5, 10, 11].includes(ah) && kh !== 11 ? (uk === "சிரோதயம்" ? "காரியம் கைகூடும்" : "முயற்சியால் காரியம் கைகூடும்") : "காரியம் இப்போது கைகூடுவது கடினம்; பொறுமை";
     case "sports": return "";
     default: return "";
@@ -464,26 +519,36 @@ const raysUnit = (dig) => dig === "உச்சம்" ? "நாழிகை" : 
 function computeTiming(ctx) {
   const lines = [];
   const moon = ctx.inner.find((p) => p.planet === "சந்திரன்");
-  // (1) சந்திரன் ராசி → உதயம் எண்ணிக்கை × 2½ நாள் (பாடம் 11; ⚠ பின்னிணைப்பு 2¼)
+  // (1) சந்திரன் ராசி → உதயம் எண்ணிக்கை: பாடம் 10 விதி 1 = நாள்; பாடம் 11 = ×2½ நாள் (⚠ பின்னிணைப்பு 2¼) → இரண்டின் இடைவெளி
   const n1 = countFrom(moon.rasi, ctx.udayam);
-  lines.push({ method: "சந்திரன்–உதயம்", text: `சந்திர ராசியிலிருந்து உதயம் ${n1} — சுமார் ${Math.round(n1 * 2.5)} நாள்` });
-  // (2) உதயம் → ஆருடம் எண்ணிக்கை = நாள்
-  const n2 = countFrom(ctx.udayam, ctx.arudam);
-  lines.push({ method: "உதயம்–ஆருடம்", text: `உதயத்திலிருந்து ஆருடம் ${n2} — ${n2} நாள்` });
+  const n1b = Math.round(n1 * 2.5);
+  lines.push({ method: "சந்திரன்–உதயம்", text: `சந்திர ராசியிலிருந்து உதயம் ${n1} — ${n1} முதல் ${n1b} நாள்` });
+  // (2) சந்திர நட்சத்திரம் → உதய நட்சத்திரம் எண்ணிக்கை = நாள் (பாடம் 10 விதி 2)
+  const udNak = Math.floor(((ctx.udayam * 30 + (ctx.udayaDeg || 0)) % 360) / (360 / 27));
+  const moonNak = NAKSHATRAS.indexOf(moon.nak);
+  const n2 = moonNak >= 0 ? ((udNak - moonNak + 27) % 27) + 1 : null;
+  if (n2) lines.push({ method: "நட்சத்திரம்", text: `சந்திர நட்சத்திரத்திலிருந்து உதய நட்சத்திரம் ${n2} — ${n2} நாள்` });
+  // (4) சந்திர நவாம்ச ராசி → உதயம் எண்ணிக்கை = நாள் (பாடம் 10 விதி 4)
+  const moonNav = (moon.rasi * 9 + Math.floor((moon.deg % 30) / (30 / 9))) % 12;
+  const n4 = countFrom(moonNav, ctx.udayam);
+  lines.push({ method: "நவாம்சம்", text: `சந்திர நவாம்சத்திலிருந்து உதயம் ${n4} — ${n4} நாள்` });
   // (3) உதயத்தில்/ஆருடத்தில் உள்ள கோள் — கதிர் முறை (உச்சம் நாழிகை · ஆட்சி நாள் · நட்பு மாதம் · பகை/நீசம் ஆண்டு) + கோள் காலம்
   const seen = new Set();
   [ctx.udayam, ctx.arudam].forEach((r) => {
     const { inner, outer } = planetsIn(ctx, r);
     [...inner, ...outer].forEach((p) => {
       if (seen.has(p.planet)) return; seen.add(p.planet);
-      lines.push({ method: "கதிர்", text: `${p.planet} ${p.dignity} — ${PLANET_RAYS[p.planet]} ${raysUnit(p.dignity)}; கோள் காலம் ${PLANET_PERIOD[p.planet]}` });
+      lines.push({ method: "கதிர்", text: `${p.planet} ${p.dignity} நிலை — சுமார் ${PLANET_RAYS[p.planet]} ${raysUnit(p.dignity)}` });
     });
   });
   // (4) உதய ராசிக் கதிர் × கோள் கதிர் — எண்ணிக்கை/தொகை மதிப்பீட்டுக்கு
   const strongest = ctx.inner.filter((p) => [ctx.udayam, ctx.arudam, ctx.kavippu].includes(p.rasi)).sort((a, b) => (DIGNITY_SCORE[b.dignity] || 1) - (DIGNITY_SCORE[a.dignity] || 1))[0];
-  if (strongest) lines.push({ method: "கதிர் பெருக்கம்", text: `${strongest.planet} கதிர் ${PLANET_RAYS[strongest.planet]} × ${RASHIS[strongest.rasi]} கதிர் ${RASI_RAYS[strongest.rasi]} = ${PLANET_RAYS[strongest.planet] * RASI_RAYS[strongest.rasi]} (நாள் / எண்ணிக்கை அளவு)` });
-  const quick = n2 <= 3 || (strongest && strongest.dignity === "உச்சம்");
-  return { summary: quick ? `விரைவில் — சுமார் ${n2} நாளுக்குள்` : `சுமார் ${Math.min(n2, Math.round(n1 * 2.5))} முதல் ${Math.max(n2, Math.round(n1 * 2.5))} நாள்`, lines };
+  const count = strongest ? PLANET_RAYS[strongest.planet] * RASI_RAYS[strongest.rasi] : null; // எண்ணிக்கை/தொகை மதிப்பீடு — திரையில் சூத்திரம் இல்லை
+  if (strongest) lines.push({ method: "கதிர் பெருக்கம்", text: `எண்ணிக்கை · தொகை அளவு — சுமார் ${count}` });
+  const days = [n1, n1b, n2, n4].filter((x) => Number.isFinite(x) && x > 0);
+  const lo = Math.min(...days), hi = Math.max(...days);
+  const quick = hi <= 3 || (strongest && strongest.dignity === "உச்சம்" && lo <= 7);
+  return { count, summary: quick ? `விரைவில் — சுமார் ${Math.max(lo, 1)} நாளுக்குள்` : lo === hi ? `சுமார் ${lo} நாள்` : `சுமார் ${lo} முதல் ${hi} நாள்`, lines };
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -496,18 +561,19 @@ function computeSpecial(ctx) {
   // கண்டம்
   let grade = 0; const dl = [];
   const kh = countFrom(udayam, kavippu);
-  const fixedU = STHIRA.includes(udayam), fixedK = STHIRA.includes(kavippu);
-  if (fixedU && fixedK) dl.push("உதயமும் கவிப்பும் ஸ்திர ராசி — மரண பயம் இல்லை");
-  else if (fixedU) dl.push("ஸ்திர ராசி உதயம் — பயம் குறைவு");
-  if (kh === 3) { grade += 2; dl.push("கவிப்பு 3ஆம் இடம் — கண்டம்"); }
-  if (kh === 11 && !fixedU) { grade += 3; dl.push("கவிப்பு 11ஆம் இடம் — ஆயுள் பயம்; கவனம்"); }
+  // ஸ்திர ராசி உதயமாக வந்து அதுவே கவிப்பாகவும் வந்தால் (ஆருடம் = சூரிய வீதி) — பயம் இல்லை (பாடம் 44 வரி 5606–5626; மற்ற விளக்கங்கள் தவறு என்று நூல்)
+  const selfCover = STHIRA.includes(udayam) && kavippu === udayam;
+  if (selfCover) dl.push("ஸ்திர ராசி உதயமே கவிப்பு — பயம் இல்லை");
+  if (kh === 3) { grade += 2; dl.push("கவிப்பு 3ஆம் இடம் — கவனம் தேவை"); }
+  if (kh === 11) { grade += 3; dl.push("கவிப்பு 11ஆம் இடம் — அதிக கவனம் தேவை"); }
   const mal2710 = all.filter((p) => ["ராகு", "சனி", "சூரியன்", "செவ்வாய்"].includes(p.planet) && [2, 7, 10].includes(houseOf(p)));
-  if (mal2710.length && !fixedU) { grade += 1; dl.push(`${[...new Set(mal2710.map((p) => p.planet))].join(", ")} 2/7/10-இல் — நான்கு நாள் கவனம்`); }
-  const ben10 = ctx.inner.filter((p) => ["குரு", "சுக்கிரன்"].includes(p.planet) && houseOf(p) === 10);
-  if (ben10.length && grade >= 2) dl.push(`${ben10[0].planet} 10-இல் — ${PLANET_RAYS[ben10[0].planet]} நாள் கவனம்`);
-  const grades = ["இல்லை", "கால் கண்டம்", "அரை கண்டம்", "முக்கால் கண்டம்", "முழு கண்டம்"];
+  if (mal2710.length) { grade += 1; dl.push(`${[...new Set(mal2710.map((p) => p.planet))].join(", ")} 2/7/10-இல் — நான்கு நாள் கவனம்`); } // வரி 5702–5704
+  const ben10 = all.filter((p) => ["குரு", "சுக்கிரன்"].includes(p.planet) && houseOf(p) === 10);
+  if (ben10.length) { grade += 1; dl.push(`${ben10[0].planet} 10-இல் — ${PLANET_RAYS[ben10[0].planet]} நாள் கவனம்`); } // வரி 5782–5784
+  if (selfCover) grade = 0;
+  const grades = ["இல்லை", "சிறு கவனம்", "கவனம் தேவை", "அதிக கவனம் தேவை", "மிகுந்த கவனம் தேவை"];
   const gi = Math.min(4, grade);
-  const danger = { grade: grades[gi], level: gi, text: gi === 0 ? "கண்டக் குறி இல்லை" : `${grades[gi]} — ${dl.join("; ")}`, lines: dl };
+  const danger = { grade: grades[gi], level: gi, text: gi === 0 ? "கவனம் தேவைப்படும் குறி இல்லை" : `${grades[gi]} — ${dl.join("; ")}`, lines: dl };
   // கர்ப்பம்: ராகு உதயத்தில் / ஆருடத்தில் / உதயத்திலிருந்து 4,5,9-இல்
   const rahus = all.filter((p) => p.planet === "ராகு");
   const preg = rahus.filter((p) => p.rasi === udayam || p.rasi === arudam || [4, 5, 9].includes(houseOf(p)));

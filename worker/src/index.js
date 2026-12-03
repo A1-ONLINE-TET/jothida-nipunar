@@ -457,16 +457,33 @@ export default {
 
       // ── /api/jamakkol — ஜாமக்கோள் ஆருடம் (2026-12-03; src/jamakkol.js) — இலவசம்; பிறப்பு விவரம் தேவையில்லை (இடம் + ஆருட ராசி மட்டும்) ──
       if (url.pathname === "/api/jamakkol") {
-        const now = engine.civilNow();
-        const p2 = (n) => String(n).padStart(2, "0");
-        const date = /^\d{4}-\d{2}-\d{2}$/.test(body?.date || "") ? body.date : `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
-        const time = /^\d{2}:\d{2}$/.test(body?.time || "") ? body.time : `${p2(now.getHours())}:${p2(now.getMinutes())}`;
-        const lat = Number(body?.lat), lon = Number(body?.lon);
         const arudam = Number(body?.arudam);
         if (!Number.isInteger(arudam) || arudam < 0 || arudam > 11) return json(env, origin, { error: "arudam" }, 400);
+        const question = clampStr(body?.question, 300);
+        // கேள்வி = மற்ற /api/ask* பாதைகளின் அதே பாதுகாப்புச் சோதனை (ஆயுள்/மரணம், கருவின் பாலினம், நெருக்கடி)
+        const screened = question ? screenQuestion(question, "ta") : null;
+        if (screened) return json(env, origin, { result: { refused: true, kind: screened.kind, reason: screened.answer } });
+        // நேர மண்டலம்: client-இன் சாதன மண்டலம் (IANA); இல்லையேல் IST. இடம் (பிறந்த ஊர் = இப்போதைய இடத்துக்கு மாற்று) மண்டலத்துடன்
+        // பொருந்தாவிட்டால் (தீர்க்கரேகை நேரம் 3 மணிக்கு மேல் வேறுபடும்) — சென்னை. லாட்டிடியூட் ±66°-க்கு மேல் (உதயம் இல்லாத பகுதி) — சென்னை.
+        const nowUtc = new Date();
+        let tzOffset = 5.5;
+        const zone = typeof body?.tz === "string" && /^[A-Za-z_]+\/[A-Za-z_\/+-]+$/.test(body.tz) ? body.tz : "";
+        if (zone) { try { tzOffset = zoneOffsetHours(zone, nowUtc.getUTCFullYear(), nowUtc.getUTCMonth() + 1, nowUtc.getUTCDate(), nowUtc.getUTCHours(), nowUtc.getUTCMinutes()); } catch { tzOffset = 5.5; } }
+        if (!Number.isFinite(tzOffset) || tzOffset < -12 || tzOffset > 14) tzOffset = 5.5;
+        let lat = Number(body?.lat), lon = Number(body?.lon), placeNote = null;
+        const geoOk = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 66 && Math.abs(lon) <= 180 && Math.abs(lon / 15 - tzOffset) <= 3;
+        if (!geoOk) { if (Number.isFinite(lat) && Number.isFinite(lon)) placeNote = "கொடுத்த இடம் இப்போதைய நேர மண்டலத்துடன் பொருந்தாததால் சென்னைக்குக் கணக்கிடப்பட்டது"; lat = 13.0827; lon = 80.2707; tzOffset = 5.5; }
+        engine.setEngineTimezone(tzOffset);
+        const now = engine.civilNow();
+        const p2 = (n) => String(n).padStart(2, "0");
+        const okDate = (str) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(str || "")) return false; const [y, m, d] = str.split("-").map(Number); const dt = new Date(y, m - 1, d); return y >= 1900 && y <= 2100 && dt.getMonth() === m - 1 && dt.getDate() === d; };
+        const okTime = (str) => /^\d{2}:\d{2}$/.test(str || "") && Number(str.slice(0, 2)) <= 23 && Number(str.slice(3)) <= 59;
+        const date = okDate(body?.date) ? body.date : `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
+        const time = okTime(body?.time) ? body.time : `${p2(now.getHours())}:${p2(now.getMinutes())}`;
         const topic = clampStr(body?.topic, 16) || "general";
         const opp = Number(body?.opponentArudam);
-        const result = computeJamakkol({ date, time, lat: Number.isFinite(lat) ? lat : 13.0827, lon: Number.isFinite(lon) ? lon : 80.2707, tz: 5.5, arudam, topic, question: clampStr(body?.question, 300), opponentArudam: Number.isInteger(opp) ? opp : undefined });
+        const result = computeJamakkol({ date, time, lat, lon, tz: tzOffset, arudam, topic, question, opponentArudam: Number.isInteger(opp) && opp >= 0 && opp <= 11 ? opp : undefined });
+        if (placeNote && result && !result.refused) result.note = placeNote;
         return json(env, origin, { result });
       }
 
