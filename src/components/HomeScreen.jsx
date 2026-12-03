@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, Moon, CircleCheck, Ban, Bell, ChevronDown, Share2, LayoutGrid, ChevronRight } from "lucide-react";
+import { CalendarDays, Moon, CircleCheck, Ban, Bell, ChevronDown, Share2, LayoutGrid, ChevronRight, Sparkles, Flower2 } from "lucide-react";
 import { shareCardOrText } from "../share-card.js";
 
 import "./home.css";
 import BottomNav from "./BottomNav.jsx";
 import { kizhamai } from "./tools-data.js";
 import { useLang } from "../i18n/index.js";
-import { ZodiacWheelArt, RingsArt, NumbersArt, BabyArt, TempleArt, NavagrahaArt, LampDeco, ZodiacRingDeco, BrandMark } from "./home-art.jsx";
+import { LampDeco, ZodiacRingDeco, BrandMark } from "./home-art.jsx";
 
 // ── நேர உதவிகள் ("HH:MM" → நிமிடம்) ──
 const toMin = (hm) => { const [h, m] = String(hm || "").split(":").map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : NaN; };
@@ -46,13 +46,14 @@ function nowStatus(today, now, L) {
 }
 
 // பொதுச் சேவைகள் — 6 ஓடுகள் (ஒவ்வொன்றுக்கும் தனி ஓவியம் + மென்நிறப் பின்னணி). key-கள் App.jsx handleNav()-உடன் இணைகின்றன.
+// பொதுச் சேவை ஓடுகளின் படங்கள்: `public/home/<key>.webp` (realistic 3D render, பின்னணி நீக்கியது — 2026-12-03 உரிமையாளர்: "பொம்மை போன்று இல்லாமல்")
 const services = [
-  { key: "rasi",       Art: ZodiacWheelArt, theme: "peach" },
-  { key: "porutham",   Art: RingsArt,       theme: "rose" },
-  { key: "numerology", Art: NumbersArt,     theme: "sky" },
-  { key: "names",      Art: BabyArt,        theme: "lilac" },
-  { key: "festivals",  Art: TempleArt,      theme: "mint" },
-  { key: "navagraha",  Art: NavagrahaArt,   theme: "ice" },
+  { key: "rasi",       theme: "peach" },
+  { key: "porutham",   theme: "rose" },
+  { key: "numerology", theme: "sky" },
+  { key: "names",      theme: "lilac" },
+  { key: "festivals",  theme: "mint" },
+  { key: "navagraha",  theme: "ice" },
 ];
 
 const spaced = (s) => String(s || "").replace(/\s*[–—-]\s*/, " – ");
@@ -118,90 +119,88 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
           </button>
         )}
 
-        {/* ── இன்றைய பஞ்சாங்கம் ── */}
+        {/* ── இன்றைய பஞ்சாங்கம் (சுருக்கம்: தலைப்பு · இப்போது நிலை · திதி-நட்சத்திரம் · முதல் நல்ல நேரம் · ராகு காலம்; மீதி "மேலும்"-இல்) ── */}
         {today && (
           <section className="sa-panchang" data-home-today aria-label={t("home.today.title")}>
             <div className="sa-p-head">
-              <CalendarDays className="sa-p-cal" strokeWidth={2.2} />
+              <span className="sa-p-cal"><CalendarDays size={22} strokeWidth={2.2} /></span>
               <div className="sa-p-title">
                 <h2>{t("home.today.title")}</h2>
                 <p>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}</p>
               </div>
-              <button className="sa-more" data-home-today-head onClick={toggleMore} aria-expanded={more}>
-                {t(more ? "common.less" : "common.more")} <ChevronDown size={18} strokeWidth={2.4} style={{ transition: "transform .18s", transform: more ? "rotate(180deg)" : "none" }} />
-              </button>
+              <button className="sa-share" data-home-share aria-label={t("common.share")} onClick={share}><Share2 size={18} strokeWidth={2.2} /></button>
             </div>
-
-            {special && (special.today.length > 0 || special.upcoming.length > 0) && (
-              <div className="sa-bell" data-home-special>
-                <Bell size={18} strokeWidth={2.2} />
-                <span>
-                  {special.today.length > 0 && <b>{t("home.special.today", { list: special.today.map(tFestival).join(", ") })}</b>}
-                  {special.today.length > 0 && special.upcoming.length > 0 && <span className="dot"> · </span>}
-                  {special.upcoming.map((u, i) => <span key={i}>{i > 0 && <span className="dot"> · </span>}{u.when} {u.names.map(tFestival).join(", ")}</span>)}
-                </span>
-              </div>
-            )}
 
             {status && (
               <div className={`sa-now ${status.good ? "good" : "bad"}`} data-home-now>
-                {status.good ? <CircleCheck size={22} strokeWidth={2.4} /> : <Ban size={22} strokeWidth={2.4} />}
+                {status.good ? <CircleCheck size={20} strokeWidth={2.4} /> : <Ban size={20} strokeWidth={2.4} />}
                 <strong>{status.text}</strong>
                 <span className="till">{t("pan.until", { time: status.until })}</span>
               </div>
             )}
 
-            <div className="sa-rows">
-              <div className="sa-row">
-                <Moon size={18} strokeWidth={2.2} className="ic moon" />
-                <span><b>{tTithi(today.tithi)}</b>{paksha ? <> · {paksha}</> : null} · <b>{tNak(today.nakshatra)}</b></span>
-              </div>
-              {good && (
-                <div className="sa-row">
-                  <CircleCheck size={18} strokeWidth={2.2} className="ic good" />
-                  <span>{t("pan.goodTime")} : {good.split(" · ").map((g, i) => <span key={i} className="t good">{i > 0 && <span className="sep"> · </span>}{spacedAll(g)}</span>)}</span>
-                </div>
+            <div className="sa-brief" data-home-brief>
+              {special && special.today.length > 0 && (
+                <span className="chip fest" data-home-special><Bell size={14} strokeWidth={2.4} />{t("home.special.today", { list: special.today.map(tFestival).join(", ") })}</span>
               )}
-              <div className="sa-row">
-                <Ban size={18} strokeWidth={2.2} className="ic bad" />
-                <span>{t("pan.rahu")} : <span className="t bad">{spaced(today.rahuKalam)}</span>
-                  {today.yamagandam ? <><span className="gap" />{t("pan.yama")} : <span className="t bad">{spaced(today.yamagandam)}</span></> : null}</span>
-              </div>
-
-              {more && (
-                <div className="sa-more-box">
-                  {[
-                    [t("pan.yogam"), tYogam(today.yogam)], [t("pan.karanam"), tKaranam(today.karanam)],
-                    [t("daily.moonRashiLabel"), tRashi(today.moonRashi)],
-                    [t("pan.sunriseSunset"), `${today.sunrise} – ${today.sunset}`],
-                    today.kuligai ? [t("pan.kuligai"), spaced(today.kuligai)] : null, today.abhijit ? [t("daily.abhijit"), spaced(today.abhijit)] : null,
-                    today.soolam ? [t("pan.soolam"), tDir(today.soolam)] : null,
-                    today.chandrashtama ? [t("pan.chandrashtama"), tRashi(today.chandrashtama)] : null,
-                  ].filter(Boolean).map(([l, v]) => <div key={l} className="kv"><span>{l}</span><b>{v}</b></div>)}
-                  {today.gowri && (<>
-                    <div className="kv-title">{t("pan.goodTime")} · {t("pan.day")}</div>
-                    <div className="gowri">{today.gowri.day.map((x, i) => <span key={i} className={x.good ? "g" : "b"}>{x.from} – {x.to} {tGowri(x.ta)}</span>)}</div>
-                    <div className="kv-title">{t("pan.goodTime")} · {t("pan.night")}</div>
-                    <div className="gowri">{today.gowri.night.map((x, i) => <span key={i} className={x.good ? "g" : "b"}>{x.from} – {x.to} {tGowri(x.ta)}</span>)}</div>
-                  </>)}
-                </div>
-              )}
+              <span className="chip moon"><Moon size={14} strokeWidth={2.4} /><b>{tTithi(today.tithi)}</b>{paksha ? <> · {paksha}</> : null} · <b>{tNak(today.nakshatra)}</b></span>
+              {good && <span className="chip good"><CircleCheck size={14} strokeWidth={2.4} />{t("pan.goodTime")} {spacedAll(good.split(" · ")[0])}</span>}
+              <span className="chip bad"><Ban size={14} strokeWidth={2.4} />{t("pan.rahu")} {spaced(today.rahuKalam)}</span>
             </div>
 
+            <button className="sa-more" data-home-today-head onClick={toggleMore} aria-expanded={more}>
+              {t(more ? "common.less" : "common.more")} <ChevronDown size={16} strokeWidth={2.4} style={{ transition: "transform .18s", transform: more ? "rotate(180deg)" : "none" }} />
+            </button>
+
+            {more && (
+              <div className="sa-more-box">
+                {special && special.upcoming.length > 0 && (
+                  <div className="sa-bell">
+                    <Bell size={16} strokeWidth={2.2} />
+                    <span>{special.upcoming.map((u, i) => <span key={i}>{i > 0 && <span className="dot"> · </span>}{u.when} {u.names.map(tFestival).join(", ")}</span>)}</span>
+                  </div>
+                )}
+                {[
+                  good ? [t("pan.goodTime"), spacedAll(good), "good"] : null,
+                  [t("pan.rahu"), spaced(today.rahuKalam), "bad"],
+                  today.yamagandam ? [t("pan.yama"), spaced(today.yamagandam), "bad"] : null,
+                  today.kuligai ? [t("pan.kuligai"), spaced(today.kuligai), "bad"] : null,
+                  today.abhijit ? [t("daily.abhijit"), spaced(today.abhijit), "good"] : null,
+                  [t("pan.yogam"), tYogam(today.yogam)], [t("pan.karanam"), tKaranam(today.karanam)],
+                  [t("daily.moonRashiLabel"), tRashi(today.moonRashi)],
+                  [t("pan.sunriseSunset"), `${today.sunrise} – ${today.sunset}`],
+                  today.soolam ? [t("pan.soolam"), tDir(today.soolam)] : null,
+                  today.chandrashtama ? [t("pan.chandrashtama"), tRashi(today.chandrashtama)] : null,
+                ].filter(Boolean).map(([l, v, tone]) => <div key={l} className="kv"><span>{l}</span><b className={tone || ""}>{v}</b></div>)}
+                {today.gowri && (<>
+                  <div className="kv-title">{t("pan.goodTime")} · {t("pan.day")}</div>
+                  <div className="gowri">{today.gowri.day.map((x, i) => <span key={i} className={x.good ? "g" : "b"}>{x.from} – {x.to} {tGowri(x.ta)}</span>)}</div>
+                  <div className="kv-title">{t("pan.goodTime")} · {t("pan.night")}</div>
+                  <div className="gowri">{today.gowri.night.map((x, i) => <span key={i} className={x.good ? "g" : "b"}>{x.from} – {x.to} {tGowri(x.ta)}</span>)}</div>
+                </>)}
+              </div>
+            )}
+
+            {/* இரு தனித்துவமான பொத்தான்கள்: முழுப் பஞ்சாங்கம் (நீலம், நாட்காட்டி) · என் இன்றைய பலன் (காவி, ஜாதகம் சார்ந்தது) */}
             <div className="sa-actions">
-              <button className="sa-btn" data-home-full-panchang onClick={() => handle("calendar")}><CalendarDays size={18} strokeWidth={2.2} /> {t("home.today.full")}</button>
-              <button className="sa-btn" data-home-daily onClick={() => handle("daily")}><span className="em" aria-hidden="true">🪔</span> {t("home.today.daily")}</button>
-              <button className="sa-btn sa-share" data-home-share aria-label={t("common.share")} onClick={share}><Share2 size={19} strokeWidth={2.2} /></button>
+              <button className="sa-act full" data-home-full-panchang onClick={() => handle("calendar")}>
+                <span className="ico"><CalendarDays size={20} strokeWidth={2.2} /></span>
+                <span className="lbl">{t("home.today.full")}</span>
+              </button>
+              <button className="sa-act daily" data-home-daily onClick={() => handle("daily")}>
+                <span className="ico"><Sparkles size={20} strokeWidth={2.2} /></span>
+                <span className="lbl">{t("home.today.daily")}</span>
+              </button>
             </div>
           </section>
         )}
 
         {/* ── பொதுச் சேவைகள் ── */}
-        <h2 className="sa-section"><i /><span className="lotus" aria-hidden="true">🪷</span>{t("home.services.title")}<span className="lotus" aria-hidden="true">🪷</span><i /></h2>
+        <h2 className="sa-section"><i /><Flower2 size={18} strokeWidth={2.2} className="lotus" aria-hidden="true" />{t("home.services.title")}<Flower2 size={18} strokeWidth={2.2} className="lotus" aria-hidden="true" /><i /></h2>
         <section className="sa-services" aria-label={t("home.servicesAria")}>
-          {services.map(({ key, Art, theme }) => (
+          {services.map(({ key, theme }) => (
             <button key={key} className={`sa-card ${theme}`} data-home-service={key} onClick={() => handle(key)}>
-              <Art className="sa-art" />
+              <img className="sa-art" src={`/home/${key}.webp`} alt="" width="240" height="200" loading="lazy" decoding="async" />
               <span className="sa-card-title">{t(`svc.${key}.t`)}</span>
               <span className="sa-card-bar" />
             </button>
