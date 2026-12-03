@@ -105,7 +105,7 @@ export const PDF_DOC_CSS = `
 .toc{columns:2;column-gap:18px;font-size:11px;line-height:1.9}.toc div{break-inside:avoid}
 .ch{page-break-before:always;margin-top:6px}.ch:first-of-type{page-break-before:auto}
 .ch-hd{background:linear-gradient(135deg,#ff9a3c,#f07a1f 55%,#d9610e);color:#fff;border-radius:12px;padding:12px 16px;margin:10px 0 14px;font-family:'Noto Serif Tamil',serif;font-size:16px;font-weight:700}
-.ch-hd small{display:block;font-family:'Noto Sans Tamil',sans-serif;font-size:10px;font-weight:400;opacity:.9;margin-top:2px}
+.ch-hd .ch-n{display:none}.ch-hd small{display:block;font-family:'Noto Sans Tamil',sans-serif;font-size:10px;font-weight:400;opacity:.9;margin-top:2px}
 .lead{background:#fff7ec;border:1px solid #f6c99c;border-radius:10px;padding:8px 12px;font-size:11px;line-height:1.9;margin-bottom:12px}
 .doc-p{font-size:11px;line-height:1.95;margin:0 0 7px;text-align:justify}
 .doc-ul{margin:4px 0 8px}.doc-ul .olabox{line-height:1.8}
@@ -179,41 +179,86 @@ export const PDF_PAGE_CSS = `@page{size:A4;margin:10mm}
 // ── "ஹை ப்ரொஃபஷனல்" தோற்றம் (உரிமையாளர் 2026-12-02; பொருத்த PDF-இல் முதலில்): வெள்ளைத் தலைப்பு (சின்னம் இடது, தலைப்பு வலது, காவி மெல்லிய கோடு),
 //    பகுதித் தலைப்பு = எண் + தலைப்பு + மெல்லிய கோடு (பெட்டி/நிறப் பின்னணி இல்லை), அட்டவணை = தலைப்பு வரிக்குக் கீழ் காவிக் கோடு, மெல்லிய zebra; அமைதியான இடைவெளி.
 export const PDF_PRO_CSS = `
-body{background:#fff;padding:0}
+body{background:#fff;padding:0;color:#1e2a3b;font-family:'Noto Sans Tamil',sans-serif}
 .page{max-width:190mm;margin:0 auto;border-radius:0;box-shadow:none;background:#fff}
-.hdr{background:#fff;color:#1b3a6b;text-align:left;display:flex;align-items:center;gap:18px;padding:14px 4px 12px;border-bottom:3px solid #f07a1f}
-.hdr img{width:150px;background:transparent;padding:0;margin:0;border-radius:0}
-.hdr .ttl{flex:1}
-.hdr h1{font-size:19px;letter-spacing:.3px;color:#1b3a6b}
-.hdr .nm{font-size:13.5px;font-weight:600;color:#d9610e;margin-top:3px}
-.hdr .sub{font-size:10.5px;color:#5a6478;opacity:1;margin-top:3px}
-.body{padding:14px 4px 6px}
+/* தலைப்புப் பட்டை — சின்னம் இங்கே மட்டும் (வேறு எங்கும் இல்லை) */
+.hdr{background:#fff;color:#1e2a3b;text-align:left;display:flex;align-items:center;gap:16px;padding:10px 0 10px;border-bottom:2.5px solid #e8641a}
+.hdr img{width:138px;background:transparent;padding:0;margin:0;border-radius:0}
+.hdr .ttl{flex:1;min-width:0}
+.hdr h1{font-family:'Noto Sans Tamil',sans-serif;font-size:18px;font-weight:700;letter-spacing:0;color:#1e2a3b;line-height:1.35}
+.hdr .nm{font-size:13px;font-weight:700;color:#c44f0e;margin-top:2px}
+.hdr .sub{font-size:10px;color:#5a6478;opacity:1;margin-top:2px}
+.hdr .meta{text-align:right;font-size:9.5px;color:#5a6478;line-height:1.7;white-space:nowrap}
+.hdr .meta b{display:block;color:#1e2a3b;font-weight:600;font-variant-numeric:tabular-nums}
+.body{padding:12px 0 4px;counter-reset:sec}
 .wm1{display:none}
-.given{border:1px solid #efe4d6;border-left:3px solid #f07a1f;background:#fff;border-radius:6px;padding:10px 12px;margin:0 0 6px}
-.given-hd{font-size:12px;color:#1b3a6b;margin-bottom:6px}.given-hd::before{display:none}
-.given-grid{gap:6px}.given-cell{border:none;border-bottom:1px solid #f6efe6;border-radius:0;padding:4px 2px;background:transparent}
-.given-cell span{font-size:9.5px;letter-spacing:.2px}.given-cell b{font-size:12px}
-.given-sub{border-top:1px solid #f6efe6;font-size:10.5px}
-.given-two{gap:12px;margin:14px 0 10px}
-.sec{border:none;border-radius:0;margin:0 0 22px;background:transparent}
-.sec-hd{background:transparent;border-left:none;border-bottom:1.5px solid #f07a1f;padding:4px 0 6px;font-size:13.5px;color:#1b3a6b;counter-increment:sec}
-.sec-hd span::before{content:counter(sec,decimal-leading-zero) "  ";color:#f07a1f;font-family:'Noto Sans Tamil',sans-serif;font-weight:700;letter-spacing:1px}
-.body{counter-reset:sec}.ch{counter-reset:sec}
+/* முகப்புப் படம் + தலைப்பு (சின்னம் இல்லை) */
+.hero{text-align:center;margin:2px 0 12px}.hero img{width:230px;max-width:55%}
+.cover{text-align:center;padding:10px 0 6px;border-bottom:1px solid #eceff3;margin-bottom:12px}
+.cover .hero{margin:0 0 6px}.cover .hero img{width:280px}
+.cover .big{font-family:'Noto Sans Tamil',sans-serif;font-size:22px;font-weight:700;color:#1e2a3b;margin:4px 0 2px}
+.cover .who{font-size:14px;font-weight:600;color:#c44f0e}
+.cover .tag{display:inline-block;margin-top:8px;font-size:10px;color:#5a6478;background:#f5f6f8;border:1px solid #e6e9ee;border-radius:999px;padding:3px 12px}
+/* கொடுத்த விவரம் — கணினி வடிவக் கட்டம் */
+.given{border:1px solid #e6e9ee;border-left:4px solid #e8641a;background:#fff;border-radius:8px;padding:10px 12px;margin:0 0 14px;page-break-inside:avoid}
+.given-hd{font-family:'Noto Sans Tamil',sans-serif;font-size:11px;font-weight:700;color:#5a6478;letter-spacing:.3px;margin-bottom:8px;text-transform:none}.given-hd::before{display:none}
+.given-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #eceff3;border-radius:6px;overflow:hidden}
+.given-cell{border:none;border-right:1px solid #eceff3;border-bottom:1px solid #eceff3;border-radius:0;padding:6px 10px;background:#fff;margin:0 -1px -1px 0}
+.given-two .given-grid{grid-template-columns:1fr 1fr}
+.given-cell span{font-size:9px;color:#5a6478;font-weight:600;letter-spacing:.2px;margin-bottom:1px}.given-cell b{font-size:12px;color:#1e2a3b}
+.given-sub{border-top:none;background:#f8f9fb;border-radius:6px;padding:6px 10px;margin-top:8px;font-size:10.5px;color:#3b4a66;line-height:1.8}
+.given-sub b{color:#1e2a3b;font-weight:700}
+.given-icons{margin-top:8px;justify-content:flex-start;gap:10px}
+.given-icons div{background:#fff7ee;border:1px solid #ffd6bc;border-radius:999px;padding:3px 12px 3px 4px;font-size:10px;color:#5a6478;font-weight:600}
+.given-icons img{width:34px;height:34px}.given-icons b{font-size:11.5px;color:#1e2a3b}
+.given-two{gap:12px;margin:0 0 14px}
+/* பகுதி = எண் பதக்கம் + தலைப்பு + மெல்லிய கோடு */
+.sec{border:none;border-radius:0;margin:0 0 20px;background:transparent}
+.sec-hd{background:transparent;border-left:none;border-bottom:1px solid #e6e9ee;padding:4px 0 7px;font-family:'Noto Sans Tamil',sans-serif;font-size:13px;font-weight:700;color:#1e2a3b;counter-increment:sec;gap:10px}
+.sec-hd span::before{content:counter(sec,decimal-leading-zero);display:inline-block;min-width:26px;text-align:center;background:var(--acc,#e8641a);color:#fff;font-size:10px;font-weight:700;letter-spacing:.5px;border-radius:4px;padding:2px 6px;margin-right:10px;vertical-align:1px;font-family:'Noto Sans Tamil',sans-serif}
+.ch{counter-reset:sec}
 .sec-in{padding:10px 0 0}
-table.pt{border:none;font-size:10.5px}
-table.pt th{background:transparent;color:#5a6478;font-size:10px;font-weight:600;border-bottom:1.5px solid #f6c99c;padding:6px 8px;letter-spacing:.2px}
-table.pt td{padding:7px 8px;border-bottom:1px solid #f6efe6;line-height:1.55}
-table.pt tr.alt td{background:#fafbfd}
-.olabox{background:#fff;border:none;border-left:2px solid #f07a1f;border-radius:0;padding:4px 10px;margin:0 0 8px;font-size:11px;line-height:1.8}
-.olainote{background:#f8f9fb;border:none;border-left:2px solid #c9d1dc;border-radius:0;color:#3b4a66;font-size:10px;padding:6px 10px}
-.box{border:1px solid #efe4d6;border-left:4px solid #f07a1f;border-radius:6px;background:#fff;padding:12px 14px;line-height:1.9;font-size:11.5px}
-.box b{font-size:13px;margin-bottom:4px}
-.box.good{background:#fff;border-left-color:#1e7d32}.box.care{background:#fff;border-left-color:#d32f2f}.box.neutral{background:#fff;border-left-color:#b8860b}.box.info{background:#fff}
-.two{gap:16px}
-.charts{gap:16px}.charts>div{border:1px solid #efe4d6;border-radius:6px;padding:8px;max-width:330px}
-.sub-h{font-size:11.5px;font-weight:700;color:#1b3a6b;margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid #f6efe6}
-.ftr{background:#fff;border-top:1.5px solid #f07a1f;color:#5a6478;font-size:9.5px;padding:10px 4px;text-align:center}
-@media print{.sec{page-break-inside:auto}table.pt tr{page-break-inside:avoid}.charts,.given-two,.box{page-break-inside:avoid}}
+/* அதிகாரத் தலைப்பு — வெளிர் பட்டை, இடது நிறக் கோடு, பெரிய எண் */
+.ch-hd{background:var(--tint,#fff7ee)!important;color:#1e2a3b;border-radius:8px;border-left:6px solid var(--acc,#e8641a);padding:10px 14px;margin:8px 0 12px;font-family:'Noto Sans Tamil',sans-serif;font-size:16px;font-weight:700}
+.ch-hd .ch-n{display:block;font-size:26px;font-weight:800;color:var(--acc,#e8641a);line-height:1;min-width:40px;font-variant-numeric:tabular-nums}
+.ch-hd small{color:#5a6478;opacity:1;font-size:9.5px;margin-top:3px}
+.ch-hd img{width:50px;height:50px;filter:none}
+.lead{background:#f8f9fb!important;border:1px solid #e6e9ee!important;border-radius:8px;padding:9px 12px;font-size:11px;line-height:1.9;margin-bottom:12px;color:#3b4a66}
+/* பொருளடக்கம் — இரு நெடுவரிசைக் கட்டம் */
+.toc{columns:2;column-gap:14px;font-size:10.5px;line-height:1.6}
+.toc div{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-bottom:1px solid #eceff3;break-inside:avoid}
+.toc div span{min-width:22px;font-variant-numeric:tabular-nums}
+/* உரை */
+.doc-p{font-size:11px;line-height:1.95;margin:0 0 8px;text-align:left;color:#1e2a3b}
+.blk-t{font-size:11.5px;font-weight:700;color:#1e2a3b;margin:10px 0 5px;display:flex;align-items:center;gap:6px}
+.blk-t::before{content:"";width:4px;height:12px;background:var(--acc,#e8641a);border-radius:2px}
+/* காரணி வரிசைகள் — இடது நிறக் குறி + மெல்லிய பிரிப்பு */
+.olabox{background:#fff;border:none;border-left:3px solid var(--acc,#e8641a);border-bottom:1px solid #f0f2f5;border-radius:0;padding:5px 10px;margin:0 0 5px;font-size:11px;line-height:1.8;color:#1e2a3b}
+.olabox b{color:#1e2a3b}
+.doc-ul{border:1px solid #eceff3;border-radius:6px;padding:4px 6px 0;margin:4px 0 10px}.doc-ul .olabox{margin-bottom:4px}.doc-ul .olabox:last-child{border-bottom:none}
+.olainote{background:#f8f9fb;border:1px solid #e6e9ee;border-radius:6px;color:#3b4a66;font-size:10px;padding:6px 10px;margin:6px 0}
+/* தீர்ப்புப் பெட்டிகள் — நிலைச் சில்லு + வெளிர் நிறம் */
+.box{position:relative;border:1px solid #e6e9ee;border-left:5px solid #e8641a;border-radius:8px;background:#fff;padding:10px 14px 10px 14px;line-height:1.85;font-size:11.5px;margin-bottom:10px;color:#1e2a3b}
+.box::before{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.3px;border-radius:999px;padding:1px 8px;margin-bottom:5px;color:#fff;background:#7d6a3f}
+.box b{font-size:12.5px;margin:0 0 3px;color:#1e2a3b}
+.box.good{background:#f3faf5;border-left-color:#2e7d5b}.box.good::before{content:"சாதகம்";background:#2e7d5b}
+.box.care{background:#fdf4f3;border-left-color:#c0564f}.box.care::before{content:"கவனம்";background:#c0564f}
+.box.neutral{background:#fbf8f1;border-left-color:#b8860b}.box.neutral::before{content:"நடுநிலை";background:#9a7a2a}
+.box.info{background:#f8f9fb;border-left-color:#5a6478}.box.info::before{content:"குறிப்பு";background:#5a6478}
+/* அட்டவணைகள் */
+table.pt{border:1px solid #e6e9ee;border-radius:6px;overflow:hidden;font-size:10.5px;border-collapse:separate;border-spacing:0}
+table.pt th{background:#f4f6f9;color:#3b4a66;font-size:9.5px;font-weight:700;border-bottom:1px solid #dfe3e9;padding:6px 8px;letter-spacing:.2px}
+table.pt td{padding:6px 8px;border-bottom:1px solid #eef0f3;line-height:1.55;font-variant-numeric:tabular-nums}
+table.pt tr:last-child td{border-bottom:none}table.pt tr.alt td{background:#fafbfd}
+.info-tbl{border:1px solid #e6e9ee;border-radius:6px;overflow:hidden}.info-tbl td{border-bottom:1px solid #eef0f3}.info-tbl td:first-child{background:#f8f9fb;color:#3b4a66}
+.two{gap:14px}
+.charts{gap:14px}.charts>div{border:1px solid #e6e9ee;border-radius:8px;padding:8px;max-width:330px;background:#fff}
+.sub-h{font-size:11.5px;font-weight:700;color:#1e2a3b;margin:12px 0 5px;padding:4px 8px;background:#f4f6f9;border-radius:4px;border-left:3px solid var(--acc,#e8641a)}
+.sec-art{width:140px;margin:0 0 8px 16px;border-radius:8px}
+.sec-hd img.p-ico{width:36px;height:36px}
+.ftr{background:#fff;border-top:2px solid #e8641a;color:#5a6478;font-size:9.5px;padding:9px 0;display:flex;justify-content:space-between;gap:12px;text-align:left;line-height:1.6}
+.ftr span:last-child{text-align:right}
+@media print{.sec{page-break-inside:auto}table.pt tr{page-break-inside:avoid}.charts,.given-two,.box,.ch-hd,.given,.olabox{page-break-inside:avoid}}
 `;
 
 const esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -254,9 +299,9 @@ export function pdfShellHtml(opts) {
   return `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${esc2(opts.name)} — ${esc2(opts.title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
 <style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}</style></head><body>${PDF_DECOR}<div class="page${opts.wm ? " wm-on" : ""}" style="${vars}">
-<div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<div class="ttl"><h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div></div>
+<div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<div class="ttl"><h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div>${opts.pro ? `<div class="meta">உருவாக்கம்<b>${esc2(opts.generatedOn || "")}</b>அயனாம்சம்<b>${esc2(opts.ayanamsaName || "லாஹிரி")}</b></div>` : ""}</div>
 <div class="body">${opts.heroUrl ? `<div class="hero"><img src="${esc2(opts.heroUrl)}" alt=""/></div>` : ""}${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
-<div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc2(opts.generatedOn || "")}${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}</div>
+<div class="ftr">${opts.pro ? `<span>ஜோதிட நிபுணர் · SATHYA ASTRO${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}</span><span>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் · ${esc2(opts.generatedOn || "")}<br>www.sathyaastro.com</span>` : `ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc2(opts.generatedOn || "")}${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}`}</div>
 </div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
 }
 
@@ -307,13 +352,14 @@ export function renderDocHtml(doc, opts = {}) {
     const [acc, tint] = SEC_PALETTE[i % SEC_PALETTE.length];
     const inner = (ch.sections || []).map((s) => (s.title ? section(s) : sectionNoTitle(s))).join("").replace(/<div class="sec">/g, `<div class="sec" style="--acc:${acc};--tint:${tint}">`);
     const icon = chapterIcon(ch, doc, origin);
-    return `<div class="ch"><div class="ch-hd" style="background:linear-gradient(135deg,${acc},${acc}cc)"><div class="ch-t">${i + 1}. ${esc(ch.title)}<small>${esc(doc.name)} · ${esc(doc.title)}</small></div>${icon ? `<img src="${esc(icon)}" alt=""/>` : ""}</div>${ch.lead ? `<div class="lead" style="background:${tint};border-color:${acc}55">${esc(ch.lead)}</div>` : ""}${inner}</div>`;
+    return `<div class="ch" style="--acc:${acc};--tint:${tint}"><div class="ch-hd" style="background:linear-gradient(135deg,${acc},${acc}cc)"><div class="ch-n">${String(i + 1).padStart(2, "0")}</div><div class="ch-t">${esc(ch.title)}<small>${esc(doc.name)} · ${esc(doc.title)}</small></div>${icon ? `<img src="${esc(icon)}" alt=""/>` : ""}</div>${ch.lead ? `<div class="lead" style="background:${tint};border-color:${acc}55">${esc(ch.lead)}</div>` : ""}${inner}</div>`;
   }).join("");
   const toc = `<div class="sec"><div class="sec-hd"><span>பொருளடக்கம்</span></div><div class="sec-in toc">${(doc.chapters || []).map((ch, i) => `<div><span style="color:${SEC_PALETTE[i % SEC_PALETTE.length][0]};font-weight:700">${i + 1}.</span> ${esc(ch.title)}</div>`).join("")}</div></div>`;
   const m = doc.meta || {};
   const given = m.given || { name: doc.name, dob: m.dob, tob: m.time, ampm: "", pob: m.pob };
   const givenHtml = givenBoxHtml(given, [["லக்னம்", m.lagna], ["ராசி", m.moonRashi], ["நட்சத்திரம்", `${m.nakshatra} ${m.pada}ஆம் பாதம்`], ["அயனாம்சம்", opts.ayanamsaName || "லாஹிரி"]], { icons: rasiIcons(m.lagna, m.moonRashi, origin) });
   const hero = pdfArtUrl("full", origin);
-  const cover = `<div class="cover">${opts.logoUrl ? `<img src="${esc(opts.logoUrl)}" alt="" style="width:220px"/>` : ""}<div class="big">${esc(doc.title)}</div><div style="font-size:15px;font-weight:700">${esc(doc.name)}</div>${hero ? `<div class="hero"><img src="${esc(hero)}" alt=""/></div>` : ""}</div>`;
+  // முகப்பு: படம் + தலைப்பு + பெயர் மட்டும் — சின்னம் தலைப்புப் பட்டையில் மட்டுமே (உரிமையாளர் 2026-12-03: இரட்டிப்பு வேண்டாம்)
+  const cover = `<div class="cover">${hero ? `<div class="hero"><img src="${esc(hero)}" alt=""/></div>` : ""}<div class="big">${esc(doc.title)}</div><div class="who">${esc(doc.name)}</div><div class="tag">${(doc.chapters || []).length} அதிகாரங்கள் · ${esc(m.lagna || "")} லக்னம் · ${esc(m.moonRashi || "")} ராசி · ${esc(m.nakshatra || "")}</div></div>`;
   return pdfShellHtml({ title: doc.title, name: doc.name, bodyHtml: cover + givenHtml + toc + chapters, theme: opts.theme || "full", logoUrl: opts.logoUrl, ayanamsaName: opts.ayanamsaName, generatedOn: opts.generatedOn || doc.generated || "", pro: opts.pro !== false, wm: true });
 }
