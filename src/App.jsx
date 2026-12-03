@@ -834,6 +834,9 @@ function PoruthPerson({ who, accent, tint, value, onChange, profiles, inputStyle
 
 
 // PDF-ஐப் புதிய சாளரத்தில் திறத்தல் (module-level — எல்லாத் திரைகளுக்கும்; popup தடை எனில் document.write)
+// பொருத்தத்தின் ஒரே இறுதிச் சொல் (2026-12-02): சேவையகத் தீர்ப்பு (ரஜ்ஜு/நாடி + செவ்வாய்/பாப சமநிலை + மதிப்பெண்) — மதிப்பெண்ணின் தனிப் பட்டப் பெயர் திரையில் இல்லை.
+const poruthTone = (R) => (R && R.full && R.full.verdict && R.full.verdict.tone) || (R && R.totalScore >= 7 ? "good" : R && R.totalScore >= 5 ? "care" : "bad");
+const poruthLabel = (R) => (R && R.full && R.full.verdict && R.full.verdict.label) || (poruthTone(R) === "good" ? "நல்ல பொருத்தம்" : poruthTone(R) === "care" ? "கவனத்துடன் பொருந்தும்" : "பொருத்தம் குறைவு");
 function openPdfWindowG(html) {
   try {
     const blob = new Blob([html], { type: "text/html;charset=utf-8" }); const url = URL.createObjectURL(blob);
@@ -5738,7 +5741,7 @@ export default function AstrologyApp() {
       const gv = (x, h, who, cur) => givenBoxHtml({ name: x.name, dob: x.dob, tob: x.tob, ampm: x.ampm, pob: x.pob, gender: who, extra: cur ? ["நடப்பு தசை", `${cur.name} (${fmtMYta(cur.start)} — ${fmtMYta(cur.end)})`] : null }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]], { title: who === "பெண்" ? "மணமகள்" : "மணமகன்" });
       const givenHtml = `<div class="given-two">${gv(poruthBride, R.bride, "பெண்", F && F.bride && F.bride.currentDasha)}${gv(poruthGroom, R.groom, "ஆண்", F && F.groom && F.groom.currentDasha)}</div>`;
       // 1. தீர்ப்பு
-      const top = F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b>${escapeHtml(F.verdict.label)} — ${R.totalScore}/${R.maxScore}, ${escapeHtml(R.grade || "")}</b>${escapeHtml(F.intro || "")}</div>${(F.notes || []).map((n) => `<div class="olainote" style="margin-top:8px">${escapeHtml(n)}</div>`).join("")}`) : "";
+      const top = F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b>${escapeHtml(F.verdict.label)} (பத்துப் பொருத்தம் ${R.totalScore}/${R.maxScore})</b>${escapeHtml(F.intro || "")}</div>${(F.notes || []).map((n) => `<div class="olainote" style="margin-top:8px">${escapeHtml(n)}</div>`).join("")}`) : "";
       // 2. கட்டங்கள் + கிரக அட்டவணைகள்
       const ptab = (x, who) => `${subh(`${escapeHtml(x.name || who)} — லக்னம் ${x.lagna} ${x.lagnaDeg} (${escapeHtml(x.lagnaNak)})`)}<table class="pt"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>நட்சத்திரம் · பாதம்</th><th>பாவம்</th><th>நவாம்சம்</th><th>நிலை</th></tr></thead><tbody>${x.planets.map((p, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${p.ta}</td><td>${p.rashi}</td><td class="mono">${p.deg}</td><td>${escapeHtml(p.nakshatra)}</td><td>${p.house}</td><td>${p.navamsa}</td><td>${escapeHtml(p.state)}</td></tr>`).join("")}</tbody></table>`;
       const charts = F && F.bride ? sec("ராசிக் கட்டங்களும் கிரக நிலைகளும்", `<div class="charts"><div>${chartSVGString(R.bride.placements, R.bride.lagna, nB, false)}</div><div>${chartSVGString(R.groom.placements, R.groom.lagna, nG, false)}</div></div>${ptab(F.bride, "பெண்")}${ptab(F.groom, "ஆண்")}`) : "";
@@ -5746,7 +5749,7 @@ export default function AstrologyApp() {
       const calcMap = Object.fromEntries(((F && F.tenCalc) || []).map((t) => [t.name, t]));
       const rows = R.results.map((r, i) => { const t = calcMap[r.name] || {}; return `<tr${i % 2 ? ' class="alt"' : ''}><td style="font-weight:600">${r.name}</td><td style="font-weight:700;color:${r.ok ? "#1b5e20" : "#a02020"}">${r.ok ? "பொருந்தும்" : "பொருந்தாது"}</td><td>${escapeHtml(t.calc || "")}</td><td>${escapeHtml(t.meaning || r.desc || "")}</td></tr>`; }).join("");
       const nadiRow = R.results.find((r) => r.name === "நாடி");
-      const ten = sec("தசவிதப் பொருத்தம்", `<table class="pt"><thead><tr><th>பொருத்தம்</th><th>நிலை</th><th>கணக்கு</th><th>பொருள்</th></tr></thead><tbody>${rows}</tbody></table><div class="olainote" style="margin-top:8px"><b>மொத்தம் ${R.totalScore}/${R.maxScore} — ${escapeHtml(R.grade || "")}.</b>${nadiRow && !nadiRow.ok ? " நாடி பொருந்தவில்லை — தமிழ் தசவித முறையில் ரஜ்ஜு அந்த இடத்தைப் பார்க்கிறது; வட இந்திய 36-குண முறையில் இது 0/8." : ""}</div>`);
+      const ten = sec("தசவிதப் பொருத்தம்", `<table class="pt"><thead><tr><th>பொருத்தம்</th><th>நிலை</th><th>கணக்கு</th><th>பொருள்</th></tr></thead><tbody>${rows}</tbody></table><div class="olainote" style="margin-top:8px"><b>மொத்தம் ${R.totalScore}/${R.maxScore}${F && F.verdict ? ` — ${escapeHtml(F.verdict.label)}` : ""}.</b>${nadiRow && !nadiRow.ok ? " நாடி பொருந்தவில்லை — தமிழ் தசவித முறையில் ரஜ்ஜு அந்த இடத்தைப் பார்க்கிறது; வட இந்திய 36-குண முறையில் இது 0/8." : ""}</div>`);
       // 4. தோஷம் (ஒரே அட்டவணை) + செவ்வாய் விரிவு
       const cd = F && F.chevvaiDetail; const cvCell = (r) => r ? `${r.h}-ஆம் இடம்${r.dosha ? ' <b style="color:#a02020">(தோஷ இடம்)</b>' : r.soft ? " (சில நூல்களில் தோஷம்)" : ""}` : "—";
       const cvMit = (d) => d ? [d.cancelled && d.cancelReason ? d.cancelReason : "", d.combust ? "செவ்வாய் அஸ்தங்கம்" : "", !d.cancelled && d.aspectedBy && d.aspectedBy.length ? `${d.aspectedBy.join(", ")} பார்வை` : ""].filter(Boolean).join("; ") || (d.present ? "தணிக்கும் அம்சம் இல்லை" : "—") : "—";
@@ -5812,20 +5815,20 @@ export default function AstrologyApp() {
                   <svg viewBox="0 0 100 100" style={{width:100,height:100}}>
                     <circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff10" strokeWidth="6"/>
                     <circle cx="50" cy="50" r="42" fill="none"
-                      stroke={poruthResult.totalScore>=9?"#2e9e4a":poruthResult.totalScore>=7?"#f07a1f":"#d32f2f"}
+                      stroke={poruthTone(poruthResult)==="good"?"#2e9e4a":poruthTone(poruthResult)==="care"?"#f07a1f":"#d32f2f"}
                       strokeWidth="6" strokeDasharray={`${poruthResult.totalScore*(264/poruthResult.maxScore)} 264`}
                       strokeLinecap="round" transform="rotate(-90 50 50)"/>
                     <text x="50" y="46" textAnchor="middle" fill="#f07a1f" fontSize="24" fontWeight="700">{poruthResult.totalScore}</text>
                     <text x="50" y="62" textAnchor="middle" fill="#d9610e" fontSize="10">/{poruthResult.maxScore}</text>
                   </svg>
                 </div>
-                <div style={{fontSize:16,fontWeight:700,color:poruthResult.totalScore>=9?"#2e9e4a":poruthResult.totalScore>=7?"#1b3a6b":"#d32f2f"}}>
-                  {poruthResult.grade}
+                <div data-porutham-final style={{fontSize:16,fontWeight:700,color:poruthTone(poruthResult)==="good"?"#2e9e4a":poruthTone(poruthResult)==="care"?"#1b3a6b":"#d32f2f"}}>
+                  {poruthLabel(poruthResult)}
                 </div>
                 <div style={{fontSize:12.5,color:"#d9610e",marginTop:4}}>{poruthResult.brideName||"பெண்"} · {poruthResult.groomName||"ஆண்"}</div>
                 <button data-share onClick={()=>shareOut("திருமணப் பொருத்தம்", [
                   `திருமணப் பொருத்தம்: ${poruthResult.brideName||"பெண்"} — ${poruthResult.groomName||"ஆண்"}`,
-                  `${poruthResult.totalScore}/${poruthResult.maxScore} — ${poruthResult.grade}`,
+                  `${poruthLabel(poruthResult)} (பத்துப் பொருத்தம் ${poruthResult.totalScore}/${poruthResult.maxScore})`,
                   `பொருந்துபவை: ${poruthResult.results.filter(r=>r.ok).map(r=>r.name).join(", ") || "—"}`,
                   `பொருந்தாதவை: ${poruthResult.results.filter(r=>!r.ok).map(r=>r.name).join(", ") || "—"}`,
                   "— Sathya Astro · www.sathyaastro.com",
