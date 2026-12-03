@@ -24,7 +24,7 @@ import {
   getTodayTranist, calculateGochara, getPersonalizedRemedy, calcMuhurtham,
   calcSadeSati, calcGuruPeyarchi, calcTaraBala, RASHIS, NAKSHATRAS,
   calcDashaSandhi, calcNakshatraBhavaLinks, calcBacktest, calcEventTiming,
-  calculate10Porutham, calcDailyLuckyNumbers, GRAHA_FRIENDSHIP,
+  calculate10Porutham, calculateAshtakoota, calcDailyLuckyNumbers, GRAHA_FRIENDSHIP,
   calculateYoginiDasha, calculateAshtottariDasha, calculateKalachakraDasha, checkPanchaka, SANI_TRANSIT_EFFECTS,
   calculateNarayanaDasha,
   getNakshatraLord,
@@ -688,6 +688,7 @@ export function computeNakBhava(h, birth) {
 }
 
 // Marriage matching — mirrors the client's runPorutham (Chennai default geo).
+const timeRangeSideVaries = (sd) => !!(sd && (sd.naks.length > 1 || sd.rashis.length > 1));
 export function computePorutham(bride, groom, ayanamsaKey, opts = {}) {
   useZone(null);
   // பிறந்த இடம் (2026-12-02 — உரிமையாளர்: "முழு விவரத்துடன் பார்த்தால் துல்லியம்"): client lat/lon அனுப்பினால் அதுவே;
@@ -734,10 +735,37 @@ export function computePorutham(bride, groom, ayanamsaKey, opts = {}) {
   let chevvai = null;
   try { chevvai = { bride: detectChevvaiDosham(h1.placements, h1.lagna), groom: detectChevvaiDosham(h2.placements, h2.lagna) }; } catch (_) { chevvai = null; }
   const ten = calculate10Porutham(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0);
+  // 36-குண அஷ்டகூடம் (2026-12-03 — போட்டி ஒப்பீடு: வட இந்திய "குண மிலன்" அட்டவணை; தசவித மதிப்பெண்ணில் சேராது, தனி அட்டை/PDF பகுதி)
+  let guna36 = null;
+  try {
+    const degIn = (hh) => { const mp = hh.placements.find((p) => p.ta === "சந்திரன்"); const L = mp ? (mp.fullLongExact ?? mp.fullLong) : null; return Number.isFinite(L) ? ((L % 30) + 30) % 30 : 15; };
+    guna36 = calculateAshtakoota(nak1 >= 0 ? nak1 : 0, nak2 >= 0 ? nak2 : 0, rashi1 >= 0 ? rashi1 : 0, rashi2 >= 0 ? rashi2 : 0, degIn(h1), degIn(h2));
+  } catch (_) { guna36 = null; }
+  // பிறந்த நேரம் தெரியாதவர் (2026-12-03 — போட்டி ஒப்பீடு: "நேர்மையான வரம்பு"): அன்று 00:00–23:59-இல் சந்திரன் நட்சத்திரம்/ராசி மாறினால்
+  // இரு சாத்தியங்களையும், தசவித/36-குண மதிப்பெண்ணின் குறைந்த–அதிக வரம்பையும் தரும்; ஊகம் இல்லை. நேரம் தந்தவர்க்கு null.
+  let timeRange = null;
+  if (!opts.brideTime || !opts.groomTime) {
+    try {
+      const uniq = (a) => [...new Set(a)];
+      const alts = (b, hh, unknown) => unknown ? ["00:00", "08:00", "16:00", "23:59"].map((tm) => buildHoroscope({ ...b, time24: tm }, null)) : [hh];
+      const hs1 = alts(b1, h1, !opts.brideTime), hs2 = alts(b2, h2, !opts.groomTime);
+      const degIn = (hh) => { const mp = hh.placements.find((p) => p.ta === "சந்திரன்"); const L = mp ? (mp.fullLongExact ?? mp.fullLong) : null; return Number.isFinite(L) ? ((L % 30) + 30) % 30 : 15; };
+      let min = Infinity, max = -Infinity, gmin = Infinity, gmax = -Infinity;
+      for (const x of hs1) for (const y of hs2) {
+        const nx = Math.max(0, NAKSHATRAS.indexOf(x.nakshatra)), ny = Math.max(0, NAKSHATRAS.indexOf(y.nakshatra));
+        const rx = Math.max(0, RASHIS.indexOf(x.moonRashi)), ry = Math.max(0, RASHIS.indexOf(y.moonRashi));
+        const tn = calculate10Porutham(nx, ny, rx, ry); min = Math.min(min, tn.totalScore); max = Math.max(max, tn.totalScore);
+        const g = calculateAshtakoota(nx, ny, rx, ry, degIn(x), degIn(y)); gmin = Math.min(gmin, g.total); gmax = Math.max(gmax, g.total);
+      }
+      const side = (hs, unknown) => unknown ? { naks: uniq(hs.map((x) => x.nakshatra)), rashis: uniq(hs.map((x) => x.moonRashi)) } : null;
+      timeRange = { bride: side(hs1, !opts.brideTime), groom: side(hs2, !opts.groomTime), score: { min, max, of: ten.maxScore }, guna: { min: gmin, max: gmax, of: 36 },
+        varies: min !== max || gmin !== gmax || [timeRangeSideVaries(side(hs1, !opts.brideTime)), timeRangeSideVaries(side(hs2, !opts.groomTime))].some(Boolean) };
+    } catch (_) { timeRange = null; }
+  }
   // ── முழு ஜாதகப் பொருத்தம் (2026-12-02) — இருவரின் 7-ஆம் வீடு/காரகன்/துணை இயல்பு, இருவருக்கும் சாதகக் காலம், ஜாதக ஒப்பீடு, ஒரே வரித் தீர்ப்பு ──
   let full = null;
   if (opts.full !== false) { try { full = poruthamFull(h1, b1, h2, b2, { ten, chevvai, papaSamyam, dashaCompat, geo: { bride: geoOk(bride), groom: geoOk(groom) }, timeGiven: { bride: !!opts.brideTime, groom: !!opts.groomTime } }); } catch (e) { full = null; if (opts.debug) throw e; } }
-  return deepSoften({ ...ten, bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam, chevvai, full });
+  return deepSoften({ ...ten, bride: h1, groom: h2, brideName: bride.name, groomName: groom.name, dashaCompat, papaSamyam, chevvai, guna36, timeRange, full });
 }
 
 // முழு ஜாதகப் பொருத்தம் — இருக்கும் engine மதிப்புகளின் இணைப்பு மட்டும் (புதிய ஜோதிட விதி இல்லை):
@@ -1160,6 +1188,66 @@ export function navagrahaReference() {
 //   ராசி மாற்றங்கள், தாரா நல்ல/கவன நாட்கள், சந்திராஷ்டமம், தசை/புக்தி) + ஒவ்வொரு மாதத் தொடக்கத்திலும் ஏழரைச் சனி / குரு பெயர்ச்சி நிலை.
 //   புதிய ஜோதிட விதி இல்லை — இருக்கும் engine மதிப்புகளின் தொகுப்பு. ≈12×75 ms.
 // ═══════════════════════════════════════════════════════════════════
+// ஆண்டுக் காலவரிசை (2026-12-03 — போட்டி ஒப்பீடு "year at a glance"): இந்த மாதத்திலிருந்து 12 மாதம் —
+//   ஒவ்வொரு மாதத்துக்கும் தசை/புக்தி, ஏழரைச் சனி நிலை, குரு கோசாரம் (சந்திரனிலிருந்து); தசை/புக்தி மாற்ற நாட்கள்,
+//   குரு/சனி/ராகு ராசி மாற்ற நாட்கள் (நாள் வாரியான scan — நாள் துல்லியம்), ஏழரைச் சனி கட்ட மாற்றம். புதிய விதி இல்லை —
+//   calculateDasha / calcSadeSati / calcGuruPeyarchi மதிப்புகளின் காலவரிசை மட்டும். இலவசக் கருவி.
+export function computeYearTimeline(h, birth, startISO = null) {
+  useZone(birth);
+  const now = civilNow();
+  const sm = /^(\d{4})-(\d{2})/.exec(startISO || "");
+  const start = sm ? new Date(Number(sm[1]), Number(sm[2]) - 1, 1) : new Date(now.getFullYear(), now.getMonth(), 1);
+  const end = new Date(start.getFullYear() + 1, start.getMonth(), 0);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const bmRaw = RASHIS.indexOf(h.moonRashi), birthMoon = bmRaw >= 0 ? bmRaw : 0;
+  const inRange = (d) => d instanceof Date && d >= start && d <= end;
+  const events = [];
+  // தசை / புக்தி
+  const dd = computeDasha(h, birth);
+  const dashaAt = (d) => { const md = dd.dashas.find((x) => d >= x.startDate && d < x.endDate); const ad = md ? (md.antardashas || []).find((x) => d >= x.startDate && d < x.endDate) : null; return { md: md ? md.name : null, ad: ad ? ad.name : null, mdEnd: md ? md.endDate : null, adEnd: ad ? ad.endDate : null }; };
+  for (const md of dd.dashas) {
+    if (inRange(md.startDate)) events.push({ date: md.startDate, kind: "dasha", tone: "info", text: `${md.name} மகா தசை தொடக்கம் (${md.years} ஆண்டு)` });
+    for (const ad of md.antardashas || []) if (inRange(ad.startDate) && !(ad.startDate.getTime() === md.startDate.getTime())) events.push({ date: ad.startDate, kind: "bhukti", tone: "info", text: `${md.name} தசை · ${ad.name} புக்தி தொடக்கம்` });
+  }
+  // குரு / சனி / ராகு ராசி மாற்றம் — நாள் வாரியான scan (06:00)
+  const SLOW = ["குரு", "சனி", "ராகு", "கேது"];
+  const posAt = (d) => { const hs = generateHoroscope(iso(d), "06:00", birth.lat, birth.lon, true, birth.ayanamsaKey, birth.tzOffset); const o = {}; for (const p of hs.placements) if (SLOW.includes(p.ta)) o[p.ta] = p.rashiIdx; return o; };
+  let prev = posAt(start);
+  const satPhase = (ri) => calcSadeSati(birthMoon, ri);
+  let prevPhase = satPhase(prev["சனி"]).phase;
+  for (let d = new Date(start.getFullYear(), start.getMonth(), 2); d <= end; d.setDate(d.getDate() + 1)) {
+    const cur = posAt(d);
+    for (const p of SLOW) {
+      if (cur[p] !== prev[p]) {
+        const hFromMoon = ((cur[p] - birthMoon + 12) % 12) + 1;
+        let tone = "neutral", note = "";
+        if (p === "குரு") { const g = calcGuruPeyarchi(birthMoon, cur[p]); tone = g.mood === "good" ? "good" : "caution"; note = g.desc || ""; }
+        else if (p === "சனி") { const ss = satPhase(cur[p]); tone = ss.active ? "caution" : "good"; note = ss.active ? ss.phase : "ஏழரைச் சனி இல்லை"; }
+        else { tone = [3, 6, 10, 11].includes(hFromMoon) ? "good" : "caution"; }
+        events.push({ date: new Date(d), kind: "transit", planet: p, tone, text: `${p} பெயர்ச்சி — ${RASHIS[prev[p]]} → ${RASHIS[cur[p]]} (உங்கள் ராசிக்கு ${hFromMoon}ஆம் இடம்)${note ? ` · ${note}` : ""}` });
+      }
+    }
+    const ph = satPhase(cur["சனி"]).phase;
+    if (ph !== prevPhase) { events.push({ date: new Date(d), kind: "sadesati", tone: satPhase(cur["சனி"]).active ? "caution" : "good", text: ph === "ஏழரைச் சனி இல்லை" ? "ஏழரைச் சனி நிறைவு" : `${ph} தொடக்கம்` }); prevPhase = ph; }
+    prev = cur;
+  }
+  events.sort((a, b) => a.date - b.date);
+  // 12 மாதங்கள்
+  const months = [];
+  for (let i = 0; i < 12; i++) {
+    const ms = new Date(start.getFullYear(), start.getMonth() + i, 1);
+    const mid = new Date(ms.getFullYear(), ms.getMonth(), 15, 6, 0, 0);
+    const pos = posAt(mid);
+    const ss = satPhase(pos["சனி"]), g = calcGuruPeyarchi(birthMoon, pos["குரு"]);
+    const da = dashaAt(mid);
+    const tone = ss.active && ss.isEzharai ? "caution" : g.mood === "good" && !ss.active ? "good" : "neutral";
+    months.push({ month: ms.getMonth() + 1, year: ms.getFullYear(), startISO: iso(ms), md: da.md, ad: da.ad, sadeSati: ss.active ? ss.phase : null, guru: { rashi: RASHIS[pos["குரு"]], mood: g.mood }, sani: RASHIS[pos["சனி"]], tone,
+      events: events.filter((e) => e.date.getFullYear() === ms.getFullYear() && e.date.getMonth() === ms.getMonth()).length });
+  }
+  const nowD = dashaAt(now);
+  return deepSoften({ start, end, now: { md: nowD.md, ad: nowD.ad, mdEnd: nowD.mdEnd, adEnd: nowD.adEnd }, months, events, moonRashi: h.moonRashi });
+}
+
 export function computeYearlyReport(h, birth, year) {
   useZone(birth);
   const y = Number.isInteger(year) ? year : civilNow().getFullYear();

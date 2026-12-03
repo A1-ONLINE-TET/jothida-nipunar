@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send } from "lucide-react";
+import { Send, Mic, Bookmark, BookmarkCheck } from "lucide-react";
 import "./chat.css";
 import { localizePersona } from "./personas.js";
 import { useLang } from "../i18n/index.js";
@@ -48,6 +48,14 @@ function asText(v, fallback) {
 // needTitle (2026-12-01): "தேவைப் பலன்" முறை — தலைப்பு = தேவையின் பெயர்; முதல் கேள்வி தானாக அனுப்பப்பட்டு
 // (கேள்வி பயனருக்குக் காட்டப்படாது) முழுக் கணக்கின் பலன் மொழிநடையில் வரும்; பின் தொடர் கேள்வி கேட்கலாம்.
 // பதில் எப்போதும் மொழிநடை (askAI); அது கிடைக்காவிட்டால் கணக்கின் பதில் (ask). இயக்கு/அணை தேர்வு இல்லை.
+// சேமித்த பதில்கள் (2026-12-03 — போட்டி ஒப்பீடு "My readings"): சாதனத்தில் மட்டும் (`jn_readings`, ≤30); கணக்குப் பக்கத்தில் பட்டியல்
+export const READINGS_KEY = "jn_readings";
+export function loadReadings() { try { const a = JSON.parse(localStorage.getItem(READINGS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+export function saveReadings(list) { try { localStorage.setItem(READINGS_KEY, JSON.stringify(list.slice(0, 30))); } catch (_) { /* storage */ } }
+// ஒரே கேள்வி மீண்டும் வந்ததா என ஒப்பிட — எழுத்து/நிறுத்தக்குறி/இடைவெளி நீக்கிய வடிவம்
+const normQ = (q) => String(q || "").toLowerCase().replace(/[\s?!.,;:'"()\-–—]/g, "");
+const SPEECH_LANG = { ta: "ta-IN", en: "en-IN", hi: "hi-IN" };
+
 export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, persona: personaRaw, personName, initialQuestion = "", premiumLabel = "விரிவான பதில்", needTitle = "" }) {
   const { t, lang } = useLang();
   const persona = localizePersona(personaRaw, lang);
@@ -55,6 +63,28 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
+  const recRef = useRef(null);
+  const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+  // குரல் உள்ளீடு (2026-12-03): உலாவியின் பேச்சு அறிதல் — கிடைத்தால் மட்டும் ஒலிவாங்கிப் பொத்தான்; உரை input-இல் வரும், பயனர் அனுப்புவார்
+  const toggleMic = () => {
+    if (!SR) return;
+    if (listening) { try { recRef.current && recRef.current.stop(); } catch (_) { /* ignore */ } setListening(false); return; }
+    try {
+      const r = new SR(); r.lang = SPEECH_LANG[lang] || "ta-IN"; r.interimResults = true; r.maxAlternatives = 1;
+      r.onresult = (e) => { let txt = ""; for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript; setInput(txt); };
+      r.onend = () => setListening(false); r.onerror = () => setListening(false);
+      recRef.current = r; r.start(); setListening(true);
+    } catch (_) { setListening(false); }
+  };
+  useEffect(() => () => { try { recRef.current && recRef.current.abort(); } catch (_) { /* ignore */ } }, []);
+  const saveReading = (idx) => {
+    const m = messages[idx]; if (!m || m.role !== "astro" || m.error) return;
+    const list = loadReadings();
+    list.unshift({ at: Date.now(), name: personName || "", title: needMode ? needTitle : persona.name, q: m.q || "", text: m.text });
+    saveReadings(list);
+    setMessages((ms) => ms.map((x, i) => (i === idx ? { ...x, saved: true } : x)));
+  };
   const scrollRef = useRef(null);
   const autoSentRef = useRef(false);
   const lastTopicRef = useRef(persona.key === "general" ? "" : persona.key); // follow-up நினைவு — தொடக்கம்: உதவியாளரின் துறை
@@ -77,6 +107,8 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
     if (!question || busy) return;
     setInput("");
     const hidden = needMode && q === initialQuestion; // தேவைப் பலன் — தானாக அனுப்பிய கேள்வி திரையில் வராது
+    // ஒரே கவலை மீண்டும் (2026-12-03): அதே கேள்வி முன்பே இந்த உரையாடலில் வந்திருந்தால் பதிலின் மேலே ஒரு மென்மையான குறிப்பு — கணக்கு மாறாது
+    const repeat = !hidden && messages.some((m) => m.role === "user" && !m.hidden && normQ(m.text) === normQ(question));
     setMessages((m) => [...m, { role: "user", text: question, done: true, hidden }]);
     setBusy(true);
     try {
@@ -85,7 +117,7 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
       if (!res || !asText(res.answer, "")) res = await ask(question, lastTopicRef.current);
       const { answer, category, ai } = res;
       if (category) lastTopicRef.current = category; // "general"-உம் சேர்த்து — சுயப் பிரிவின் தொடர் கேள்விக்கு
-      setMessages((m) => [...m, { role: "astro", q: question, mode: ai ? "ai" : "engine", text: asText(answer, t("chat.noAnswer")), done: false }]);
+      setMessages((m) => [...m, { role: "astro", q: question, mode: ai ? "ai" : "engine", text: asText(answer, t("chat.noAnswer")), done: false, repeat }]);
     } catch (e) {
       setMessages((m) => [...m, { role: "astro", error: true, text: t("chat.serverErr"), done: true }]);
     } finally {
@@ -144,9 +176,15 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
             {m.role === "astro" && <img className="chat-row-ava" src={persona.image} alt="" width="28" height="28" />}
             <div className={`chat-bubble ${m.role} ${m.premium ? "premium" : ""}`}>
               {m.premium && <div className="chat-premium-tag">{t("chat.premiumTag")}</div>}
+              {m.repeat && <div className="chat-repeat-note" data-chat-repeat>{t("chat.repeatNote")}</div>}
               {m.role === "astro" && !m.done
                 ? <TypingText text={m.text} onDone={() => markDone(i)} />
                 : <span style={{ whiteSpace: "pre-wrap" }}>{m.text}</span>}
+              {m.role === "astro" && m.done && !m.error && (
+                <button type="button" className="chat-save" data-chat-save onClick={() => !m.saved && saveReading(i)} aria-pressed={!!m.saved}>
+                  {m.saved ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}{m.saved ? t("chat.saved") : t("chat.save")}
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -191,6 +229,7 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") send(); }}
         />
+        {SR && <button type="button" className={`chat-mic${listening ? " on" : ""}`} data-chat-mic onClick={toggleMic} aria-pressed={listening} aria-label={t("chat.mic")} title={listening ? t("chat.listening") : t("chat.mic")}><Mic size={18} /></button>}
         <button className="chat-send" onClick={() => send()} disabled={busy || !input.trim()} aria-label={t("common.send")}><Send size={18} /></button>
       </div>
     </div>

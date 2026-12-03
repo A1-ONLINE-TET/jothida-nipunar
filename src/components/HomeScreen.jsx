@@ -46,7 +46,7 @@ function nowStatus(today, now, L) {
   return null;
 }
 
-// பொதுச் சேவைகள் — 6 ஓடுகள் (ஒவ்வொன்றுக்கும் தனி ஓவியம் + மென்நிறப் பின்னணி). key-கள் App.jsx handleNav()-உடன் இணைகின்றன.
+// பொதுச் சேவைகள் — 7 ஓடுகள் (ஒவ்வொன்றுக்கும் தனி ஓவியம் + மென்நிறப் பின்னணி). key-கள் App.jsx handleNav()-உடன் இணைகின்றன.
 // பொதுச் சேவை ஓடுகளின் படங்கள்: `public/home/<key>.webp` (realistic 3D render, பின்னணி நீக்கியது — 2026-12-03 உரிமையாளர்: "பொம்மை போன்று இல்லாமல்")
 const services = [
   { key: "rasi",       theme: "peach" },
@@ -55,6 +55,7 @@ const services = [
   { key: "names",      theme: "lilac" },
   { key: "festivals",  theme: "mint" },
   { key: "navagraha",  theme: "ice" },
+  { key: "rashifinder", theme: "peach" }, // ராசி & நட்சத்திரம் கண்டறி (2026-12-03)
 ];
 
 const spaced = (s) => String(s || "").replace(/\s*[–—-]\s*/, " – ");

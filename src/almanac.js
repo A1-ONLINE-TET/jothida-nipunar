@@ -18,6 +18,8 @@ export {
   calcCurrentHorai,
   // trivial display lookups + place search (public data)
   getNakshatraLord, geocodeCity, geocodeCityAsync, searchPlacesOSM,
+  // நட்சத்திர அட்டவணை (கணம்/யோனி/நாடி/ரஜ்ஜு — பொதுத் தரவு; ராசி & நட்சத்திரம் கண்டறி கருவி 2026-12-03)
+  poruthamProfile,
   resolveBirthGeo, escapeHtml,
   // display constant tables (names / labels / reference data)
   NAKSHATRAS, RASHIS, RASHI_EN, PLANETS, RASHI_LUCKY, AYANAMSA_SYSTEMS,

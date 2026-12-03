@@ -21,6 +21,7 @@ const handle = async (path, body) => {
     case "/api/transit-table": return { result: c.computeTransitTable(h(), birth, body.year, body.month) };
     case "/api/integrated": return { result: c.computeIntegrated(h(), birth, body.category || null) };
     case "/api/period-forecast": return { result: c.computePeriodForecast(h(), birth, body.period || "week", null) };
+    case "/api/year-timeline": return { result: c.computeYearTimeline(h(), birth, body.startISO || null) };
     case "/api/nak-bhava": return { result: c.computeNakBhava(h(), birth) };
     case "/api/daily": { const hh = h(); const dd = c.computeDasha(hh, birth); return { daily: c.computeDailyBundle(hh, dd, birth, body.targetDateISO || null), text: "" }; }
     case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
@@ -58,18 +59,20 @@ try {
   const nav = () => page.locator("nav.bottom-nav button");
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
   await page.locator(".home-v3").waitFor({ timeout: 60000 });
-  ok((await page.locator("[data-home-service]").count()) === 6, "home: 6 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
+  ok((await page.locator("[data-home-service]").count()) === 7, "home: 7 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
   await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); ok((await page.locator("[data-pay-daily]").count()) === 1, "daily: paid AI button"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
-  ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); ok((await page.locator("[data-report]").count()) === 8, "result: 8 report rows"); ok((await page.locator("[data-report-buy]").count()) === 8, "result: all reports locked (no licence)"); await bad("summary");
+  ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); ok((await page.locator("[data-report]").count()) === 9, "result: 9 report rows (ஜாதகக் குறிப்பு இலவசம் உட்பட)"); ok((await page.locator("[data-report-buy]").count()) === 8, "result: all reports locked (no licence)"); await bad("summary");
   for (const tab of ["palan", "dasha", "remedy", "chart"]) { await page.locator(`[data-tab=${tab}]`).click(); await settled(); await page.waitForTimeout(800); await bad(`tab ${tab}`);
     if (tab === "palan") ok((await page.locator("[data-lock]").count()) >= 12, "palan: area details locked");
     if (tab === "dasha") { await page.locator("[data-dasha-system=yogini]").click(); await page.waitForTimeout(300); ok((await page.locator("[data-lock=full]").count()) === 1, "dasha: alt systems locked"); } }
   await page.locator("[data-tab=deep]").click(); await page.waitForTimeout(400);
   ok((await page.locator("[data-deep]").count()) >= 38, "tools: 38 entries");
-  for (const k of ["integrated", "eventtiming", "periodforecast", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "muhurtha"]) {
+  for (const k of ["integrated", "eventtiming", "periodforecast", "yeartimeline", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "biodata", "muhurtha"]) {
     await page.locator(`[data-deep=${k}]`).click(); await settled(); await page.waitForTimeout(600); await bad(`tool ${k}`);
     if (["integrated","eventtiming","periodforecast","timesens","unified","jaimini"].includes(k)) ok((await page.locator("[data-lock=full]").count()) === 1, `tool ${k}: locked`); else ok((await page.locator("[data-lock]").count()) === 0, `tool ${k}: free`);
+    if (k === "yeartimeline") ok((await page.locator("[data-yt-months] > div").count()) === 12, "tool yeartimeline: 12 month cells");
+    if (k === "biodata") ok((await page.locator("[data-bio-field]").count()) >= 10 && (await page.locator("[data-bio-pdf]").count()) === 1, "tool biodata: form + PDF button");
     await page.locator("[data-deep-back]").first().click(); await page.waitForTimeout(300);
   }
   await nav().nth(3).click(); await settled(); ok((await page.locator("[data-adv-need]").count()) >= 14, "advisory: need tiles"); ok((await page.locator("[data-adv-ask]").count()) === 1, "advisory: free question"); ok((await page.locator("[data-ai-notice], .adv-ai-notice").count()) >= 0, "advisory ok");
@@ -77,6 +80,12 @@ try {
   await page.locator(".chat-back").click(); await page.waitForTimeout(500);
   await nav().nth(4).click(); await settled(); await bad("account");
   await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
+  // ராசி & நட்சத்திரம் கண்டறி (2026-12-03) — பொதுக் கருவி, சாதனத்திலேயே கணக்கு
+  await page.locator("[data-home-service=rashifinder]").click(); await page.locator("[data-rf-dob]").waitFor({ timeout: 15000 });
+  await page.locator("[data-rf-dob]").fill("19.10.2003"); await page.locator("[data-rf-hh]").fill("9"); await page.locator("[data-rf-mm]").fill("15"); await page.waitForTimeout(300);
+  ok((await page.locator("[data-rf-item]").count()) === 1 && /பூசம்/.test((await page.textContent("[data-rf-result-card]")) || ""), "rashifinder: 19.10.2003 09:15 → பூசம்");
+  await page.locator("[data-rf-notime]").click(); await page.waitForTimeout(300); ok((await page.locator("[data-rf-item]").count()) >= 1, "rashifinder: time unknown → possibilities listed"); await bad("rashifinder");
+  await page.locator("[data-back]").click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
   // இன்றைய பஞ்சாங்க அட்டை இயல்பில் மடங்கியது (2026-12-02) — முதலில் விரித்து, பின் நாட்காட்டிப் பொத்தான்
   await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").waitFor({ timeout: 5000 });
   await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");

@@ -1833,6 +1833,112 @@ function calculate10Porutham(nak1, nak2, rashi1, rashi2) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// அஷ்டகூடம் — 36 குணப் பொருத்தம் (வட இந்திய "குண மிலன்"; 2026-12-03)
+// வர்ணம் 1 · வசியம் 2 · தாரை 3 · யோனி 4 · கிரக மைத்ரி 5 · கணம் 6 · பகூடம் (ராசி) 7 · நாடி 8 = 36.
+// அட்டவணைகள்: முகூர்த்த சிந்தாமணி / பிருஹத் தைவஜ்ஞ ரஞ்சனம் வழக்கிலுள்ள நிலையான பட்டியல் (AstroSage/PyJHora-உம் இதே);
+// விலக்குகள்: நாடி — ஒரே ராசி + வேறு நட்சத்திரம் / ஒரே நட்சத்திரம் + வேறு ராசி; பகூடம் — ராசி அதிபதிகள் ஒருவரே அல்லது நண்பர்கள்.
+// deg1/deg2 = சந்திரன் ராசிக்குள் பாகை (தனுசு/மகர அரைப் பகுதி வசிய வகுப்புக்கு; இல்லையெனில் 15 எனக் கொள்ளும்).
+// ═══════════════════════════════════════════════════════════════════
+const VARNA_OF_RASHI = [3,2,1,4,3,2,1,4,3,2,1,4]; // மேஷம்.. : 4 பிராமணன் 3 க்ஷத்திரியன் 2 வைசியன் 1 சூத்திரன்
+const VARNA_NAMES = { 4: "பிராமண வர்ணம்", 3: "க்ஷத்திரிய வர்ணம்", 2: "வைசிய வர்ணம்", 1: "சூத்திர வர்ணம்" };
+const VASHYA_NAMES = ["சதுஷ்பதம் (நாற்கால்)", "மானவம் (மனிதன்)", "ஜலசரம் (நீர்வாழ்)", "வனசரம் (காட்டுயிர்)", "கீடம் (பூச்சி)"];
+function vashyaGroup(rashi, deg = 15) {
+  switch (rashi) {
+    case 0: case 1: return 0;                 // மேஷம், ரிஷபம்
+    case 2: case 5: case 6: case 10: return 1; // மிதுனம், கன்னி, துலாம், கும்பம்
+    case 3: case 11: return 2;                // கடகம், மீனம்
+    case 4: return 3;                         // சிம்மம்
+    case 7: return 4;                         // விருச்சிகம்
+    case 8: return deg < 15 ? 1 : 0;          // தனுசு: முதல் பாதி மனிதன், பின் பாதி நாற்கால்
+    case 9: return deg < 15 ? 0 : 2;          // மகரம்: முதல் பாதி நாற்கால், பின் பாதி நீர்வாழ்
+    default: return 1;
+  }
+}
+const VASHYA_SCORE = [ // வரிசை/நெடுவரிசை = vashyaGroup (சமச்சீர்)
+  [2, 1, 1, 0, 1],
+  [1, 2, 0.5, 0.5, 1],
+  [1, 0.5, 2, 1, 1],
+  [0, 0.5, 1, 2, 0],
+  [1, 1, 1, 0, 2],
+];
+// யோனி 14×14 (0 குதிரை 1 யானை 2 ஆடு 3 பாம்பு 4 நாய் 5 பூனை 6 எலி 7 பசு 8 எருமை 9 புலி 10 மான் 11 குரங்கு 12 கீரி 13 சிங்கம்) — மேல் முக்கோணம்; சமச்சீர்
+const YONI_SCORE_UT = [
+  [4,2,2,3,2,2,2,1,0,1,3,3,2,1],
+  [0,4,3,3,2,2,2,2,3,1,2,3,2,0],
+  [0,0,4,2,1,2,1,3,3,1,2,0,3,1],
+  [0,0,0,4,2,1,1,1,1,2,2,2,0,2],
+  [0,0,0,0,4,2,1,2,2,1,0,2,1,1],
+  [0,0,0,0,0,4,0,2,2,1,2,3,2,1],
+  [0,0,0,0,0,0,4,2,2,2,2,2,1,2],
+  [0,0,0,0,0,0,0,4,3,0,3,2,2,1],
+  [0,0,0,0,0,0,0,0,4,1,2,2,2,1],
+  [0,0,0,0,0,0,0,0,0,4,1,1,2,1],
+  [0,0,0,0,0,0,0,0,0,0,4,2,2,1],
+  [0,0,0,0,0,0,0,0,0,0,0,4,3,2],
+  [0,0,0,0,0,0,0,0,0,0,0,0,4,2],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,4],
+];
+const yoniScore = (a, b) => (a <= b ? YONI_SCORE_UT[a][b] : YONI_SCORE_UT[b][a]);
+// கிரக மைத்ரி: ஒருவர் மற்றவரை நண்பர்/சமம்/பகை என்று பார்ப்பது
+const relOf = (a, b) => (a === b ? "same" : GRAHA_FRIENDSHIP[a]?.friends.includes(b) ? "friend" : GRAHA_FRIENDSHIP[a]?.enemies.includes(b) ? "enemy" : "neutral");
+function grahaMaitriScore(l1, l2) {
+  if (l1 === l2) return 5;
+  const r = [relOf(l1, l2), relOf(l2, l1)].sort().join("+");
+  return ({ "friend+friend": 5, "friend+neutral": 4, "neutral+neutral": 3, "enemy+friend": 1, "enemy+neutral": 0.5, "enemy+enemy": 0 })[r] ?? 3;
+}
+// கணம்: வரிசை = பெண், நெடுவரிசை = ஆண் (தேவ 0 · மனுஷ்ய 1 · ராக்ஷஸ 2)
+const GANA_SCORE = [[6, 6, 1], [5, 6, 0], [1, 0, 6]];
+const TARA_BAD_REM = [3, 5, 7]; // விபத், பிரத்யக், வதை (மீதி 1..9; 0 = 9)
+const taraRem = (from, to) => { const r = ((((to - from + 27) % 27) + 1) % 9); return r === 0 ? 9 : r; };
+function calculateAshtakoota(nak1, nak2, rashi1, rashi2, deg1 = 15, deg2 = 15) {
+  const kootas = [];
+  // 1. வர்ணம்
+  const v1 = VARNA_OF_RASHI[rashi1], v2 = VARNA_OF_RASHI[rashi2];
+  const varna = v2 >= v1 ? 1 : 0;
+  kootas.push({ name: "வர்ணம்", score: varna, max: 1, bride: VARNA_NAMES[v1], groom: VARNA_NAMES[v2], meaning: "ஆன்மீக இணக்கம், மதிப்பு", desc: varna ? "ஆணின் வர்ணம் பெண்ணுக்குச் சமம் அல்லது மேல் — பொருந்தும்" : "பெண்ணின் வர்ணம் ஆணை விட மேல் — பொருந்தாது" });
+  // 2. வசியம்
+  const g1 = vashyaGroup(rashi1, deg1), g2 = vashyaGroup(rashi2, deg2);
+  const vashya = VASHYA_SCORE[g1][g2];
+  kootas.push({ name: "வசியம்", score: vashya, max: 2, bride: VASHYA_NAMES[g1], groom: VASHYA_NAMES[g2], meaning: "பரஸ்பர ஈர்ப்பு, கட்டுப்பாடு", desc: vashya === 2 ? "ஒரே வகுப்பு — முழு ஈர்ப்பு" : vashya >= 1 ? "இணக்கமான வகுப்புகள்" : vashya > 0 ? "பகுதி இணக்கம்" : "எதிர் வகுப்புகள் — ஈர்ப்பு குறைவு" });
+  // 3. தாரை
+  const r12 = taraRem(nak1, nak2), r21 = taraRem(nak2, nak1);
+  const ok12 = !TARA_BAD_REM.includes(r12), ok21 = !TARA_BAD_REM.includes(r21);
+  const tara = ok12 && ok21 ? 3 : ok12 || ok21 ? 1.5 : 0;
+  kootas.push({ name: "தாரை", score: tara, max: 3, bride: `மீதி ${r12}`, groom: `மீதி ${r21}`, meaning: "ஆயுள், நலம், அதிர்ஷ்டம்", desc: tara === 3 ? "இரு திசையிலும் நல்ல தாரை" : tara > 0 ? "ஒரு திசையில் மட்டும் நல்ல தாரை" : "இரு திசையிலும் விபத்/பிரத்யக்/வதை தாரை" });
+  // 4. யோனி
+  const y1 = YONI[nak1], y2 = YONI[nak2];
+  const yoni = yoniScore(y1, y2);
+  kootas.push({ name: "யோனி", score: yoni, max: 4, bride: YONI_NAMES[y1], groom: YONI_NAMES[y2], meaning: "தாம்பத்ய இணக்கம்", desc: yoni === 4 ? "ஒரே யோனி — முழு இணக்கம்" : yoni === 3 ? "நட்பு யோனி" : yoni === 2 ? "சம நிலை யோனி" : yoni === 1 ? "இணக்கம் குறைந்த யோனி" : "பகை யோனி — இணக்கம் இல்லை" });
+  // 5. கிரக மைத்ரி
+  const l1 = RASHI_LORD_NAME[rashi1], l2 = RASHI_LORD_NAME[rashi2];
+  const maitri = grahaMaitriScore(l1, l2);
+  kootas.push({ name: "கிரக மைத்ரி", score: maitri, max: 5, bride: l1, groom: l2, meaning: "மனப்பாங்கு, புரிதல்", desc: maitri >= 5 ? "ராசி அதிபதிகள் நண்பர்கள்" : maitri >= 3 ? "ராசி அதிபதிகள் நடுநிலை / ஒரு பக்க நட்பு" : maitri >= 1 ? "ஒரு பக்கம் பகை — புரிதலில் கவனம்" : "ராசி அதிபதிகள் பகை" });
+  // 6. கணம்
+  const gn1 = GANAM[nak1], gn2 = GANAM[nak2];
+  const gana = GANA_SCORE[gn1][gn2];
+  kootas.push({ name: "கணம்", score: gana, max: 6, bride: GANAM_NAMES[gn1], groom: GANAM_NAMES[gn2], meaning: "இயல்பு, குணம்", desc: gana === 6 ? "கணப் பொருத்தம் முழுமை" : gana === 5 ? "கணப் பொருத்தம் நல்லது" : gana === 1 ? "தேவ–ராக்ஷஸ கணம் — வேறுபாடு" : "மனுஷ்ய–ராக்ஷஸ கணம் — பொருந்தாது" });
+  // 7. பகூடம் (ராசி)
+  const d12 = ((rashi2 - rashi1 + 12) % 12) + 1, d21 = ((rashi1 - rashi2 + 12) % 12) + 1;
+  const bhBad = [2, 12, 6, 8, 5, 9].includes(d12) && [2, 12, 6, 8, 5, 9].includes(d21) && rashi1 !== rashi2;
+  const lordsFriendly = l1 === l2 || (relOf(l1, l2) !== "enemy" && relOf(l2, l1) !== "enemy" && (relOf(l1, l2) === "friend" || relOf(l2, l1) === "friend"));
+  const bhakootCancelled = bhBad && lordsFriendly;
+  const bhakoot = !bhBad || bhakootCancelled ? 7 : 0;
+  const pairName = bhBad ? ([2, 12].includes(d12) ? "2–12 (துவிர்த்துவாதசம்)" : [6, 8].includes(d12) ? "6–8 (சஷ்டாஷ்டகம்)" : "5–9 (நவ பஞ்சமம்)") : `${d12}–${d21}`;
+  kootas.push({ name: "பகூடம்", score: bhakoot, max: 7, bride: RASHIS[rashi1], groom: RASHIS[rashi2], meaning: "குடும்ப நலம், செல்வம், சந்ததி", desc: !bhBad ? `ராசி இடைவெளி ${pairName} — பொருந்தும்` : bhakootCancelled ? `${pairName} — ஆனால் ராசி அதிபதிகள் ${l1 === l2 ? "ஒருவரே" : "நண்பர்கள்"} என்பதால் தோஷம் நீங்குகிறது` : `${pairName} — பகூட தோஷம்` });
+  // 8. நாடி
+  const n1 = NADI_MAP[nak1], n2 = NADI_MAP[nak2];
+  const nadiSame = n1 === n2;
+  const nadiCancelled = nadiSame && ((rashi1 === rashi2 && nak1 !== nak2) || (nak1 === nak2 && rashi1 !== rashi2));
+  const nadi = !nadiSame || nadiCancelled ? 8 : 0;
+  kootas.push({ name: "நாடி", score: nadi, max: 8, bride: NADI_NAMES[n1], groom: NADI_NAMES[n2], meaning: "ஆரோக்கியம், சந்ததி", desc: !nadiSame ? "வேறு நாடி — பொருந்தும்" : nadiCancelled ? (rashi1 === rashi2 ? "ஒரே நாடி; ஆனால் ஒரே ராசி + வேறு நட்சத்திரம் — தோஷம் நீங்குகிறது" : "ஒரே நாடி; ஆனால் ஒரே நட்சத்திரம் + வேறு ராசி — தோஷம் நீங்குகிறது") : "ஒரே நாடி — நாடி தோஷம்" });
+  const total = kootas.reduce((a, k) => a + k.score, 0);
+  const grade = total >= 33 ? "சிறப்பான பொருத்தம்" : total >= 25 ? "நல்ல பொருத்தம்" : total >= 18 ? "நடுத்தரப் பொருத்தம்" : "பொருத்தம் குறைவு";
+  const tone = total >= 25 ? "good" : total >= 18 ? "care" : "bad";
+  const exceptions = [bhakootCancelled ? "பகூட தோஷ விலக்கு பொருந்துகிறது" : "", nadiCancelled ? "நாடி தோஷ விலக்கு பொருந்துகிறது" : ""].filter(Boolean);
+  return { kootas, total, max: 36, grade, tone, exceptions, nadiDosha: nadiSame && !nadiCancelled, bhakootDosha: bhBad && !bhakootCancelled };
+}
+
+// ═══════════════════════════════════════════════════════════════════
 // GOCHARA (TRANSIT) — தினப்பலன் / இன்றைய கிரக நிலை
 // ═══════════════════════════════════════════════════════════════════
 // Traditional gochara phalam: house-from-moon effect (simplified, per-planet)
@@ -6081,6 +6187,7 @@ export {
   RAJJU_NAMES,
   VEDHA_PAIRS,
   calculate10Porutham,
+  calculateAshtakoota,
   GOCHARA_RULES,
   calculateGochara,
   getTodayTranist,
@@ -6448,6 +6555,7 @@ function vimshottariLordsAt(moonLongitude, birthDate, atDate) {
   return { md: md.name, ad: ad.name, pd: DASHA_LORDS[pIdx].name };
 }
 const RECT_MAX_EVENTS = 8;
+const pad2 = (n) => String(n).padStart(2, "0");
 const RECT_SKIP = { unknown: "அறியாத நிகழ்வு வகை", beforeBirth: "பிறப்புக்கு முன் தேதி", future: "எதிர்காலத் தேதி", badDate: "தேதி தவறு" };
 function calcBirthTimeRectification(dobISO, time24, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri", tzOffset = undefined, events = [], opts = {}) {
   const tz = Number.isFinite(tzOffset) ? tzOffset : _tz;
@@ -6461,16 +6569,28 @@ function calcBirthTimeRectification(dobISO, time24, lat = 13.0827, lon = 80.2707
   for (const e of (Array.isArray(events) ? events : []).slice(0, RECT_MAX_EVENTS)) {
     const topic = EVENT_TOPICS[e && e.type];
     if (!topic) { skipped.push({ type: e && e.type, dateISO: e && e.dateISO, reason: RECT_SKIP.unknown }); continue; }
-    const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(e.dateISO || ""));
-    if (!mt) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.badDate }); continue; }
-    const date = new Date(Number(mt[1]), Number(mt[2]) - 1, Number(mt[3]), 12, 0, 0);
-    if (Number.isNaN(date.getTime()) || date.getDate() !== Number(mt[3])) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.badDate }); continue; }
-    if (date.getTime() <= birthMs) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.beforeBirth }); continue; }
-    if (date > today) { skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.future }); continue; }
-    // transit positions on the event day — independent of the candidate birth time
-    const th = generateHoroscope(e.dateISO, "12:00", lat, lon, true, ayanamsaKey);
-    evs.push({ type: e.type, label: topic.ta, dateISO: e.dateISO, date, topic,
-      tJup: th.placements.find((x) => x.ta === "குரு"), tSat: th.placements.find((x) => x.ta === "சனி") });
+    // ஆண்டு மட்டும் ("2015") — தேதி நினைவில் இல்லாத நிகழ்வு (2026-12-03): அந்த ஆண்டின் 4 காலாண்டு நடுப்புள்ளிகள் (பிப்ரவரி/மே/ஆகஸ்ட்/நவம்பர் 15),
+    // ஒவ்வொன்றும் 1/4 எடை — ஒரு நிகழ்வுக்கு மொத்த எடை 1 ஆகவே இருக்கும். பிறப்புக்கு முன் / எதிர்காலத் துண்டுகள் விடப்படும்.
+    const yearOnly = /^(\d{4})$/.exec(String(e.dateISO || ""));
+    const pieces = yearOnly ? [2, 5, 8, 11].map((m) => ({ iso: `${yearOnly[1]}-${pad2(m)}-15`, w: 0.25 })) : [{ iso: String(e.dateISO || ""), w: 1 }];
+    let added = 0;
+    for (const pc of pieces) {
+      const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pc.iso);
+      if (!mt) { if (!yearOnly) skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.badDate }); continue; }
+      const date = new Date(Number(mt[1]), Number(mt[2]) - 1, Number(mt[3]), 12, 0, 0);
+      if (Number.isNaN(date.getTime()) || date.getDate() !== Number(mt[3])) { if (!yearOnly) skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.badDate }); continue; }
+      if (date.getTime() <= birthMs) { if (!yearOnly) skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.beforeBirth }); continue; }
+      if (date > today) { if (!yearOnly) skipped.push({ type: e.type, dateISO: e.dateISO, reason: RECT_SKIP.future }); continue; }
+      // transit positions on the event day — independent of the candidate birth time
+      const th = generateHoroscope(pc.iso, "12:00", lat, lon, true, ayanamsaKey);
+      evs.push({ type: e.type, label: topic.ta, dateISO: e.dateISO, date, topic, w: pc.w,
+        tJup: th.placements.find((x) => x.ta === "குரு"), tSat: th.placements.find((x) => x.ta === "சனி") });
+      added++;
+    }
+    if (yearOnly && !added) {
+      const y = Number(yearOnly[1]);
+      skipped.push({ type: e.type, dateISO: e.dateISO, reason: y < new Date(birthMs).getFullYear() ? RECT_SKIP.beforeBirth : y > today.getFullYear() ? RECT_SKIP.future : RECT_SKIP.badDate });
+    }
   }
   if (!evs.length) return { error: "no valid events", skipped, rangeMin };
 
@@ -6510,7 +6630,7 @@ function calcBirthTimeRectification(dobISO, time24, lat = 13.0827, lon = 80.2707
         else if (ev.type === "children" && hit(vLord(d9Lagna, 5))) vargaBonus = 0.5;
         else if (ev.type === "career" && hit(vLord(d10Lagna, 10))) vargaBonus = 0.5;
       }
-      const score = Math.round((dScore + tScore + vargaBonus) * 10) / 10;
+      const score = Math.round((dScore + tScore + vargaBonus) * (ev.w || 1) * 10) / 10;
       total += score;
       return { type: ev.type, label: ev.label, dateISO: ev.dateISO, md: lords ? lords.md : null, ad: lords ? lords.ad : null, score, vargaBonus };
     });
@@ -6553,7 +6673,13 @@ function calcBirthTimeRectification(dobISO, time24, lat = 13.0827, lon = 80.2707
     segments: segments.map((sg) => ({ lagna: sg.lagna, from: sg.from, to: sg.to, fromOffset: sg.fromOffset, toOffset: sg.toOffset, score: sg.maxScore, pct: pct(sg.maxScore) })),
     // verdict: கொடுத்த நேரம் சிறந்த மண்டலத்திலேயே உள்ளதா
     verdict: fits ? "கொடுத்த நேரம் பொருந்துகிறது" : "மாற்று நேரம் பரிந்துரை", verdictKey: fits ? "fit" : "suggest",
-    events: evs.map((ev, i) => ({ type: ev.type, label: ev.label, dateISO: ev.dateISO, atGiven: given.per[i], atBest: best.per[i] })),
+    // ஆண்டு-மட்டும் நிகழ்வின் 4 துண்டுகள் ஒரே வரிசையாக (மதிப்பெண் கூட்டல்; தசை = முதல் துண்டு)
+    events: evs.reduce((acc, ev, i) => {
+      const last = acc[acc.length - 1];
+      const sum = (a, b) => ({ ...a, score: Math.round((a.score + b.score) * 10) / 10 });
+      if (last && ev.w && ev.w < 1 && last.dateISO === ev.dateISO && last.type === ev.type) { last.atGiven = sum(last.atGiven, given.per[i]); last.atBest = sum(last.atBest, best.per[i]); return acc; }
+      acc.push({ type: ev.type, label: ev.label, dateISO: ev.dateISO, atGiven: given.per[i], atBest: best.per[i] }); return acc;
+    }, []),
   };
 }
 export { vimshottariLordsAt, calcBirthTimeRectification };

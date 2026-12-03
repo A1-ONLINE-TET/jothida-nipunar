@@ -159,6 +159,11 @@ export async function apiPeriodForecast(birth, period = "week", startISO = null)
   const { result } = await post("/api/period-forecast", { ...birth, period, startISO });
   return reviveDates(result);
 }
+// ஆண்டுக் காலவரிசை — 12 மாதம் (தசை/புக்தி, குரு/சனி/ராகு பெயர்ச்சி, ஏழரைச் சனி); இலவசம் (2026-12-03)
+export async function apiYearTimeline(birth, startISO = null) {
+  const { result } = await post("/api/year-timeline", { ...birth, startISO });
+  return reviveDates(result);
+}
 // ஒருங்கிணைந்த பலன் — category கொடுத்தால் அந்த ஒரு பிரிவு (Mode 1), இல்லையேல் எல்லாப் பிரிவும் (Mode 2)
 export async function apiIntegrated(birth, category = null) {
   const { result } = await post("/api/integrated", { ...birth, category });

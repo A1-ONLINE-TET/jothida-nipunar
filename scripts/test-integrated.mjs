@@ -315,6 +315,11 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
     ok("porutham full: Latin-free prose", prose.every((t) => typeof t === "string" && !/[A-Za-z]/.test(t)));
     const pn = c.computePorutham({ dobISO: "2003-10-19", time24: "06:00", name: "அ" }, { dobISO: "2000-07-01", time24: "06:00", name: "ஆ" }, "lahiri", {});
     ok("porutham no geo/time: notes mention சென்னை + காலை 6", pn.full && pn.full.notes.length === 2 && /சென்னை/.test(pn.full.notes[0]) && /6 மணி/.test(pn.full.notes[1]));
+    // 36-குண அஷ்டகூடம் + நேரம் தெரியாதவர்க்கு நேர்மையான வரம்பு (2026-12-03)
+    ok("porutham guna36: 8 kootas, total ≤ 36, Tamil-only, grade label", pf.guna36 && pf.guna36.kootas.length === 8 && pf.guna36.max === 36 && pf.guna36.total >= 0 && pf.guna36.total <= 36 && pf.guna36.kootas.every((k) => k.score <= k.max && !/[A-Za-z]/.test(k.name + k.bride + k.groom + k.meaning + k.desc)) && /பொருத்தம்/.test(pf.guna36.grade) && ["good", "care", "bad"].includes(pf.guna36.tone));
+    ok("porutham guna36: koota maxima 1..8 sum to 36", pf.guna36.kootas.map((k) => k.max).reduce((a, b) => a + b, 0) === 36);
+    ok("porutham: timeRange null when both times given; present when a time is unknown", pf.timeRange === null && pn.timeRange && pn.timeRange.score && pn.timeRange.score.of === 11 && pn.timeRange.guna.of === 36 && pn.timeRange.score.min <= pn.timeRange.score.max && typeof pn.timeRange.varies === "boolean");
+    ok("porutham timeRange: unknown-time sides list nakshatra/rashi possibilities", ["bride", "groom"].every((k) => pn.timeRange[k] && Array.isArray(pn.timeRange[k].naks) && pn.timeRange[k].naks.length >= 1 && pn.timeRange[k].naks.every((n) => /[஀-௿]/.test(n))));
   }
   // தனிப்பட்ட பரிகாரத் திட்டம் அரட்டைக்கு வருகிறது; காலம் இல்லாத பிரிவுகளுக்கு (குடும்பம்/சுயம்/ஆன்மீகம்) தசைத் தொடர்பு வரி
   for (const cat of ["family", "general", "spirituality"]) {
@@ -333,6 +338,15 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("full reading: Hindi general question", ask.isFullReadingQuestion("मेरा जीवन सामान्यतः कैसा रहेगा?") === true);
 }
 
+// ── ஆண்டுக் காலவரிசை (computeYearTimeline, 2026-12-03) ──
+{
+  const yt = c.computeYearTimeline(h, birth, "2027-01-01");
+  ok("year timeline: 12 months from Jan 2027 with dasha + tone", yt.months.length === 12 && yt.months[0].startISO === "2027-01-01" && yt.months[11].month === 12 && yt.months.every((m) => typeof m.md === "string" && ["good", "caution", "neutral"].includes(m.tone)));
+  ok("year timeline: events sorted Dates, Tamil-only text, known kinds", Array.isArray(yt.events) && yt.events.every((e, i) => e.date instanceof Date && ["dasha", "bhukti", "transit", "sadesati"].includes(e.kind) && !/[A-Za-z]/.test(e.text) && (i === 0 || e.date >= yt.events[i - 1].date)));
+  ok("year timeline: 2027 has Saturn → மேஷம் transit and Jupiter transit events", yt.events.some((e) => e.planet === "சனி" && /மேஷம்/.test(e.text)) && yt.events.some((e) => e.planet === "குரு"));
+  ok("year timeline: now block has dasha/bhukti", yt.now && typeof yt.now.md === "string" && typeof yt.now.ad === "string");
+}
+
 // ── நிகழ்வு வாரியான நல்ல நாள் (worker/src/muhurta-activities.js, 2026-12-02 — Raman + Kalaprakasika) ──
 {
   const { activityFit, ACTIVITIES } = await import("../worker/src/muhurta-activities.js");
@@ -349,9 +363,12 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("muhurta: chandrashtama → travel bad, others mid", activityFit({ ...base, chandrashtama: true }).travel.verdict === "bad" && activityFit({ ...base, chandrashtama: true }).marriage.verdict === "mid");
   ok("muhurta: Bharani → travel & vehicle bad (avoid list)", activityFit({ ...base, nakIdx: 1, nakshatra: "பரணி" }).travel.verdict === "bad" && activityFit({ ...base, nakIdx: 1, nakshatra: "பரணி" }).vehicle.verdict === "bad");
   ok("muhurta: Pournami → travel bad", activityFit({ ...base, tithiIdx: 15, tithiName: "பௌர்ணமி" }).travel.verdict === "bad");
+  // பெயர் சூட்டல் (நாமகரணம், 2026-12-03 — Raman p.44–45)
+  ok("muhurta: naming — Rohini/Panchami/Thursday good; Saturday bad; Sunday (middling day) stays good", f.naming.verdict === "good" && activityFit({ ...base, weekday: 6 }).naming.verdict === "bad" && activityFit({ ...base, weekday: 0 }).naming.verdict === "good");
+  ok("muhurta: naming — Bharani not a naming star → mid; label Tamil", activityFit({ ...base, nakIdx: 1, nakshatra: "பரணி" }).naming.verdict === "mid" && f.naming.label === "பெயர் சூட்டல்");
   ok("muhurta: reasons Tamil-only, ≤4", ACTIVITIES.every((k) => f[k].why.length <= 4 && f[k].why.every((w) => !/[A-Za-z]/.test(w))));
   const mm = c.computeMonthMuhurta(2027, 1, 13.0827, 80.2707, null, null);
-  ok("month muhurta: every day carries fit for all 6 activities with a verdict", mm.every((d) => d.fit && ACTIVITIES.every((k) => ["good", "mid", "bad"].includes(d.fit[k].verdict))));
+  ok("month muhurta: every day carries fit for all 7 activities with a verdict", mm.every((d) => d.fit && ACTIVITIES.every((k) => ["good", "mid", "bad"].includes(d.fit[k].verdict))));
   ok("month muhurta: Feb 2027 has at least one good marriage day", mm.some((d) => d.fit.marriage.verdict === "good"));
 }
 
@@ -360,6 +377,8 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   const p = await import("../worker/src/push.js");
   const mm = p.morningMessage({ geo: { lat: 13.08, lon: 80.27 }, nakIdx: 5, moonRashiIdx: 3 });
   ok("push: morning message has title/body/url, Tamil-only, Rahu kalam present", /இன்றைய பஞ்சாங்கம்/.test(mm.title) && /ராகு காலம் \d{2}:\d{2}/.test(mm.body) && mm.url === "/?open=daily" && !/[A-Za-z]/.test(mm.title + mm.body));
+  const tc = p.tithiChangeTime(new Date(2027, 0, 13, 6, 0, 0), 13.08, 80.27);
+  ok("push: tithi change time (2027-01-13 Chennai) is HH:MM with next tithi name", !!tc && /^\d{2}:\d{2}$/.test(tc.time) && typeof tc.next === "string" && /[஀-௿]/.test(tc.next));
   const eve = p.eveningMessage(new Date(2027, 0, 13));
   ok("push: evening before Pongal names போகி, links to calendar", !!eve && /போகி/.test(eve.body) && eve.url === "/?open=calendar");
   ok("push: disabled without KV / keys", p.pushEnabled({ VAPID_PUBLIC_KEY: "x", VAPID_PRIVATE_KEY: "y" }) === false && p.pushEnabled({}) === false);

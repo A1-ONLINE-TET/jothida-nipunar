@@ -15,6 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeYearlyReport, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
+import { computeYearTimeline } from "./compute.js";
 import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification, computeTransitTable, computeCompare } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
@@ -428,10 +429,18 @@ export default {
         const birth = normalizeBirth(body);
         if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const raw = Array.isArray(body?.events) ? body.events.slice(0, 8) : [];
-        const events = raw.map((e) => ({ type: clampStr(e?.type, 20), dateISO: clampStr(e?.dateISO, 10) })).filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.dateISO));
+        const events = raw.map((e) => ({ type: clampStr(e?.type, 20), dateISO: clampStr(e?.dateISO, 10) })).filter((e) => /^\d{4}(-\d{2}-\d{2})?$/.test(e.dateISO)); // "YYYY" = ஆண்டு மட்டும் (2026-12-03)
         if (!events.length) return json(env, origin, { error: "no events" }, 400);
         const rangeMin = Math.max(10, Math.min(180, Math.round(Number(body?.rangeMin) || 60)));
         return json(env, origin, { result: computeRectification(birth, events, rangeMin) });
+      }
+
+      // ── /api/year-timeline — ஆண்டுக் காலவரிசை (12 மாதம்: தசை/புக்தி, குரு/சனி/ராகு பெயர்ச்சி, ஏழரைச் சனி) — இலவசம் (2026-12-03) ──
+      if (url.pathname === "/api/year-timeline") {
+        const birth = normalizeBirth(body);
+        const startISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.startISO || "") ? body.startISO : null;
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { result: computeYearTimeline(h, birth, startISO) });
       }
 
       // ── /api/time-sensitivity — பிறப்பு நேர உறுதி: எந்தக் காரணி எத்தனை நிமிடத்தில் மாறும் (engine scan) ──
@@ -480,7 +489,7 @@ export default {
         // 2026-12-02: இலவசம் = மதிப்பெண் + 10 பொருத்தம் பொருந்துமா; உரிமம் (porutham/super) = ஒவ்வொன்றின் விளக்கம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம்
         if (!(await licensed(env, body?.lic, "porutham", pairKey(bride, groom)))) {
           // இலவசம்: மதிப்பெண் + பொருந்துமா + ஒரே வரித் தீர்ப்பு; உரிமம்: விளக்கம், தோஷம், இருவரின் திருமண வீடு, காலம், ஒப்பீடு, PDF
-          return json(env, origin, { result: { ...P, locked: true, results: (P.results || []).map((r) => ({ ...r, desc: "" })), dashaCompat: null, papaSamyam: null, chevvai: null, full: P.full ? { verdict: P.full.verdict, notes: P.full.notes } : null } });
+          return json(env, origin, { result: { ...P, locked: true, results: (P.results || []).map((r) => ({ ...r, desc: "" })), dashaCompat: null, papaSamyam: null, chevvai: null, guna36: P.guna36 ? { ...P.guna36, kootas: P.guna36.kootas.map((k) => ({ ...k, desc: "" })) } : null, full: P.full ? { verdict: P.full.verdict, notes: P.full.notes } : null } });
         }
         return json(env, origin, { result: P });
       }

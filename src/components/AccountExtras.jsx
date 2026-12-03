@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell } from "lucide-react";
+import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark } from "lucide-react";
+import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import {
   accountInfo, googleLinkAvailable, linkGoogle, signOutToAnonymous, deleteAccountData, onUser,
@@ -64,6 +65,11 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
   const [fbMsg, setFbMsg] = useState(null);
   const [delOpen, setDelOpen] = useState(false);
   const [delMsg, setDelMsg] = useState(null);
+  // சேமித்த பதில்கள் (அரட்டையின் "சேமி"; சாதனத்தில் மட்டும்) — 2026-12-03
+  const [readings, setReadings] = useState(loadReadings);
+  const [openReading, setOpenReading] = useState(-1);
+  const delReading = (i) => { const next = readings.filter((_, j) => j !== i); setReadings(next); saveReadings(next); setOpenReading(-1); };
+  const fmtAt = (ms) => new Date(ms).toLocaleDateString(lang === "en" ? "en-IN" : lang === "hi" ? "hi-IN" : "ta-IN", { day: "numeric", month: "long", year: "numeric" });
 
   useEffect(() => onUser(() => setInfo(accountInfo())), []);
   useEffect(() => { let alive = true; googleLinkAvailable().then((ok) => { if (alive) setCanLink(ok); }); return () => { alive = false; }; }, []);
@@ -114,6 +120,26 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
 
       {(canLink || info.linked) && (
         <div data-sync-card style={{ ...card, marginTop: 14, padding: 16 }}>
+          <div data-readings-card style={{ ...card, marginBottom: 12 }}>
+            <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Bookmark size={17} /> {t("acct.readings.title")}</div>
+            {readings.length === 0 ? <div style={{ fontSize: 13, color: "#5a6478", lineHeight: 1.6 }}>{t("acct.readings.empty")}</div> : readings.map((r, i) => (
+              <div key={r.at} data-reading style={{ borderTop: "1px solid #efe4d6", padding: "10px 0" }}>
+                <button type="button" onClick={() => setOpenReading(openReading === i ? -1 : i)} style={{ ...rowBtn, borderTop: "none", padding: "2px 0", minHeight: 40, alignItems: "flex-start" }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block" }}>{r.title}{r.q ? ` — ${r.q}` : ""}</span>
+                    <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#5a6478", lineHeight: 1.5 }}>{fmtAt(r.at)}{r.name ? ` · ${r.name}` : ""}</span>
+                  </span>
+                  <ChevronRight size={18} style={{ transform: openReading === i ? "rotate(90deg)" : "none", transition: "transform .2s", flexShrink: 0 }} />
+                </button>
+                {openReading === i && (
+                  <div>
+                    <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7, whiteSpace: "pre-wrap", padding: "6px 0" }}>{r.text}</div>
+                    <button type="button" data-reading-del onClick={() => delReading(i)} style={{ ...pill(false), minHeight: 36, fontSize: 12.5, color: "#d32f2f", borderColor: "#f8d2cf" }}>{t("acct.readings.del")}</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
           <div data-notif-card style={{ ...card, marginBottom: 12 }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Bell size={17} /> {t("acct.notif.title")}</div>
         {!push.loaded ? null : !push.enabled ? (

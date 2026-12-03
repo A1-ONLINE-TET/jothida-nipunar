@@ -8,7 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // நூலகம் cron பாதையில் மட்டும் (dynamic import) — சோதனைகள் worker/node_modules இல்லாமலும் push.js-ஐ இறக்கலாம்; wrangler bundle-இல் சேரும்
 const loadPush = () => import("@block65/webcrypto-web-push");
-import { getTodayTranist, calcMuhurtham, calcTaraBala, civilNow, NAKSHATRAS, RASHIS } from "../../src/engine.js";
+import { getTodayTranist, calcMuhurtham, calcTaraBala, civilNow, generateHoroscope, NAKSHATRAS, RASHIS } from "../../src/engine.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 
@@ -55,11 +55,35 @@ export async function pushUnsubscribe(env, uid) {
 const pad = (n) => String(n).padStart(2, "0");
 const dateLine = (d) => `${d.getDate()} ${TA_MONTHS[d.getMonth()]}, ${WEEKDAY[d.getDay()]}`;
 
+// திதி மாறும் நேரம் (2026-12-03 — "சரியான நேரத்துடன் திதி"): உதயத்திலிருந்து 30 மணி நேரத்துக்குள் திதி மாறும் நிமிடம் (panchang-lite.js dayPanchang-இன் அதே bisect)
+export function tithiChangeTime(dateObj, lat, lon) {
+  try {
+    const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const hm = (m) => `${pad(Math.floor((m % 1440) / 60))}:${pad(m % 60)}`;
+    const cache = new Map();
+    const at = (min) => {
+      const k = Math.round(min); if (cache.has(k)) return cache.get(k);
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + Math.floor(k / 1440));
+      const h = generateHoroscope(iso(d), hm(k), lat, lon, true, "lahiri");
+      const el = (((h.placements[1].fullLong - h.placements[0].fullLong) % 360) + 360) % 360;
+      const r = { t: Math.floor(el / 12), name: h.tithi }; cache.set(k, r); return r;
+    };
+    const [sh, sm] = calcMuhurtham(dateObj, lat, lon).sunrise.split(":").map(Number);
+    const start = sh * 60 + sm, s0 = at(start);
+    let lo = start, hi = null;
+    for (let m = start + 60; m <= start + 30 * 60; m += 60) { if (at(m).t !== s0.t) { hi = m; break; } lo = m; }
+    if (hi == null) return null;
+    while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (at(mid).t === s0.t) lo = mid; else hi = mid; }
+    return { time: hm(hi), nextDay: hi >= 1440, next: at(hi + 2).name };
+  } catch (_) { return null; }
+}
+
 export function morningMessage(rec, now = civilNow()) {
   const { lat, lon } = rec.geo || { lat: 13.08, lon: 80.27 };
   const today = getTodayTranist(lat, lon, null, "lahiri");
   const mh = calcMuhurtham(today.dateObj, lat, lon);
-  const parts = [`${today.tithi} · ${today.nakshatra}`];
+  const tc = tithiChangeTime(today.dateObj, lat, lon);
+  const parts = [`${today.tithi}${tc ? ` (${tc.nextDay ? "மறுநாள் " : ""}${tc.time} வரை, பின் ${tc.next})` : ""} · ${today.nakshatra}`];
   if (mh.abhijit) parts.push(`நல்ல நேரம் ${mh.abhijit}`);
   parts.push(`ராகு காலம் ${mh.rahuKalam}`);
   let personal = "";

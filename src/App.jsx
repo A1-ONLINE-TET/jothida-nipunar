@@ -19,6 +19,7 @@ const NumerologyScreen = toolScreen("NumerologyScreen");
 const NameLettersScreen = toolScreen("NameLettersScreen");
 const FestivalsScreen = toolScreen("FestivalsScreen");
 const NavagrahaScreen = toolScreen("NavagrahaScreen");
+const RashiFinderScreen = toolScreen("RashiFinderScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
 import { shareCardOrText } from "./share-card.js";
 import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane, Lock } from "lucide-react";
@@ -40,6 +41,7 @@ import {
   apiCompute, apiPredict, apiDaily, apiBacktest, apiEventTiming,
   apiNakBhava, apiPorutham, apiEngine, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
   apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph, apiRectify, apiTransitTable, apiCompare,
+  apiYearTimeline,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
 } from "./api.js";
 import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser } from "./firebase.js";
@@ -51,7 +53,7 @@ const AccountExtras = lazy(() => import("./components/AccountExtras.jsx"));
 import { AiTextFooter } from "./components/ReportBox.jsx";
 import {
   generateHoroscope, calcMuhurtham, calcInauspiciousTimes, calcTamilDate,
-  calcCurrentHorai, getNakshatraLord, geocodeCity, geocodeCityAsync,
+  calcCurrentHorai, getNakshatraLord, poruthamProfile, geocodeCity, geocodeCityAsync,
   searchPlacesOSM, resolveBirthGeo, escapeHtml,
   NAKSHATRAS, RASHIS, RASHI_EN, PLANETS, RASHI_LUCKY, AYANAMSA_SYSTEMS,
   GRAHA_FRIENDSHIP, CLASSICAL_7, EVENT_TOPICS,
@@ -528,7 +530,7 @@ function markOnboarded() {
   try { localStorage.setItem(ONBOARD_KEY, "1"); } catch (e) { /* storage unavailable — skip */ }
 }
 
-const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19 };
+const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19, RASHIFINDER:21 };
 
 // முகப்பு கேள்வி அட்டைகள் — தட்டினால் FORM → ஜாதகம் → அந்தப் பகுதிக்கு நேரடி
 const HOME_QUESTIONS = [
@@ -738,7 +740,7 @@ const AREA_STYLE = {
 const RASHIS_UI = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
 // ஒவ்வொரு கருவிப் பக்கத்தின் கீழே "தொடர்புடையவை" (2–3) — அதே கேள்வியின் அடுத்த படி (2026-12-01)
 const RELATED_TOOLS = {
-  integrated: ["eventtiming","yogas","chevvai"], eventtiming: ["periodforecast","backtest","transitoverlay"], periodforecast: ["transittable","saniguru","eventtiming"],
+  integrated: ["eventtiming","yogas","chevvai"], eventtiming: ["periodforecast","backtest","transitoverlay"], periodforecast: ["transittable","saniguru","eventtiming"], yeartimeline: ["saniguru","periodforecast","eventtiming"],
   transitoverlay: ["transittable","periodforecast","nakbhava"], transittable: ["transitoverlay","periodforecast"], saniguru: ["transitoverlay","periodforecast","varshaphala"],
   varshaphala: ["sudarshana","saniguru","periodforecast"], sudarshana: ["varshaphala","transitoverlay"], nakbhava: ["transitoverlay","eventtiming","drishti"],
   sequence: ["eventtiming","backtest"], backtest: ["eventtiming","rectify","sequence"],
@@ -750,22 +752,23 @@ const RELATED_TOOLS = {
   relgraph: ["drishti","nakbhava","eventtiming"],
   bhava: ["divisional","timesens","bhavabala"], divisional: ["shodashavarga","d10","navamsastrength"], d10: ["divisional","shodashavarga","eventtiming"],
   shodashavarga: ["divisional","d10","ashtakavarga"], ashtakavarga: ["bhavabala","transitoverlay","shodashavarga"], upagrahas: ["bhava","divisional"], kp: ["bhava","nakbhava","eventtiming"],
-  jaimini: ["compare","divisional"], prashna: ["muhurtha","rahukalam"], compare: ["jaimini","divisional"],
+  jaimini: ["compare","divisional"], prashna: ["muhurtha","rahukalam"], compare: ["jaimini","divisional"], biodata: ["chevvai","compare"],
   rahukalam: ["muhurtha","prashna"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
 };
 // பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
 const DEEP_GROUPS = [
   { gkey: "full", color: "#c2580c", items: ["integrated"] },
-  { gkey: "timing", color: "#c2580c", items: ["eventtiming","periodforecast","transitoverlay","transittable","saniguru","varshaphala","sudarshana","nakbhava","sequence","backtest"] },
+  { gkey: "timing", color: "#c2580c", items: ["eventtiming","yeartimeline","periodforecast","transitoverlay","transittable","saniguru","varshaphala","sudarshana","nakbhava","sequence","backtest"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","chevvai","kalasarpa"] },
   { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext","drishti","relgraph"] },
   { gkey: "charts", color: "#226b66", items: ["bhava","kp","divisional","d10","shodashavarga","ashtakavarga","upagrahas"] },
-  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","compare"] },
+  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","compare","biodata"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
 // கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
 const FREE_TOOLS = new Set(DEEP_GROUPS.filter((g) => ["charts", "yogadosha", "dayremedy"].includes(g.gkey)).flatMap((g) => g.items));
+FREE_TOOLS.add("yeartimeline"); FREE_TOOLS.add("biodata"); // ஆண்டுக் காலவரிசை இலவசம் (2026-12-03 — போட்டி ஒப்பீடு)
 
 // ── திருமணப் பொருத்தம் — ஒருவரின் விவர அட்டை (2026-12-02; உரிமையாளர்: "அனைத்து விவரங்களையும் உள்ளீடு செய்து… அழகிய டிசைனில்"):
 //    சேமித்த ஜாதகத்திலிருந்து தேர்வு (பாலினம் பொருந்தியவை), பெயர், தேதி, நேரம் + காலை/மாலை, பிறந்த இடம் (தேடல் — நுழைவின் அதே Nominatim). ──
@@ -798,10 +801,12 @@ function PoruthPerson({ who, accent, tint, value, onChange, profiles, inputStyle
         <div><div style={label}>பெயர்</div><input style={inputStyle} placeholder={who === "பெண்" ? "பெண் பெயர்" : "ஆண் பெயர்"} value={value.name} onChange={(e) => set({ name: e.target.value, fromProfile: null })} /></div>
         <div style={{ display: "flex", gap: 8 }}>
           <div style={{ flex: 1.3 }}><div style={label}>பிறந்த தேதி</div><input type="text" inputMode="numeric" maxLength={10} style={{ ...inputStyle, letterSpacing: 1.5, fontVariantNumeric: "tabular-nums" }} placeholder="நாள்.மாதம்.ஆண்டு" value={value.dob} onChange={(e) => set({ dob: formatDateInput(e.target.value), fromProfile: null })} /></div>
-          <div style={{ flex: 1 }}><div style={label}>நேரம்</div><input type="text" inputMode="numeric" maxLength={5} style={{ ...inputStyle, letterSpacing: 1.5, fontVariantNumeric: "tabular-nums" }} placeholder="மணி:நிமிடம்" value={value.tob} onChange={(e) => set({ tob: formatTimeInput(e.target.value), fromProfile: null })} /></div>
+          {!value.noTime && <div style={{ flex: 1 }}><div style={label}>நேரம்</div><input type="text" inputMode="numeric" maxLength={5} style={{ ...inputStyle, letterSpacing: 1.5, fontVariantNumeric: "tabular-nums" }} placeholder="மணி:நிமிடம்" value={value.tob} onChange={(e) => set({ tob: formatTimeInput(e.target.value), fromProfile: null })} /></div>}
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          {["AM", "PM"].map((ap) => <button key={ap} type="button" onClick={() => set({ ampm: ap })} style={{ ...chip(value.ampm === ap), flex: 1 }}>{ap === "AM" ? "காலை / முற்பகல்" : "மாலை / இரவு"}</button>)}
+          {!value.noTime && ["AM", "PM"].map((ap) => <button key={ap} type="button" onClick={() => set({ ampm: ap })} style={{ ...chip(value.ampm === ap), flex: 1 }}>{ap === "AM" ? "காலை / முற்பகல்" : "மாலை / இரவு"}</button>)}
+          {/* பிறந்த நேரம் தெரியாதவர் (2026-12-03): ஊகிக்காமல் அன்றைய நட்சத்திர/ராசி சாத்தியங்களும் மதிப்பெண் வரம்பும் சேவையகம் தரும் */}
+          <button type="button" data-poruth-notime aria-pressed={!!value.noTime} onClick={() => set({ noTime: !value.noTime, tob: "", fromProfile: null })} style={{ ...chip(!!value.noTime), flex: value.noTime ? 1 : "0 0 auto" }}>{value.noTime ? "நேரம் தெரியாது — தெரிந்தால் தட்டவும்" : "நேரம் தெரியாது"}</button>
         </div>
         <div style={{ position: "relative" }}>
           <div style={label}>பிறந்த இடம்</div>
@@ -1016,6 +1021,9 @@ export default function AstrologyApp() {
   const [nakBhavaData, setNakBhavaData] = useState(null);
   const [integratedData, setIntegratedData] = useState(null);   // ஒருங்கிணைந்த பலன் (18 பிரிவு) — on demand
   const [periodData, setPeriodData] = useState(null);           // வார / மாத கோசாரம் — on demand
+  const [yearTimeline, setYearTimeline] = useState(null);
+  // திருமண விவரக் குறிப்பு (biodata, 2026-12-03): படிவம் சாதனத்தில் மட்டும் (`jn_biodata_<ஜாதகக் குறி>`); சேவையகத்துக்குச் செல்வதில்லை
+  const [bio, setBio] = useState(null);      // ஆண்டுக் காலவரிசை — on demand (2026-12-03)
   const [periodMode, setPeriodMode] = useState("week");
   const [timeSensData, setTimeSensData] = useState(null);     // பிறப்பு நேர உறுதி — /api/time-sensitivity, on demand
   const [relGraphData, setRelGraphData] = useState(null);     // கிரக உறவு வரைபடம் — /api/rel-graph, on demand
@@ -1061,9 +1069,11 @@ export default function AstrologyApp() {
   const [rtResult, setRtResult] = useState(null);             // null | "loading" | "error" | result
   const pendingApplyRef = useRef(false);
   const persistRtEvents = (list) => { try { const all = JSON.parse(localStorage.getItem(RECT_KEY) || "{}"); all[rectKeyOf()] = list; localStorage.setItem(RECT_KEY, JSON.stringify(all)); } catch (e) { /* skip */ } };
+  // நிகழ்வுத் தேதி: நாள்.மாதம்.ஆண்டு அல்லது ஆண்டு மட்டும் ("2015" — நாள் நினைவில் இல்லாதபோது; engine 4 காலாண்டு துண்டுகளாக எடுக்கும்)
+  const rtDateOk = (str) => isValidDDMMYYYY(str) || /^(19|20)\d{2}$/.test(String(str || ""));
   const runRectify = async () => {
     if (!horoscope || !chartMeta) return;
-    const events = rtEvents.filter((e) => isValidDDMMYYYY(e.dateStr)).map((e) => ({ type: e.type, dateISO: parseDDMMYYYY(e.dateStr) }));
+    const events = rtEvents.filter((e) => rtDateOk(e.dateStr)).map((e) => ({ type: e.type, dateISO: /^\d{4}$/.test(e.dateStr) ? e.dateStr : parseDDMMYYYY(e.dateStr) }));
     if (!events.length) return;
     persistRtEvents(rtEvents);
     setRtResult("loading");
@@ -1267,6 +1277,7 @@ export default function AstrologyApp() {
   // தற்போதைய ஜாதகம் இருந்தால் அதன் நட்சத்திரம், ராசிக்கு ஏற்ப தனிப்பயன்.
   const [calMuhurta, setCalMuhurta] = useState({ key: "", days: null });
   const [calOpen, setCalOpen] = useState(() => new Set());
+  const [namesPreset, setNamesPreset] = useState(null); // ராசி கண்டறி → பெயர் எழுத்துக்கள் (நட்சத்திரம், பாதம்)
   const [calActivity, setCalActivity] = useState(""); // நல்ல நாள் எதற்கு? "" = எல்லாம் | marriage | house | vehicle | travel | business | gold (2026-12-02)
   const [calFestivals, setCalFestivals] = useState({ year: 0, list: [] });
   const [calVratham, setCalVratham] = useState({ year: 0, map: {} });
@@ -1443,7 +1454,7 @@ export default function AstrologyApp() {
     const parseTob = (tob, ampm) => { const [hh, mm] = String(tob || "").split(":"); let h = parseInt(hh, 10), m = parseInt(mm, 10); if (!Number.isFinite(h)) h = 6; if (ampm === "PM" && h < 12) h += 12; if (ampm === "AM" && h === 12) h = 0; return `${String(h).padStart(2, "0")}:${String(Number.isFinite(m) ? m : 0).padStart(2, "0")}`; };
     // பிறந்த இடம் (2026-12-02): தேர்ந்த இடம் / ஊர்ப் பட்டியல் பொருத்தம் இருந்தால் lat/lon; இல்லையேல் அனுப்பாது (சேவையகம் சென்னை + குறிப்பு)
     const geoOf = (x) => { if (x.pobLat != null && x.pobLon != null) return { lat: x.pobLat, lon: x.pobLon }; if (x.pob && x.pob.trim()) { const g = geocodeCity(x.pob); if (g.matched) return { lat: g.lat, lon: g.lon }; } return {}; };
-    const one = (x, gender) => ({ dobISO: parseDDMMYYYY(x.dob), time24: parseTob(x.tob, x.ampm), name: x.name, gender, timeGiven: !!(x.tob && x.tob.trim()), tz: x.pobTz || undefined, pob: x.pob || "", ...geoOf(x) });
+    const one = (x, gender) => ({ dobISO: parseDDMMYYYY(x.dob), time24: parseTob(x.noTime ? "" : x.tob, x.ampm), name: x.name, gender, timeGiven: !x.noTime && !!(x.tob && x.tob.trim()), tz: x.pobTz || undefined, pob: x.pob || "", ...geoOf(x) });
     return { bride: one(poruthBride, "பெண்"), groom: one(poruthGroom, "ஆண்") };
   };
   // பூட்டிய பகுதிக்கான வாங்கும் அட்டை: want = பொருள், key = ஜாதகக் குறி/ஜோடி/ஆண்டு, after = வாங்கியதும் மீண்டும் ஏற்ற
@@ -1488,7 +1499,7 @@ export default function AstrologyApp() {
     setHouseSystems(r.houseSystems || null); setUpagrahas(r.upagrahas || null); setSudarshana(r.sudarshana || null); setKpData(r.kp || null);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
-    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setTimeSensData(null); setRelGraphData(null); setTtData(null); setCmpData(null); setViewedViews(new Set());
+    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setYearTimeline(null); setTimeSensData(null); setRelGraphData(null); setTtData(null); setCmpData(null); setViewedViews(new Set());
   };
 
   const handleSubmit = async () => {
@@ -1800,8 +1811,12 @@ export default function AstrologyApp() {
       case "names":       goTo(SCREEN.NAMES); break;
       case "festivals":   goTo(SCREEN.FESTIVALS); break;
       case "navagraha":   setToolFrom("home"); goTo(SCREEN.NAVAGRAHA); break;
+      case "rashifinder": goTo(SCREEN.RASHIFINDER); break; // ராசி & நட்சத்திரம் கண்டறி (பொதுக் கருவி, 2026-12-03)
       case "remedy":      openResultView("remedy"); break;
-      default:            if (String(key).startsWith("need:")) openNeed(key.slice(5), "advisory"); break; // தேவை ஓடுகள் இப்போது ஆலோசனைப் பக்கத்தில் மட்டும் (2026-12-02)
+      default:
+        if (String(key).startsWith("need:")) openNeed(key.slice(5), "advisory");
+        else if (String(key).startsWith("names:")) { const [, n, p] = String(key).split(":"); setNamesPreset({ nak: Number(n), pada: Number(p) }); goTo(SCREEN.NAMES); } // கண்டறிந்த நட்சத்திரத்தின் பெயர் எழுத்துக்கள்
+        break; // தேவை ஓடுகள் இப்போது ஆலோசனைப் பக்கத்தில் மட்டும் (2026-12-02)
     }
   };
   // தேவைப் பலன் (18 தேவைகள்; needs.js): life → ஜாதகம் தயாரான பின் அரட்டைத் திரையில் அந்தத் தேவையின் முழுப் பலன் தானாக;
@@ -2080,8 +2095,10 @@ export default function AstrologyApp() {
       fetchPeriod={(idx, period) => apiRasiPeriod(idx, period, geo, ayanamsaKey)} onNav={handleNav} onShare={shareOut} />;
   }
   if(screen===SCREEN.NUMEROLOGY) return <NumerologyScreen defaultDob={isValidDDMMYYYY(formData.dob) ? formData.dob : ""} onNav={handleNav} />;
+  if(screen===SCREEN.RASHIFINDER) return <RashiFinderScreen onNav={handleNav} guessZone={guessBirthZone} />;
   if(screen===SCREEN.NAMES) {
     const cur = chartIsCurrent();
+    if (namesPreset) return <NameLettersScreen key={`p${namesPreset.nak}-${namesPreset.pada}`} nakshatras={NAKSHATRAS} defaultNak={namesPreset.nak} defaultPada={namesPreset.pada} onNav={(k) => { setNamesPreset(null); handleNav(k); }} />;
     return <NameLettersScreen nakshatras={NAKSHATRAS} defaultNak={cur ? Math.max(0, NAKSHATRAS.indexOf(horoscope.nakshatra)) : 0}
       defaultPada={cur ? (horoscope.nakshatraPada || null) : null} onNav={handleNav} />;
   }
@@ -2553,6 +2570,13 @@ export default function AstrologyApp() {
       // ஒருங்கிணைந்த பலன் (18 பிரிவு) — server-side integrate.js; முதல் திறப்பில் மட்டும் கணக்கு
       if (v === "integrated") ensureIntegrated();
       if (v === "periodforecast" && !periodData && horoscope && chartMeta) loadPeriodForecast(periodMode);
+      if (v === "biodata") { const BK = `jn_biodata_${curKey() || "x"}`; let saved = {}; try { saved = JSON.parse(localStorage.getItem(BK) || "{}"); } catch (e) { saved = {}; } setBio({ key: BK, ...saved }); }
+      if (v === "yeartimeline" && !yearTimeline && horoscope && chartMeta) {
+        setYearTimeline("loading");
+        (async () => {
+          try { setYearTimeline(await apiYearTimeline(chartBirthNow())); } catch (e) { setYearTimeline("error"); }
+        })();
+      }
       if (v === "transittable" && !ttData && horoscope && chartMeta) loadTransitTable(ttYM);
       // பிறப்பு நேர உறுதி — server engine scan (±180 நிமிடம்)
       if (v === "timesens" && !timeSensData && horoscope && chartMeta) {
@@ -2674,10 +2698,24 @@ export default function AstrologyApp() {
       }
       openPdfWindow(pdfShell(`${year} ஆண்டுப் பலன்`, formData.name, parts.slice(1).join(""), "yearly", parts[0], `${year} · ஜோதிட நிபுணர் · SATHYA ASTRO`), "PDF");
     };
+    // ஜாதகக் குறிப்பு PDF (2026-12-03 — போட்டி ஒப்பீடு "2-page kundli for the pandit"; இலவசம், உரிமம் தேவையில்லை):
+    // கொடுத்த விவரம் + பிறப்புப் பஞ்சாங்கம் · ராசி/நவாம்ச கட்டம் · 9 கிரக அட்டவணை · விம்சோத்தரி தசை · கணக்கு அமைப்பு. பலன் உரை இல்லை.
+    const navLagnaIdx = () => { const L = horoscope.lagnaFullLong != null ? horoscope.lagnaFullLong % 30 : (horoscope.lagnaDeg || 0); return ((horoscope.lagna * 9) + Math.min(8, Math.floor(L / (30 / 9)))) % 12; };
+    const downloadShortPDF = () => {
+      const h = horoscope; if (!h) return;
+      const [by, bm, bd] = String(chartMeta?.dobISO || parseDDMMYYYY(formData.dob) || "").split("-").map(Number);
+      const wk = by ? ["ஞாயிற்றுக்கிழமை","திங்கட்கிழமை","செவ்வாய்க்கிழமை","புதன்கிழமை","வியாழக்கிழமை","வெள்ளிக்கிழமை","சனிக்கிழமை"][new Date(by, bm - 1, bd).getDay()] : "";
+      const pan = pdfSec("பிறப்புப் பஞ்சாங்கம்", `<table class="info-tbl"><tr><td>கிழமை</td><td>: ${wk || "—"}</td></tr><tr><td>திதி</td><td>: ${escapeHtml(h.tithi || "—")}${h.paksham ? ` (${escapeHtml(h.paksham)})` : ""}</td></tr><tr><td>நட்சத்திரம்</td><td>: ${escapeHtml(h.nakshatra)} ${h.nakshatraPada || 1}ஆம் பாதம்</td></tr><tr><td>யோகம்</td><td>: ${escapeHtml(h.yogam || "—")}</td></tr><tr><td>கரணம்</td><td>: ${escapeHtml(h.karanam || "—")}</td></tr><tr><td>லக்னம்</td><td>: ${escapeHtml(h.lagnaName)} ${escapeHtml(h.lagnaDMS || "")}</td></tr><tr><td>ராசி</td><td>: ${escapeHtml(h.moonRashi)}</td></tr></table>`);
+      const charts = pdfSec("ராசி · நவாம்சம்", `<div class="charts"><div>${chartSVGString(h.placements, h.lagna, "ராசி", false)}</div><div>${navamsaData ? chartSVGString(navamsaData, navLagnaIdx(), "நவாம்சம்", true) : ""}</div></div>`);
+      const planets = pdfSec("கிரக நிலைகள்", `<table class="pt"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>நட்சத்திரம் · பாதம்</th><th>பாவம்</th><th>நிலை</th></tr></thead><tbody>${h.placements.map((p, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${p.ta}</td><td>${p.rashi}</td><td>${escapeHtml(p.dms || "")}</td><td>${escapeHtml(p.nakshatraTa || "")} ${p.pada || ""}</td><td>${p.house || ""}</td><td>${p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" ? "வக்ரம்" : p.isCombust ? "அஸ்தங்கம்" : "நேர்"}</td></tr>`).join("")}</tbody></table>`);
+      const settings = pdfSec("கணக்கு அமைப்பு", `<table class="info-tbl"><tr><td>அயனாம்சம்</td><td>: ${escapeHtml((AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name)}</td></tr><tr><td>ராகு / கேது</td><td>: சராசரி (மத்திம) ராகு</td></tr><tr><td>பாவ முறை</td><td>: முழு ராசி பாவம்</td></tr><tr><td>கிரக நிலை</td><td>: ${apiSource === "swiss" ? "சுவிஸ் எபிமெரிஸ்" : "செயலியின் கணக்கு"}</td></tr><tr><td>நேர மண்டலம்</td><td>: ${escapeHtml(formData.pobTz || "இந்திய நேரம்")}</td></tr></table>`);
+      openPdfWindow(pdfShell("ஜாதகக் குறிப்பு", formData.name, [pan, charts, planets, pdfDasha(), settings].join(""), "full", pdfInfo(h), "கட்டம் · கிரக நிலை · தசை · ஜோதிட நிபுணர் · SATHYA ASTRO"), "PDF");
+    };
     // அறிக்கைகள் அட்டை (சுருக்கம் tab): ஒவ்வொரு அறிக்கையும் — உரிமம் இருந்தால் PDF, இல்லையேல் விலை/வாங்கு
     const renderReportsCard = () => {
       const ck = curKey(); const yr = new Date().getFullYear(); const yk = yearlyKey(chartBirthNow(), yr);
       const rows = [
+        { k: "short", ok: true, key: ck, pdf: downloadShortPDF }, // இலவச ஜாதகக் குறிப்பு (2026-12-03)
         { k: "full", ok: unlocked("full", ck), key: ck, pdf: downloadPDF },
         ...AREA_PRODUCTS.map((k) => ({ k, ok: unlocked(k, ck), key: ck, pdf: () => downloadAreaPDF(k === "wealth" ? "wealth" : k) })),
         { k: "yearly", ok: unlocked("yearly", yk), key: yk, pdf: () => downloadYearlyPDF(yr), label: `${t("shop.yearly.t")} ${yr}` },
@@ -3675,7 +3713,7 @@ export default function AstrologyApp() {
                     </select>
                     <input type="text" inputMode="numeric" placeholder={t("rt.datePh")} value={ev.dateStr}
                       onChange={(e)=>setRtEvents(list=>list.map((x,j)=>j===i?{...x,dateStr:e.target.value.replace(/[^\d.]/g,"").slice(0,10)}:x))}
-                      style={{minHeight:40,flex:"1 1 120px",padding:"8px 10px",borderRadius:10,border:`1px solid ${ev.dateStr && !isValidDDMMYYYY(ev.dateStr) ? "#d32f2f" : "#efe4d6"}`,fontSize:13,color:"#1f2d4d",fontVariantNumeric:"tabular-nums"}}/>
+                      style={{minHeight:40,flex:"1 1 120px",padding:"8px 10px",borderRadius:10,border:`1px solid ${ev.dateStr && !rtDateOk(ev.dateStr) ? "#d32f2f" : "#efe4d6"}`,fontSize:13,color:"#1f2d4d",fontVariantNumeric:"tabular-nums"}}/>
                     {rtEvents.length > 1 && <button type="button" onClick={()=>setRtEvents(list=>list.filter((_,j)=>j!==i))} style={{minHeight:40,padding:"6px 12px",borderRadius:10,border:"1px solid #efe4d6",background:"#fff",color:"#d32f2f",fontSize:12.5,cursor:"pointer"}}>{t("rt.remove")}</button>}
                   </div>
                 ))}
@@ -3684,8 +3722,8 @@ export default function AstrologyApp() {
                   <select value={rtRange} onChange={(e)=>setRtRange(Number(e.target.value))} style={{minHeight:38,padding:"6px 10px",borderRadius:999,border:"1px solid #efe4d6",background:"#fff",fontSize:13,color:"#f07a1f"}}>
                     {[30,60,120,180].map(n=><option key={n} value={n}>{t("rt.range",{n})}</option>)}
                   </select>
-                  <button type="button" onClick={runRectify} disabled={rtResult==="loading" || !rtEvents.some(e=>isValidDDMMYYYY(e.dateStr))}
-                    style={{minHeight:38,padding:"6px 16px",borderRadius:999,border:"1px solid #f07a1f",background:"#f07a1f",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:rtEvents.some(e=>isValidDDMMYYYY(e.dateStr))?1:0.5}}>{t("rt.compute")}</button>
+                  <button type="button" onClick={runRectify} disabled={rtResult==="loading" || !rtEvents.some(e=>rtDateOk(e.dateStr))}
+                    style={{minHeight:38,padding:"6px 16px",borderRadius:999,border:"1px solid #f07a1f",background:"#f07a1f",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:rtEvents.some(e=>rtDateOk(e.dateStr))?1:0.5}}>{t("rt.compute")}</button>
                 </div>
               </div>
               {rtResult==="loading" && <div style={{fontSize:13,color:"#5a6478",marginTop:12}}>{t("common.computing")}</div>}
@@ -3964,6 +4002,98 @@ export default function AstrologyApp() {
               })()}
             </div>
           )}
+
+          {/* ═══ ஆண்டுக் காலவரிசை (2026-12-03) — 12 மாத பட்டை + முக்கிய நாட்கள் (தசை/புக்தி, பெயர்ச்சி, ஏழரைச் சனி) ═══ */}
+          {advancedView==="yeartimeline" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}} data-year-timeline>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>
+                {t("deep.v.yeartimeline")}
+              </div>
+              {yearTimeline==="loading" && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {yearTimeline==="error" && <div style={{fontSize:13,color:"#d32f2f"}}>{t("common.fetchFail")}</div>}
+              {yearTimeline && typeof yearTimeline==="object" && Array.isArray(yearTimeline.months) && (() => {
+                const YT = yearTimeline;
+                const TONE = { good:["#e6f5e8","#1e7d32"], caution:["#fdecea","#d32f2f"], neutral:["#fff7ec","#c2580c"], info:["#eef2fb","#3e4c99"] };
+                const mName = (m) => new Date(m.year, m.month-1, 1).toLocaleDateString("ta-IN", { month:"short" });
+                const dStr = (d) => d instanceof Date ? d.toLocaleDateString("ta-IN", { day:"numeric", month:"long", year:"numeric" }) : "";
+                const KIND = { dasha: t("yt.k.dasha"), bhukti: t("yt.k.bhukti"), transit: t("yt.k.transit"), sadesati: t("yt.k.sadesati") };
+                return (
+                  <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                    {YT.now && YT.now.md && <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.55}}>{t("int.dasha")}: <b>{YT.now.md}</b> · {YT.now.ad}{YT.now.adEnd instanceof Date ? ` (${dStr(YT.now.adEnd)} ${t("int.till")})` : ""}</div>}
+                    <div className="jn-xscroll" style={{overflowX:"auto"}}>
+                      <div data-yt-months style={{display:"grid",gridTemplateColumns:"repeat(12, minmax(54px, 1fr))",gap:4,minWidth:660}}>
+                        {YT.months.map((m) => { const [bg, fg] = TONE[m.tone] || TONE.neutral; return (
+                          <div key={m.startISO} title={`${m.md} · ${m.ad}`} style={{background:bg,border:`1px solid ${fg}33`,borderRadius:10,padding:"6px 4px",textAlign:"center",minHeight:64}}>
+                            <div style={{fontSize:12,fontWeight:700,color:fg}}>{mName(m)}</div>
+                            <div style={{fontSize:10.5,color:"#3b4a66",lineHeight:1.3,marginTop:2}}>{m.md}</div>
+                            <div style={{fontSize:10.5,color:"#5a6478",lineHeight:1.3}}>{m.ad}</div>
+                            {m.sadeSati && <div style={{fontSize:10.5,color:"#d32f2f",lineHeight:1.3,marginTop:2}}>{t("int.sadesati")}</div>}
+                          </div>
+                        ); })}
+                      </div>
+                    </div>
+                    <div style={{display:"flex",gap:8,flexWrap:"wrap",fontSize:11.5}}>
+                      {[["good",t("pf.effGood")],["caution",t("pf.effBad")],["neutral",t("pf.effNeutral")]].map(([k,l])=>(<span key={k} style={{display:"inline-flex",alignItems:"center",gap:4,color:"#5a6478"}}><i style={{width:10,height:10,borderRadius:3,background:TONE[k][0],border:`1px solid ${TONE[k][1]}`}}/>{l}</span>))}
+                    </div>
+                    <div style={{fontSize:13,fontWeight:700,color:"#1b3a6b",marginTop:4}}>{t("yt.events")}</div>
+                    {YT.events.length === 0 && <div style={{fontSize:12.5,color:"#5a6478"}}>{t("yt.noEvents")}</div>}
+                    {YT.events.map((e, i) => { const [bg, fg] = TONE[e.tone] || TONE.neutral; return (
+                      <div key={i} data-yt-event style={{display:"flex",gap:10,alignItems:"flex-start",background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 12px"}}>
+                        <div style={{minWidth:96,fontSize:12,fontWeight:700,color:"#1b3a6b",fontVariantNumeric:"tabular-nums",lineHeight:1.5}}>{dStr(e.date)}</div>
+                        <div style={{flex:1,fontSize:12.5,color:"#3b4a66",lineHeight:1.55}}>
+                          <span style={{display:"inline-block",padding:"1px 8px",borderRadius:999,background:bg,color:fg,fontSize:11,fontWeight:700,marginRight:6}}>{KIND[e.kind] || e.kind}</span>{e.text}
+                        </div>
+                      </div>
+                    ); })}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ═══ திருமண விவரக் குறிப்பு (biodata) — படிவம் + ஜாதக விவரம் + PDF (2026-12-03) ═══ */}
+          {advancedView==="biodata" && (() => {
+            const BK = `jn_biodata_${curKey() || "x"}`;
+            const FIELDS = [["height","bio.height"],["education","bio.education"],["job","bio.job"],["income","bio.income"],["father","bio.father"],["mother","bio.mother"],["siblings","bio.siblings"],["gothram","bio.gothram"],["kulam","bio.kulam"],["address","bio.address"],["contact","bio.contact"],["expect","bio.expect"]];
+            const cur = bio && bio.key === BK ? bio : null;
+            if (!cur) return null; // pickAdvancedView ஏற்றும்
+            const setF = (k, v) => setBio((b) => { const n = { ...b, [k]: v }; try { localStorage.setItem(BK, JSON.stringify(n)); } catch (e) { /* storage */ } return n; });
+            const onPhoto = (file) => { if (!file) return; const img = new Image(); const url = URL.createObjectURL(file); img.onload = () => { const c = document.createElement("canvas"); const sc = Math.min(1, 420 / Math.max(img.width, img.height)); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); setF("photo", c.toDataURL("image/jpeg", 0.82)); URL.revokeObjectURL(url); }; img.src = url; };
+            const prof = poruthamProfile(Math.max(0, NAKSHATRAS.indexOf(horoscope.nakshatra)));
+            const chev = chevvaiDosham ? (chevvaiDosham.present ? (chevvaiDosham.cancelled ? t("int.cancelled") : t("int.present")) : t("int.absent")) : "—";
+            const rowsJ = [[t("rf.moonRashi"), tRashi(horoscope.moonRashi)], [t("rf.nak"), `${tNak(horoscope.nakshatra)} · ${t("rf.pada", { n: horoscope.nakshatraPada || 1 })}`], [t("rf.lagna"), tRashi(horoscope.lagnaName)], [t("int.ganam"), prof.ganam], [t("int.yoni"), prof.yoni], [t("int.nadi"), prof.nadi], [t("int.rajju"), prof.rajju], [t("int.chevvai"), chev], [t("int.dasha"), dashaData && dashaData.dashas ? (dashaData.dashas.find((d) => d.isCurrent) || {}).name || "—" : "—"]];
+            const pdf = () => {
+              const esc = escapeHtml;
+              const given = `<div class="two"><div>${cur.photo ? `<img src="${cur.photo}" alt="" style="width:130px;height:160px;object-fit:cover;border-radius:10px;border:1px solid #e0d4c4"/>` : ""}</div><div><table class="info-tbl">${[["பெயர்", formData.name], ["பாலினம்", formData.gender], ["பிறந்த தேதி", formData.dob], ["பிறந்த நேரம்", formData.tob ? `${formData.tob} ${formData.ampm === "PM" ? "மாலை" : "காலை"}` : "—"], ["பிறந்த இடம்", formData.pob], ...FIELDS.map(([k, lk]) => [t(lk), cur[k]])].filter(([, v]) => v).map(([a, b]) => `<tr><td>${esc(a)}</td><td>: ${esc(String(b))}</td></tr>`).join("")}</table></div></div>`;
+              const jat = pdfSec("ஜாதக விவரம்", `<table class="info-tbl">${rowsJ.map(([a, b]) => `<tr><td>${esc(a)}</td><td>: ${esc(String(b || "—"))}</td></tr>`).join("")}</table>`);
+              const charts = pdfSec("ராசி · நவாம்சம்", `<div class="charts"><div>${chartSVGString(horoscope.placements, horoscope.lagna, "ராசி", false)}</div><div>${navamsaData ? chartSVGString(navamsaData, navLagnaIdx(), "நவாம்சம்", true) : ""}</div></div>`);
+              openPdfWindow(pdfShell("திருமண விவரக் குறிப்பு", formData.name, [pdfSec("சுய விவரம்", given), jat, charts].join(""), "marriage", "", "ஜாதகக் கட்டத்துடன் · ஜோதிட நிபுணர் · SATHYA ASTRO"), "PDF");
+            };
+            return (
+              <div style={{...card,marginBottom:12,padding:"16px"}} data-biodata>
+                <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:8,paddingLeft:10,borderLeft:"3px solid #6f4c92",lineHeight:1.4}}>{t("deep.v.biodata")}</div>
+                <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>{t("bio.hint")}</div>
+                <div style={{display:"flex",gap:12,alignItems:"center",marginBottom:12}}>
+                  <div style={{width:72,height:88,borderRadius:12,background:"#fdf9f3",border:"1px solid #efe4d6",overflow:"hidden",display:"grid",placeItems:"center",flexShrink:0}}>{cur.photo ? <img src={cur.photo} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <span style={{fontSize:11,color:"#9aa0ad"}}>{t("bio.photo")}</span>}</div>
+                  <label style={{...btnOutline,width:"auto",minHeight:40,padding:"6px 14px",fontSize:13,cursor:"pointer",display:"inline-flex",alignItems:"center"}}>{t("bio.photoPick")}<input type="file" accept="image/*" style={{display:"none"}} onChange={(e)=>onPhoto(e.target.files && e.target.files[0])}/></label>
+                  {cur.photo && <button type="button" onClick={()=>setF("photo","")} style={{minHeight:40,padding:"6px 12px",borderRadius:10,border:"1px solid #efe4d6",background:"#fff",color:"#d32f2f",fontSize:12.5,cursor:"pointer"}}>{t("rt.remove")}</button>}
+                </div>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                  {FIELDS.map(([k, lk]) => (
+                    <label key={k} style={{display:"block",gridColumn: k === "address" || k === "expect" ? "1 / -1" : "auto"}}>
+                      <span style={{display:"block",fontSize:11.5,color:"#5a6478",fontWeight:600,marginBottom:3}}>{t(lk)}</span>
+                      <input data-bio-field={k} value={cur[k] || ""} onChange={(e)=>setF(k, e.target.value.slice(0, 120))} style={{width:"100%",minHeight:40,padding:"8px 10px",borderRadius:10,border:"1px solid #efe4d6",fontSize:13,color:"#1f2d4d",boxSizing:"border-box"}}/>
+                    </label>
+                  ))}
+                </div>
+                <div style={{marginTop:12,padding:"10px 12px",borderRadius:12,background:"#fdf9f3",border:"1px solid #efe4d6"}}>
+                  <div style={{fontSize:12.5,fontWeight:700,color:"#1b3a6b",marginBottom:4}}>{t("bio.fromChart")}</div>
+                  {rowsJ.map(([a, b]) => <div key={a} style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6}}><b>{a}:</b> {b || "—"}</div>)}
+                </div>
+                <button type="button" data-bio-pdf onClick={pdf} style={{...btnGold,marginTop:12,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}><FileText size={16}/> {t("bio.pdf")}</button>
+              </div>
+            );
+          })()}
 
           {/* ═══ 3.8 GRAHA DRISHTI — PLANETARY ASPECTS ═══ */}
           {advancedView==="drishti" && drishtiData && drishtiData.length > 0 && (
@@ -5736,7 +5866,10 @@ export default function AstrologyApp() {
       const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
       const F = R.full; const nB = escapeHtml(R.brideName || "பெண்"), nG = escapeHtml(R.groomName || "ஆண்");
       // 1. தீர்ப்பு
-      const top = F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b>${escapeHtml(F.verdict.label)} (பத்துப் பொருத்தம் ${R.totalScore}/${R.maxScore})</b>${escapeHtml(F.intro || "")}</div>${(F.notes || []).map((n) => `<div class="olainote" style="margin-top:8px">${escapeHtml(n)}</div>`).join("")}`) : "";
+      const TR = R.timeRange; const trN = (n) => Number.isInteger(n) ? String(n) : String(n).replace(/\.5$/, "½");
+      const trLine = (who, sd) => sd && (sd.naks.length > 1 || sd.rashis.length > 1) ? `${who}: அன்று ${sd.naks.join(" அல்லது ")} நட்சத்திரம்${sd.rashis.length > 1 ? ` · ${sd.rashis.join(" அல்லது ")} ராசி` : ""} — நேரம் தெரிந்தால் ஒன்று உறுதியாகும்.` : sd ? `${who}: அன்று முழுவதும் ${sd.naks[0]} நட்சத்திரம் — நட்சத்திரப் பொருத்தம் உறுதி.` : "";
+      const trHtml = TR ? `<div class="olainote" style="margin-top:8px"><b>பிறந்த நேரம் தெரியாதவர்க்கு:</b> ${[trLine(nB, TR.bride), trLine(nG, TR.groom)].filter(Boolean).map(escapeHtml).join(" ")}${TR.varies ? ` தசவித மதிப்பெண் ${TR.score.min}–${TR.score.max}/${TR.score.of} · 36 குணம் ${trN(TR.guna.min)}–${trN(TR.guna.max)}/36 (நேரத்தைப் பொறுத்து).` : ""}</div>` : "";
+      const top = F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b>${escapeHtml(F.verdict.label)} (பத்துப் பொருத்தம் ${R.totalScore}/${R.maxScore})</b>${escapeHtml(F.intro || "")}</div>${(F.notes || []).map((n) => `<div class="olainote" style="margin-top:8px">${escapeHtml(n)}</div>`).join("")}${trHtml}`) : "";
       // 2. கட்டங்கள் + கிரக அட்டவணைகள்
       const ptab = (x, who) => `${subh(`${escapeHtml(x.name || who)} — லக்னம் ${x.lagna} ${x.lagnaDeg} (${escapeHtml(x.lagnaNak)})`, who)}<table class="pt"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>நட்சத்திரம் · பாதம்</th><th>பாவம்</th><th>நவாம்சம்</th><th>நிலை</th></tr></thead><tbody>${x.planets.map((p, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${p.ta}</td><td>${p.rashi}</td><td class="mono">${p.deg}</td><td>${escapeHtml(p.nakshatra)}</td><td>${p.house}</td><td>${p.navamsa}</td><td>${escapeHtml(p.state)}</td></tr>`).join("")}</tbody></table>`;
       const PCHART = { stroke: "#c9962b", lagnaColor: "#8b1538" }; // மரூன்–தங்க வடிவமைப்பின் கட்ட நிறம்
@@ -5746,6 +5879,9 @@ export default function AstrologyApp() {
       const rows = R.results.map((r, i) => { const t = calcMap[r.name] || {}; return `<tr${i % 2 ? ' class="alt"' : ''}><td style="font-weight:600">${r.name}</td><td style="font-weight:700;color:${r.ok ? "#1b5e20" : "#a02020"}">${r.ok ? "பொருந்தும்" : "பொருந்தாது"}</td><td>${escapeHtml(t.calc || "")}</td><td>${escapeHtml(t.meaning || r.desc || "")}</td></tr>`; }).join("");
       const nadiRow = R.results.find((r) => r.name === "நாடி");
       const ten = sec("தசவிதப் பொருத்தம்", `<table class="pt"><thead><tr><th>பொருத்தம்</th><th>நிலை</th><th>கணக்கு</th><th>பொருள்</th></tr></thead><tbody>${rows}</tbody></table><div class="olainote" style="margin-top:8px"><b>மொத்தம் ${R.totalScore}/${R.maxScore}${F && F.verdict ? ` — ${escapeHtml(F.verdict.label)}` : ""}.</b>${nadiRow && !nadiRow.ok ? " நாடி பொருந்தவில்லை — தமிழ் தசவித முறையில் ரஜ்ஜு அந்த இடத்தைப் பார்க்கிறது; வட இந்திய 36-குண முறையில் இது 0/8." : ""}</div>`);
+      // 3அ. 36-குண அஷ்டகூடம் (2026-12-03)
+      const G = R.guna36; const fmtN = (n) => Number.isInteger(n) ? String(n) : String(n).replace(/\.5$/, "½");
+      const guna = G ? sec("36-குணப் பொருத்தம் (அஷ்டகூடம்)", `<table class="pt"><thead><tr><th>கூடம்</th><th>${nB}</th><th>${nG}</th><th>மதிப்பெண்</th><th>பொருள்</th></tr></thead><tbody>${G.kootas.map((k, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${escapeHtml(k.name)}<div style="font-size:9.5px;color:#5a6478;font-weight:400">${escapeHtml(k.desc || "")}</div></td><td>${escapeHtml(k.bride)}</td><td>${escapeHtml(k.groom)}</td><td style="font-weight:700;color:${k.score >= k.max ? "#1b5e20" : k.score > 0 ? "#c2580c" : "#a02020"}">${fmtN(k.score)}/${k.max}</td><td>${escapeHtml(k.meaning)}</td></tr>`).join("")}</tbody></table><div class="olainote" style="margin-top:8px"><b>மொத்தம் ${fmtN(G.total)}/36 — ${escapeHtml(G.grade)}.</b>${G.exceptions.length ? " " + G.exceptions.map(escapeHtml).join("; ") + "." : ""} வட இந்திய மரபின் கூடுதல் அளவுகோல்; தசவிதப் பொருத்த மதிப்பெண்ணில் சேராது.</div>`) : "";
       // 4. தோஷம் (ஒரே அட்டவணை) + செவ்வாய் விரிவு
       const cd = F && F.chevvaiDetail; const cvCell = (r) => r ? `${r.h}-ஆம் இடம்${r.dosha ? ' <b style="color:#a02020">(தோஷ இடம்)</b>' : r.soft ? " (சில நூல்களில் தோஷம்)" : ""}` : "—";
       const cvMit = (d) => d ? [d.cancelled && d.cancelReason ? d.cancelReason : "", d.combust ? "செவ்வாய் அஸ்தங்கம்" : "", !d.cancelled && d.aspectedBy && d.aspectedBy.length ? `${d.aspectedBy.join(", ")} பார்வை` : ""].filter(Boolean).join("; ") || (d.present ? "தணிக்கும் அம்சம் இல்லை" : "—") : "—";
@@ -5763,7 +5899,7 @@ export default function AstrologyApp() {
       const timing = F && F.bride ? sec("தசா–புக்தி & சாதகமான காலம்", `<div class="two">${dtab(F.bride, "பெண்")}${dtab(F.groom, "ஆண்")}</div><div class="two">${btab(F.bride, "பெண்")}${btab(F.groom, "ஆண்")}</div><div class="olainote" style="margin-top:6px">பச்சை = 7-ஆம் / 2-ஆம் அதிபதி அல்லது திருமண காரகன் புக்தி.${F.bride.sandhi || F.groom.sandhi ? ` தசா சந்தி: ${[F.bride.sandhi ? `${nB} ${F.bride.sandhi.from} → ${F.bride.sandhi.to} (${fmtMYta(F.bride.sandhi.at)})` : "", F.groom.sandhi ? `${nG} ${F.groom.sandhi.from} → ${F.groom.sandhi.to} (${fmtMYta(F.groom.sandhi.at)})` : ""].filter(Boolean).join("; ")}.` : ""}</div>${favList.length ? `${subh("இருவருக்கும் சாதகமான காலம்")}${favList.map((w) => li(`<b>${win(w)}</b> — ${nB}: ${escapeHtml(w.bride)} · ${nG}: ${escapeHtml(w.groom)}`, "good")).join("")}` : ""}`) : "";
       // 7. சுருக்கம்
       const sumH = F && F.summary ? sec("சுருக்கம்", `<div class="two"><div class="box good"><b>சாதகமானவை</b>${(F.summary.good || []).slice(0, 5).map((g) => `• ${escapeHtml(g)}<br>`).join("")}</div><div class="box care"><b>கவனிக்க வேண்டியவை</b>${(F.summary.care || []).slice(0, 5).map((g) => `• ${escapeHtml(g)}<br>`).join("")}</div></div>`) : "";
-      const body = [top, charts, ten, dosha, house, timing, sumH].join("") + poruthamEndBorder();
+      const body = [top, charts, ten, guna, dosha, house, timing, sumH].join("") + poruthamEndBorder();
       // முகப்புப் பக்கம் (உரிமையாளர் மாதிரி 2026-12-03): இருவர் விவரம் + பத்துப் பொருத்த அட்டவணை + முடிவு + உள்ளடக்கம் + கருத்து/ஆலோசனை
       const sent2 = (t) => String(t || "").split(/(?<=\.)\s+/).slice(0, 2).join(" ");
       const dobTa = (d) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(d || "").trim()); return m ? fmtDateTa(`${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}T00:00:00`) : d; };
@@ -5771,7 +5907,7 @@ export default function AstrologyApp() {
       const care0 = F && F.summary && (F.summary.care || [])[0]; const good0 = F && F.summary && (F.summary.good || [])[0];
       const advice = [favList[0] ? `திருமணத்துக்குச் சாதகமான காலம்: ${win(favList[0])}.` : "", good0 ? `${good0}.` : "", care0 ? `கவனிக்க: ${care0}.` : ""].filter(Boolean).join(" ");
       const coverHtml = poruthamCoverHtml({ groom: person(poruthGroom, R.groom), bride: person(poruthBride, R.bride), results: R.results, score: R.totalScore, max: R.maxScore, verdict: F && F.verdict, intro: sent2(F && F.intro), advice }, location.origin);
-      openPdfWindowG(pdfShellHtml({ pro: true, title: "திருமணப் பொருத்த அறிக்கை", name: `${R.brideName || "பெண்"} — ${R.groomName || "ஆண்"}`, bodyHtml: body, theme: "porutham", coverHtml, extraCss: poruthamCss(location.origin), sub: `தசவிதப் பொருத்தம் · தோஷம் · திருமண பாவம் · தசா-புக்தி`, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) }));
+      openPdfWindowG(pdfShellHtml({ pro: true, title: "திருமணப் பொருத்த அறிக்கை", name: `${R.brideName || "பெண்"} — ${R.groomName || "ஆண்"}`, bodyHtml: body, theme: "porutham", coverHtml, extraCss: poruthamCss(location.origin), sub: `தசவிதப் பொருத்தம் · 36 குணம் · தோஷம் · திருமண பாவம் · தசா-புக்தி`, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) }));
     };
 
     return(
@@ -5810,6 +5946,15 @@ export default function AstrologyApp() {
                     <div style={{fontSize:13,color:"#1f2d4d",lineHeight:1.65}}>{v.advice}</div>
                     <ul style={{margin:"8px 0 0",paddingLeft:18,fontSize:12.5,color:"#3b4a66",lineHeight:1.7}}>{(v.reasons||[]).map((r,i)=><li key={i}>{r}</li>)}</ul>
                     {(poruthResult.full.notes||[]).map((n,i)=><div key={i} style={{fontSize:11.5,color:"#c2580c",marginTop:6,lineHeight:1.5}}>{n}</div>)}
+                    {poruthResult.timeRange && (() => { const T = poruthResult.timeRange; const fmtN = (n) => Number.isInteger(n) ? String(n) : String(n).replace(/\.5$/, "½");
+                      const sideLine = (who, sd) => sd && (sd.naks.length > 1 || sd.rashis.length > 1) ? `${who}: அன்று ${sd.naks.join(" அல்லது ")} நட்சத்திரம்${sd.rashis.length > 1 ? ` · ${sd.rashis.join(" அல்லது ")} ராசி` : ""} — நேரம் தெரிந்தால் ஒன்று உறுதியாகும்` : sd ? `${who}: அன்று முழுவதும் ${sd.naks[0]} நட்சத்திரம் — நேரம் தெரியாவிட்டாலும் நட்சத்திரப் பொருத்தம் உறுதி` : "";
+                      return (
+                        <div data-porutham-range style={{marginTop:8,padding:"8px 10px",borderRadius:10,background:"#fffdf7",border:"1px dashed #e9dcc0",fontSize:12,color:"#3b4a66",lineHeight:1.6}}>
+                          <div style={{fontWeight:700,color:"#7d6a3f"}}>பிறந்த நேரம் தெரியாதவர்க்கு — நேர்மையான வரம்பு</div>
+                          {[sideLine(poruthResult.brideName||"பெண்", T.bride), sideLine(poruthResult.groomName||"ஆண்", T.groom)].filter(Boolean).map((l,i)=><div key={i}>{l}</div>)}
+                          {T.varies && <div>தசவித மதிப்பெண் {T.score.min}–{T.score.max}/{T.score.of} · 36 குணம் {fmtN(T.guna.min)}–{fmtN(T.guna.max)}/36 (நேரத்தைப் பொறுத்து)</div>}
+                        </div>
+                      ); })()}
                   </div>
                 );
               })()}
@@ -5848,6 +5993,36 @@ export default function AstrologyApp() {
                   </div>
                 </div>
               ))}
+              {/* 36-குண அஷ்டகூடம் (2026-12-03 — போட்டி ஒப்பீடு): வட இந்திய குண மிலன் — தசவித மதிப்பெண்ணில் சேராது */}
+              {poruthResult.guna36 && (() => {
+                const G = poruthResult.guna36; const fg = G.tone === "good" ? "#2e9e4a" : G.tone === "care" ? "#c2580c" : "#d32f2f";
+                const fmtN = (n) => Number.isInteger(n) ? String(n) : String(n).replace(/\.5$/, "½");
+                return (
+                  <div data-porutham-guna style={{...card,marginTop:10,marginBottom:8}}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
+                      <span style={{fontSize:14,fontWeight:700,color:"#1b3a6b"}}>36-குணப் பொருத்தம் (அஷ்டகூடம்)</span>
+                      <span style={{fontSize:11.5,color:"#c2580c"}}>கூடுதல் (தசவித மதிப்பெண்ணில் சேராது)</span>
+                    </div>
+                    <div style={{display:"flex",alignItems:"center",gap:10,margin:"8px 0 10px"}}>
+                      <span style={{fontSize:24,fontWeight:800,color:fg,fontVariantNumeric:"tabular-nums"}}>{fmtN(G.total)}<span style={{fontSize:13,color:"#5a6478",fontWeight:600}}> / 36</span></span>
+                      <span style={{fontSize:13.5,fontWeight:700,color:fg}}>{G.grade}</span>
+                    </div>
+                    <div className="jn-xscroll" style={{overflowX:"auto"}}>
+                      <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
+                        <thead><tr style={{background:"#fff7ec"}}><th style={{textAlign:"left",padding:"6px 8px"}}>கூடம்</th><th style={{textAlign:"left",padding:"6px 8px",color:"#c2607c"}}>{poruthResult.brideName||"பெண்"}</th><th style={{textAlign:"left",padding:"6px 8px",color:"#5565b8"}}>{poruthResult.groomName||"ஆண்"}</th><th style={{textAlign:"right",padding:"6px 8px"}}>மதிப்பெண்</th></tr></thead>
+                        <tbody>{G.kootas.map((k,i)=>(
+                          <tr key={i} style={{borderBottom:"1px solid #f6efe6"}}>
+                            <td style={{padding:"7px 8px",fontWeight:600,color:"#1f2d4d"}}>{k.name}{k.desc ? <div style={{fontSize:11,fontWeight:400,color:"#5a6478",lineHeight:1.45}}>{k.desc}</div> : null}</td>
+                            <td style={{padding:"7px 8px",color:"#3b4a66"}}>{k.bride}</td>
+                            <td style={{padding:"7px 8px",color:"#3b4a66"}}>{k.groom}</td>
+                            <td style={{padding:"7px 8px",textAlign:"right",fontWeight:700,fontVariantNumeric:"tabular-nums",color:k.score>=k.max?"#1e7d32":k.score>0?"#c2580c":"#d32f2f"}}>{fmtN(k.score)}/{k.max}</td>
+                          </tr>))}</tbody>
+                      </table>
+                    </div>
+                    {G.exceptions.length > 0 && <div style={{fontSize:12,color:"#1e7d32",marginTop:8,lineHeight:1.5}}>{G.exceptions.join(" · ")}</div>}
+                  </div>
+                );
+              })()}
               {/* தசா-பொருத்தம் — கூடுதல் தகவல் (10-பொருத்த மதிப்பெண்ணில் சேராது) */}
               {poruthResult.dashaCompat && (
                 <div style={{...card,padding:"12px 16px",marginBottom:6,display:"flex",alignItems:"center",gap:12,
@@ -6471,7 +6646,7 @@ export default function AstrologyApp() {
           <div data-cal-activity style={{marginBottom:10}}>
             <div style={{fontSize:12.5,fontWeight:700,color:"#5a6478",margin:"0 2px 6px"}}>{t("cal.forWhat")}</div>
             <div className="jn-xscroll" style={{display:"flex",gap:6,overflowX:"auto",paddingBottom:2}}>
-              {[["",t("cal.actAll")],...["marriage","house","vehicle","travel","business","gold"].map((k)=>[k,t(`cal.act.${k}`)])].map(([k,label])=>(
+              {[["",t("cal.actAll")],...["marriage","house","vehicle","travel","business","gold","naming"].map((k)=>[k,t(`cal.act.${k}`)])].map(([k,label])=>(
                 <button key={k||"all"} data-cal-act={k||"all"} onClick={()=>setCalActivity(k)} style={{flexShrink:0,minHeight:36,padding:"6px 13px",borderRadius:999,fontSize:13,fontWeight:700,cursor:"pointer",
                   border:`1px solid ${calActivity===k?"#f07a1f":"#f6c99c"}`,background:calActivity===k?"#f07a1f":"#ffffff",color:calActivity===k?"#ffffff":"#d9610e"}}>{label}</button>
               ))}
