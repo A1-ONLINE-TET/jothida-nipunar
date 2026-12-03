@@ -226,7 +226,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
       const dg = dignityOf(p.ta); const ctx = (R.planetContext || []).find((c) => c.ta === p.ta);
       const strong = u ? u.composite >= 55 : (dg === "உச்சம்" || dg === "ஆட்சி" || dg === "மூலத்திரிகோணம்" || dg === "நட்பு வீடு");
       const isNode = ["ராகு", "கேது"].includes(p.ta);
-      return paras(`${p.ta} — ${p.rashi}, ${ORD(p.house)} வீடு`, [
+      return Object.assign(paras(`${p.ta} — ${p.rashi}, ${ORD(p.house)} வீடு`, [
         `${p.ta} உங்கள் ஜாதகத்தில் ${p.rashi} ராசியில், ${p.nakshatraTa} நட்சத்திரம் ${ORD(p.pada)} பாதத்தில், லக்னத்திலிருந்து ${ORD(p.house)} வீட்டில் நிற்கிறார். ${p.ta} குறிப்பது: ${PS.karaka || ""}.`,
         !isNode && DIGNITY_SPEECH[dg] ? `நிலை: ${DIGNITY_SPEECH[dg]}.${p.isRetrograde ? " வக்ர கதி — பலன்கள் உள்நோக்கி, தாமதமாக ஆனால் ஆழமாக." : ""}${p.isCombust ? " அஸ்தங்கம் — இந்தக் கிரகத்தின் விஷயங்களில் கூடுதல் முயற்சி தேவை." : ""}` : null,
         fn && fn.nature ? natureLine(p.ta, fn) : null,
@@ -234,7 +234,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
         ctx && ctx.chain?.length ? `மற்ற கிரகங்களின் தொடர்பு: ${ctx.chain.slice(0, 3).map((c) => c.text).join("; ")}.` : null,
         av && av.deeptadiDesc ? `அவஸ்தை ${av.deeptadi} — ${av.deeptadiDesc}.` : null,
         isNode ? `நல்ல பக்கம்: ${PS.good} கவனிக்க: ${PS.weak}` : strong ? PS.good : PS.weak,
-      ]);
+      ]), { art: `graha:${p.ta}` }); // art = கிரகப் படம் (client: /pdf/graha/<n>.webp)
     }),
   });
 
@@ -308,7 +308,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
     if (ak2 === "health" && R.familyHealthData?.healthTendencies?.length) {
       extra.push(`உடல்நலத்தில் கவனிக்க வேண்டிய பகுதிகள்: ${R.familyHealthData.healthTendencies.slice(0, 4).map((t) => `${t.planet} — ${t.area}`).join("; ")}. இவை முன்னெச்சரிக்கைக் குறிப்புகள்; எந்த உடல்நலப் பிரச்சினைக்கும் மருத்துவரே முதல் படி.`);
     }
-    areaSections.push(sec(title,
+    areaSections.push(Object.assign(sec(title,
       B.boxes([{ tone: toneOfColor(ka?.verdictColor || b?.verdictColor), title: ka?.verdict || b?.verdict || "", text: ka?.summary || b?.summary || "" }]),
       factors.length ? B.list(factors, `${V}, இந்தப் பிரிவின் முக்கியக் காரணிகள்`) : null,
       B.paras([
@@ -319,7 +319,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
         wins.length ? `${caution ? "கவனமாக இருக்க வேண்டிய காலங்கள்" : "இந்தப் பிரிவுக்குச் சாதகமான காலங்கள்"}: ${wins.map(winLine).join("; ")}.` : (b?.timing ? (caution ? "வரும் பன்னிரண்டு ஆண்டுகளில் இந்தப் பிரிவில் தனிக் கவனக் காலம் தெரியவில்லை." : "வரும் பன்னிரண்டு ஆண்டுகளில் இந்தப் பிரிவுக்குத் தனியே வலுவான தூண்டல் காலம் தெரியவில்லை — இருக்கும் நிலையே தொடரும்; முயற்சியே முன்னெடுக்கும்.") : null),
         b?.remedy?.items?.length ? `இந்தப் பிரிவுக்கான பரிகாரம்: ${b.remedy.items.slice(0, 2).map((it) => it.title).join("; ")} — விரிவு பரிகாரப் பகுதியில்.` : null,
       ]),
-    ));
+    ), { art: ak2 })); // art = பிரிவுப் படம் (client: /pdf/<key>.webp)
   }
   const ov = IG?.overview;
   chapters.push({
@@ -487,7 +487,7 @@ export function docStrings(doc) {
   const out = [];
   const walk = (v, key) => {
     if (v == null) return;
-    if (typeof v === "string") { if (!["key", "kind", "tone", "type", "ayanamsaKey", "ampm"].includes(key)) out.push(v); return; }
+    if (typeof v === "string") { if (!["key", "kind", "tone", "type", "ayanamsaKey", "ampm", "art"].includes(key)) out.push(v); return; }
     if (Array.isArray(v)) { v.forEach((x) => walk(x, key)); return; }
     if (typeof v === "object") { if (v.type === "chart") return; for (const [k, x] of Object.entries(v)) walk(x, k); }
   };

@@ -26,7 +26,7 @@ import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport 
 import { payStatus, payFor } from "./pay.js";
 import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED } from "./products.js";
 import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
-import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa } from "./report-render.js";
+import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa, pdfArtUrl, rasiIcons } from "./report-render.js";
 
 // ── FREE MODE ──────────────────────────────────────────────────────
 // இப்போது எல்லாம் இலவசம். ஆழமான AI பதிலுக்கு பணம் தேவையில்லை.
@@ -2522,8 +2522,9 @@ export default function AstrologyApp() {
         const html = renderDocHtml(doc, {
           chartSVG: (c) => chartSVGString(c.planets, c.lagnaIdx, c.title, c.kind === "navamsa"),
           logoUrl: `${location.origin}/logo/sathya-astro.webp`,
+          origin: location.origin, // படங்கள் (/pdf/*.webp — முகப்பு, பிரிவு, ராசி, கிரகம்)
           ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name,
-          generatedOn: new Date().toLocaleDateString("ta-IN"),
+          generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }),
         });
         openPdfWindow(html, "PDF");
       } catch (e) {
@@ -2612,10 +2613,11 @@ export default function AstrologyApp() {
       } catch (e) { const w = window.open("", "_blank"); if (w) { w.document.write(html); w.document.close(); } else alert(title); }
     };
     // எல்லா PDF-க்கும் ஒரே கூடு (2026-12-02): theme நிறம் + "கொடுத்த விவரம்" பெட்டி + நிறப் பகுதிகள் + மஞ்சள் முனைகள் + சரவண பவ (src/report-render.js)
-    const pdfShell = (title, name, bodyHtml, theme = "full", givenHtml = "", sub = "") => pdfShellHtml({ title, name, bodyHtml, theme, givenHtml, sub, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) });
+    // எல்லா PDF-உம் ஹை ப்ரொஃபஷனல் தோற்றம் (pro) + தலைப்புக்குக் கீழ் அந்த அறிக்கையின் படம் (heroUrl = /pdf/<theme>.webp; 2026-12-03)
+    const pdfShell = (title, name, bodyHtml, theme = "full", givenHtml = "", sub = "", heroKey = theme) => pdfShellHtml({ pro: true, title, name, bodyHtml, theme, givenHtml, sub, heroUrl: pdfArtUrl(heroKey, location.origin), logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) });
     const pdfSec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${title}</span></div><div class="sec-in">${inner}</div></div>`;
     const pdfLine = (txt) => `<div class="olabox">${escapeHtml(stripEmoji(String(txt)))}</div>`;
-    const pdfInfo = (h) => givenBoxHtml({ name: formData.name, dob: formData.dob, tob: formData.tob, ampm: formData.ampm, pob: formData.pob, gender: formData.gender }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]]);
+    const pdfInfo = (h) => givenBoxHtml({ name: formData.name, dob: formData.dob, tob: formData.tob, ampm: formData.ampm, pob: formData.pob, gender: formData.gender }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]], { icons: rasiIcons(h.lagnaName, h.moonRashi, location.origin) });
     const pdfDasha = () => dashaData && dashaData.dashas ? pdfSec("விம்சோத்தரி தசை", `<table class="pt"><thead><tr><th>தசை</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${dashaData.dashas.map((d,i)=>`<tr${d.isCurrent?' style="background:#fff7ec;font-weight:700"':i%2?' class="alt"':''}><td>${d.name}</td><td>${d.startDate instanceof Date ? d.startDate.toLocaleDateString("ta-IN") : ""}</td><td>${d.endDate instanceof Date ? d.endDate.toLocaleDateString("ta-IN") : ""}</td></tr>`).join("")}</tbody></table>`) : "";
     // ஒரு வாழ்க்கைப் பிரிவின் அறிக்கை — தீர்ப்பு, எல்லாக் காரணிகள், ஒருங்கிணைந்த ஆதரவு/கவனம், எல்லாக் காலங்கள், தசை/கோசாரம், தோஷம், பரிகாரம், engine விரிவுரை (அரட்டையின் அதே பதில்), தசை அட்டவணை
     const downloadAreaPDF = async (areaKey) => {
@@ -5733,7 +5735,7 @@ export default function AstrologyApp() {
       const subh = (t) => `<div class="sub-h">${t}</div>`;
       const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
       const F = R.full; const nB = escapeHtml(R.brideName || "பெண்"), nG = escapeHtml(R.groomName || "ஆண்");
-      const gv = (x, h, who, cur) => givenBoxHtml({ name: x.name, dob: x.dob, tob: x.tob, ampm: x.ampm, pob: x.pob, gender: who, extra: cur ? ["நடப்பு தசை", `${cur.name} (${fmtMYta(cur.start)} — ${fmtMYta(cur.end)})`] : null }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]], { title: who === "பெண்" ? "மணமகள்" : "மணமகன்" });
+      const gv = (x, h, who, cur) => givenBoxHtml({ name: x.name, dob: x.dob, tob: x.tob, ampm: x.ampm, pob: x.pob, gender: who, extra: cur ? ["நடப்பு தசை", `${cur.name} (${fmtMYta(cur.start)} — ${fmtMYta(cur.end)})`] : null }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]], { title: who === "பெண்" ? "மணமகள்" : "மணமகன்" }, { icons: rasiIcons(h.lagnaName, h.moonRashi, location.origin) });
       const givenHtml = `<div class="given-two">${gv(poruthBride, R.bride, "பெண்", F && F.bride && F.bride.currentDasha)}${gv(poruthGroom, R.groom, "ஆண்", F && F.groom && F.groom.currentDasha)}</div>`;
       // 1. தீர்ப்பு
       const top = F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b>${escapeHtml(F.verdict.label)} (பத்துப் பொருத்தம் ${R.totalScore}/${R.maxScore})</b>${escapeHtml(F.intro || "")}</div>${(F.notes || []).map((n) => `<div class="olainote" style="margin-top:8px">${escapeHtml(n)}</div>`).join("")}`) : "";
@@ -5763,7 +5765,7 @@ export default function AstrologyApp() {
       // 7. சுருக்கம்
       const sumH = F && F.summary ? sec("சுருக்கம்", `<div class="two"><div class="box good"><b>சாதகமானவை</b>${(F.summary.good || []).slice(0, 5).map((g) => `• ${escapeHtml(g)}<br>`).join("")}</div><div class="box care"><b>கவனிக்க வேண்டியவை</b>${(F.summary.care || []).slice(0, 5).map((g) => `• ${escapeHtml(g)}<br>`).join("")}</div></div>`) : "";
       const body = [top, charts, ten, dosha, house, timing, sumH].join("");
-      openPdfWindowG(pdfShellHtml({ pro: true, title: "திருமணப் பொருத்த அறிக்கை", name: `${R.brideName || "பெண்"} — ${R.groomName || "ஆண்"}`, bodyHtml: body, theme: "porutham", givenHtml, sub: `தசவிதப் பொருத்தம் · தோஷம் · திருமண பாவம் · தசா-புக்தி`, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }), footNote: `கணக்கு முறை: ${(AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம், ராசி வீடுகள் அடிப்படையில் பாவம், சராசரி ராகு-கேது, விம்சோத்தரி தசை` }));
+      openPdfWindowG(pdfShellHtml({ pro: true, title: "திருமணப் பொருத்த அறிக்கை", name: `${R.brideName || "பெண்"} — ${R.groomName || "ஆண்"}`, bodyHtml: body, theme: "porutham", givenHtml, heroUrl: pdfArtUrl("marriage", location.origin), sub: `தசவிதப் பொருத்தம் · தோஷம் · திருமண பாவம் · தசா-புக்தி`, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }), footNote: `கணக்கு முறை: ${(AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம், ராசி வீடுகள் அடிப்படையில் பாவம், சராசரி ராகு-கேது, விம்சோத்தரி தசை` }));
     };
 
     return(

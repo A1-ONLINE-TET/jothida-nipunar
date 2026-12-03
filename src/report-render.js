@@ -6,6 +6,19 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { RASHIS, NAKSHATRAS } from "./engine.js";
 
+// ── PDF படங்கள் (2026-12-03 — உரிமையாளர்: "ஒவ்வொரு PDF-க்கும் தேவைப்படும் இடங்களில் படங்கள்; மிகப் பெரியதும் சிறியதும் இல்லாமல்") ──
+// public/pdf/<area>.webp (720px, 12 வாழ்க்கைப் பிரிவு + full + yearly; திருமணம் = ஆண் மாலையிட, பெண் நாணித் தலைகுனிந்து — உரிமையாளர் 2026-12-03),
+// public/pdf/rasi/<1..12>.webp (240px, 12 ராசிச் சின்னம்), public/pdf/graha/<1..9>.webp (240px, 9 கிரகம்) — Canva Pro AI render, scratchpad `pdfimg.py`.
+// அளவுகள்: முகப்பு/ஹீரோ 260–300px · பிரிவு அட்டையில் வலது 150px · ராசி/கிரக சின்னம் 40–56px.
+const GRAHA_ORDER = ["சூரியன்", "சந்திரன்", "செவ்வாய்", "புதன்", "குரு", "சுக்கிரன்", "சனி", "ராகு", "கேது"];
+export const PDF_ART_KEYS = ["marriage", "career", "wealth", "health", "education", "children", "family", "property", "business", "foreign", "self", "spirituality", "full", "yearly"];
+/** பிரிவு/அறிக்கைப் படம் URL — origin (location.origin / "") + /pdf/<key>.webp; அறியாத key → "" */
+export const pdfArtUrl = (key, origin = "") => (PDF_ART_KEYS.includes(key) ? `${origin}/pdf/${key}.webp` : "");
+/** ராசிப் பெயர் (தமிழ்) → /pdf/rasi/<n>.webp; அறியாதது → "" */
+export const rasiArtUrl = (rashiName, origin = "") => { const i = RASHIS.indexOf(String(rashiName || "").trim()); return i >= 0 ? `${origin}/pdf/rasi/${i + 1}.webp` : ""; };
+/** கிரகப் பெயர் (தமிழ்) → /pdf/graha/<n>.webp */
+export const grahaArtUrl = (planetTa, origin = "") => { const i = GRAHA_ORDER.indexOf(String(planetTa || "").trim()); return i >= 0 ? `${origin}/pdf/graha/${i + 1}.webp` : ""; };
+
 export const P_SHORT = {"சூரியன்":"சூ","சந்திரன்":"சந்","செவ்வாய்":"செவ்","புதன்":"புத","குரு":"கு","சுக்கிரன்":"சுக்","சனி":"சனி","ராகு":"ராகு","கேது":"கேது"};
 export const pShortTa = (ta) => P_SHORT[ta] || String(ta || "").slice(0, 3);
 export const NAK_SHORT = [
@@ -141,6 +154,18 @@ table.pt td{padding:6px 8px;line-height:1.6}table.pt th{padding:7px 8px}
 .cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:11px}.cmp th{text-align:left;font-size:10.5px;color:#5a6478;padding:0 8px}
 .cmp td{vertical-align:top;background:#fdf9f3;border:1px solid #efe4d6;padding:8px 10px;border-radius:10px;line-height:1.7}
 .cmp td.ok{background:#e6f5e8;border-color:#cfead3;color:#1f5a41;font-weight:700}
+.hero{text-align:center;margin:4px 0 14px;page-break-inside:avoid}.hero img{width:260px;max-width:60%;height:auto}
+.cover .hero{margin:6px 0 4px}.cover .hero img{width:300px}
+.sec-art{float:right;width:150px;height:auto;margin:0 0 10px 16px}
+.sec-in .box,.sec-in .list,.sec-in table{overflow:hidden}
+.sec-in::after{content:"";display:block;clear:both}
+.sec-hd img.p-ico{width:40px;height:40px;object-fit:contain;margin-left:auto}
+.given-icons{display:flex;gap:14px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.given-icons div{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#5a6478;font-weight:600}
+.given-icons img{width:48px;height:48px;object-fit:contain}
+.given-icons b{display:block;font-size:11.5px;color:#1b3a6b}
+.ch-hd{display:flex;align-items:center;gap:12px}.ch-hd .ch-t{flex:1}.ch-hd img{width:56px;height:56px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.page.wm-on .wm1{display:block}
 `;
 
 // மங்கள அலங்காரம் — ஒவ்வொரு பக்கத்திலும் நான்கு முனையில் கையால் தடவிய மஞ்சள் (turbulence = சீரற்ற விளிம்பு, blur = மென்மை, குங்குமப் புள்ளி)
@@ -173,7 +198,7 @@ body{background:#fff;padding:0}
 .sec{border:none;border-radius:0;margin:0 0 22px;background:transparent}
 .sec-hd{background:transparent;border-left:none;border-bottom:1.5px solid #f07a1f;padding:4px 0 6px;font-size:13.5px;color:#1b3a6b;counter-increment:sec}
 .sec-hd span::before{content:counter(sec,decimal-leading-zero) "  ";color:#f07a1f;font-family:'Noto Sans Tamil',sans-serif;font-weight:700;letter-spacing:1px}
-.body{counter-reset:sec}
+.body{counter-reset:sec}.ch{counter-reset:sec}
 .sec-in{padding:10px 0 0}
 table.pt{border:none;font-size:10.5px}
 table.pt th{background:transparent;color:#5a6478;font-size:10px;font-weight:600;border-bottom:1.5px solid #f6c99c;padding:6px 8px;letter-spacing:.2px}
@@ -196,12 +221,19 @@ const esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 export const tobTa = (tob, ampm) => (tob ? `${tob} ${ampm === "PM" ? "மாலை" : "காலை"}` : "—");
 /**
  * "கொடுத்த விவரம்" பெட்டி. given = { name, dob, tob, ampm, pob, gender } (பயனர் தட்டச்சு செய்தவை அப்படியே);
- * derived = [[label, value], …] (லக்னம், ராசி, நட்சத்திரம் …); opts.title, opts.accent/tint/line (ஒரு நபர் அட்டைக்குத் தனி நிறம்)
+ * derived = [[label, value], …] (லக்னம், ராசி, நட்சத்திரம் …); opts.title, opts.accent/tint/line (ஒரு நபர் அட்டைக்குத் தனி நிறம்);
+ * opts.icons = [{label, name, src}] — லக்ன/சந்திர ராசிச் சின்னங்கள் (rasiArtUrl) கீழ் வரிசையில்
  */
 export function givenBoxHtml(given = {}, derived = [], opts = {}) {
   const cells = [["பெயர்", given.name || "—"], ["பிறந்த தேதி", given.dob || "—"], ["பிறந்த நேரம்", tobTa(given.tob, given.ampm)], ["பிறந்த இடம்", given.pob || "— (சென்னை எனக் கொள்ளப்பட்டது)"], given.gender ? ["பாலினம்", given.gender] : null, given.extra ? [given.extra[0], given.extra[1]] : null].filter(Boolean);
   const style = opts.accent ? ` style="--g2:${opts.accent};--g3:${opts.accent};--tint:${opts.tint || "#fff"};--line:${opts.line || "#efe4d6"}"` : "";
-  return `<div class="given"${style}><div class="given-hd">${esc2(opts.title || "கொடுத்த விவரம்")}</div><div class="given-grid">${cells.map(([k, v]) => `<div class="given-cell"><span>${esc2(k)}</span><b>${esc2(v)}</b></div>`).join("")}</div>${derived.length ? `<div class="given-sub">${derived.map(([k, v]) => `${esc2(k)}: <b>${esc2(v)}</b>`).join(" · ")}</div>` : ""}</div>`;
+  const icons = (opts.icons || []).filter((x) => x && x.src);
+  const iconsHtml = icons.length ? `<div class="given-icons">${icons.map((x) => `<div><img src="${esc2(x.src)}" alt=""/><span><b>${esc2(x.name || "")}</b>${esc2(x.label || "")}</span></div>`).join("")}</div>` : "";
+  return `<div class="given"${style}><div class="given-hd">${esc2(opts.title || "கொடுத்த விவரம்")}</div><div class="given-grid">${cells.map(([k, v]) => `<div class="given-cell"><span>${esc2(k)}</span><b>${esc2(v)}</b></div>`).join("")}</div>${derived.length ? `<div class="given-sub">${derived.map(([k, v]) => `${esc2(k)}: <b>${esc2(v)}</b>`).join(" · ")}</div>` : ""}${iconsHtml}</div>`;
+}
+/** கொடுத்த விவரப் பெட்டிக்கான ராசிச் சின்னங்கள்: லக்ன ராசி + சந்திர ராசி (இருந்தால்) */
+export function rasiIcons(lagnaName, moonName, origin = "") {
+  return [["லக்னம்", lagnaName], ["ராசி", moonName]].map(([label, name]) => ({ label, name, src: rasiArtUrl(name, origin) })).filter((x) => x.src);
 }
 /** உடலில் உள்ள ஒவ்வொரு `<div class="sec">`-க்கும் palette நிறம் + வரிசை எண் (தலைப்பில்) */
 export function colorizeSections(html) {
@@ -213,24 +245,42 @@ export function colorizeSections(html) {
 }
 /**
  * அறிக்கை HTML கூடு — எல்லா PDF-க்கும் ஒன்றே: theme தலைப்புப் பட்டை + "கொடுத்த விவரம்" பெட்டி + நிறப் பகுதிகள்.
- * opts: { title, name, sub, bodyHtml, theme (PDF_THEMES key or {g,tint,line}), givenHtml, logoUrl, ayanamsaName, generatedOn, footNote }
+ * opts: { title, name, sub, bodyHtml, theme (PDF_THEMES key or {g,tint,line}), givenHtml, logoUrl, ayanamsaName, generatedOn, footNote,
+ *         pro (ஹை ப்ரொஃபஷனல் தோற்றம்), heroUrl (தலைப்புக்குக் கீழ் 260px படம் — pdfArtUrl), wm (pro-இல் "சரவண பவ" காட்ட) }
  */
 export function pdfShellHtml(opts) {
   const th = (typeof opts.theme === "object" && opts.theme) || PDF_THEMES[opts.theme] || PDF_THEMES.full;
   const vars = `--g1:${th.g[0]};--g2:${th.g[1]};--g3:${th.g[2]};--tint:${th.tint};--line:${th.line}`;
   return `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${esc2(opts.name)} — ${esc2(opts.title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}</style></head><body>${PDF_DECOR}<div class="page" style="${vars}">
+<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}</style></head><body>${PDF_DECOR}<div class="page${opts.wm ? " wm-on" : ""}" style="${vars}">
 <div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<div class="ttl"><h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div></div>
-<div class="body">${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
+<div class="body">${opts.heroUrl ? `<div class="hero"><img src="${esc2(opts.heroUrl)}" alt=""/></div>` : ""}${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
 <div class="ftr">ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc2(opts.generatedOn || "")}${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}</div>
 </div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// அதிகாரத் தலைப்பில் வலது பக்கம் சிறு படம் (56px): பிறப்பு/கோசாரம் → ஆண்டு (சூரிய-சந்திர-நாட்காட்டி), சக்கரம் → லக்ன ராசிச் சின்னம்,
+// லக்னம் → சந்திர ராசிச் சின்னம், யோகம்/தசை/சிறப்பு → ஆலோசனை ஓடுகளின் படங்கள் (public/needs/), பரிகாரம் → ஆன்மீகம். மற்றவை படம் இல்லை.
+function chapterIcon(ch, doc, origin = "") {
+  const m = doc.meta || {};
+  switch (ch.key) {
+    case "birth": case "transit": return pdfArtUrl("yearly", origin);
+    case "charts": return rasiArtUrl(m.lagna, origin);
+    case "lagna": return rasiArtUrl(m.moonRashi, origin) || rasiArtUrl(m.lagna, origin);
+    case "yogas": return `${origin}/needs/yogas.webp`;
+    case "dasha": return `${origin}/needs/advanced.webp`;
+    case "special": return `${origin}/needs/doshas.webp`;
+    case "remedy": return pdfArtUrl("spirituality", origin);
+    case "life": return `${origin}/needs/fullreading.webp`;
+    default: return "";
+  }
+}
 /**
- * ஆவணம் → முழு HTML (அச்சுக்கு). opts: { chartSVG(block) → svg string, logoUrl, ayanamsaName, generatedOn, originNote }
+ * ஆவணம் → முழு HTML (அச்சுக்கு). opts: { chartSVG(block) → svg string, logoUrl, ayanamsaName, generatedOn, origin (படங்களுக்கு location.origin),
+ *   pro (இயல்பு true — 2026-12-03 முதல் எல்லா PDF-உம் ஹை ப்ரொஃபஷனல் தோற்றம்) }
  */
 export function renderDocHtml(doc, opts = {}) {
   const chartSVG = opts.chartSVG || ((c) => chartSVGString(c.planets, c.lagnaIdx, c.title, c.kind === "navamsa"));
@@ -243,18 +293,27 @@ export function renderDocHtml(doc, opts = {}) {
     if (b.type === "chart") { try { return `<div class="charts"><div>${chartSVG(b)}</div></div>`; } catch (_) { return ""; } }
     return "";
   };
-  const section = (s) => `<div class="sec"><div class="sec-hd"><span>${esc(s.title || "")}</span></div><div class="sec-in">${(s.blocks || []).map(block).join("")}</div></div>`;
+  const origin = opts.origin || "";
+  // section.art: "<area key>" → பிரிவுப் படம் வலது பக்கம் (150px); "graha:<கிரகம்>" → தலைப்பில் கிரகச் சின்னம் (40px)
+  const artOf = (s) => {
+    if (!s.art) return { head: "", body: "" };
+    if (s.art.startsWith("graha:")) { const u = grahaArtUrl(s.art.slice(6), origin); return { head: u ? `<img class="p-ico" src="${esc(u)}" alt=""/>` : "", body: "" }; }
+    const u = pdfArtUrl(s.art, origin); return { head: "", body: u ? `<img class="sec-art" src="${esc(u)}" alt=""/>` : "" };
+  };
+  const section = (s) => { const a = artOf(s); return `<div class="sec"><div class="sec-hd"><span>${esc(s.title || "")}</span>${a.head}</div><div class="sec-in">${a.body}${(s.blocks || []).map(block).join("")}</div></div>`; };
   const sectionNoTitle = (s) => `<div style="margin-bottom:14px">${(s.blocks || []).map(block).join("")}</div>`;
   // அதிகாரத் தலைப்பு = palette நிறம் (சுழற்சி); அதன் பகுதிகளும் அதே நிறக் குடும்பம்
   const chapters = (doc.chapters || []).map((ch, i) => {
     const [acc, tint] = SEC_PALETTE[i % SEC_PALETTE.length];
     const inner = (ch.sections || []).map((s) => (s.title ? section(s) : sectionNoTitle(s))).join("").replace(/<div class="sec">/g, `<div class="sec" style="--acc:${acc};--tint:${tint}">`);
-    return `<div class="ch"><div class="ch-hd" style="background:linear-gradient(135deg,${acc},${acc}cc)">${i + 1}. ${esc(ch.title)}<small>${esc(doc.name)} · ${esc(doc.title)}</small></div>${ch.lead ? `<div class="lead" style="background:${tint};border-color:${acc}55">${esc(ch.lead)}</div>` : ""}${inner}</div>`;
+    const icon = chapterIcon(ch, doc, origin);
+    return `<div class="ch"><div class="ch-hd" style="background:linear-gradient(135deg,${acc},${acc}cc)"><div class="ch-t">${i + 1}. ${esc(ch.title)}<small>${esc(doc.name)} · ${esc(doc.title)}</small></div>${icon ? `<img src="${esc(icon)}" alt=""/>` : ""}</div>${ch.lead ? `<div class="lead" style="background:${tint};border-color:${acc}55">${esc(ch.lead)}</div>` : ""}${inner}</div>`;
   }).join("");
   const toc = `<div class="sec"><div class="sec-hd"><span>பொருளடக்கம்</span></div><div class="sec-in toc">${(doc.chapters || []).map((ch, i) => `<div><span style="color:${SEC_PALETTE[i % SEC_PALETTE.length][0]};font-weight:700">${i + 1}.</span> ${esc(ch.title)}</div>`).join("")}</div></div>`;
   const m = doc.meta || {};
   const given = m.given || { name: doc.name, dob: m.dob, tob: m.time, ampm: "", pob: m.pob };
-  const givenHtml = givenBoxHtml(given, [["லக்னம்", m.lagna], ["ராசி", m.moonRashi], ["நட்சத்திரம்", `${m.nakshatra} ${m.pada}ஆம் பாதம்`], ["அயனாம்சம்", opts.ayanamsaName || "லாஹிரி"]]);
-  const cover = `<div class="cover">${opts.logoUrl ? `<img src="${esc(opts.logoUrl)}" alt="" style="width:220px"/>` : ""}<div class="big">${esc(doc.title)}</div><div style="font-size:15px;font-weight:700">${esc(doc.name)}</div></div>`;
-  return pdfShellHtml({ title: doc.title, name: doc.name, bodyHtml: cover + givenHtml + toc + chapters, theme: opts.theme || "full", logoUrl: opts.logoUrl, ayanamsaName: opts.ayanamsaName, generatedOn: opts.generatedOn || doc.generated || "" });
+  const givenHtml = givenBoxHtml(given, [["லக்னம்", m.lagna], ["ராசி", m.moonRashi], ["நட்சத்திரம்", `${m.nakshatra} ${m.pada}ஆம் பாதம்`], ["அயனாம்சம்", opts.ayanamsaName || "லாஹிரி"]], { icons: rasiIcons(m.lagna, m.moonRashi, origin) });
+  const hero = pdfArtUrl("full", origin);
+  const cover = `<div class="cover">${opts.logoUrl ? `<img src="${esc(opts.logoUrl)}" alt="" style="width:220px"/>` : ""}<div class="big">${esc(doc.title)}</div><div style="font-size:15px;font-weight:700">${esc(doc.name)}</div>${hero ? `<div class="hero"><img src="${esc(hero)}" alt=""/></div>` : ""}</div>`;
+  return pdfShellHtml({ title: doc.title, name: doc.name, bodyHtml: cover + givenHtml + toc + chapters, theme: opts.theme || "full", logoUrl: opts.logoUrl, ayanamsaName: opts.ayanamsaName, generatedOn: opts.generatedOn || doc.generated || "", pro: opts.pro !== false, wm: true });
 }
