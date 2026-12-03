@@ -321,86 +321,117 @@ table.pt tr.alt td,table.pt tr:nth-child(even) td{background:#fcf7ec}
 .box.good{border-left-color:#2e7d5b}.box.care{border-left-color:#c0564f}.box.neutral{border-left-color:#c9962b}.box.neutral::before{background:#9a7a2a}
 .charts>div{background:#fff;border:1px solid #e3cfa6;border-radius:10px}
 .ftr{border-top:2px solid #8b1538;color:#6b5a3a;background:transparent}
-.end-border{height:12mm;background:url(PBORDER) center/100% auto no-repeat;border-radius:4px;margin:4px 0 6px}
+.end-border{height:14mm;background:url(PBORDER) center/auto 14mm repeat-x;border-radius:4px;margin:4px 0 6px}
 .hero{display:none}
-/* முகப்புப் பக்கம் */
-.pcover{page-break-after:always;font-size:10.5px;margin-top:-4px;color:#1e2a3b;--mar:#8b1538;--gold:#c9962b}
-.pc-banner{position:relative;height:50mm;border-radius:10px;overflow:hidden;background:#f7ecd6 url(PBANNER) center/cover no-repeat;margin:8px 0 10px;border:1px solid #e3cfa6}
-.pc-plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58%;text-align:center;background:linear-gradient(180deg,#9a1b42,#6b0f2a);color:#fff;border:3px solid var(--gold);border-radius:10px;padding:8px 14px 9px;box-shadow:0 2px 8px rgba(80,20,40,.3)}
-.pc-plate::before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,230,170,.7);border-radius:7px;pointer-events:none}
-.pc-plate h2{font-size:22px;font-weight:700;letter-spacing:.5px;color:#fff3d6;line-height:1.3}
-.pc-plate p{font-size:9.5px;color:#ffe9c2;margin-top:2px;line-height:1.5}
-.pc-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
-.pc-card{background:#fff;border:1px solid #e3cfa6;border-radius:10px;overflow:hidden;page-break-inside:avoid}
-.pc-ch{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#fff;font-weight:700;font-size:12px}
-.pc-card.groom .pc-ch{background:linear-gradient(90deg,#1f4e9c,#2f6ec4)}
-.pc-card.bride .pc-ch{background:linear-gradient(90deg,#b8456e,#d4668c)}
-.pc-ch svg{width:30px;height:30px;flex-shrink:0;background:#fff;border-radius:50%;padding:3px}
-.pc-card table{width:100%;border-collapse:collapse;font-size:10.5px}
-.pc-card td{padding:3px 10px;border-bottom:1px solid #f3eadb;line-height:1.5;vertical-align:top}
-.pc-card tr:last-child td{border-bottom:none}
-.pc-card td:first-child{width:38%;color:#6b5a3a;font-weight:600}
-.pc-card td:last-child{font-weight:600;color:#1e2a3b;font-variant-numeric:tabular-nums}
-.pc-mid{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-bottom:8px}
-.pc-t{font-size:12px;font-weight:700;color:var(--mar);display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.pc-t::before{content:"";width:5px;height:14px;border-radius:3px;background:linear-gradient(180deg,var(--gold),var(--mar))}
-.pc-ten{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:8px 10px}
-.pc-ten table{width:100%;border-collapse:collapse;font-size:10.5px}
-.pc-ten th{background:#6b0f2a;color:#ffe9c2;font-weight:700;padding:5px 8px;text-align:left;font-size:10px}
-.pc-ten th:first-child{border-radius:6px 0 0 0}.pc-ten th:last-child{border-radius:0 6px 0 0;text-align:center}
-.pc-ten td{padding:3px 8px;border-bottom:1px solid #f1e6d2;line-height:1.5}
-.pc-ten tr:nth-child(even) td{background:#fcf7ec}
-.pc-ten td:first-child{width:14%;color:#6b5a3a;text-align:center;font-variant-numeric:tabular-nums}
-.pc-ten td:last-child{text-align:center;width:18%}
-.pc-ten .ok svg{width:14px;height:14px;vertical-align:middle}
-.pc-ten .no{color:#c0564f;font-weight:700}
-.pc-ten tfoot td{font-weight:700;color:var(--mar);background:#f7eedc;border-bottom:none;text-align:right}
-.pc-right{display:flex;flex-direction:column;gap:8px}
-.pc-res{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:8px 10px;text-align:center;position:relative}
-.pc-res .pc-t{justify-content:center}
-.pc-kal{display:block;width:62px;height:auto;margin:0 auto 2px}
-.pc-score{font-size:11px;color:#6b5a3a;margin-bottom:5px}.pc-score b{font-size:18px;color:#1e2a3b;font-variant-numeric:tabular-nums;margin-left:4px}
-.pc-pill{display:inline-block;padding:4px 16px;border-radius:999px;font-weight:700;font-size:11.5px;color:#fff;background:#2e7d5b}
-.pc-pill.care{background:#9a7a2a}.pc-pill.bad{background:#c0564f}
-.pc-list{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:8px 10px;flex:1}
-.pc-list ul{list-style:none;margin:0;padding:0}
-.pc-list li{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:10.5px;font-weight:600;color:#3b2a1a;border-bottom:1px dashed #efe3cc}
-.pc-list li:last-child{border-bottom:none}
-.pc-list svg{width:18px;height:18px;flex-shrink:0}
-.pc-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
-.pc-note{background:#fff;border:1px solid #e3cfa6;border-left:4px solid var(--gold);border-radius:10px;padding:6px 10px;line-height:1.7;font-size:10.5px}
-.pc-note p{margin:0}
-.pc-border{height:12mm;background:url(PBORDER) center/100% auto no-repeat;border-radius:4px}
-@media print{.pcover{page-break-after:always}.pc-cards,.pc-mid,.pc-bottom{page-break-inside:avoid}}
+/* முகப்புப் பக்கம் — உரிமையாளர் தந்த மாதிரிப் படத்தின் அமைப்பு (2026-12-03): முழு அகலப் பதாகை + கவச வடிவத் தலைப்புப் பலகை (நமது சின்னம் மேலே),
+   மாப்பிள்ளை/மணமகள் அட்டைகள் (மாத்திரைத் தலைப்பு + வட்ட உருவம் + புள்ளிக்கோட்டு வரிகள்), பத்துப் பொருத்த அட்டவணை, கலசம் + மதிப்பெண் + பச்சை முடிவுச் சில்லு,
+   வலது "இந்த அறிக்கையில் இடம்பெறும் விவரங்கள்" நெடுவரிசை, கீழே இரு குறிப்புப் பெட்டிகள், அலங்கார எல்லை. .page-க்கு வெளியே (முழு அகலம்). */
+.pcover{position:relative;width:210mm;height:291mm;box-sizing:border-box;overflow:hidden;page-break-after:always;margin:0 auto;padding:0 7mm 20mm;display:flex;flex-direction:column;color:#1e2a3b;font-size:10.5px;--mar:#8b1538;--mar2:#5c0a22;--gold:#c9962b;--gold2:#e8c36a}
+.pc-banner{position:relative;margin:0 -7mm;height:66mm;flex-shrink:0;background:#f7ecd6 url(PBANNER) center/cover no-repeat}
+.pc-banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12mm;background:linear-gradient(180deg,rgba(255,248,234,0),rgba(255,248,234,.95))}
+.pc-plate{position:absolute;left:50%;top:7mm;transform:translateX(-50%);width:100mm;height:55mm;text-align:center;color:#fff}
+.pc-plate .shape{position:absolute;left:0;top:0;width:100%;height:100%}
+.pc-badge{position:absolute;left:50%;top:-5mm;transform:translateX(-50%);width:15mm;height:15mm;border-radius:50%;background:#fff7ee;border:2.5px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.3);overflow:hidden;z-index:2}
+.pc-badge img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-plate .tx{position:relative;padding-top:11mm;z-index:1}
+.pc-plate h2{font-size:28px;line-height:1.2;font-weight:700;color:#f6d77c;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.5px}
+.pc-plate h2 b{display:block;font-size:31px;font-weight:700}
+.pc-plate p{font-size:10px;color:#fff;line-height:1.45;margin-top:2.5mm;font-weight:600}
+.pc-body{display:grid;grid-template-columns:1fr 58mm;gap:5mm;flex:1;margin-top:2mm;min-height:0}
+.pc-left{display:flex;flex-direction:column;gap:5mm;min-width:0}
+.pc-cards{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.pc-card{position:relative;padding-top:6mm}
+.pc-ch{position:absolute;top:0;left:0;right:0;height:12mm;border-radius:999px;display:flex;align-items:center;justify-content:center;padding-left:13mm;color:#fff;font-weight:700;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:1}
+.pc-card.groom .pc-ch{background:linear-gradient(90deg,#1b3f8a,#2a63c0)}
+.pc-card.bride .pc-ch{background:linear-gradient(90deg,#a63a63,#d05a88)}
+.pc-av{position:absolute;left:-1.5mm;top:-1.5mm;width:15mm;height:15mm;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:2}
+.pc-av svg{width:72%;height:72%}
+.pc-cb{border-radius:9px;padding:8.5mm 3mm 2.5mm 3.5mm;background:#eef2fa;border:1px solid #d7deea}
+.pc-card.bride .pc-cb{background:#fbeef3;border-color:#ecd3dd}
+.pc-row{display:flex;gap:1.5mm;padding:1.1mm 0;font-size:10.5px;line-height:1.4;align-items:flex-end}
+.pc-row .k{width:21mm;font-weight:700;color:#1e2a3b;flex-shrink:0}
+.pc-row .c{width:2.5mm;font-weight:700;flex-shrink:0}
+.pc-row .v{flex:1;min-width:0;border-bottom:1.3px dotted #7a6a58;font-weight:600;color:#1e2a3b;padding-bottom:.5px;min-height:4mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pc-mid{display:grid;grid-template-columns:1.3fr 1fr;gap:5mm;flex:1;align-items:start}
+.pc-pill{display:inline-block;white-space:nowrap;padding:1.8mm 7mm;border-radius:999px;background:linear-gradient(90deg,#9a1b42,#5c0a22);color:#fff;font-weight:700;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1.5px solid var(--gold2);line-height:1.4}
+.pc-ten{position:relative;padding-top:5mm}
+.pc-ten>.pc-pill{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1}
+.pc-tbox{background:#fff;border:2px solid var(--gold);border-radius:10px;padding:7mm 2.5mm 2.5mm;box-sizing:border-box}
+.pc-ten table{width:100%;border-collapse:collapse;font-size:11px}
+.pc-ten th{background:#f3e3c3;color:#5c0a22;font-weight:700;padding:1.6mm 2mm;text-align:left;border-bottom:1px solid #e3cfa6}
+.pc-ten th:first-child{border-radius:6px 0 0 0}.pc-ten th:last-child{border-radius:0 6px 0 0}
+.pc-ten td{padding:1.35mm 2mm;border-bottom:1px solid #f1e6d2;font-weight:600;line-height:1.45}
+.pc-ten tr:last-child td{border-bottom:none}
+.pc-ten td:first-child{color:#1b3f8a;text-align:center;width:11mm;font-weight:700;font-variant-numeric:tabular-nums}
+.pc-ten td:last-child,.pc-ten th:last-child{text-align:center;width:13mm}
+.pc-ten .ok svg{width:17px;height:17px;vertical-align:middle}
+.pc-ten .no{color:#c0392b;font-weight:900;font-size:17px;line-height:1}
+.pc-res{display:flex;flex-direction:column;align-items:center;text-align:center}
+.pc-kal{width:36mm;height:auto;display:block;margin:-3mm auto 0}
+.pc-res>.pc-pill{position:relative;z-index:1;margin:0 0 -4mm}
+.pc-sbox{background:#fff;border:2px solid var(--gold);border-radius:10px;padding:6mm 2.5mm 2.5mm;width:100%;box-sizing:border-box}
+.pc-sl{font-size:12.5px;font-weight:700;color:#5c0a22}
+.pc-score{display:flex;align-items:center;justify-content:center;gap:1.5mm;margin:1mm 0 2.5mm}
+.pc-score svg{width:9mm;height:12mm;flex-shrink:0}
+.pc-score b{font-size:30px;font-weight:700;color:#c0392b;font-variant-numeric:tabular-nums;line-height:1}
+.pc-score b s{text-decoration:none;color:var(--gold);padding:0 1.5mm}.pc-score b i{font-style:normal;color:#1b3f8a}
+.pc-verd{display:flex;align-items:center;gap:2.5mm;background:linear-gradient(90deg,#1e7d3a,#2f9a4c);color:#fff;border-radius:999px;padding:1.8mm 4mm 1.8mm 2.2mm;font-weight:700;font-size:11.5px;line-height:1.35;text-align:left;border:1.5px solid #cfe9d5}
+.pc-verd.care{background:linear-gradient(90deg,#9a7a2a,#b8963a)}.pc-verd.bad{background:linear-gradient(90deg,#a63232,#c04848)}
+.pc-verd .ck{width:9mm;height:9mm;flex-shrink:0;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.pc-verd .ck svg{width:6.5mm;height:6.5mm}
+.pc-list{background:#fff;border:2px solid var(--gold);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-self:stretch}
+.pc-list .lh{background:linear-gradient(180deg,#9a1b42,#5c0a22);color:#fff;text-align:center;font-weight:700;font-size:13.5px;line-height:1.45;padding:3mm 3mm;border-bottom:2px solid var(--gold)}
+.pc-list ul{list-style:none;margin:0;padding:1mm 3mm;flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.pc-list li{display:flex;align-items:center;gap:2.5mm;padding:1.6mm 0;font-size:10.5px;font-weight:700;color:#2a1e14;line-height:1.35}
+.pc-list li+li{border-top:1px solid #f1e6d2}
+.pc-list svg{width:8mm;height:8mm;flex-shrink:0}
+.pc-bottom{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:5mm;flex-shrink:0}
+.pc-note{position:relative;padding-top:5mm}
+.pc-note>.pc-pill{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1}
+.pc-note .ic{position:absolute;left:2mm;top:-1.5mm;width:13mm;height:13mm;z-index:2}
+.pc-nb{background:#fff;border:2px solid var(--gold);border-radius:10px;padding:6.5mm 4mm 3mm;text-align:center;font-size:11px;font-weight:600;line-height:1.7;color:#2a1e14;min-height:26mm;box-sizing:border-box}
+.pc-nb p{margin:0}
+.pc-border{position:absolute;left:0;right:0;bottom:0;height:18mm;background:url(PBORDER) center/auto 18mm repeat-x}
+@media print{.pcover{page-break-after:always}}
 `;
 const PC_ICONS = {
-  groom: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 10c0-5 24-5 24 0l2 6H10z" fill="#c9962b"/><path d="M14 10h20l1 5H13z" fill="#e8b84a"/><circle cx="24" cy="23" r="8" fill="#f1c9a0"/><path d="M8 44c0-9 7-13 16-13s16 4 16 13z" fill="#1f4e9c"/><path d="M20 31l4 5 4-5" stroke="#fff" stroke-width="1.5"/></svg>`,
-  bride: `<svg viewBox="0 0 48 48" fill="none"><path d="M14 22c0-9 20-9 20 0v4H14z" fill="#3a2418"/><circle cx="24" cy="23" r="8" fill="#f1c9a0"/><path d="M8 44c0-9 7-13 16-13s16 4 16 13z" fill="#b8456e"/><path d="M8 44c3-8 9-11 16-11s13 3 16 11" stroke="#c9962b" stroke-width="1.5"/><circle cx="15" cy="20" r="2.2" fill="#fff"/><circle cx="33" cy="20" r="2.2" fill="#fff"/><circle cx="24" cy="15" r="1.6" fill="#c9962b"/></svg>`,
-  rings: `<svg viewBox="0 0 48 48" fill="none" stroke="#c9962b" stroke-width="3.2"><circle cx="18" cy="27" r="10"/><circle cx="30" cy="27" r="10"/><path d="M24 11c-3-5-9-3-7 2 1 2 7 6 7 6s6-4 7-6c2-5-4-7-7-2z" fill="#c0564f" stroke="none"/></svg>`,
-  chart: `<svg viewBox="0 0 48 48" fill="none" stroke="#8b1538" stroke-width="2"><rect x="5" y="5" width="38" height="38" rx="2" fill="#fff7ec"/><path d="M5 15h38M5 33h38M15 5v38M33 5v38"/><rect x="15" y="15" width="18" height="18" fill="#fff"/><path d="M24 18l1.5 3.5 3.5.3-2.7 2.3.9 3.6-3.2-2-3.2 2 .9-3.6-2.7-2.3 3.5-.3z" fill="#c9962b" stroke="none"/></svg>`,
+  groom: `<svg viewBox="0 0 48 48" fill="none"><path d="M13 12c0-6 22-6 22 0l1 5H12z" fill="#1b3f8a"/><path d="M15 11h18l.6 4H14.4z" fill="#2a63c0"/><circle cx="24" cy="24" r="8" fill="#1b3f8a"/><path d="M7 45c0-10 7-14 17-14s17 4 17 14z" fill="#1b3f8a"/></svg>`,
+  bride: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 25c0-13 24-13 24 0v6H12z" fill="#a63a63"/><circle cx="24" cy="24" r="8" fill="#d05a88"/><path d="M7 45c0-10 7-14 17-14s17 4 17 14z" fill="#a63a63"/><circle cx="24" cy="12" r="1.8" fill="#f6d77c"/></svg>`,
+  rings: `<svg viewBox="0 0 48 48" fill="none"><path d="M6 26l9-9 7 2 6-3 10 10-4 4-5-4-4 3-5-2-5 5z" fill="#f1c9a0" stroke="#b07a3a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17" cy="30" r="7" stroke="#c9962b" stroke-width="3"/><circle cx="30" cy="30" r="7" stroke="#c9962b" stroke-width="3"/><circle cx="23.5" cy="20" r="2" fill="#c0392b"/></svg>`,
+  chart: `<svg viewBox="0 0 48 48" fill="none" stroke="#8b1538" stroke-width="2"><rect x="5" y="5" width="38" height="38" rx="2" fill="#fff7ec"/><path d="M5 5l38 38M43 5L5 43M24 5l19 19-19 19L5 24z"/><circle cx="24" cy="24" r="3" fill="#c9962b" stroke="none"/></svg>`,
   shield: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="#8b1538" stroke="#c9962b" stroke-width="2.5"/><path d="M16 24l6 6 10-12" stroke="#ffe9c2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  couple: `<svg viewBox="0 0 48 48" fill="none"><circle cx="16" cy="15" r="6" fill="#f1c9a0"/><path d="M4 40c0-9 5-13 12-13s12 4 12 13z" fill="#1f4e9c"/><circle cx="33" cy="15" r="6" fill="#f1c9a0"/><path d="M21 40c0-9 5-13 12-13s12 4 12 13z" fill="#b8456e"/><path d="M10 24c8 12 20 12 28 0" stroke="#c9962b" stroke-width="2.5" stroke-dasharray="2 2"/></svg>`,
-  calendar: `<svg viewBox="0 0 48 48" fill="none"><rect x="5" y="9" width="38" height="34" rx="4" fill="#fff" stroke="#8b1538" stroke-width="2.5"/><path d="M5 18h38" stroke="#8b1538" stroke-width="2.5"/><rect x="5" y="9" width="38" height="9" rx="4" fill="#8b1538"/><path d="M15 5v8M33 5v8" stroke="#8b1538" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="31" r="7" fill="#fff" stroke="#c9962b" stroke-width="2.5"/><path d="M30 27v4l3 2" stroke="#c9962b" stroke-width="2" stroke-linecap="round"/><path d="M13 26h6v6h-6z" fill="#c9962b"/></svg>`,
-  scroll: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 6h26v36H12z" fill="#fff7ec" stroke="#8b1538" stroke-width="2.5"/><path d="M8 6h8v8H8z" fill="#c9962b"/><path d="M18 16h14M18 23h14M18 30h8" stroke="#8b1538" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="33" r="7" fill="#2e7d5b"/><path d="M29.5 33l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  tick: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#2e7d5b"/><path d="M7 12.5l3.2 3L17 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  couple: `<svg viewBox="0 0 48 48" fill="none"><circle cx="16" cy="15" r="6" fill="#1b3f8a"/><path d="M4 40c0-9 5-13 12-13s12 4 12 13z" fill="#1b3f8a"/><circle cx="33" cy="15" r="6" fill="#d05a88"/><path d="M21 40c0-9 5-13 12-13s12 4 12 13z" fill="#d05a88"/><path d="M24 22c-3-4-8-2-6 2 1 2 6 5 6 5s5-3 6-5c2-4-3-6-6-2z" fill="#c0392b"/></svg>`,
+  heart: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 42S6 30 6 17c0-6 4-10 9-10 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 10 0 13-18 25-18 25z" fill="#d04a5a"/><path d="M12 22h7l3-6 4 12 3-6h7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  calendar: `<svg viewBox="0 0 48 48" fill="none"><rect x="5" y="9" width="38" height="34" rx="4" fill="#fff" stroke="#8b1538" stroke-width="2.5"/><rect x="5" y="9" width="38" height="9" rx="4" fill="#8b1538"/><path d="M15 5v8M33 5v8" stroke="#8b1538" stroke-width="3" stroke-linecap="round"/><path d="M12 25h5v5h-5zM21 25h5v5h-5zM30 25h5v5h-5zM12 34h5v5h-5zM21 34h5v5h-5z" fill="#c9962b"/></svg>`,
+  clock: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="26" r="16" fill="#fff7ec" stroke="#8b1538" stroke-width="2.5"/><path d="M24 15v11l7 5" stroke="#8b1538" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 6l-6 5M34 6l6 5" stroke="#c9962b" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="26" r="2" fill="#c9962b"/></svg>`,
+  scroll: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 8h26v34H12z" fill="#fff3d6" stroke="#b07a3a" stroke-width="2"/><rect x="6" y="6" width="12" height="8" rx="4" fill="#c9962b"/><rect x="30" y="36" width="12" height="8" rx="4" fill="#c9962b"/><path d="M18 18h14M18 24h14M18 30h8" stroke="#8b1538" stroke-width="2" stroke-linecap="round"/></svg>`,
+  lamp: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 6c4 5 6 9 6 13a6 6 0 0 1-12 0c0-4 2-8 6-13z" fill="#f2a92b"/><path d="M24 12c2 3 3 5 3 7a3 3 0 0 1-6 0c0-2 1-4 3-7z" fill="#fff3b0"/><path d="M10 28h28l-4 6H14z" fill="#c9962b"/><path d="M14 34h20v4H14z" fill="#a8761c"/><path d="M8 40h32v3H8z" fill="#c9962b"/></svg>`,
+  tick: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6" stroke="#1e8a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tickw: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="#1e7d3a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  laurelL: `<svg viewBox="0 0 30 40" fill="#c9962b"><path d="M26 38c-10-2-18-10-20-24 3 4 5 9 6 14-3-6-4-12-2-18 2 5 3 10 3 15-1-6 0-11 3-16 1 6 1 11 0 16 2-5 4-9 8-12-1 6-3 11-6 15 4-3 7-5 11-6-3 5-7 9-12 11 4-1 8-1 12 0-5 3-10 4-15 3 4 2 8 4 12 2z"/></svg>`,
+  laurelR: `<svg viewBox="0 0 30 40" fill="#c9962b"><path d="M4 38c10-2 18-10 20-24-3 4-5 9-6 14 3-6 4-12 2-18-2 5-3 10-3 15 1-6 0-11-3-16-1 6-1 11 0 16-2-5-4-9-8-12 1 6 3 11 6 15-4-3-7-5-11-6 3 5 7 9 12 11-4-1-8-1-12 0 5 3 10 4 15 3-4 2-8 4-12 2z"/></svg>`,
 };
-export const PORUTHAM_CONTENTS = [["rings", "பத்துப் பொருத்த விவரம்"], ["chart", "ராசிக் கட்டங்கள் & கிரக நிலைகள்"], ["shield", "செவ்வாய் · கால சர்ப்பம் · நாடி · ரஜ்ஜு தோஷ நிலை"], ["couple", "திருமண பாவ ஆய்வு & துணை இயல்பு"], ["calendar", "தசா–புக்தி & சாதகமான காலம்"], ["scroll", "சாதகம் / கவனம் சுருக்கம்"]];
+const PC_SHIELD = `<svg class="shape" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a81e4b"/><stop offset="1" stop-color="#5c0a22"/></linearGradient></defs><path d="M200 4C225 4 240 22 252 30L318 30C350 30 364 44 364 76L364 100L372 110L364 120L364 160C364 192 350 206 318 206L252 206C240 214 225 218 200 218C175 218 160 214 148 206L82 206C50 206 36 192 36 160L36 120L28 110L36 100L36 76C36 44 50 30 82 30L148 30C160 22 175 4 200 4Z" fill="url(#pcg)" stroke="#d9a93a" stroke-width="5" stroke-linejoin="round"/><path d="M200 4C225 4 240 22 252 30L318 30C350 30 364 44 364 76L364 100L372 110L364 120L364 160C364 192 350 206 318 206L252 206C240 214 225 218 200 218C175 218 160 214 148 206L82 206C50 206 36 192 36 160L36 120L28 110L36 100L36 76C36 44 50 30 82 30L148 30C160 22 175 4 200 4Z" transform="translate(200 111) scale(.94 .9) translate(-200 -111)" fill="none" stroke="#f1d58a" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+/** முகப்பின் "இந்த அறிக்கையில் இடம்பெறும் விவரங்கள்" — PDF-இல் உண்மையில் உள்ள பகுதிகள் மட்டும் */
+export const PORUTHAM_CONTENTS = [["rings", "பத்துப் பொருத்தங்கள் – விவரம், மதிப்பெண்"], ["chart", "ராசி, நவாம்சக் கட்டங்கள் – கிரக நிலைகள்"], ["shield", "செவ்வாய் · கால சர்ப்பம் · நாடி · ரஜ்ஜு தோஷம்"], ["couple", "திருமண பாவ ஆய்வு"], ["heart", "துணை இயல்பு"], ["calendar", "தசா–புக்தி ஒப்பீடு"], ["clock", "திருமணத்துக்குச் சாதகமான காலம்"], ["scroll", "சாதகம் / கவனம் சுருக்கம்"]];
 /**
- * பொருத்த PDF முகப்புப் பக்கம்.
+ * பொருத்த PDF முகப்புப் பக்கம் (உரிமையாளர் மாதிரிப் படத்தின் அமைப்பு).
  * d = { groom:{name,dob,tob,pob,rasi,nak}, bride:{...}, results:[{name, ok}], score, max, verdict:{label,tone}, intro, advice }
  */
 export function poruthamCoverHtml(d, origin = "") {
   const img = (n) => `${origin}/pdf/porutham/${n}.webp`;
-  const card = (p, who) => `<div class="pc-card ${who}"><div class="pc-ch">${PC_ICONS[who]}${who === "groom" ? "மாப்பிள்ளை விவரம்" : "மணமகள் விவரம்"}</div><table>${[["பெயர்", p.name], ["ஜனன தேதி", p.dob], ["ஜனன நேரம்", p.tob], ["பிறந்த இடம்", p.pob], ["ராசி", p.rasi], ["நட்சத்திரம்", p.nak]].map(([k, v]) => `<tr><td>${esc2(k)}</td><td>${esc2(v || "—")}</td></tr>`).join("")}</table></div>`;
+  const card = (p, who) => `<div class="pc-card ${who}"><div class="pc-av">${PC_ICONS[who]}</div><div class="pc-ch">${who === "groom" ? "மாப்பிள்ளை விவரம்" : "மணமகள் விவரம்"}</div><div class="pc-cb">${[["பெயர்", p.name], ["ஜனன தேதி", p.dob], ["ஜனன நேரம்", p.tob], ["பிறந்த இடம்", p.pob], ["ராசி", p.rasi], ["நட்சத்திரம்", p.nak]].map(([k, v]) => `<div class="pc-row"><span class="k">${esc2(k)}</span><span class="c">:</span><span class="v">${esc2(v || "")}</span></div>`).join("")}</div></div>`;
   const rows = (d.results || []).map((r, i) => `<tr><td>${i + 1}</td><td>${esc2(r.name)}</td><td>${r.ok ? `<span class="ok">${PC_ICONS.tick}</span>` : `<span class="no">–</span>`}</td></tr>`).join("");
   const tone = d.verdict && d.verdict.tone === "good" ? "good" : d.verdict && d.verdict.tone === "care" ? "care" : "bad";
   return `<div class="pcover">
-<div class="pc-banner" style="background-image:url('${esc2(img("banner"))}')"><div class="pc-plate"><h2>திருமண பொருத்தம்</h2><p>ஜாதக அடிப்படையிலான திருமண வாழ்வு இணைப்பாய்வு</p></div></div>
+<div class="pc-banner" style="background-image:url('${esc2(img("banner"))}')"><div class="pc-plate">${PC_SHIELD}<div class="pc-badge"><img src="${esc2(origin)}/icon-maskable-512.png" alt=""/></div><div class="tx"><h2>திருமண<b>பொருத்தம்</b></h2><p>ஜாதக அடிப்படையிலான<br>திருமண வாழ்வு இணைப்பாய்வு</p></div></div></div>
+<div class="pc-body"><div class="pc-left">
 <div class="pc-cards">${card(d.groom || {}, "groom")}${card(d.bride || {}, "bride")}</div>
-<div class="pc-mid"><div class="pc-ten"><div class="pc-t">பத்து பொருத்தங்கள் – மதிப்பீடு</div><table><thead><tr><th>வ.எண்</th><th>பொருத்தம்</th><th>நிலை</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">மொத்தம்: ${esc2(d.score)}/${esc2(d.max)}</td></tr></tfoot></table></div>
-<div class="pc-right"><div class="pc-res"><img class="pc-kal" src="${esc2(img("kalasam"))}" alt=""/><div class="pc-t">பொருத்தம் முடிவு</div><div class="pc-score">மொத்த மதிப்பெண் <b>${esc2(d.score)}/${esc2(d.max)}</b></div>${d.verdict ? `<span class="pc-pill ${tone}">${esc2(d.verdict.label)}</span>` : ""}</div>
-<div class="pc-list"><div class="pc-t">இந்த அறிக்கையில் இடம்பெறும் விவரங்கள்</div><ul>${PORUTHAM_CONTENTS.map(([k, t]) => `<li>${PC_ICONS[k]}<span>${esc2(t)}</span></li>`).join("")}</ul></div></div></div>
-<div class="pc-bottom"><div class="pc-note"><div class="pc-t">முக்கிய கருத்து</div><p>${esc2(d.intro || "")}</p></div><div class="pc-note"><div class="pc-t">ஆலோசனை</div><p>${esc2(d.advice || "")}</p></div></div>
+<div class="pc-mid"><div class="pc-ten"><span class="pc-pill">பத்து பொருத்தங்கள் – மதிப்பீடு</span><div class="pc-tbox"><table><thead><tr><th>எண்</th><th>பொருத்தம்</th><th>நிலை</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+<div class="pc-res"><img class="pc-kal" src="${esc2(img("kalasam"))}" alt=""/><span class="pc-pill">பொருத்தம் முடிவு</span><div class="pc-sbox"><div class="pc-sl">மொத்த மதிப்பெண்</div><div class="pc-score">${PC_ICONS.laurelL}<b>${esc2(d.score)}<s>/</s><i>${esc2(d.max)}</i></b>${PC_ICONS.laurelR}</div>${d.verdict ? `<div class="pc-verd ${tone}"><span class="ck">${PC_ICONS.tickw}</span><span>${esc2(d.verdict.label)}</span></div>` : ""}</div></div></div>
+</div>
+<div class="pc-list"><div class="lh">இந்த அறிக்கையில்<br>இடம்பெறும் விவரங்கள்</div><ul>${PORUTHAM_CONTENTS.map(([k, t]) => `<li>${PC_ICONS[k]}<span>${esc2(t)}</span></li>`).join("")}</ul></div></div>
+<div class="pc-bottom"><div class="pc-note"><span class="ic">${PC_ICONS.scroll}</span><span class="pc-pill">முக்கிய கருத்து</span><div class="pc-nb"><p>${esc2(d.intro || "")}</p></div></div><div class="pc-note"><span class="ic">${PC_ICONS.lamp}</span><span class="pc-pill">ஆலோசனை</span><div class="pc-nb"><p>${esc2(d.advice || "")}</p></div></div></div>
 <div class="pc-border" style="background-image:url('${esc2(img("border"))}')"></div>
 </div>`;
 }
@@ -421,9 +452,9 @@ export function pdfShellHtml(opts) {
   const vars = `--g1:${th.g[0]};--g2:${th.g[1]};--g3:${th.g[2]};--tint:${th.tint};--line:${th.line}`;
   return `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${esc2(opts.name)} — ${esc2(opts.title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}${opts.extraCss || ""}</style></head><body>${PDF_DECOR}<div class="page${opts.wm ? " wm-on" : ""}" style="${vars}">
+<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}${opts.extraCss || ""}</style></head><body>${PDF_DECOR}${opts.coverHtml || ""}<div class="page${opts.wm ? " wm-on" : ""}" style="${vars}">
 <div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<div class="ttl"><h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div>${opts.pro ? `<div class="meta">உருவாக்கம்<b>${esc2(opts.generatedOn || "")}</b>அயனாம்சம்<b>${esc2(opts.ayanamsaName || "லாஹிரி")}</b></div>` : ""}</div>
-<div class="body">${opts.coverHtml || ""}${opts.heroUrl ? `<div class="hero"><img src="${esc2(opts.heroUrl)}" alt=""/></div>` : ""}${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
+<div class="body">${opts.heroUrl ? `<div class="hero"><img src="${esc2(opts.heroUrl)}" alt=""/></div>` : ""}${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
 <div class="ftr">${opts.pro ? `<span>ஜோதிட நிபுணர் · SATHYA ASTRO${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}</span><span>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் · ${esc2(opts.generatedOn || "")}<br>www.sathyaastro.com</span>` : `ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc2(opts.generatedOn || "")}${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}`}</div>
 </div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
 }
