@@ -300,17 +300,28 @@ body{background:transparent;-webkit-print-color-adjust:exact;print-color-adjust:
 .page{background:transparent;max-width:none;padding:8mm 10mm 10mm}
 .hdr{border-bottom:2.5px solid #8b1538;background:transparent}
 .hdr h1{color:#6b0f2a}.hdr .nm{color:#8b1538}
-.sec{background:rgba(255,255,255,.82);border:1px solid #eadcbf;border-radius:10px;padding:0 0 2px;margin-bottom:18px;page-break-inside:avoid}
-.sec-hd{margin:0;padding:8px 12px;background:var(--tint,#fff7ec);border-radius:10px 10px 0 0;border-bottom:1px solid #eadcbf}
+/* அடுத்த பக்கங்கள் — முகப்பின் அதே வடிவமைப்பு: மரூன் தலைப்புப் பட்டை + தங்க எண், தங்க விளிம்பு அட்டைகள், மரூன் அட்டவணைத் தலைப்பு, ஆண் நீலம் / பெண் ரோஜா */
+.sec{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:0 0 2px;margin-bottom:16px;overflow:hidden;page-break-inside:avoid}
+.sec-hd{margin:0;padding:7px 12px;background:linear-gradient(90deg,#9a1b42,#6b0f2a)!important;border-left:none;border-bottom:2px solid #c9962b;border-radius:10px 10px 0 0;color:#fff3d6;font-size:13px}
+.sec-hd span{color:#fff3d6}
+.sec-hd span::before{background:#c9962b;color:#4a0a1e;border-radius:4px}
 .sec-in{padding:10px 12px}
-.sec-in .sub-h{background:#f7eedc;color:#6b0f2a}
-table.pt th{background:#f3e7cf;color:#5a3a1a}
-table.pt tr.alt td{background:#fcf7ec}
-.olabox{background:rgba(255,255,255,.6);border-bottom-color:#eee3cc}
-.doc-ul{border-color:#eadcbf}
-.box{border-color:#eadcbf}
-.charts>div{background:#fff;border-color:#eadcbf}
-.ftr{border-top:1px solid #d9b98a;color:#6b5a3a}
+.sub-h{background:#f7eedc;color:#6b0f2a;border-left:3px solid #c9962b;border-radius:6px;font-size:11.5px}
+.sub-h.groom{background:linear-gradient(90deg,#1f4e9c,#2f6ec4);color:#fff;border-left-color:#c9962b}
+.sub-h.bride{background:linear-gradient(90deg,#b8456e,#d4668c);color:#fff;border-left-color:#c9962b}
+.blk-t{color:#6b0f2a}.blk-t::before{background:#c9962b}
+table.pt{border:1px solid #e3cfa6;border-radius:8px}
+table.pt th{background:#6b0f2a;color:#ffe9c2;border-bottom:1px solid #c9962b;font-size:10px}
+table.pt td{border-bottom:1px solid #f1e6d2}
+table.pt tr.alt td,table.pt tr:nth-child(even) td{background:#fcf7ec}
+.olabox{background:#fffdf7;border-left:3px solid #c9962b;border-bottom:1px solid #f1e6d2;color:#1e2a3b}
+.doc-ul{border-color:#e3cfa6}
+.olainote{background:#fcf7ec;border:1px solid #e3cfa6;color:#5a3a1a}
+.box{border-color:#e3cfa6;border-left-width:5px}
+.box.good{border-left-color:#2e7d5b}.box.care{border-left-color:#c0564f}.box.neutral{border-left-color:#c9962b}.box.neutral::before{background:#9a7a2a}
+.charts>div{background:#fff;border:1px solid #e3cfa6;border-radius:10px}
+.ftr{border-top:2px solid #8b1538;color:#6b5a3a;background:transparent}
+.end-border{height:12mm;background:url(PBORDER) center/100% auto no-repeat;border-radius:4px;margin:4px 0 6px}
 .hero{display:none}
 /* முகப்புப் பக்கம் */
 .pcover{page-break-after:always;font-size:10.5px;margin-top:-4px;color:#1e2a3b;--mar:#8b1538;--gold:#c9962b}
@@ -395,8 +406,10 @@ export function poruthamCoverHtml(d, origin = "") {
 }
 /** PDF_PORUTHAM_CSS-இல் படப் பாதைகளை origin-உடன் நிரப்பு */
 export function poruthamCss(origin = "") {
-  return PDF_PORUTHAM_CSS.replace("PBG", `${origin}/pdf/porutham/bg.webp`).replace("PBANNER", `${origin}/pdf/porutham/banner.webp`).replace("PBORDER", `${origin}/pdf/porutham/border.webp`);
+  return PDF_PORUTHAM_CSS.replace("PBG", `${origin}/pdf/porutham/bg.webp`).replace("PBANNER", `${origin}/pdf/porutham/banner.webp`).replace(/PBORDER/g, `${origin}/pdf/porutham/border.webp`);
 }
+/** கடைசிப் பகுதிக்குப் பின் அலங்கார எல்லை (முகப்பின் அதே பட்டை) */
+export const poruthamEndBorder = () => `<div class="end-border"></div>`;
 
 /**
  * அறிக்கை HTML கூடு — எல்லா PDF-க்கும் ஒன்றே: theme தலைப்புப் பட்டை + "கொடுத்த விவரம்" பெட்டி + நிறப் பகுதிகள்.
