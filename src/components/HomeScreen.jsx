@@ -6,7 +6,7 @@ import "./home.css";
 import BottomNav from "./BottomNav.jsx";
 import { kizhamai } from "./tools-data.js";
 import { useLang } from "../i18n/index.js";
-import { LampDeco, ZodiacRingDeco, BrandMark } from "./home-art.jsx";
+import { ZodiacRingDeco } from "./home-art.jsx";
 
 // ── நேர உதவிகள் ("HH:MM" → நிமிடம்) ──
 const toMin = (hm) => { const [h, m] = String(hm || "").split(":").map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : NaN; };
@@ -92,20 +92,8 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
       {/* ── தலைப்பு ── */}
       <header className="sa-header">
         <ZodiacRingDeco className="sa-deco-wheel" />
-        <LampDeco className="sa-deco-lamp" />
-        <button className="sa-brand" onClick={() => handle("home")} aria-label="Sathya Astro">
-          <span className="sa-brand-row">
-            <BrandMark className="sa-logo-mark" />
-            <span className="sa-brand-name">
-              <span className="n">Sathya</span> <span className="o">Astro</span>
-              <svg className="swoosh" viewBox="0 0 120 30" aria-hidden="true">
-                <path d="M4 26 C 40 6, 80 4, 112 10" fill="none" stroke="#f07a1f" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M112 4 l2.6 5.4 5.8.6-4.4 4 1.2 5.8-5.2-3-5.2 3 1.2-5.8-4.4-4 5.8-.6z" fill="#f07a1f" />
-              </svg>
-            </span>
-          </span>
-          <span className="sa-brand-sub"><i /> ஜோதிட நிபுணர் <i /></span>
-          <span className="sa-brand-tag">பாரம்பரிய வேத ஜோதிடம்</span>
+        <button className="sa-brand" onClick={() => handle("home")} aria-label="Astro ஜோதிட நிபுணர்">
+          <img className="sa-logo" src="/logo/sathya-astro.webp" alt="" width="780" height="319" decoding="async" fetchpriority="high" />
         </button>
       </header>
 

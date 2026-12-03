@@ -161,7 +161,7 @@ export default function Onboarding({ steps = ALL_STEPS, initial = {}, searchPlac
         <button type="button" className="ob-back" data-ob-back onClick={back} disabled={i === 0} aria-label={t("common.back")} style={{ visibility: i === 0 ? "hidden" : "visible" }}>
           <ChevronLeft size={22} strokeWidth={2.2} />
         </button>
-        <img className="ob-logo" src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254" />
+        <img className="ob-logo" src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="319" />
         <span className="ob-back" aria-hidden="true" style={{ visibility: "hidden" }} />
       </header>
 

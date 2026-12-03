@@ -1,4 +1,4 @@
-import { Sparkles, MessageCircleQuestionMark, ChevronRight } from "lucide-react";
+import { MessageCircleQuestionMark, ChevronRight } from "lucide-react";
 
 import "./home.css";
 import BottomNav from "./BottomNav.jsx";
@@ -17,7 +17,7 @@ export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) 
     <main className="app-shell">
       <header className="topbar topbar-center">
         <span className="brand brand-logo">
-          <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254" style={{ maxWidth: 200, maxHeight: "none" }} />
+          <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="319" style={{ maxWidth: 200, maxHeight: "none" }} />
         </span>
       </header>
 
@@ -28,20 +28,17 @@ export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) 
 
       <section className="adv-body" aria-label={t("adv.title")}>
         <button className="need-card need-full" data-adv-need="full" onClick={() => onNav("fullreading")}>
-          <span className="need-icon"><Sparkles size={22} strokeWidth={1.9} /></span>
+          <img className="need-art" src="/needs/fullreading.webp" alt="" width="320" height="320" decoding="async" />
           <span className="need-copy"><b>{t("need.full")}</b><small>{t("need.fullSub")}</small></span>
           <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
         </button>
         <div className="needs-grid">
-          {life.map((n) => {
-            const Icon = n.icon;
-            return (
-              <button className={`need-card ${n.theme}`} key={n.key} data-adv-need={n.key} onClick={() => onNav(`need:${n.key}`)}>
-                <span className="need-icon"><Icon size={22} strokeWidth={1.9} /></span>
-                <span className="need-title">{t(`need.${n.key}`)}</span>
-              </button>
-            );
-          })}
+          {life.map((n) => (
+            <button className={`need-card ${n.theme}`} key={n.key} data-adv-need={n.key} onClick={() => onNav(`need:${n.key}`)}>
+              <img className="need-art" src={`/needs/${n.key}.webp`} alt="" width="320" height="320" loading="lazy" decoding="async" />
+              <span className="need-title">{t(`need.${n.key}`)}</span>
+            </button>
+          ))}
         </div>
         <button className="need-card need-ask" data-adv-ask onClick={() => onPick("general")}>
           <span className="need-icon"><MessageCircleQuestionMark size={22} strokeWidth={1.9} /></span>

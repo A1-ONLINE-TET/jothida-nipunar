@@ -1938,7 +1938,7 @@ export default function AstrologyApp() {
           display:"flex", flexDirection:"column", alignItems:"center"}}>
           {/* logo/brand — SATHYA ASTRO full logo */}
           <div style={{position:"relative", marginTop:12, marginBottom:18}}>
-            <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254" style={{position:"relative", width:300, maxWidth:"80vw", height:"auto", objectFit:"contain"}}/>
+            <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="319" style={{position:"relative", width:300, maxWidth:"80vw", height:"auto", objectFit:"contain"}}/>
           </div>
           <h1 className="jn-serif" style={{fontSize:30, fontWeight:700, margin:"0 0 6px", letterSpacing:1,
             background:"linear-gradient(180deg,#ff9a3c,#f07a1f 60%,#d9610e)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text"}}>ஜோதிட நிபுணர்</h1>
@@ -1990,21 +1990,16 @@ export default function AstrologyApp() {
         style={{display:"flex", flexDirection:"column", alignItems:"center",
           animation:"splashIn 1.0s ease-out"}}>
 
-        {/* சின்னம் (2026-12-02 நவீன வடிவம் — /logo/sathya-astro.webp, alpha; mask இல்லை) */}
-        <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="254"
-          style={{width:"min(80vw,360px)", height:"auto", objectFit:"contain"}}/>
+        {/* சின்னம் (2026-12-03 உரிமையாளர் தந்த லோகோ — /logo/s-astro.webp முழு வடிவம், alpha; அகல வடிவம் /logo/sathya-astro.webp) */}
+        <img src="/logo/s-astro.webp" alt="ASTRO" width="600" height="778"
+          style={{width:"min(62vw,250px)", height:"auto", objectFit:"contain"}}/>
       </div>
 
       {/* tagline + loader */}
       <div style={{textAlign:"center", zIndex:3, marginTop:20, animation:"splashIn 1.5s ease-out"}}>
-        <div style={{display:"flex", alignItems:"center", justifyContent:"center", gap:12, margin:"0 0 8px"}}>
-          <span style={{width:30, height:1, background:"linear-gradient(90deg,transparent,#ff9a3c)"}}/>
-          <p className="jn-serif" style={{fontSize:15, color:"#1b3a6b", letterSpacing:2, fontWeight:700, margin:0}}>ஜோதிட நிபுணர்</p>
-          <span style={{width:30, height:1, background:"linear-gradient(90deg,#ff9a3c,transparent)"}}/>
-        </div>
-        <p style={{fontSize:12, color:"#6b7a94", letterSpacing:2.4, margin:0, textTransform:"uppercase"}}>பாரம்பரிய வேத ஜோதிடம்</p>
+        {/* வாசக வரிகள் லோகோவிலேயே உள்ளன (2026-12-03) — மீண்டும் எழுதவில்லை */}
         <div style={{width:148, height:3, borderRadius:3, background:"rgba(240,122,31,0.15)",
-          overflow:"hidden", margin:"18px auto 0"}}>
+          overflow:"hidden", margin:"6px auto 0"}}>
           <div className="jn-load-bar" style={{height:"100%", width:"42%", borderRadius:3,
             background:"linear-gradient(90deg,#f6c99c,#d9610e)"}}/>
         </div>

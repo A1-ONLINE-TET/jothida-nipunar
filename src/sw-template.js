@@ -10,7 +10,7 @@ const PRECACHE = "__PRECACHE__";
 const MATCH = { ignoreVary: true };
 const STATIC = [
   "/", "/manifest.json", "/favicon.svg", "/icon-192.png", "/icon-512.png",
-  "/logo/home-banner.webp", "/logo/sathya-astro.webp",
+  "/logo/home-banner.webp", "/logo/sathya-astro.webp", "/logo/s-astro.webp",
 ];
 
 self.addEventListener("install", (event) => {
