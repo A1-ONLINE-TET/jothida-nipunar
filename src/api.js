@@ -231,6 +231,11 @@ export async function apiVratham(year) {
 export function apiPushStatus() { return post("/api/push/status", {}); }
 export function apiPushSubscribe(body) { return post("/api/push/subscribe", body); }
 export function apiPushUnsubscribe() { return post("/api/push/unsubscribe", {}); }
+// WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா (2026-12-03) — worker/src/wa-daily.js
+export function apiWaStatus() { return post("/api/wa/status", {}); }
+export function apiWaSubscribe(body) { return post("/api/wa/subscribe", body); }
+export function apiWaUpdate(body) { return post("/api/wa/update", body); }
+export function apiWaUnsubscribe() { return post("/api/wa/unsubscribe", {}); }
 export function apiNotifyReport(report) {
   return post("/api/report-notify", { kind: report?.kind || "answer", reason: report?.reason || "", comment: report?.comment || "" }).catch(() => null);
 }

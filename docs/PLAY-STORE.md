@@ -197,6 +197,50 @@ Play-இன் *AI-Generated Content* கொள்கை கோருபவை, 
 
 அனுப்பப்படுவது: கருத்து உரை + புகார் வகை மட்டும் (`worker/src/notify.js`). ரகசியங்கள் இல்லையெனில் எதுவும் அனுப்பப்படாது.
 
+## 6ஆ. WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா (Meta WhatsApp Cloud API) — உரிமையாளர் அமைக்க வேண்டியது
+
+சந்தா சேர்ந்த பயனருக்கு ஒவ்வொரு நாளும் காலை 06:00 IST-க்கு அவரின் ஊருக்கான முழுப் பஞ்சாங்கம் + தாரா பலம் WhatsApp செய்தியாக
+(விருப்பப்படி PDF இணைப்புடன்) செல்லும் — `worker/src/wa-daily.js`; விலை `src/products.js` `wa_month` (₹49 / 30 நாள்; Razorpay keys
+இல்லாத சோதனைக் காலத்தில் இலவசம்). செய்தி உரையில் பிறப்பு விவரம் இல்லை; பயனர் "நிறுத்து"/"STOP" என்று பதிலனுப்பினால் உடனே நிற்கும்.
+அமைக்கும் முறை (ஒரு முறை):
+
+1. **Meta Business Suite → business.facebook.com** → Settings → Accounts → WhatsApp accounts → **Add** (புதிய WhatsApp Business
+   Account). developers.facebook.com-இல் ஒரு **App** (வகை Business) உருவாக்கி "WhatsApp" product சேர்க்கவும்.
+2. App → WhatsApp → API Setup: ஒரு **வணிக எண்** சேர்க்கவும் (சாதாரண WhatsApp-இல் இல்லாத எண்; உரிமையாளரின் தனி எண் வேண்டாம்).
+   அங்கே **Phone number ID** தெரியும் → Worker secret `WA_PHONE_ID`.
+3. Business Settings → Users → **System Users** → Add (Admin) → Assets-இல் App + WhatsApp account சேர்த்து → **Generate token**
+   (permissions `whatsapp_business_messaging`, `whatsapp_business_management`; காலாவதி: Never) → `WA_TOKEN`.
+4. App → Settings → Basic → **App secret** → `WA_APP_SECRET`. ஒரு ரகசியச் சொல் தேர்ந்து → `WA_VERIFY_TOKEN`.
+5. App → WhatsApp → Configuration → **Webhook**: Callback URL `https://jothidarjothi.1982chandramathan.workers.dev/api/wa/webhook`,
+   Verify token = மேலே தேர்ந்த சொல் → Verify and save → **Subscribe** `messages`.
+6. **Template** (Meta → WhatsApp Manager → Message templates → Create): பெயர் `daily_panchangam`, வகை Utility, மொழி **Tamil (ta)**,
+   body (8 மாறிகள்; ஒவ்வொன்றும் ஒரு வரி — சேவையகம் `dailyTemplateParams` இந்த வரிசையிலே அனுப்பும்):
+
+   ```
+   இன்றைய பஞ்சாங்கம் — {{1}}
+   திதி: {{2}}
+   நட்சத்திரம்: {{3}}
+   {{4}}
+   நல்ல நேரம்: {{5}}
+   தவிர்க்க: {{6}}
+   இன்று: {{7}}
+   உங்களுக்கு: {{8}}
+   ```
+   Footer: "நிறுத்த 'நிறுத்து' என்று பதிலனுப்புங்கள் — Sathya Astro". ஒப்புதல் ≈ சில நிமிடம்–24 மணி. (பயனர் 24 மணிக்குள் பதில் அனுப்பியிருந்தால்
+   template இல்லாமலே முழு உரை அனுப்பப்படும்; template இல்லை என்று Meta சொன்னால் (132001) உரை முயற்சிக்கப்படும்.)
+   விருப்பம்: `welcome_panchangam` ({{1}} பெயர்) → var `WA_TEMPLATE_WELCOME`; `renew_panchangam` ({{1}} பெயர், {{2}} தேதி) → `WA_TEMPLATE_RENEW`.
+7. Cloudflare → Workers → `jothidarjothi` → Settings → Variables and Secrets: `WA_TOKEN`, `WA_PHONE_ID`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`
+   (எல்லாம் Secret). **KV `RL` கட்டாயம்** (push அறிவிப்புக்கும் அதே KV — CLAUDE.md "உரிமையாளர் செய்ய வேண்டியவை"). இரண்டும் இருந்தால்
+   `/api/wa/status` `enabled:true` → கணக்குப் பக்கத்தில் அட்டை வரும்; இல்லையேல் "விரைவில்".
+8. சோதனை: உங்கள் எண்ணைச் சந்தா சேர்த்து → வணக்கச் செய்தி வர வேண்டும்; மறுநாள் 06:00-க்குத் தினசரி. Meta-இன் **test number** நிலையில்
+   5 எண்கள் மட்டும் (allow-list); வணிக எண் சரிபார்ப்பு (Business verification) முடிந்த பின் எல்லோருக்கும்.
+
+**கட்டணம்:** Meta Utility template செய்தி ≈ ₹0.12–0.35 / செய்தி (இந்தியா, 2026 விலை — Meta pricing பக்கத்தில் சரிபார்); 30 நாள் ≈ ₹4–11 /
+பயனர் → ₹49 சந்தாவில் லாபம். Play Store app-இல் (TWA) Razorpay தோன்றாது — அங்கே "இணையதளத்தில் வாங்கலாம்" வரி மட்டும்.
+
+**Data safety:** Personal info → Phone number (collected, not shared with third parties beyond the messaging provider; purpose: App
+functionality; optional; user can delete) — privacy.html "Meta WhatsApp Business" வரிசையுடன் ஒத்தது.
+
 ## 7. இன்னும் செய்யப்படாதவை
 
 - **Push அறிவிப்புகள்** (தினப்பலன், சந்திராஷ்டமம், பண்டிகை நினைவூட்டல்): Android app அறிவிப்பு அனுமதியுடன் தயாராக

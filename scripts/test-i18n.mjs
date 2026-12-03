@@ -24,7 +24,7 @@ for (const [code, dict] of Object.entries(D)) {
 // ஒரு மொழியில் வேறு மொழி எழுத்து கலக்கக் கூடாது
 const flat = (d) => Object.entries(d).flatMap(([k, v]) => (Array.isArray(v) ? v : [v]).map((s) => [k, s]));
 // விலக்குகள்: AI, PDF, Google, SATHYA ASTRO (சின்னம்) — CLAUDE.md வடிவமைப்பு விதி
-const ALLOW_LATIN = /\{[a-zA-Z]+\}|\b(AI|PDF|Google|SATHYA|ASTRO)\b/g;
+const ALLOW_LATIN = /\{[a-zA-Z]+\}|www\.sathyaastro\.com|\b(AI|PDF|Google|SATHYA|ASTRO|WhatsApp|STOP)\b/g; // brand/product names + own URL only
 for (const [k, s] of flat(ta)) { if (DEVA.test(s) || LATIN.test(s.replace(ALLOW_LATIN, ""))) bad(`ta: "${k}" has non-Tamil letters: ${s}`); else ok(); }
 for (const [k, s] of flat(en)) { if (TAMIL.test(s) || DEVA.test(s)) bad(`en: "${k}" has non-English letters: ${s}`); else ok(); }
 for (const [k, s] of flat(hi)) { if (TAMIL.test(s) || LATIN.test(s.replace(ALLOW_LATIN, ""))) bad(`hi: "${k}" has non-Hindi letters: ${s}`); else ok(); }

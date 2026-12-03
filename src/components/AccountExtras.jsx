@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark } from "lucide-react";
+import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle } from "lucide-react";
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
+import { payStatus, payFor, isTwa } from "../pay.js";
+import { apiWaStatus, apiWaSubscribe, apiWaUpdate, apiWaUnsubscribe } from "../api.js";
 import {
   accountInfo, googleLinkAvailable, linkGoogle, signOutToAnonymous, deleteAccountData, onUser,
 } from "../firebase.js";
@@ -54,6 +56,59 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
       if (r && r.ok) { setPush((p) => ({ ...p, prefs: next.morning || next.evening ? next : null })); setPushMsg({ kind: "good", text: t("acct.notif.saved") }); }
       else setPushMsg({ kind: "bad", text: r && r.error === "denied" ? t("acct.notif.denied") : t("acct.notif.fail") });
     } catch (_) { setPushMsg({ kind: "bad", text: t("acct.notif.fail") }); }
+    finally { setBusy(""); }
+  };
+  // WhatsApp தினசரிப் பஞ்சாங்கம் (2026-12-03): மாதச் சந்தா — சேவையகம் `/api/wa/*` (KV `RL` + WA_TOKEN/WA_PHONE_ID இருந்தால் enabled)
+  const [wa, setWa] = useState({ loaded: false, enabled: false, pay: false, price: 0, days: 30, sub: null });
+  const [waPhone, setWaPhone] = useState("");
+  const [waFmt, setWaFmt] = useState("text");
+  const [waMsg, setWaMsg] = useState(null);
+  const [waConfirm, setWaConfirm] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    apiWaStatus().then((st) => { if (!alive) return; setWa({ loaded: true, enabled: !!st.enabled, pay: !!st.pay, price: Number(st.price) || 0, days: Number(st.days) || 30, sub: st.sub || null }); if (st.sub && st.sub.format) setWaFmt(st.sub.format); })
+      .catch(() => { if (alive) setWa((w) => ({ ...w, loaded: true, enabled: false })); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => { if (!waPhone && pushExtra && pushExtra.phone) setWaPhone(String(pushExtra.phone).replace(/\D/g, "").slice(-10)); }, [pushExtra && pushExtra.phone]); // eslint-disable-line react-hooks/exhaustive-deps
+  const waDigits = waPhone.replace(/\D/g, "");
+  const waPhoneOk = waDigits.length === 10 && /^[6-9]/.test(waDigits);
+  const waSubscribe = async () => {
+    if (busy) return;
+    if (!waPhoneOk) { setWaMsg({ kind: "bad", text: t("acct.wa.badPhone") }); return; }
+    if (wa.pay && isTwa()) { setWaMsg({ kind: "", text: t("acct.wa.webOnly") }); return; }
+    setBusy("wa"); setWaMsg(null);
+    try {
+      let proof = {};
+      if (wa.pay) {
+        const ps = await payStatus();
+        if (!ps.enabled) { setWaMsg({ kind: "", text: t("acct.wa.webOnly") }); return; }
+        proof = await payFor("wa_month", { name: (pushExtra && pushExtra.name) || "", description: t("acct.wa.payDesc") });
+      }
+      const r = await apiWaSubscribe({ ...proof, phone: waDigits, format: waFmt, lang, geo: pushExtra && pushExtra.geo, nakIdx: pushExtra ? pushExtra.nakIdx : null, moonRashiIdx: pushExtra ? pushExtra.moonRashiIdx : null, name: (pushExtra && pushExtra.name) || "" });
+      if (r && r.ok) { setWa((w) => ({ ...w, sub: r.sub })); setWaMsg({ kind: "good", text: r.welcome ? t("acct.wa.welcome") : t("acct.wa.saved") }); }
+      else setWaMsg({ kind: "bad", text: r && r.error === "bad phone" ? t("acct.wa.badPhone") : t("acct.wa.fail") });
+    } catch (e) { if (!/cancelled/.test(String(e && e.message))) setWaMsg({ kind: "bad", text: t("acct.wa.fail") }); }
+    finally { setBusy(""); }
+  };
+  const waChange = async (body) => {
+    if (busy) return;
+    setBusy("wa"); setWaMsg(null);
+    try {
+      const r = await apiWaUpdate(body);
+      if (r && r.ok) { setWa((w) => ({ ...w, sub: r.sub })); if (r.sub && r.sub.format) setWaFmt(r.sub.format); setWaMsg({ kind: "good", text: t("acct.wa.saved") }); }
+      else setWaMsg({ kind: "bad", text: t("acct.wa.fail") });
+    } catch (_) { setWaMsg({ kind: "bad", text: t("acct.wa.fail") }); }
+    finally { setBusy(""); }
+  };
+  const waStop = async () => {
+    if (busy) return;
+    setBusy("wa"); setWaMsg(null); setWaConfirm(false);
+    try {
+      const r = await apiWaUnsubscribe();
+      if (r && r.ok) { setWa((w) => ({ ...w, sub: null })); setWaMsg({ kind: "", text: t("acct.wa.stopped") }); }
+      else setWaMsg({ kind: "bad", text: t("acct.wa.fail") });
+    } catch (_) { setWaMsg({ kind: "bad", text: t("acct.wa.fail") }); }
     finally { setBusy(""); }
   };
   const [info, setInfo] = useState(accountInfo);
@@ -188,6 +243,79 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
           {linkMsg && <div style={note(linkMsg.kind)}>{linkMsg.text}</div>}
         </div>
       )}
+
+      <div data-wa-card style={{ ...card, marginTop: 14, padding: 16 }}>
+        <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><MessageCircle size={17} /> {t("acct.wa.title")}</div>
+        <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#3b4a66" }}>{t("acct.wa.sub")}</div>
+        {!wa.loaded ? null : !wa.enabled ? (
+          <div style={note("")}>{t("acct.wa.soon")}</div>
+        ) : wa.sub && (wa.sub.active || wa.sub.stopped || Number(wa.sub.paidUntil) > Date.now()) ? (
+          <>
+            {(() => {
+              const left = Math.ceil((Number(wa.sub.paidUntil) - Date.now()) / 86400000);
+              const expired = left <= 0;
+              return (
+                <>
+                  <div data-wa-active style={{ ...note(wa.sub.stopped ? "" : expired ? "bad" : "good"), display: "flex", flexWrap: "wrap", gap: "4px 14px", justifyContent: "space-between" }}>
+                    <span>{t("acct.wa.sentTo", { phone: wa.sub.phone })}</span>
+                    <span style={{ fontVariantNumeric: "tabular-nums" }}>{wa.sub.stopped ? t("acct.wa.pausedByUser") : expired ? t("acct.wa.expired") : t("acct.wa.activeTill", { date: fmtAt(Number(wa.sub.paidUntil)) })}</span>
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#1f2d4d", marginTop: 12 }}>{t("acct.wa.format")}</div>
+                  <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                    {[["text", t("acct.wa.fmtText")], ["pdf", t("acct.wa.fmtPdf")]].map(([k, label]) => (
+                      <button key={k} type="button" data-wa-fmt={k} aria-pressed={wa.sub.format === k} disabled={busy === "wa"} onClick={() => wa.sub.format !== k && waChange({ format: k })}
+                        style={{ ...pill(wa.sub.format === k), minHeight: 38, padding: "0 14px", flex: 1 }}>{label}</button>
+                    ))}
+                  </div>
+                  {wa.sub.format === "pdf" && <div style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6, marginTop: 8 }}>{t("acct.wa.pdfNote")}</div>}
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                    {wa.sub.stopped && !expired && (
+                      <button type="button" data-wa-resume onClick={() => waChange({ resume: true })} disabled={busy === "wa"} style={pill(true)}>{t("acct.wa.resume")}</button>
+                    )}
+                    {(expired || left <= 7) && (
+                      <button type="button" data-wa-renew onClick={waSubscribe} disabled={busy === "wa"} style={pill(true)}>
+                        {t("acct.wa.renew")}{wa.pay ? ` · ${t("acct.wa.price", { p: wa.price, d: wa.days })}` : ""}
+                      </button>
+                    )}
+                    {!waConfirm ? (
+                      <button type="button" data-wa-stop onClick={() => setWaConfirm(true)} disabled={busy === "wa"} style={{ ...pill(false), color: "#d32f2f", borderColor: "#f8d2cf" }}>{t("acct.wa.stop")}</button>
+                    ) : (
+                      <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13, color: "#3b4a66" }}>
+                        {t("acct.wa.stopConfirm")}
+                        <button type="button" data-wa-stop-yes onClick={waStop} disabled={busy === "wa"} style={{ ...pill(true), minHeight: 36, background: "#d32f2f" }}>{t("acct.wa.stop")}</button>
+                        <button type="button" onClick={() => setWaConfirm(false)} style={{ ...pill(false), minHeight: 36 }}>{t("acct.wa.cancel")}</button>
+                      </span>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
+          </>
+        ) : (
+          <>
+            <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#1f2d4d", marginTop: 12 }}>{t("acct.wa.phone")}
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
+                <span style={{ fontSize: 14, fontWeight: 700, color: "#5a6478" }}>+91</span>
+                <input data-wa-phone type="tel" inputMode="numeric" maxLength={10} value={waPhone} placeholder={t("acct.wa.phonePh")}
+                  onChange={(e) => setWaPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  style={{ flex: 1, minHeight: 42, padding: "0 12px", borderRadius: 10, border: "1px solid #e8dccd", fontFamily: "inherit", fontSize: 15, fontVariantNumeric: "tabular-nums", color: "#1f2d4d", background: "#fff" }} />
+              </div>
+            </label>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#1f2d4d", marginTop: 12 }}>{t("acct.wa.format")}</div>
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+              {[["text", t("acct.wa.fmtText")], ["pdf", t("acct.wa.fmtPdf")]].map(([k, label]) => (
+                <button key={k} type="button" data-wa-fmt={k} aria-pressed={waFmt === k} onClick={() => setWaFmt(k)} style={{ ...pill(waFmt === k), minHeight: 38, padding: "0 14px", flex: 1 }}>{label}</button>
+              ))}
+            </div>
+            {waFmt === "pdf" && <div style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6, marginTop: 8 }}>{t("acct.wa.pdfNote")}</div>}
+            <div style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6, marginTop: 10 }}>{t("acct.wa.optin")}</div>
+            <button type="button" data-wa-subscribe onClick={waSubscribe} disabled={busy === "wa"} style={{ ...pill(true), marginTop: 12, opacity: busy === "wa" ? 0.6 : 1 }}>
+              {t("acct.wa.subscribe")} · {wa.pay ? t("acct.wa.price", { p: wa.price, d: wa.days }) : t("acct.wa.free", { d: wa.days })}
+            </button>
+          </>
+        )}
+        {waMsg && <div style={note(waMsg.kind)}>{waMsg.text}</div>}
+      </div>
 
       <div data-legal-card style={{ ...card, marginTop: 14, padding: "16px 16px 6px" }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><ShieldCheck size={17} /> {t("acct.privacyHelp")}</div>

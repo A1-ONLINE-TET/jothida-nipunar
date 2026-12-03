@@ -22,6 +22,7 @@ import { computeVratham } from "./vratham.js";
 import { computeRemedyPlan } from "./remedy.js";
 import { buildFullReportDoc } from "./report-doc.js";
 import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
+import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaReminders, waWebhookVerify, waSignatureOk, waWebhookHandle } from "./wa-daily.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
@@ -267,6 +268,17 @@ export default {
         if (supplied !== env.ACCESS_CODE) {
           return json(env, origin, { error: "access denied" }, 403);
         }
+      }
+
+      // ── /api/wa/webhook — Meta WhatsApp Cloud API → இங்கே (Firebase token இல்லை; GET = சரிபார்ப்பு, POST = கையொப்பமிட்ட நிகழ்வுகள்) ──
+      if (url.pathname === "/api/wa/webhook") {
+        if (request.method === "GET") return waWebhookVerify(env, url);
+        if (request.method !== "POST") return new Response("method not allowed", { status: 405 });
+        const raw = await request.text();
+        if (!(await waSignatureOk(env, raw, request.headers.get("X-Hub-Signature-256")))) return new Response("forbidden", { status: 403 });
+        let payload = null; try { payload = JSON.parse(raw); } catch (_) { payload = null; }
+        await waWebhookHandle(env, payload).catch(() => {});
+        return new Response("ok", { status: 200 });
       }
 
       // ── auth (all API routes require a valid Firebase user) ──
@@ -562,6 +574,12 @@ export default {
       if (url.pathname === "/api/push/subscribe") return json(env, origin, await pushSubscribe(env, user.sub, body || {}));
       if (url.pathname === "/api/push/unsubscribe") return json(env, origin, await pushUnsubscribe(env, user.sub));
 
+      // ── /api/wa/* — WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா (2026-12-03; KV `RL` + WA_TOKEN/WA_PHONE_ID தேவை; இல்லையெனில் enabled:false) ──
+      if (url.pathname === "/api/wa/status") return json(env, origin, await waStatus(env, user.sub));
+      if (url.pathname === "/api/wa/subscribe") { const r = await waSubscribe(env, user.sub, body || {}); return json(env, origin, r, r.ok ? 200 : r.error === "payment" ? 402 : 400); }
+      if (url.pathname === "/api/wa/update") { const r = await waUpdate(env, user.sub, body || {}); return json(env, origin, r, r.ok ? 200 : 400); }
+      if (url.pathname === "/api/wa/unsubscribe") return json(env, origin, await waUnsubscribe(env, user.sub));
+
       // ── /api/remedy-plan — வேர்க் காரண அடிப்படைப் பரிகாரத் திட்டம் ──
       if (url.pathname === "/api/remedy-plan") {
         const birth = normalizeBirth(body);
@@ -669,8 +687,9 @@ export default {
   // "/" health route every 10 min keeps it warm. No-op unless Swiss mode is on.
   async scheduled(event, env, ctx) {
     // அறிவிப்பு cron-கள் (wrangler.toml): "30 0 * * *" = 06:00 IST காலைப் பஞ்சாங்கம்; "30 12 * * *" = 18:00 IST நாளைய விரதம்/பண்டிகை
-    if (event.cron === "30 0 * * *") { ctx.waitUntil(sendScheduled(env, "morning", ctx).catch(() => {})); return; }
-    if (event.cron === "30 12 * * *") { ctx.waitUntil(sendScheduled(env, "evening", ctx).catch(() => {})); return; }
+    // + WhatsApp தினசரிப் பஞ்சாங்கம் (06:00) · சந்தா முடிவு நினைவூட்டல் (18:00) — worker/src/wa-daily.js
+    if (event.cron === "30 0 * * *") { ctx.waitUntil(sendScheduled(env, "morning", ctx).catch(() => {})); ctx.waitUntil(sendWaDaily(env).catch(() => {})); return; }
+    if (event.cron === "30 12 * * *") { ctx.waitUntil(sendScheduled(env, "evening", ctx).catch(() => {})); ctx.waitUntil(sendWaReminders(env).catch(() => {})); return; }
     if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL) return;
     const url = env.SWISS_BACKEND_URL.replace(/\/$/, "") + "/";
     ctx.waitUntil(fetch(url, { method: "GET" }).catch(() => {}));

@@ -17,6 +17,12 @@ compatibility_flags = ["nodejs_compat"]
 #   wrangler secret put RAZORPAY_KEY_SECRET       # premium ₹49 answer (optional)
 #   wrangler secret put INTERNAL_TOKEN            # shared with the Python backend (optional)
 #   wrangler secret put SWISS_BACKEND_URL         # https://jothida-api.onrender.com  (optional, high precision)
+#   ── WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா (worker/src/wa-daily.js, 2026-12-03; docs/PLAY-STORE.md 6ஆ) — KV `RL` கட்டாயம் ──
+#   wrangler secret put WA_TOKEN                  # Meta WhatsApp Cloud API permanent (System User) access token
+#   wrangler secret put WA_PHONE_ID               # Business phone number ID (எண் அல்ல — ID)
+#   wrangler secret put WA_APP_SECRET             # Meta App → App secret (webhook X-Hub-Signature-256 சரிபார்ப்பு)
+#   wrangler secret put WA_VERIFY_TOKEN           # webhook verify token (நீங்களே தேர்ந்த ரகசியச் சொல்)
+#   விருப்ப vars: WA_API_VERSION (இயல்பு v21.0), WA_TEMPLATE_DAILY (இயல்பு daily_panchangam), WA_TEMPLATE_WELCOME, WA_TEMPLATE_RENEW
 #
 # NOTE: FIREBASE_PROJECT_ID is a PUBLIC var (below), NOT a secret.
 #
@@ -25,6 +31,7 @@ compatibility_flags = ["nodejs_compat"]
 #   Chat / AI பலன் (ஆலோசனை)              : GEMINI_API_KEY  (+ AI_PROVIDER="gemini")
 #   AI OFF chat (rule-based)              : nothing — works offline of any LLM
 #   Premium ₹49 ஆழமான பதில்              : RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET
+#   WhatsApp தினசரிப் பஞ்சாங்கம் (₹49/30 நாள்) : KV RL + WA_TOKEN + WA_PHONE_ID (+ WA_APP_SECRET, WA_VERIFY_TOKEN for webhook)
 # Public, non-secret config goes under [vars] below.
 # ═══════════════════════════════════════════════════════════════════
 
@@ -69,6 +76,6 @@ VAPID_SUBJECT = "https://www.sathyaastro.com"
 # host never spins down. Without this, a cold start (~50s) can make the
 # Worker time out and fall back to the in-Worker engine. Handled by the
 # scheduled() export in src/index.js (only pings when EPHEMERIS_MODE=swiss).
-# + அறிவிப்பு cron-கள்: 00:30 UTC = 06:00 IST (காலைப் பஞ்சாங்கம்), 12:30 UTC = 18:00 IST (நாளைய விரதம்/பண்டிகை) — src/index.js scheduled()
+# + அறிவிப்பு cron-கள்: 00:30 UTC = 06:00 IST (காலைப் பஞ்சாங்கம் push + WhatsApp தினசரி), 12:30 UTC = 18:00 IST (நாளைய விரதம்/பண்டிகை push + WhatsApp புதுப்பிப்பு நினைவூட்டல்) — src/index.js scheduled()
 [triggers]
 crons = ["*/10 * * * *", "30 0 * * *", "30 12 * * *"]

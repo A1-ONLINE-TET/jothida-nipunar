@@ -850,6 +850,53 @@ function openPdfWindowG(html) {
   } catch (e) { const w = window.open("", "_blank"); if (w) { w.document.write(html); w.document.close(); } }
 }
 
+// ── தினப்பலன் PDF (2026-12-03 — WhatsApp தினசரிப் பஞ்சாங்கம் "PDF" வடிவம்: செய்தியின் இணைப்பு `/?open=daily&pdf=1` இதைத் திறக்கும்; தினப்பலன் அட்டையின் PDF பொத்தானும் இதையே) ──
+// எல்லாம் engine மதிப்புகள் (dailyData) + பொதுப் பஞ்சாங்கம் (panchang-lite, gowri); தமிழ் மட்டும்; PDF_PRO_CSS class-கள் மட்டும்.
+function buildDailyPdfHtml({ dailyData, formData, horoscope, geo, ayanamsaName }) {
+  const { today, gochara, remedy, muhurtham, sadeSati, taraBala, currentDasha } = dailyData;
+  const esc = (v) => escapeHtml(stripEmoji(String(v ?? "")));
+  const d = new Date(today.dateObj);
+  const dateLine = `${fmtDateTa(d)} ${kizhamai(today.dayName)}`;
+  const sec = (title, inner) => `<div class="sec"><div class="sec-hd"><span>${esc(title)}</span></div><div class="sec-in">${inner}</div></div>`;
+  const rows = (list) => `<table class="pt"><tbody>${list.filter(Boolean).map(([l, v], i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="width:34%">${esc(l)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`;
+  const box = (tone, text) => `<div class="box ${tone}">${esc(text)}</div>`;
+  const mood = gochara.overallMood === "good" ? ["good", "இன்று நல்ல நாள்"] : gochara.overallMood === "caution" ? ["care", "கவனமாக இருக்க வேண்டிய நாள்"] : ["neutral", "சாதாரண நாள்"];
+  const dp = (() => { try { return dayPanchang(d, geo.lat, geo.lon); } catch (_) { return null; } })();
+  const tc = (() => { try { return tamilCivilDate(d); } catch (_) { return null; } })();
+  const gowri = muhurtham ? (() => { try { const nx = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return gowriForDay(d.getDay(), muhurtham.sunrise, muhurtham.sunset, calcMuhurtham(nx, geo.lat, geo.lon, 5.5).sunrise); } catch (_) { return null; } })() : null;
+  const gowriRows = (list) => `<table class="pt"><thead><tr><th>நேரம்</th><th>பாகம்</th><th>நிலை</th></tr></thead><tbody>${(list || []).map((x, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td>${esc(x.from)} – ${esc(x.to)}</td><td>${esc(x.ta)}</td><td style="color:${x.good ? "#2e7d5b" : "#c0564f"};font-weight:700">${x.good ? "நல்லது" : "தவிர்க்க"}</td></tr>`).join("")}</tbody></table>`;
+  const parts = [];
+  parts.push(sec("இன்றைய நிலை", box(mood[0], mood[1] + (gochara.isChandrashtama ? " — இன்று சந்திராஷ்டமம்; புதிய காரியங்களைத் தவிர்க்கவும்" : "")) + rows([
+    currentDasha && currentDasha.mahadasha ? ["தசை · புக்தி", `${currentDasha.mahadasha.name}${currentDasha.bhukti ? " · " + currentDasha.bhukti.name : ""}`] : null,
+    taraBala ? ["தாரா பலம்", `${taraBala.name} — ${taraBala.mood === "good" ? "நல்லது" : taraBala.mood === "bad" ? "கவனம்" : "நடுநிலை"}`] : null,
+    sadeSati && sadeSati.active ? ["சனி நிலை", `${sadeSati.phase}${sadeSati.stage ? " · " + sadeSati.stage : ""}`] : null,
+  ])));
+  parts.push(sec("பஞ்சாங்கம்", rows([
+    ["தேதி", dateLine], tc ? ["தமிழ்த் தேதி", `${tc.month} ${tc.day}`] : null,
+    ["திதி", dp ? `${dp.tithi} — ${dp.tithiUntil} வரை${dp.tithiNext ? `; பின் ${dp.tithiNext}` : ""}` : today.tithi],
+    ["நட்சத்திரம்", dp ? `${dp.nakshatra} — ${dp.nakUntil} வரை${dp.nakNext ? `; பின் ${dp.nakNext}` : ""}` : today.nakshatra],
+    ["யோகம்", today.yogam], ["கரணம்", today.karanam], ["சந்திர ராசி", today.moonRashi],
+    muhurtham ? ["உதயம் · அஸ்தமனம்", `${muhurtham.sunrise} · ${muhurtham.sunset}`] : null,
+    muhurtham && muhurtham.brahma ? ["பிரம்ம முகூர்த்தம்", muhurtham.brahma] : null,
+    muhurtham && (muhurtham.moonrise || muhurtham.moonset) ? ["சந்திரோதயம் · அஸ்தமனம்", `${muhurtham.moonrise || "—"} · ${muhurtham.moonset || "—"}`] : null,
+    ["சூலம்", VARA_SOOLAM[d.getDay()]],
+  ])));
+  if (muhurtham) parts.push(sec("நல்ல நேரம் · தவிர்க்க வேண்டிய நேரம்", rows([
+    muhurtham.abhijit ? ["அபிஜித் முகூர்த்தம்", muhurtham.abhijit] : null,
+    ["ராகு காலம்", muhurtham.rahuKalam], ["எமகண்டம்", muhurtham.yamagandam], ["குளிகை", muhurtham.kuligai],
+    Array.isArray(muhurtham.tyajya) && muhurtham.tyajya.length ? ["தியாஜ்யம்", muhurtham.tyajya.map((w) => `${w.start} – ${w.end} (${w.nakshatra})`).join(" · ")] : null,
+  ]) + (gowri ? `<div class="two"><div><div class="sub-h">கௌரி பஞ்சாங்கம் — பகல்</div>${gowriRows(gowri.day)}</div><div><div class="sub-h">இரவு</div>${gowriRows(gowri.night)}</div></div>` : "")));
+  if (remedy && remedy.dayInfo) parts.push(sec("இன்று செய்ய வேண்டியவை", rows([
+    ["வழிபாடு", remedy.dayInfo.remedy], ["தானம்", remedy.dayInfo.donate], ["தவிர்க்க வேண்டியது", remedy.dayInfo.avoid],
+    remedy.tithiInfo ? [`${today.tithi} திதி`, `${remedy.tithiInfo.note || ""}${remedy.tithiInfo.activity ? " — " + remedy.tithiInfo.activity : ""}`] : null,
+  ])));
+  if (Array.isArray(gochara.results) && gochara.results.length) parts.push(sec(`கோசாரம் — ${horoscope.moonRashi} ராசிக்கு`, `<table class="pt"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>வீடு</th><th>பலன்</th></tr></thead><tbody>${gochara.results.map((p, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td>${esc(p.ta)}</td><td>${esc(p.rashi)}</td><td>${esc(p.houseFromMoon)}</td><td style="color:${p.effect === "good" ? "#2e7d5b" : p.effect === "bad" ? "#c0564f" : "#9a7a2a"};font-weight:700">${p.effect === "good" ? "சுபம்" : p.effect === "bad" ? "அசுபம்" : "நடுநிலை"}</td></tr>`).join("")}</tbody></table>`));
+  const given = givenBoxHtml({ name: formData.name, dob: formData.dob, tob: formData.tob, ampm: formData.ampm, pob: formData.pob, gender: formData.gender },
+    [["லக்னம்", horoscope.lagnaName], ["ராசி", horoscope.moonRashi], ["நட்சத்திரம்", `${horoscope.nakshatra} ${horoscope.nakshatraPada || 1}ஆம் பாதம்`]], { icons: rasiIcons(horoscope.lagnaName, horoscope.moonRashi, location.origin) });
+  return pdfShellHtml({ pro: true, title: "இன்றைய பஞ்சாங்கம் & தினப்பலன்", name: formData.name || "", sub: dateLine, bodyHtml: parts.join(""), theme: "yearly", givenHtml: given,
+    heroUrl: pdfArtUrl("yearly", location.origin), logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) });
+}
+
 export default function AstrologyApp() {
   const { lang, t, tList, tNak, tRashi, tPlanet, tTithi, tYogam, tKaranam, tGowri, tWeekday, tDir, tPhase, tMonth, tGem, tColor, tFestival } = useLang();
   const pr = useProse(); // engine உருவாக்கிய தமிழ் கணிப்பு உரை → தேர்ந்த மொழி (வழி A பகுதி 2; தமிழில் மாற்றம் இல்லை)
@@ -1401,7 +1448,7 @@ export default function AstrologyApp() {
       else if(!hasLang()) goTo(SCREEN.ONBOARD);
       else {
         // அறிவிப்பைத் தட்டினால் (?open=daily|calendar) — அந்தப் பக்கம் நேரடியாக (2026-12-02); URL-இலிருந்து param நீக்கம்
-        let open = ""; try { open = new URLSearchParams(window.location.search).get("open") || ""; if (open) window.history.replaceState(null, "", window.location.pathname); } catch (_) { open = ""; }
+        let open = ""; try { const sp = new URLSearchParams(window.location.search); open = sp.get("open") || ""; if (sp.get("pdf") === "1") pendingDailyPdfRef.current = true; if (open) window.history.replaceState(null, "", window.location.pathname); } catch (_) { open = ""; }
         goTo(SCREEN.HOME);
         if (open === "daily") setTimeout(() => openDailyAuto(), 0);
         else if (open === "calendar") setTimeout(() => handleNav("calendar"), 0);
@@ -1603,6 +1650,16 @@ export default function AstrologyApp() {
   };
 
   // ── DAILY PREDICTION (தினப்பலன்) ── targetDate: null = "இப்போது" (live now), or a Date object for a future/past date
+  // WhatsApp செய்தியின் "PDF" இணைப்பு (?open=daily&pdf=1) → தினப்பலன் தயாரானதும் PDF தானாகத் திறக்கும் (2026-12-03)
+  const pendingDailyPdfRef = useRef(false);
+  const downloadDailyPDF = () => {
+    if (!dailyData || !horoscope) return;
+    try { openPdfWindowG(buildDailyPdfHtml({ dailyData, formData, horoscope, geo: resolveBirthGeo(formData), ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name })); } catch (_) { /* ignore */ }
+  };
+  useEffect(() => {
+    if (screen === SCREEN.DAILY && dailyData && pendingDailyPdfRef.current) { pendingDailyPdfRef.current = false; const id = setTimeout(downloadDailyPDF, 400); return () => clearTimeout(id); }
+  }, [screen, dailyData]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const openDailyScreen = async (targetDate = null) => {
     if (!horoscope) return;
     const geo = resolveBirthGeo(formData);
@@ -2210,7 +2267,7 @@ export default function AstrologyApp() {
           )}
 
           <AccountExtras card={card} cardTitle={cardTitle} profileCount={profiles.length}
-            pushExtra={(() => { const g = resolveBirthGeo(formData); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "" }; })()}
+            pushExtra={(() => { const g = resolveBirthGeo(formData); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "", phone: formData.phone || "" }; })()}
             onWiped={() => {
               try { ["jn_profiles_v2", "jn_backtests_v1", "jn_chart_style"].forEach((k) => localStorage.removeItem(k)); } catch (_) { /* ignore */ }
               cloudUidRef.current = null;
@@ -6229,7 +6286,7 @@ export default function AstrologyApp() {
 
           {/* ═══ 2. இன்றைய நிலை — முடிவு, இப்போது, நல்ல / தவிர்க்க வேண்டிய நேரம் (முதல் திரை) ═══ */}
           <div data-daily-card="today" style={{...card,position:"relative",marginBottom:12,padding:"14px 16px"}}>
-            <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4,paddingRight:40}}>{t("daily.cardToday")}</div>
+            <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:6,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4,paddingRight:84}}>{t("daily.cardToday")}</div>
             <div style={{fontSize:15,fontWeight:700,color:moodColor,lineHeight:1.5}}>{moodText}</div>
             <button data-share onClick={()=>{
               // 2026-12-02: படமாகப் பகிர் (WhatsApp நிலை/அரட்டைக்கு) — முடியாவிட்டால் உரை
@@ -6243,6 +6300,7 @@ export default function AstrologyApp() {
               const text = [`${formData.name} — ${dateLine}`, moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
               shareCardOrText({ title: t("daily.titleToday"), subtitle: `${formData.name} · ${dateLine}`, headline: moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), headlineTone: gochara.overallMood==="good" ? "good" : gochara.overallMood==="caution" ? "bad" : "", rows }, text);
             }} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#3b4a66",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
+            <button data-daily-pdf onClick={downloadDailyPDF} style={{position:"absolute",top:8,right:48,width:40,height:40,background:"none",border:"none",color:"#3b4a66",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label="PDF"><FileText size={18}/></button>
                         {gochara.isChandrashtama && (
               <div style={{marginTop:8,padding:"8px 10px",borderRadius:12,background:"#fdecea",border:"1px solid #f8d2cf",fontSize:12.5,color:"#d32f2f",fontWeight:600,lineHeight:1.5}}>
                 {t("daily.chandrashtamaWarn",{when:today.isOtherDate?t("daily.thatDayWord"):t("daily.todayWord")})}
