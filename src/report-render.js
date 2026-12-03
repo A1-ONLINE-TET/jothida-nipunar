@@ -36,6 +36,7 @@ export function nakPadaLabelTa(p) {
 }
 
 export function chartSVGString(planetList, lagnaIdx, chartTitle, isNavamsa=false, labels={}) {
+  const LN = labels.stroke || "#1a8d1a", LG = labels.lagnaColor || "#cc0000";
   const pShort = labels.pShort || pShortTa, nakPadaLabel = labels.nakPadaLabel || nakPadaLabelTa;
   const cW=80,cH=68,W=cW*4,H=cH*4;
   const siPos=[{r:11,row:0,col:0},{r:0,row:0,col:1},{r:1,row:0,col:2},{r:2,row:0,col:3},{r:10,row:1,col:0},{r:3,row:1,col:3},{r:9,row:2,col:0},{r:4,row:2,col:3},{r:8,row:3,col:0},{r:7,row:3,col:1},{r:6,row:3,col:2},{r:5,row:3,col:3}];
@@ -60,14 +61,14 @@ export function chartSVGString(planetList, lagnaIdx, chartTitle, isNavamsa=false
       const nakT=nak?`<tspan dx="2" font-size="6.5" font-weight="400" fill="#555">${nak}</tspan>`:"";
       cells+=`<text x="${x+cW/2}" y="${startY+pi*rowH+10}" text-anchor="middle" fill="#000" font-size="10" font-weight="600" font-family="'Noto Sans Tamil',sans-serif">${shortN}${nakT}</text>`;
     });
-    if(isL) cells+=`<text x="${x+cW/2}" y="${y+cH-4}" text-anchor="middle" fill="#cc0000" font-size="10" font-weight="900" font-family="sans-serif">லக்</text>`;
+    if(isL) cells+=`<text x="${x+cW/2}" y="${y+cH-4}" text-anchor="middle" fill="${LG}" font-size="10" font-weight="900" font-family="sans-serif">லக்</text>`;
   });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${W+4} ${H+4}" width="${W+4}" height="${H+4}" style="background:#fff">
-    <rect x="-1" y="-1" width="${W+2}" height="${H+2}" fill="none" stroke="#1a8d1a" stroke-width="3"/>
-    <rect x="2" y="2" width="${W-4}" height="${H-4}" fill="none" stroke="#1a8d1a" stroke-width="1"/>
-    ${[1,2,3].map(i=>`<line x1="${cW*i}" y1="0" x2="${cW*i}" y2="${H}" stroke="#1a8d1a" stroke-width="1.5"/><line x1="0" y1="${cH*i}" x2="${W}" y2="${cH*i}" stroke="#1a8d1a" stroke-width="1.5"/>`).join("")}
-    <rect x="${cW}" y="${cH}" width="${cW*2}" height="${cH*2}" fill="#fff" stroke="#1a8d1a" stroke-width="1.5"/>
+    <rect x="-1" y="-1" width="${W+2}" height="${H+2}" fill="none" stroke="${LN}" stroke-width="3"/>
+    <rect x="2" y="2" width="${W-4}" height="${H-4}" fill="none" stroke="${LN}" stroke-width="1"/>
+    ${[1,2,3].map(i=>`<line x1="${cW*i}" y1="0" x2="${cW*i}" y2="${H}" stroke="${LN}" stroke-width="1.5"/><line x1="0" y1="${cH*i}" x2="${W}" y2="${cH*i}" stroke="${LN}" stroke-width="1.5"/>`).join("")}
+    <rect x="${cW}" y="${cH}" width="${cW*2}" height="${cH*2}" fill="#fff" stroke="${LN}" stroke-width="1.5"/>
     <text x="${W/2}" y="${H/2-8}" text-anchor="middle" fill="#000" font-size="12" font-weight="700" font-family="'Noto Sans Tamil',sans-serif">${chartTitle}</text>
     <text x="${W/2}" y="${H/2+10}" text-anchor="middle" fill="#000" font-size="14" font-weight="900" font-family="'Noto Sans Tamil',serif">${RASHIS[mR>=0?mR:0]}</text>
     ${cells}
@@ -301,7 +302,11 @@ body{background:transparent;-webkit-print-color-adjust:exact;print-color-adjust:
 .hdr{border-bottom:2.5px solid #8b1538;background:transparent}
 .hdr h1{color:#6b0f2a}.hdr .nm{color:#8b1538}
 /* அடுத்த பக்கங்கள் — முகப்பின் அதே வடிவமைப்பு: மரூன் தலைப்புப் பட்டை + தங்க எண், தங்க விளிம்பு அட்டைகள், மரூன் அட்டவணைத் தலைப்பு, ஆண் நீலம் / பெண் ரோஜா */
-.sec{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:0 0 2px;margin-bottom:16px;overflow:hidden;page-break-inside:avoid}
+.sec{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:0 0 2px;margin-bottom:16px;overflow:hidden;page-break-inside:auto}
+.sec-hd{page-break-after:avoid}.sec-in>*{page-break-inside:avoid}.two,.charts,table.pt,.box,.olabox,.olainote{page-break-inside:avoid}
+.sub-h.groom span,.sub-h.bride span{color:#ffe9c2!important}
+.sub-h{page-break-after:avoid}.sub-h+table,.sub-h+div{page-break-before:avoid}
+.end-border{page-break-before:avoid}
 .sec-hd{margin:0;padding:7px 12px;background:linear-gradient(90deg,#9a1b42,#6b0f2a)!important;border-left:none;border-bottom:2px solid #c9962b;border-radius:10px 10px 0 0;color:#fff3d6;font-size:13px}
 .sec-hd span{color:#fff3d6}
 .sec-hd span::before{background:#c9962b;color:#4a0a1e;border-radius:4px}

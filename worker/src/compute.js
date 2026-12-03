@@ -762,7 +762,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     const sani = R.planetTransitAnalysis ? R.planetTransitAnalysis.sani : null;
     let timing = null;
     try { const ig = computeIntegrated(h, b, "marriage"); const cat = ig.block || (ig.categories || []).find((c) => c.key === "marriage"); timing = cat && cat.timing ? cat.timing : null; } catch (_) { timing = null; }
-    const dms = (x) => { const d = Math.floor(x % 30); const m = Math.round(((x % 30) - d) * 60); return `${d}°${String(m).padStart(2, "0")}′`; };
+    const dms = (x) => { let d = Math.floor(x % 30); let m = Math.round(((x % 30) - d) * 60); if (m === 60) { m = 0; d += 1; } return `${d}°${String(m).padStart(2, "0")}′`; };
     const navOf = (ta) => { const n = (R.navamsaData || []).find((x) => x.ta === ta); return n ? (n.navRashi || n.rashi || "") : ""; };
     const planets = h.placements.map((p) => {
       const st = []; const g = gb(p.ta); if (g && g.status && !/^(ராகு|கேது)$/.test(p.ta)) st.push(g.status);

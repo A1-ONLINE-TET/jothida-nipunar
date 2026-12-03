@@ -262,7 +262,7 @@ function MantraChakra({ speed = 90, size = 500, opacity = 0.25 }) {
 // கட்டக் கலத்தின் கிரகச் சுருக்கம் — தேர்ந்த மொழியில் (ஆங்கிலம்/हिन्दी)
 const nakPadaLabel = nakPadaLabelTa;
 // PDF-க்கான கட்டம் SVG — தேர்ந்த மொழியின் கிரகச் சுருக்கங்களுடன் (report-render.js-இன் அடிப்படை)
-const chartSVGString = (planetList, lagnaIdx, chartTitle, isNavamsa = false) => chartSVGStringBase(planetList, lagnaIdx, chartTitle, isNavamsa, { pShort, nakPadaLabel });
+const chartSVGString = (planetList, lagnaIdx, chartTitle, isNavamsa = false, labels = {}) => chartSVGStringBase(planetList, lagnaIdx, chartTitle, isNavamsa, { pShort, nakPadaLabel, ...labels });
 const P_SHORT_EN = {"சூரியன்":"Su","சந்திரன்":"Mo","செவ்வாய்":"Ma","புதன்":"Me","குரு":"Ju","சுக்கிரன்":"Ve","சனி":"Sa","ராகு":"Ra","கேது":"Ke"};
 const P_SHORT_HI = {"சூரியன்":"सू","சந்திரன்":"चं","செவ்வாய்":"मं","புதன்":"बु","குரு":"गु","சுக்கிரன்":"शु","சனி":"श","ராகு":"रा","கேது":"के"};
 const pShort = (ta) => { const l = getLang(); if (l === "en") return P_SHORT_EN[ta] || ta.slice(0, 2); if (l === "hi") return P_SHORT_HI[ta] || ta.slice(0, 2); return P_SHORT[ta] || ta.slice(0, 3); };
@@ -4386,7 +4386,7 @@ export default function AstrologyApp() {
               cusps: bhavaChart.cusps.map(c => ({ house:c.house, deg:c.cuspDeg, rashi:c.rashiName, lord:c.lord })),
               planets: bhavaChart.planets.map(p => ({ ta:p.ta, house:p.bhavaHouse, rashiHouse:p.house, differs:p.bhavaDiff })) };
             if (!hsData) return null;
-            const fmtDeg = (d) => `${Math.floor(d % 30)}°${String(Math.round(((d % 30) % 1) * 60)).padStart(2,"0")}′`;
+            const fmtDeg = (d) => { let g = Math.floor(d % 30); let m = Math.round(((d % 30) % 1) * 60); if (m === 60) { m = 0; g += 1; } return `${g}°${String(m).padStart(2,"0")}′`; };
             return (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #b86084",lineHeight:1.4}}>
@@ -5739,7 +5739,8 @@ export default function AstrologyApp() {
       const top = F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b>${escapeHtml(F.verdict.label)} (பத்துப் பொருத்தம் ${R.totalScore}/${R.maxScore})</b>${escapeHtml(F.intro || "")}</div>${(F.notes || []).map((n) => `<div class="olainote" style="margin-top:8px">${escapeHtml(n)}</div>`).join("")}`) : "";
       // 2. கட்டங்கள் + கிரக அட்டவணைகள்
       const ptab = (x, who) => `${subh(`${escapeHtml(x.name || who)} — லக்னம் ${x.lagna} ${x.lagnaDeg} (${escapeHtml(x.lagnaNak)})`, who)}<table class="pt"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>நட்சத்திரம் · பாதம்</th><th>பாவம்</th><th>நவாம்சம்</th><th>நிலை</th></tr></thead><tbody>${x.planets.map((p, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${p.ta}</td><td>${p.rashi}</td><td class="mono">${p.deg}</td><td>${escapeHtml(p.nakshatra)}</td><td>${p.house}</td><td>${p.navamsa}</td><td>${escapeHtml(p.state)}</td></tr>`).join("")}</tbody></table>`;
-      const charts = F && F.bride ? sec("ராசிக் கட்டங்களும் கிரக நிலைகளும்", `<div class="charts"><div>${chartSVGString(R.bride.placements, R.bride.lagna, nB, false)}</div><div>${chartSVGString(R.groom.placements, R.groom.lagna, nG, false)}</div></div>${ptab(F.bride, "பெண்")}${ptab(F.groom, "ஆண்")}`) : "";
+      const PCHART = { stroke: "#c9962b", lagnaColor: "#8b1538" }; // மரூன்–தங்க வடிவமைப்பின் கட்ட நிறம்
+      const charts = F && F.bride ? sec("ராசிக் கட்டங்களும் கிரக நிலைகளும்", `<div class="charts"><div>${chartSVGString(R.bride.placements, R.bride.lagna, nB, false, PCHART)}</div><div>${chartSVGString(R.groom.placements, R.groom.lagna, nG, false, PCHART)}</div></div>${ptab(F.bride, "பெண்")}${ptab(F.groom, "ஆண்")}`) : "";
       // 3. தசவிதப் பொருத்தம்
       const calcMap = Object.fromEntries(((F && F.tenCalc) || []).map((t) => [t.name, t]));
       const rows = R.results.map((r, i) => { const t = calcMap[r.name] || {}; return `<tr${i % 2 ? ' class="alt"' : ''}><td style="font-weight:600">${r.name}</td><td style="font-weight:700;color:${r.ok ? "#1b5e20" : "#a02020"}">${r.ok ? "பொருந்தும்" : "பொருந்தாது"}</td><td>${escapeHtml(t.calc || "")}</td><td>${escapeHtml(t.meaning || r.desc || "")}</td></tr>`; }).join("");
