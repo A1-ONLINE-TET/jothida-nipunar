@@ -26,7 +26,7 @@ import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport 
 import { payStatus, payFor } from "./pay.js";
 import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED } from "./products.js";
 import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
-import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa, pdfArtUrl, rasiIcons } from "./report-render.js";
+import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa, pdfArtUrl, rasiIcons, poruthamCoverHtml, poruthamCss } from "./report-render.js";
 
 // ── FREE MODE ──────────────────────────────────────────────────────
 // இப்போது எல்லாம் இலவசம். ஆழமான AI பதிலுக்கு பணம் தேவையில்லை.
@@ -5735,8 +5735,6 @@ export default function AstrologyApp() {
       const subh = (t) => `<div class="sub-h">${t}</div>`;
       const win = (w) => `${fmtMYta(w.start)} — ${fmtMYta(w.end)}`;
       const F = R.full; const nB = escapeHtml(R.brideName || "பெண்"), nG = escapeHtml(R.groomName || "ஆண்");
-      const gv = (x, h, who, cur) => givenBoxHtml({ name: x.name, dob: x.dob, tob: x.tob, ampm: x.ampm, pob: x.pob, gender: who, extra: cur ? ["நடப்பு தசை", `${cur.name} (${fmtMYta(cur.start)} — ${fmtMYta(cur.end)})`] : null }, [["லக்னம்", h.lagnaName], ["ராசி", h.moonRashi], ["நட்சத்திரம்", `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்`]], { title: who === "பெண்" ? "மணமகள்" : "மணமகன்" }, { icons: rasiIcons(h.lagnaName, h.moonRashi, location.origin) });
-      const givenHtml = `<div class="given-two">${gv(poruthBride, R.bride, "பெண்", F && F.bride && F.bride.currentDasha)}${gv(poruthGroom, R.groom, "ஆண்", F && F.groom && F.groom.currentDasha)}</div>`;
       // 1. தீர்ப்பு
       const top = F && F.verdict ? sec("ஒட்டுமொத்தத் தீர்ப்பு", `<div class="box ${F.verdict.tone === "good" ? "good" : F.verdict.tone === "care" ? "neutral" : "care"}"><b>${escapeHtml(F.verdict.label)} (பத்துப் பொருத்தம் ${R.totalScore}/${R.maxScore})</b>${escapeHtml(F.intro || "")}</div>${(F.notes || []).map((n) => `<div class="olainote" style="margin-top:8px">${escapeHtml(n)}</div>`).join("")}`) : "";
       // 2. கட்டங்கள் + கிரக அட்டவணைகள்
@@ -5765,7 +5763,13 @@ export default function AstrologyApp() {
       // 7. சுருக்கம்
       const sumH = F && F.summary ? sec("சுருக்கம்", `<div class="two"><div class="box good"><b>சாதகமானவை</b>${(F.summary.good || []).slice(0, 5).map((g) => `• ${escapeHtml(g)}<br>`).join("")}</div><div class="box care"><b>கவனிக்க வேண்டியவை</b>${(F.summary.care || []).slice(0, 5).map((g) => `• ${escapeHtml(g)}<br>`).join("")}</div></div>`) : "";
       const body = [top, charts, ten, dosha, house, timing, sumH].join("");
-      openPdfWindowG(pdfShellHtml({ pro: true, title: "திருமணப் பொருத்த அறிக்கை", name: `${R.brideName || "பெண்"} — ${R.groomName || "ஆண்"}`, bodyHtml: body, theme: "porutham", givenHtml, heroUrl: pdfArtUrl("marriage", location.origin), sub: `தசவிதப் பொருத்தம் · தோஷம் · திருமண பாவம் · தசா-புக்தி`, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }), footNote: `கணக்கு முறை: ${(AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name} அயனாம்சம், ராசி வீடுகள் அடிப்படையில் பாவம், சராசரி ராகு-கேது, விம்சோத்தரி தசை` }));
+      // முகப்புப் பக்கம் (உரிமையாளர் மாதிரி 2026-12-03): இருவர் விவரம் + பத்துப் பொருத்த அட்டவணை + முடிவு + உள்ளடக்கம் + கருத்து/ஆலோசனை
+      const sent2 = (t) => String(t || "").split(/(?<=\.)\s+/).slice(0, 2).join(" ");
+      const person = (x, h) => ({ name: x.name, dob: x.dob, tob: tobTa(x.tob, x.ampm), pob: x.pob || "சென்னை (கொள்ளப்பட்டது)", rasi: h.moonRashi, nak: `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்` });
+      const care0 = F && F.summary && (F.summary.care || [])[0]; const good0 = F && F.summary && (F.summary.good || [])[0];
+      const advice = [favList[0] ? `திருமணத்துக்குச் சாதகமான காலம்: ${win(favList[0])}.` : "", good0 ? `${good0}.` : "", care0 ? `கவனிக்க: ${care0}.` : ""].filter(Boolean).join(" ");
+      const coverHtml = poruthamCoverHtml({ groom: person(poruthGroom, R.groom), bride: person(poruthBride, R.bride), results: R.results, score: R.totalScore, max: R.maxScore, verdict: F && F.verdict, intro: sent2(F && F.intro), advice }, location.origin);
+      openPdfWindowG(pdfShellHtml({ pro: true, title: "திருமணப் பொருத்த அறிக்கை", name: `${R.brideName || "பெண்"} — ${R.groomName || "ஆண்"}`, bodyHtml: body, theme: "porutham", coverHtml, extraCss: poruthamCss(location.origin), sub: `தசவிதப் பொருத்தம் · தோஷம் · திருமண பாவம் · தசா-புக்தி`, logoUrl: `${location.origin}/logo/sathya-astro.webp`, ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name, generatedOn: new Date().toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) }));
     };
 
     return(

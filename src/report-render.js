@@ -288,6 +288,116 @@ export function colorizeSections(html) {
     return `<div class="sec"${attrs} style="--acc:${acc};--tint:${tint}">${hd}<i class="n">${i}</i>`;
   });
 }
+
+// ── திருமணப் பொருத்த PDF — முகப்புப் பக்கம் (2026-12-03; உரிமையாளர் தந்த மாதிரிப் படம்): க்ரீம் பின்னணி + தலைப்புப் படம் (கோயில்/ராசி வட்டம்/மாலை கைகள்)
+//    + மரூன்-தங்கத் தலைப்புப் பலகை + மாப்பிள்ளை (நீலம்) / மணமகள் (ரோஜா) அட்டைகள் + பத்து பொருத்த அட்டவணை + கலசம் + "பொருத்தம் முடிவு" + அறிக்கை உள்ளடக்கப் பட்டியல்
+//    + "முக்கிய கருத்து" / "ஆலோசனை" + மரூன்-தங்க அலங்கார எல்லை. படங்கள் `public/pdf/porutham/` (Canva; சின்னம் தலைப்புப் பட்டையில் மட்டும் — நமது S Astro).
+//    அடுத்த பக்கங்கள்: அதே க்ரீம் பின்னணியில் (bg.webp) ஏற்கனவே உள்ள 7 பகுதிகள், ஒவ்வொன்றும் தனி நிற அட்டை.
+export const PDF_PORUTHAM_CSS = `
+@page{size:A4;margin:0}
+html{background:#fff8ea url(PBG) center top/210mm auto repeat-y;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:transparent;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{background:transparent;max-width:none;padding:8mm 10mm 10mm}
+.hdr{border-bottom:2.5px solid #8b1538;background:transparent}
+.hdr h1{color:#6b0f2a}.hdr .nm{color:#8b1538}
+.sec{background:rgba(255,255,255,.82);border:1px solid #eadcbf;border-radius:10px;padding:0 0 2px;margin-bottom:18px;page-break-inside:avoid}
+.sec-hd{margin:0;padding:8px 12px;background:var(--tint,#fff7ec);border-radius:10px 10px 0 0;border-bottom:1px solid #eadcbf}
+.sec-in{padding:10px 12px}
+.sec-in .sub-h{background:#f7eedc;color:#6b0f2a}
+table.pt th{background:#f3e7cf;color:#5a3a1a}
+table.pt tr.alt td{background:#fcf7ec}
+.olabox{background:rgba(255,255,255,.6);border-bottom-color:#eee3cc}
+.doc-ul{border-color:#eadcbf}
+.box{border-color:#eadcbf}
+.charts>div{background:#fff;border-color:#eadcbf}
+.ftr{border-top:1px solid #d9b98a;color:#6b5a3a}
+.hero{display:none}
+/* முகப்புப் பக்கம் */
+.pcover{page-break-after:always;font-size:10.5px;margin-top:-4px;color:#1e2a3b;--mar:#8b1538;--gold:#c9962b}
+.pc-banner{position:relative;height:50mm;border-radius:10px;overflow:hidden;background:#f7ecd6 url(PBANNER) center/cover no-repeat;margin:8px 0 10px;border:1px solid #e3cfa6}
+.pc-plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58%;text-align:center;background:linear-gradient(180deg,#9a1b42,#6b0f2a);color:#fff;border:3px solid var(--gold);border-radius:10px;padding:8px 14px 9px;box-shadow:0 2px 8px rgba(80,20,40,.3)}
+.pc-plate::before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,230,170,.7);border-radius:7px;pointer-events:none}
+.pc-plate h2{font-size:22px;font-weight:700;letter-spacing:.5px;color:#fff3d6;line-height:1.3}
+.pc-plate p{font-size:9.5px;color:#ffe9c2;margin-top:2px;line-height:1.5}
+.pc-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.pc-card{background:#fff;border:1px solid #e3cfa6;border-radius:10px;overflow:hidden;page-break-inside:avoid}
+.pc-ch{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#fff;font-weight:700;font-size:12px}
+.pc-card.groom .pc-ch{background:linear-gradient(90deg,#1f4e9c,#2f6ec4)}
+.pc-card.bride .pc-ch{background:linear-gradient(90deg,#b8456e,#d4668c)}
+.pc-ch svg{width:30px;height:30px;flex-shrink:0;background:#fff;border-radius:50%;padding:3px}
+.pc-card table{width:100%;border-collapse:collapse;font-size:10.5px}
+.pc-card td{padding:3px 10px;border-bottom:1px solid #f3eadb;line-height:1.5;vertical-align:top}
+.pc-card tr:last-child td{border-bottom:none}
+.pc-card td:first-child{width:38%;color:#6b5a3a;font-weight:600}
+.pc-card td:last-child{font-weight:600;color:#1e2a3b;font-variant-numeric:tabular-nums}
+.pc-mid{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-bottom:8px}
+.pc-t{font-size:12px;font-weight:700;color:var(--mar);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.pc-t::before{content:"";width:5px;height:14px;border-radius:3px;background:linear-gradient(180deg,var(--gold),var(--mar))}
+.pc-ten{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:8px 10px}
+.pc-ten table{width:100%;border-collapse:collapse;font-size:10.5px}
+.pc-ten th{background:#6b0f2a;color:#ffe9c2;font-weight:700;padding:5px 8px;text-align:left;font-size:10px}
+.pc-ten th:first-child{border-radius:6px 0 0 0}.pc-ten th:last-child{border-radius:0 6px 0 0;text-align:center}
+.pc-ten td{padding:3px 8px;border-bottom:1px solid #f1e6d2;line-height:1.5}
+.pc-ten tr:nth-child(even) td{background:#fcf7ec}
+.pc-ten td:first-child{width:14%;color:#6b5a3a;text-align:center;font-variant-numeric:tabular-nums}
+.pc-ten td:last-child{text-align:center;width:18%}
+.pc-ten .ok svg{width:14px;height:14px;vertical-align:middle}
+.pc-ten .no{color:#c0564f;font-weight:700}
+.pc-ten tfoot td{font-weight:700;color:var(--mar);background:#f7eedc;border-bottom:none;text-align:right}
+.pc-right{display:flex;flex-direction:column;gap:8px}
+.pc-res{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:8px 10px;text-align:center;position:relative}
+.pc-res .pc-t{justify-content:center}
+.pc-kal{display:block;width:62px;height:auto;margin:0 auto 2px}
+.pc-score{font-size:11px;color:#6b5a3a;margin-bottom:5px}.pc-score b{font-size:18px;color:#1e2a3b;font-variant-numeric:tabular-nums;margin-left:4px}
+.pc-pill{display:inline-block;padding:4px 16px;border-radius:999px;font-weight:700;font-size:11.5px;color:#fff;background:#2e7d5b}
+.pc-pill.care{background:#9a7a2a}.pc-pill.bad{background:#c0564f}
+.pc-list{background:#fff;border:1px solid #e3cfa6;border-radius:10px;padding:8px 10px;flex:1}
+.pc-list ul{list-style:none;margin:0;padding:0}
+.pc-list li{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:10.5px;font-weight:600;color:#3b2a1a;border-bottom:1px dashed #efe3cc}
+.pc-list li:last-child{border-bottom:none}
+.pc-list svg{width:18px;height:18px;flex-shrink:0}
+.pc-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.pc-note{background:#fff;border:1px solid #e3cfa6;border-left:4px solid var(--gold);border-radius:10px;padding:6px 10px;line-height:1.7;font-size:10.5px}
+.pc-note p{margin:0}
+.pc-border{height:12mm;background:url(PBORDER) center/100% auto no-repeat;border-radius:4px}
+@media print{.pcover{page-break-after:always}.pc-cards,.pc-mid,.pc-bottom{page-break-inside:avoid}}
+`;
+const PC_ICONS = {
+  groom: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 10c0-5 24-5 24 0l2 6H10z" fill="#c9962b"/><path d="M14 10h20l1 5H13z" fill="#e8b84a"/><circle cx="24" cy="23" r="8" fill="#f1c9a0"/><path d="M8 44c0-9 7-13 16-13s16 4 16 13z" fill="#1f4e9c"/><path d="M20 31l4 5 4-5" stroke="#fff" stroke-width="1.5"/></svg>`,
+  bride: `<svg viewBox="0 0 48 48" fill="none"><path d="M14 22c0-9 20-9 20 0v4H14z" fill="#3a2418"/><circle cx="24" cy="23" r="8" fill="#f1c9a0"/><path d="M8 44c0-9 7-13 16-13s16 4 16 13z" fill="#b8456e"/><path d="M8 44c3-8 9-11 16-11s13 3 16 11" stroke="#c9962b" stroke-width="1.5"/><circle cx="15" cy="20" r="2.2" fill="#fff"/><circle cx="33" cy="20" r="2.2" fill="#fff"/><circle cx="24" cy="15" r="1.6" fill="#c9962b"/></svg>`,
+  rings: `<svg viewBox="0 0 48 48" fill="none" stroke="#c9962b" stroke-width="3.2"><circle cx="18" cy="27" r="10"/><circle cx="30" cy="27" r="10"/><path d="M24 11c-3-5-9-3-7 2 1 2 7 6 7 6s6-4 7-6c2-5-4-7-7-2z" fill="#c0564f" stroke="none"/></svg>`,
+  chart: `<svg viewBox="0 0 48 48" fill="none" stroke="#8b1538" stroke-width="2"><rect x="5" y="5" width="38" height="38" rx="2" fill="#fff7ec"/><path d="M5 15h38M5 33h38M15 5v38M33 5v38"/><rect x="15" y="15" width="18" height="18" fill="#fff"/><path d="M24 18l1.5 3.5 3.5.3-2.7 2.3.9 3.6-3.2-2-3.2 2 .9-3.6-2.7-2.3 3.5-.3z" fill="#c9962b" stroke="none"/></svg>`,
+  shield: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="#8b1538" stroke="#c9962b" stroke-width="2.5"/><path d="M16 24l6 6 10-12" stroke="#ffe9c2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  couple: `<svg viewBox="0 0 48 48" fill="none"><circle cx="16" cy="15" r="6" fill="#f1c9a0"/><path d="M4 40c0-9 5-13 12-13s12 4 12 13z" fill="#1f4e9c"/><circle cx="33" cy="15" r="6" fill="#f1c9a0"/><path d="M21 40c0-9 5-13 12-13s12 4 12 13z" fill="#b8456e"/><path d="M10 24c8 12 20 12 28 0" stroke="#c9962b" stroke-width="2.5" stroke-dasharray="2 2"/></svg>`,
+  calendar: `<svg viewBox="0 0 48 48" fill="none"><rect x="5" y="9" width="38" height="34" rx="4" fill="#fff" stroke="#8b1538" stroke-width="2.5"/><path d="M5 18h38" stroke="#8b1538" stroke-width="2.5"/><rect x="5" y="9" width="38" height="9" rx="4" fill="#8b1538"/><path d="M15 5v8M33 5v8" stroke="#8b1538" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="31" r="7" fill="#fff" stroke="#c9962b" stroke-width="2.5"/><path d="M30 27v4l3 2" stroke="#c9962b" stroke-width="2" stroke-linecap="round"/><path d="M13 26h6v6h-6z" fill="#c9962b"/></svg>`,
+  scroll: `<svg viewBox="0 0 48 48" fill="none"><path d="M12 6h26v36H12z" fill="#fff7ec" stroke="#8b1538" stroke-width="2.5"/><path d="M8 6h8v8H8z" fill="#c9962b"/><path d="M18 16h14M18 23h14M18 30h8" stroke="#8b1538" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="33" r="7" fill="#2e7d5b"/><path d="M29.5 33l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tick: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#2e7d5b"/><path d="M7 12.5l3.2 3L17 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+export const PORUTHAM_CONTENTS = [["rings", "பத்துப் பொருத்த விவரம்"], ["chart", "ராசிக் கட்டங்கள் & கிரக நிலைகள்"], ["shield", "செவ்வாய் · கால சர்ப்பம் · நாடி · ரஜ்ஜு தோஷ நிலை"], ["couple", "திருமண பாவ ஆய்வு & துணை இயல்பு"], ["calendar", "தசா–புக்தி & சாதகமான காலம்"], ["scroll", "சாதகம் / கவனம் சுருக்கம்"]];
+/**
+ * பொருத்த PDF முகப்புப் பக்கம்.
+ * d = { groom:{name,dob,tob,pob,rasi,nak}, bride:{...}, results:[{name, ok}], score, max, verdict:{label,tone}, intro, advice }
+ */
+export function poruthamCoverHtml(d, origin = "") {
+  const img = (n) => `${origin}/pdf/porutham/${n}.webp`;
+  const card = (p, who) => `<div class="pc-card ${who}"><div class="pc-ch">${PC_ICONS[who]}${who === "groom" ? "மாப்பிள்ளை விவரம்" : "மணமகள் விவரம்"}</div><table>${[["பெயர்", p.name], ["ஜனன தேதி", p.dob], ["ஜனன நேரம்", p.tob], ["பிறந்த இடம்", p.pob], ["ராசி", p.rasi], ["நட்சத்திரம்", p.nak]].map(([k, v]) => `<tr><td>${esc2(k)}</td><td>${esc2(v || "—")}</td></tr>`).join("")}</table></div>`;
+  const rows = (d.results || []).map((r, i) => `<tr><td>${i + 1}</td><td>${esc2(r.name)}</td><td>${r.ok ? `<span class="ok">${PC_ICONS.tick}</span>` : `<span class="no">–</span>`}</td></tr>`).join("");
+  const tone = d.verdict && d.verdict.tone === "good" ? "good" : d.verdict && d.verdict.tone === "care" ? "care" : "bad";
+  return `<div class="pcover">
+<div class="pc-banner" style="background-image:url('${esc2(img("banner"))}')"><div class="pc-plate"><h2>திருமண பொருத்தம்</h2><p>ஜாதக அடிப்படையிலான திருமண வாழ்வு இணைப்பாய்வு</p></div></div>
+<div class="pc-cards">${card(d.groom || {}, "groom")}${card(d.bride || {}, "bride")}</div>
+<div class="pc-mid"><div class="pc-ten"><div class="pc-t">பத்து பொருத்தங்கள் – மதிப்பீடு</div><table><thead><tr><th>வ.எண்</th><th>பொருத்தம்</th><th>நிலை</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">மொத்தம்: ${esc2(d.score)}/${esc2(d.max)}</td></tr></tfoot></table></div>
+<div class="pc-right"><div class="pc-res"><img class="pc-kal" src="${esc2(img("kalasam"))}" alt=""/><div class="pc-t">பொருத்தம் முடிவு</div><div class="pc-score">மொத்த மதிப்பெண் <b>${esc2(d.score)}/${esc2(d.max)}</b></div>${d.verdict ? `<span class="pc-pill ${tone}">${esc2(d.verdict.label)}</span>` : ""}</div>
+<div class="pc-list"><div class="pc-t">இந்த அறிக்கையில் இடம்பெறும் விவரங்கள்</div><ul>${PORUTHAM_CONTENTS.map(([k, t]) => `<li>${PC_ICONS[k]}<span>${esc2(t)}</span></li>`).join("")}</ul></div></div></div>
+<div class="pc-bottom"><div class="pc-note"><div class="pc-t">முக்கிய கருத்து</div><p>${esc2(d.intro || "")}</p></div><div class="pc-note"><div class="pc-t">ஆலோசனை</div><p>${esc2(d.advice || "")}</p></div></div>
+<div class="pc-border" style="background-image:url('${esc2(img("border"))}')"></div>
+</div>`;
+}
+/** PDF_PORUTHAM_CSS-இல் படப் பாதைகளை origin-உடன் நிரப்பு */
+export function poruthamCss(origin = "") {
+  return PDF_PORUTHAM_CSS.replace("PBG", `${origin}/pdf/porutham/bg.webp`).replace("PBANNER", `${origin}/pdf/porutham/banner.webp`).replace("PBORDER", `${origin}/pdf/porutham/border.webp`);
+}
+
 /**
  * அறிக்கை HTML கூடு — எல்லா PDF-க்கும் ஒன்றே: theme தலைப்புப் பட்டை + "கொடுத்த விவரம்" பெட்டி + நிறப் பகுதிகள்.
  * opts: { title, name, sub, bodyHtml, theme (PDF_THEMES key or {g,tint,line}), givenHtml, logoUrl, ayanamsaName, generatedOn, footNote,
@@ -298,9 +408,9 @@ export function pdfShellHtml(opts) {
   const vars = `--g1:${th.g[0]};--g2:${th.g[1]};--g3:${th.g[2]};--tint:${th.tint};--line:${th.line}`;
   return `<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"/><title>${esc2(opts.name)} — ${esc2(opts.title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet"/>
-<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}</style></head><body>${PDF_DECOR}<div class="page${opts.wm ? " wm-on" : ""}" style="${vars}">
+<style>${PDF_BASE_CSS}${PDF_DOC_CSS}${PDF_THEME_CSS}${PDF_PAGE_CSS}${opts.pro ? PDF_PRO_CSS : ""}${opts.extraCss || ""}</style></head><body>${PDF_DECOR}<div class="page${opts.wm ? " wm-on" : ""}" style="${vars}">
 <div class="hdr">${opts.logoUrl ? `<img src="${esc2(opts.logoUrl)}" alt=""/>` : ""}<div class="ttl"><h1>${esc2(opts.title)}</h1><div class="nm">${esc2(opts.name)}</div><div class="sub">${esc2(opts.sub || "ஜோதிட நிபுணர் · SATHYA ASTRO")}</div></div>${opts.pro ? `<div class="meta">உருவாக்கம்<b>${esc2(opts.generatedOn || "")}</b>அயனாம்சம்<b>${esc2(opts.ayanamsaName || "லாஹிரி")}</b></div>` : ""}</div>
-<div class="body">${opts.heroUrl ? `<div class="hero"><img src="${esc2(opts.heroUrl)}" alt=""/></div>` : ""}${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
+<div class="body">${opts.coverHtml || ""}${opts.heroUrl ? `<div class="hero"><img src="${esc2(opts.heroUrl)}" alt=""/></div>` : ""}${opts.givenHtml || ""}${colorizeSections(opts.bodyHtml || "")}</div>
 <div class="ftr">${opts.pro ? `<span>ஜோதிட நிபுணர் · SATHYA ASTRO${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}</span><span>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் · ${esc2(opts.generatedOn || "")}<br>www.sathyaastro.com</span>` : `ஜோதிட நிபுணர் · SATHYA ASTRO · www.sathyaastro.com<br>${esc2(opts.ayanamsaName || "லாஹிரி")} அயனாம்சம் • உருவாக்கம்: ${esc2(opts.generatedOn || "")}${opts.footNote ? `<br>${esc2(opts.footNote)}` : ""}`}</div>
 </div><button class="btn no-print" onclick="window.print()">PDF சேமி / அச்சிடு</button></body></html>`.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{211E}]/gu, "");
 }
