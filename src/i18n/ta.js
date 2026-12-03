@@ -1067,6 +1067,8 @@ export default {
   "jk.sportsFirst": "முதல் அணி",
   "jk.sportsSecond": "எதிரணி",
   "jk.sportsGoals": "கோல் எண்ணிக்கை:",
+  "jk.attrDir": "திசை",
+  "jk.attrDmj": "தாது · மூலம் · ஜீவன்",
   "jk.topicFromQ": "கேள்வியின் வகை: {topic}",
   "jk.houseN": "{n}ஆம் இடம்",
   "jk.navamsaN": "{n}ஆம் நவாம்சம்",

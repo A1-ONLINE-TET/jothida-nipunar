@@ -4523,7 +4523,7 @@ export default function AstrologyApp() {
                         </div> : null
                       ) : cell(ri))}
                     </div>
-                    <div style={{fontSize:12.5,color:"#3b4a66",marginBottom:10}}>{d.udayam.type} · {d.udayam.udaya} · {d.attributes.direction} · {d.dmj.result}</div>
+                    <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}} data-jk-attrs>{[[t("jk.udayam"), `${d.udayam.type} · ${d.udayam.udaya}`], [t("jk.attrDir"), d.attributes.direction], [t("jk.attrDmj"), d.dmj.result]].map(([k, v]) => <div key={k} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:10,padding:"5px 9px",fontSize:12.5,color:"#1e2a3b"}}><span style={{color:"#5a6478"}}>{k}</span> {v}</div>)}</div>
                     <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>{t("jk.lines")}</div>
                     <div data-jk-lines>
                       {d.verdict.lines.map((l, i) => (

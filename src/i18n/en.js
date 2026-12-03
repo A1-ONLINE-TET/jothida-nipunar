@@ -1049,6 +1049,8 @@ export default {
   "jk.sportsFirst": "First team",
   "jk.sportsSecond": "Opponent",
   "jk.sportsGoals": "Goals:",
+  "jk.attrDir": "Direction",
+  "jk.attrDmj": "Dhatu · Mula · Jiva",
   "jk.topicFromQ": "Topic from your question: {topic}",
   "jk.houseN": "house {n}",
   "jk.navamsaN": "navamsa {n}",

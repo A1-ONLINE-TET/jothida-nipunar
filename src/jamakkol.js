@@ -142,7 +142,7 @@ const TOPIC_RE = [
   ["job", /வேலை|உத்தியோக|தொழில்|பதவி|வியாபார|job|work|business|career|promotion|नौकरी|व्यापार/iu],
   ["education", /கல்வி|படிப்பு|தேர்வு|பரீட்சை|படிக்க|exam|study|education|college|पढ़ाई|परीक्षा/iu],
   ["money", /பணம்|லாபம்|கடன்|வரவு|செலவு|சம்பளம்|money|profit|loan|salary|पैसा|लाभ|कर्ज/iu],
-  ["sports", /விளையாட்டு|போட்டி|ஆட்டம்|அணி|வெல்லும்|match|game|team|win|खेल|मैच/iu],
+  ["sports", /விளையாட்டு|போட்டி|ஆட்டம்|அணி|வெல்லும்|வெல்வ|ஜெயி|கிரிக்கெட்|மேட்ச்|மேட்ச|கபடி|கால்பந்து|டென்னிஸ்|பந்தய|match|game|team|win|cricket|खेल|मैच|जीत/iu],
   ["danger", /ஆபத்து|கண்டம்|பாதுகாப்பா|கவனம்|danger|safe|risk|खतरा/iu],
   ["work", /கைகூடுமா|நடக்குமா|முடியுமா|வெற்றி|கிடைக்குமா|succeed|possible|होगा/iu],
 ];
@@ -538,39 +538,43 @@ const PLANET_PERIOD = { சனி: "1 ஆண்டு", ராகு: "1 ஆண�
 export const MOON_DAYS_PER_RASI = 2.25;
 const raysUnit = (dig) => dig === "உச்சம்" ? "நாழிகை" : dig === "ஆட்சி" ? "நாள்" : dig === "நட்பு" ? "மாதம்" : "ஆண்டு";
 function computeTiming(ctx) {
-  const lines = [];
+  const methods = [];
   const moon = ctx.inner.find((p) => p.planet === "சந்திரன்");
   // (1) சந்திரன் ராசி → உதயம் எண்ணிக்கை: பாடம் 10 விதி 1 = நாள்; ஒரு ராசிக்கு 2¼ நாள் (நூல் பின்னிணைப்பு "1 ராசிக்கு 2¼ நாள்" + பக்கியநாதன் "ஜாமக்கோள் ஆருடம்" வழிகாட்டி: சந்திரன் ஒரு ராசியில் ≈54 மணி)
   //     பாடம் 11-இன் "8 ராசிக்கு 20 நாள்" (=2½) நூலின் சொந்த முரண் — 2¼ ஊகித்து எடுத்தது (2026-12-03; தேவைப்பட்டால் MOON_DAYS_PER_RASI மாற்றுக)
   const n1 = countFrom(moon.rasi, ctx.udayam);
   const n1b = Math.round(n1 * MOON_DAYS_PER_RASI);
-  lines.push({ method: "சந்திரன்–உதயம்", text: `சந்திர ராசியிலிருந்து உதயம் ${n1} — ${n1} முதல் ${n1b} நாள்` });
+  methods.push({ method: "சந்திரன்–உதயம்", text: `சந்திர ராசியிலிருந்து உதயம் ${n1} — ${n1} முதல் ${n1b} நாள்` });
   // (2) சந்திர நட்சத்திரம் → உதய நட்சத்திரம் எண்ணிக்கை = நாள் (பாடம் 10 விதி 2)
   const udNak = Math.floor(((ctx.udayam * 30 + (ctx.udayaDeg || 0)) % 360) / (360 / 27));
   const moonNak = NAKSHATRAS.indexOf(moon.nak);
   const n2 = moonNak >= 0 ? ((udNak - moonNak + 27) % 27) + 1 : null;
-  if (n2) lines.push({ method: "நட்சத்திரம்", text: `சந்திர நட்சத்திரத்திலிருந்து உதய நட்சத்திரம் ${n2} — ${n2} நாள்` });
+  if (n2) methods.push({ method: "நட்சத்திரம்", text: `சந்திர நட்சத்திரத்திலிருந்து உதய நட்சத்திரம் ${n2} — ${n2} நாள்` });
   // (4) சந்திர நவாம்ச ராசி → உதயம் எண்ணிக்கை = நாள் (பாடம் 10 விதி 4)
   const moonNav = (moon.rasi * 9 + Math.floor((moon.deg % 30) / (30 / 9))) % 12;
   const n4 = countFrom(moonNav, ctx.udayam);
-  lines.push({ method: "நவாம்சம்", text: `சந்திர நவாம்சத்திலிருந்து உதயம் ${n4} — ${n4} நாள்` });
-  // (3) உதயத்தில்/ஆருடத்தில் உள்ள கோள் — கதிர் முறை (உச்சம் நாழிகை · ஆட்சி நாள் · நட்பு மாதம் · பகை/நீசம் ஆண்டு) + கோள் காலம்
-  const seen = new Set();
+  methods.push({ method: "நவாம்சம்", text: `சந்திர நவாம்சத்திலிருந்து உதயம் ${n4} — ${n4} நாள்` });
+  // (3) உதயத்தில்/ஆருடத்தில் உள்ள கோள் — கதிர் முறை (உச்சம் நாழிகை · ஆட்சி நாள் · நட்பு மாதம் · பகை/நீசம் ஆண்டு) — API `planets`; திரையில் ஒரே ஒரு "முழுமையாக நிறைவேற" வரி
+  //     (2026-12-03 பயனர் நடைச் சோதனை: "விரைவில் 1 நாள்" + "21 மாதம் / 4 ஆண்டு / தொகை 231" ஒன்றாகக் காட்டியது குழப்பம் → முறை வரிகள் திரையில் இல்லை)
+  const planets = [], seen = new Set();
   [ctx.udayam, ctx.arudam].forEach((r) => {
     const { inner, outer } = planetsIn(ctx, r);
     [...inner, ...outer].forEach((p) => {
       if (seen.has(p.planet)) return; seen.add(p.planet);
-      lines.push({ method: "கதிர்", text: `${p.planet} ${p.dignity} நிலை — சுமார் ${PLANET_RAYS[p.planet]} ${raysUnit(p.dignity)}` });
+      planets.push({ planet: p.planet, dignity: p.dignity, text: `${p.planet} ${p.dignity} நிலை — சுமார் ${PLANET_RAYS[p.planet]} ${raysUnit(p.dignity)}` });
     });
   });
-  // (4) உதய ராசிக் கதிர் × கோள் கதிர் — எண்ணிக்கை/தொகை மதிப்பீட்டுக்கு
+  // (4) உதய ராசிக் கதிர் × கோள் கதிர் — எண்ணிக்கை/தொகை மதிப்பீடு (API `count` மட்டும்; திரையில் இல்லை — அலகு இல்லாத எண்)
   const strongest = ctx.inner.filter((p) => [ctx.udayam, ctx.arudam, ctx.kavippu].includes(p.rasi)).sort((a, b) => (DIGNITY_SCORE[b.dignity] || 1) - (DIGNITY_SCORE[a.dignity] || 1))[0];
-  const count = strongest ? PLANET_RAYS[strongest.planet] * RASI_RAYS[strongest.rasi] : null; // எண்ணிக்கை/தொகை மதிப்பீடு — திரையில் சூத்திரம் இல்லை
-  if (strongest) lines.push({ method: "கதிர் பெருக்கம்", text: `எண்ணிக்கை · தொகை அளவு — சுமார் ${count}` });
+  const count = strongest ? PLANET_RAYS[strongest.planet] * RASI_RAYS[strongest.rasi] : null;
   const days = [n1, n1b, n2, n4].filter((x) => Number.isFinite(x) && x > 0);
   const lo = Math.min(...days), hi = Math.max(...days);
   const quick = hi <= 3 || (strongest && strongest.dignity === "உச்சம்" && lo <= 7);
-  return { count, summary: quick ? `விரைவில் — சுமார் ${Math.max(lo, 1)} நாளுக்குள்` : lo === hi ? `சுமார் ${lo} நாள்` : `சுமார் ${lo} முதல் ${hi} நாள்`, lines };
+  const summary = quick ? `விரைவில் — சுமார் ${Math.max(lo, 1)} நாளுக்குள்` : lo === hi ? `சுமார் ${lo} நாள்` : `சுமார் ${lo} முதல் ${hi} நாள்`;
+  // திரை வரி: உதயத்தில் (இல்லையேல் ஆருடத்தில்) உள்ள வலுவான கோளின் கதிர் × நிலை = முழுப் பலன் நிறைவேறும் காலம் — ஒரே வரி
+  const lead = [...planetsIn(ctx, ctx.udayam).inner, ...planetsIn(ctx, ctx.udayam).outer, ...planetsIn(ctx, ctx.arudam).inner, ...planetsIn(ctx, ctx.arudam).outer].sort((a, b) => (DIGNITY_SCORE[b.dignity] || 1) - (DIGNITY_SCORE[a.dignity] || 1))[0];
+  const lines = lead ? [{ method: "கோள்", text: `முழுமையாக நிறைவேற — சுமார் ${PLANET_RAYS[lead.planet]} ${raysUnit(lead.dignity)}` }] : [];
+  return { count, summary, lines, methods, planets };
 }
 
 // ═══════════════════════════════════════════════════════════════════

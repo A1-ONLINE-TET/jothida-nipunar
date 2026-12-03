@@ -1049,6 +1049,8 @@ export default {
   "jk.sportsFirst": "पहली टीम",
   "jk.sportsSecond": "विपक्षी",
   "jk.sportsGoals": "गोल:",
+  "jk.attrDir": "दिशा",
+  "jk.attrDmj": "धातु · मूल · जीव",
   "jk.topicFromQ": "प्रश्न का विषय: {topic}",
   "jk.houseN": "{n}वाँ भाव",
   "jk.navamsaN": "{n}वाँ नवांश",

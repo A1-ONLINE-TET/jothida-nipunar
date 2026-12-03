@@ -89,7 +89,7 @@ for (const topic of Object.keys(J.JK_TOPICS)) {
   const strs = []; JSON.stringify(r, (k, v) => { if (typeof v === "string" && !["tone", "method", "topic", "kind"].includes(k) && !/^(good|care|neutral|info)$/.test(v)) strs.push(v); return v; });
   ok(strs.every((s) => !LATIN.test(s) || /^\d{4}-\d{2}-\d{2}$|^\d{2}:\d{2}$/.test(s)), `${topic}: Latin இல்லை — ${strs.filter((s) => LATIN.test(s) && !/^\d{4}-\d{2}-\d{2}$|^\d{2}:\d{2}$/.test(s)).slice(0, 3).join(" | ")}`);
   ok(["good", "care", "neutral"].includes(r.verdict.tone) && r.verdict.label, `${topic}: தீர்ப்பு`);
-  ok(r.timing.lines.length >= 2 && r.timing.summary, `${topic}: காலம்`);
+  ok(r.timing.lines.length <= 1 && r.timing.methods.length >= 2 && r.timing.summary, `${topic}: காலம் (திரை ≤1 வரி, முறைகள் API-இல்)`);
   ok(r.inner.length === 9 && r.outer.length === 8, `${topic}: உள் 9 · வெளி 8`);
   if (topic === "sports") ok(r.verdict.sports && r.verdict.sports.winner, "விளையாட்டு தீர்ப்பு");
   if (topic !== "general" && topic !== "sports") ok(r.verdict.topicLine.length > 0, `${topic}: பிரிவு வரி`);
@@ -161,8 +161,9 @@ eq(J.dmjCompound("ஜீவன்", "தாது"), "தாதுமூலம�
 }
 { // காலம்: நூலின் 3 முறை (ராசி · நட்சத்திரம் · நவாம்சம்); உதயம்→ஆருடம் வரி இல்லை
   const r = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5 });
-  ok(r.timing.lines.some((l) => l.method === "நட்சத்திரம்") && r.timing.lines.some((l) => l.method === "நவாம்சம்") && r.timing.lines.some((l) => l.method === "சந்திரன்–உதயம்"), "மூன்று கால முறைகள்");
-  ok(!r.timing.lines.some((l) => l.method === "உதயம்–ஆருடம்"), "ஆதாரமில்லாத உதயம்–ஆருடம் முறை இல்லை"); ok(/நாள்/.test(r.timing.summary), "சுருக்கம் நாள்");
+  ok(r.timing.methods.some((l) => l.method === "நட்சத்திரம்") && r.timing.methods.some((l) => l.method === "நவாம்சம்") && r.timing.methods.some((l) => l.method === "சந்திரன்–உதயம்"), "மூன்று கால முறைகள் (API methods)");
+  ok(r.timing.lines.length <= 1 && !r.timing.lines.some((l) => /கதிர்|தொகை|சந்திர ராசியிலிருந்து/.test(l.text)), "திரை வரி ஒன்றே — முறை/தொகை வரி இல்லை");
+  ok(!r.timing.methods.some((l) => l.method === "உதயம்–ஆருடம்"), "ஆதாரமில்லாத உதயம்–ஆருடம் முறை இல்லை"); ok(/நாள்/.test(r.timing.summary), "சுருக்கம் நாள்");
 }
 { // காரிய சித்தி 7 விதி: விதி 1 (இருவரும் உதயத்தில்) செயற்கை ctx-இல்லாமல் — "உதயாதிபதி" வரி உள்ள ஒரு நிகழ்வு
   let ks = 0;
@@ -172,7 +173,7 @@ eq(J.dmjCompound("ஜீவன்", "தாது"), "தாதுமூலம�
 { // ஊகித்த விதிகள் (2026-12-03): காதம் அச்சு அட்டவணை, சந்திரன்→உதயம் 2¼, 7-ஆம் இட ஆருடக் கவனம், விளையாட்டு கோல் எண்ணிக்கை
   eq(J.MOON_DAYS_PER_RASI, 2.25, "ஒரு ராசிக்கு 2¼ நாள் (பின்னிணைப்பு + பக்கியநாதன்)");
   const r = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5 });
-  const ml = r.timing.lines.find((l) => l.method === "சந்திரன்–உதயம்"); const m = ml && ml.text.match(/உதயம் (\d+) — (\d+) முதல் (\d+) நாள்/);
+  const ml = r.timing.methods.find((l) => l.method === "சந்திரன்–உதயம்"); const m = ml && ml.text.match(/உதயம் (\d+) — (\d+) முதல் (\d+) நாள்/);
   ok(m && Number(m[3]) === Math.round(Number(m[1]) * 2.25), "சந்திரன்–உதயம் வரி ×2¼");
   let seven = null, notSeven = null;
   for (let ar = 0; ar < 12; ar++) { const x = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: ar }); const h = ((ar - x.udayam.rasi + 12) % 12) + 1; if (h === 7) seven = x; else if (h === 4) notSeven = x; }
@@ -181,6 +182,7 @@ eq(J.dmjCompound("ஜீவன்", "தாது"), "தாதுமூலம�
   ok(notSeven && !notSeven.verdict.lines.some((l) => /கைப்பொருள் நஷ்டம்/.test(l.text) && /7ஆம் இடம்/.test(l.text)), "4ஆம் இடத்தில் அந்த வரி இல்லை");
   const kd = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5, topic: "lost" });
   ok(!JSON.stringify(kd).includes("undefined காதம்"), "காதம் அட்டவணை எல்லாக் கோளுக்கும்");
+  eq(J.topicFromQuestion("இன்றைய கிரிக்கெட் மேட்சில் யார் வெல்வார்"), "sports", "கிரிக்கெட்/மேட்ச்/வெல்வார் → விளையாட்டு"); eq(J.topicFromQuestion("கோர்ட் வழக்கில் வெற்றி கிடைக்குமா"), "case", "வழக்கு முதலில்");
   const sp = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5, topic: "sports" });
   const g = sp.verdict.sports && sp.verdict.sports.goals;
   ok(g && Number.isInteger(g.win) && Number.isInteger(g.lose) && g.win >= 1 && g.lose >= 0 && g.lose < g.win, `விளையாட்டு கோல் மதிப்பீடு ${g && g.text}`);
