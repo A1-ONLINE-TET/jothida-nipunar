@@ -226,6 +226,7 @@ import { buildRelationshipGraph } from "./relgraph.js";
 import { categoryForAskTopic } from "./topics18.js";
 import { activityFit } from "./muhurta-activities.js";
 import { computeKp } from "./kp.js";
+import { computeJamakkol as jkCompute } from "../../src/jamakkol.js";
 
 export function buildHoroscope(birth, swissJson) {
   useZone(birth);
@@ -1269,4 +1270,12 @@ export function computeYearlyReport(h, birth, year) {
     months.push({ month: m, startISO, forecast: fc, sadeSati, guru });
   }
   return deepSoften({ year: y, varsha, months, moonRashi: h.moonRashi, nakshatra: h.nakshatra, lagna: h.lagnaName });
+}
+
+// ═══ ஜாமக்கோள் ஆருடம் (2026-12-03) — src/jamakkol.js (server-only). opts = {date, time, lat, lon, tz, arudam, topic, question, opponentArudam}.
+// கேட்ட கணத்தின் கடிகார நேரம் (IST இயல்பு) — பிறப்பு விவரம் தேவையில்லை. வெளியீடு deepSoften (கனிவான தொனி).
+export function computeJamakkol(opts) {
+  setEngineTimezone(Number.isFinite(opts.tz) ? opts.tz : 5.5);
+  const r = jkCompute({ ...opts, tz: Number.isFinite(opts.tz) ? opts.tz : 5.5 });
+  return r.refused ? r : deepSoften(r);
 }

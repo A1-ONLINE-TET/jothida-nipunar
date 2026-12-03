@@ -1,0 +1,107 @@
+// ஜாமக்கோள் ஆருடம் — நூலின் worked examples (golden) + விதி மாறாமை. ஆதாரம்: scratchpad jamakkol/rules.md (வரி எண்களுடன்).
+import * as J from "../src/jamakkol.js";
+import { RASHIS } from "../src/engine.js";
+
+let pass = 0, fail = 0;
+const ok = (c, msg) => { if (c) pass++; else { fail++; console.log("  ✗", msg); } };
+const eq = (a, b, msg) => ok(a === b, `${msg}: got ${JSON.stringify(a)}, want ${JSON.stringify(b)}`);
+const R = (n) => RASHIS.indexOf(n);
+const hm = (s) => { const [h, m] = s.split(":").map(Number); return { h, m, label: s }; };
+const T = { lat: 10.79, lon: 78.70 }; // திருச்சி
+const LATIN = /[A-Za-z]/;
+
+// ── 1. ஜாமக்கோள் அமைவு (பாடம் 1–2) ──
+const sun2 = J.jamakkolPlacements(0, 2); // ஞாயிறு 2வது ஜாமம் (வரி 484–489)
+eq(sun2["சூரியன்"], R("மகரம்"), "ஞா ஜாமம்2 கதிர்"); eq(sun2["செவ்வாய்"], R("தனுசு"), "சேய்"); eq(sun2["குரு"], R("துலாம்"), "பொன்");
+eq(sun2["புதன்"], R("கன்னி"), "மால்"); eq(sun2["சுக்கிரன்"], R("கடகம்"), "புகர்"); eq(sun2["சனி"], R("மிதுனம்"), "மந்தன்");
+eq(sun2["சந்திரன்"], R("மேஷம்"), "மதி"); eq(sun2["ராகு"], R("மீனம்"), "பாம்பு");
+const sun1 = J.jamakkolPlacements(0, 1); eq(sun1["சூரியன்"], R("மீனம்"), "ஞா ஜாமம்1 கிழமை அதிபதி மீனத்தில்");
+for (let w = 0; w < 7; w++) for (let j = 1; j <= 16; j++) {
+  const pl = J.jamakkolPlacements(w, j);
+  ok(J.checkJamakkol(pl), `7-ஆம் இடச் சரிபார்ப்பு w${w} j${j}`);
+  ok(Object.values(pl).every((r) => ![1, 4, 7, 10].includes(r)), `ஸ்திர ராசியில் ஜாமக்கோள் இல்லை w${w} j${j}`);
+  ok(new Set(Object.values(pl)).size === 8, `8 வேறு ராசி w${w} j${j}`);
+}
+eq(J.jamamIndex(6 * 60), 1, "06:00 ஜாமம் 1"); eq(J.jamamIndex(16 * 60 + 3), 7, "16:03 ஜாமம் 7"); eq(J.jamamIndex(18 * 60), 9, "18:00 ஜாமம் 9");
+eq(J.jamamIndex(20 * 60 + 43), 10, "20:43 ஜாமம் 10"); eq(J.jamamIndex(30), 13, "00:30 ஜாமம் 13"); eq(J.jamamIndex(5 * 60 + 59), 16, "05:59 ஜாமம் 16");
+
+// ── 2. உதயம் / ஆருடம் / கவிப்பு — நூலின் உதாரணங்கள் ──
+// பாடம் 14 (வரி 2335–2360): 10.10.1993 ஞாயிறு 16:03 திருச்சி, உதயம் 6:07 அஸ்தமனம் 5:57, புரட்டாசி 24 → கடகம் / மேஷம் / சிம்மம்; ஜாமம் 7 கட்டம்
+const a = J.computeJamakkol({ date: "1993-10-10", time: "16:03", ...T, arudam: R("மேஷம்"), sunrise: hm("06:07"), sunset: hm("17:57"), nextSunrise: hm("06:07") });
+eq(a.udayam.name, "கடகம்", "10.10.93 உதயம்"); eq(a.kavippu.name, "சிம்மம்", "10.10.93 கவிப்பு"); eq(a.veethi.name, "ரிஷபம்", "புரட்டாசி வீதி");
+eq(a.when.tamilMonth, "புரட்டாசி", "தமிழ் மாதம்"); eq(a.when.tamilDate, 24, "தமிழ்த் தேதி"); eq(a.when.L, 59, "உதய நீளம்"); eq(a.jamam.index, 7, "ஜாமம்");
+const o = Object.fromEntries(a.outer.map((p) => [p.planet, RASHIS[p.rasi]]));
+eq(o["செவ்வாய்"], "மேஷம்", "சேய் ஆட்சி மேஷத்தில் (வரி 2361)"); eq(o["ராகு"], "கடகம்", "உதயத்தில் பாம்பு (வரி 2362)"); eq(o["சனி"], "துலாம்", "துலாத்தில் மந்தன் உச்சம்"); eq(o["குரு"], "மீனம்", "மீனத்தில் பொன் ஆட்சி");
+eq(a.arudam.house, 10, "ஆருடம் 10ஆம் இடம்"); eq(a.verdict.timeOfQuestion, "எதிர்காலம்", "1/4/7/10 எதிர்காலம்");
+ok(a.inner.find((p) => p.planet === "சந்திரன்").rasi === R("கடகம்"), "உள்கட்டம் சந்திரன் கடகம் ஆட்சி (வரி 2361)");
+ok(a.check, "7-ஆம் இடச் சரிபார்ப்பு");
+// கணக்கிட்ட உதய/அஸ்தமனத்துடனும் அதே முடிவு
+const a2 = J.computeJamakkol({ date: "1993-10-10", time: "16:03", ...T, arudam: 0 });
+eq(a2.udayam.name, "கடகம்", "10.10.93 கணக்கிட்ட உதயத்துடன்"); eq(a2.when.tamilDate, 24, "தமிழ்த் தேதி கணக்கு");
+// பாடம் 5: 16.11.1993 செவ்வாய் 09:00 → மகரம் / மேஷம் / மீனம் (கார்த்திகை 1; சங்கராந்தி 08:36)
+const b = J.computeJamakkol({ date: "1993-11-16", time: "09:00", ...T, arudam: R("மேஷம்") });
+eq(b.udayam.name, "மகரம்", "16.11.93 உதயம்"); eq(b.kavippu.name, "மீனம்", "16.11.93 கவிப்பு"); eq(b.veethi.name, "மிதுனம்", "கார்த்திகை வீதி"); eq(b.when.tamilDate, 1, "கார்த்திகை 1");
+// பாடம் 44: 18.5.1994 புதன் 11:40 திருச்சி உ5:56 அ6:27 வைகாசி 4 → துலாம் / விருச்சிகம் / மீனம்
+const c = J.computeJamakkol({ date: "1994-05-18", time: "11:40", ...T, arudam: R("விருச்சிகம்"), sunrise: hm("05:56"), sunset: hm("18:27"), nextSunrise: hm("05:56") });
+eq(c.udayam.name, "துலாம்", "18.5.94 உதயம்"); eq(c.kavippu.name, "மீனம்", "18.5.94 கவிப்பு"); eq(c.kavippu.count, 6, "விருச்சிகம்→மேஷம் 6"); eq(c.when.tamilDate, 4, "வைகாசி 4"); eq(c.when.L, 63, "L 1:03");
+// பாடம் 3–4 (வரி 660–690): 6.8.1993 வெள்ளி உ6:07 அ6:34 ஆடி 22 → பகல் 11:00 தனுசு; இரவு 8:43 கன்னி (கடகம் 6:49 · சிம்மம் 7:47 · கன்னி 8:45 வரை)
+const d1 = J.computeJamakkol({ date: "1993-08-06", time: "11:00", ...T, arudam: 0, sunrise: hm("06:07"), sunset: hm("18:34"), nextSunrise: hm("06:07") });
+eq(d1.udayam.name, "தனுசு", "6.8.93 11:00"); eq(d1.when.L, 62, "L 1:02"); eq(d1.when.tamilDate, 22, "ஆடி 22"); eq(d1.jamam.index, 4, "11:00 4வது ஜாமம் (வரி 695)");
+eq(d1.udayam.table[0].end, "06:25", "கடகம் 6:25 முடிவு");
+const d2 = J.computeJamakkol({ date: "1993-08-06", time: "20:43", ...T, arudam: 0, sunrise: hm("06:07"), sunset: hm("18:34"), nextSunrise: hm("06:07") });
+eq(d2.udayam.name, "கன்னி", "6.8.93 20:43 இரவு"); eq(d2.when.L, 58, "இரவு L 58"); eq(d2.udayam.table[0].end, "18:48", "இரவு கடகம் ≈6:49 முடிவு"); ok(!d2.when.isDay, "இரவு");
+// பாடம் 25 (வரி 4016): 2.1.1994 சனி காஞ்சிபுரம் 15:20 உ6:34 அ5:54 → துலாம் / கடகம் / கன்னி (நூலின் தேதி 22; ⚠ OCR "24"; எங்கள் கணக்கு மார்கழி 18)
+const e = J.computeJamakkol({ date: "1994-01-02", time: "15:20", lat: 12.84, lon: 79.70, arudam: R("கடகம்"), sunrise: hm("06:34"), sunset: hm("17:54"), nextSunrise: hm("06:34"), tamilDate: 22 });
+eq(e.udayam.name, "துலாம்", "2.1.94 உதயம்"); eq(e.kavippu.name, "கன்னி", "2.1.94 கவிப்பு"); eq(e.arudam.house, 10, "ஆருடம் 10");
+// பாடம் 21/24: 29.12.1993 புதன் 12:02 உ6:26 மார்கழி 14 → மிதுனம்; 12.1.1994 புதன் 11:29 உ6:42 அ6:07 மார்கழி 28 → மிதுனம்
+const f = J.computeJamakkol({ date: "1993-12-29", time: "12:02", ...T, arudam: 0, sunrise: hm("06:26"), sunset: hm("17:53"), nextSunrise: hm("06:26") });
+eq(f.udayam.name, "மிதுனம்", "29.12.93"); eq(f.when.tamilDate, 14, "மார்கழி 14");
+const g = J.computeJamakkol({ date: "1994-01-12", time: "11:29", ...T, arudam: 0, sunrise: hm("06:42"), sunset: hm("18:07"), nextSunrise: hm("06:42") });
+eq(g.udayam.name, "மிதுனம்", "12.1.94"); eq(g.when.tamilDate, 28, "மார்கழி 28"); eq(g.when.L, 57, "L 57");
+
+// ── 3. கவிப்பு சூத்திரம் ──
+eq(J.kavippuOf(R("கடகம்"), R("மேஷம்"), R("ரிஷபம்")), R("சிம்மம்"), "கவிப்பு 10.10.93");
+eq(J.kavippuOf(R("துலாம்"), R("விருச்சிகம்"), R("மேஷம்")), R("மீனம்"), "கவிப்பு 18.5.94");
+eq(J.kavippuOf(5, 5, 5), 5, "ஆருடம் = வீதி → கவிப்பு = உதயம்");
+eq(J.countFrom(0, 0), 1, "எண்ணிக்கை தன்னிடம் 1");
+
+// ── 4. நட்பு/பகை அட்டவணை (பாடம் 26) ──
+const FR = { சூரியன்: ["தனுசு", "கும்பம்", "மீனம்", "கடகம்"], சந்திரன்: ["கன்னி", "தனுசு", "மேஷம்"], செவ்வாய்: ["மிதுனம்", "சிம்மம்", "துலாம்", "மீனம்"], புதன்: ["விருச்சிகம்", "மகரம்", "மேஷம்", "சிம்மம்"], குரு: ["கும்பம்", "மேஷம்", "மிதுனம்", "விருச்சிகம்"], சுக்கிரன்: ["தனுசு", "கும்பம்", "மேஷம்"], சனி: ["மிதுனம்", "சிம்மம்", "கன்னி"], ராகு: ["மகரம்", "மீனம்", "மிதுனம்", "துலாம்"] };
+const EN = { சூரியன்: ["கன்னி", "விருச்சிகம்", "மகரம்", "ரிஷபம்", "மிதுனம்"], சந்திரன்: ["மிதுனம்", "சிம்மம்", "துலாம்", "மகரம்", "கும்பம்", "மீனம்"], செவ்வாய்: ["ரிஷபம்", "கன்னி", "தனுசு", "கும்பம்"], புதன்: ["துலாம்", "தனுசு", "கும்பம்", "ரிஷபம்", "கடகம்"], குரு: ["ரிஷபம்", "சிம்மம்", "கன்னி", "துலாம்"], சுக்கிரன்: ["விருச்சிகம்", "மகரம்", "மிதுனம்", "கடகம்", "சிம்மம்"], சனி: ["மீனம்", "ரிஷபம்", "கடகம்", "விருச்சிகம்", "தனுசு"], ராகு: ["தனுசு", "கும்பம்", "மேஷம்", "கடகம்", "சிம்மம்", "கன்னி"] };
+for (const p of Object.keys(FR)) {
+  FR[p].forEach((r) => eq(J.dignity(p, R(r)), "நட்பு", `${p} நட்பு ${r}`));
+  EN[p].forEach((r) => eq(J.dignity(p, R(r)), "பகை", `${p} பகை ${r}`));
+}
+eq(J.dignity("சனி", R("துலாம்")), "உச்சம்", "சனி உச்சம் துலாம்"); eq(J.dignity("ராகு", R("விருச்சிகம்")), "உச்சம்", "ராகு உச்சம் விருச்சிகம்"); eq(J.dignity("சந்திரன்", R("கடகம்")), "ஆட்சி", "சந்திரன் ஆட்சி");
+
+// ── 5. ராசி இயல்பு / தாது–மூல–ஜீவன் / கதிர் ──
+eq(J.rasiType(0), "சர", "மேஷம் சர"); eq(J.rasiType(1), "ஸ்திர", "ரிஷபம் ஸ்திர"); eq(J.rasiType(11), "உபய", "மீனம் உபய");
+eq(J.udayaKind(R("மிதுனம்")), "சிரோதயம்", "மிதுனம் சிரோதயம்"); eq(J.udayaKind(R("மேஷம்")), "பிருஷ்டோதயம்", "மேஷம் பிருஷ்டோதயம்"); eq(J.udayaKind(11), "உபயோதயம்", "மீனம் உபயோதயம்");
+eq(J.combineDMJ(["தாது", "மூலம்"]), "ஜீவன்", "தாது+மூலம் = ஜீவன்"); eq(J.combineDMJ(["தாது", "ஜீவன்"]), "மூலம்", "தாது+ஜீவன் = மூலம்"); eq(J.combineDMJ(["மூலம்", "ஜீவன்"]), "தாது", "மூலம்+ஜீவன் = தாது"); eq(J.combineDMJ(["தாது", "தாது"]), "தாது", "ஒரே வகை");
+eq(J.RASI_RAYS[R("மீனம்")], 21, "மீனம் கதிர் 21"); eq(J.RASI_RAYS[R("துலாம்")], 2, "துலாம் கதிர் 2"); eq(J.PLANET_RAYS["சந்திரன்"], 21, "சந்திரன் கதிர் 21"); eq(J.PLANET_RAYS["சனி"], 4, "சனி கதிர் 4");
+eq(J.udayaLength(710), 59, "710/12 = 59.17 → 59"); eq(J.udayaLength(751), 63, "751/12 = 62.58 → 63"); eq(J.udayaLength(698), 58, "698/12 = 58.17 → 58");
+
+// ── 6. வெளியீட்டுத் தூய்மை — Latin / undefined / NaN இல்லை, எல்லா topic-க்கும் ──
+for (const topic of Object.keys(J.JK_TOPICS)) {
+  const r = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 7, topic });
+  const txt = JSON.stringify(r, (k, v) => (k === "oldName" ? undefined : v));
+  ok(!/undefined|NaN|null,"text"/.test(txt), `${topic}: undefined/NaN இல்லை`);
+  const strs = []; JSON.stringify(r, (k, v) => { if (typeof v === "string" && !["tone", "method"].includes(k) && !/^(good|care|neutral|info)$/.test(v)) strs.push(v); return v; });
+  ok(strs.every((s) => !LATIN.test(s) || /^\d{4}-\d{2}-\d{2}$|^\d{2}:\d{2}$/.test(s)), `${topic}: Latin இல்லை — ${strs.filter((s) => LATIN.test(s) && !/^\d{4}-\d{2}-\d{2}$|^\d{2}:\d{2}$/.test(s)).slice(0, 3).join(" | ")}`);
+  ok(["good", "care", "neutral"].includes(r.verdict.tone) && r.verdict.label, `${topic}: தீர்ப்பு`);
+  ok(r.timing.lines.length >= 2 && r.timing.summary, `${topic}: காலம்`);
+  ok(r.inner.length === 9 && r.outer.length === 8, `${topic}: உள் 9 · வெளி 8`);
+  if (topic === "sports") ok(r.verdict.sports && r.verdict.sports.winner, "விளையாட்டு தீர்ப்பு");
+  if (topic !== "general" && topic !== "sports") ok(r.verdict.topicLine.length > 0, `${topic}: பிரிவு வரி`);
+}
+// இரவு (நள்ளிரவுக்குப் பின்) = முந்தைய நாளின் கிழமை
+const night = J.computeJamakkol({ date: "2026-12-04", time: "01:30", lat: 13.08, lon: 80.27, arudam: 2 });
+eq(night.when.weekday, "வியாழன்", "4.12.2026 01:30 = வியாழன் இரவு"); eq(night.jamam.index, 14, "01:30 ஜாமம் 14"); ok(!night.when.isDay, "இரவு");
+// மறுப்பு
+ok(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "என் நகையைத் திருடியவர் யார்?" }).refused, "திருட்டு மறுப்பு");
+ok(J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "அவள் கற்பு?" }).refused, "கற்பு மறுப்பு");
+ok(!J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0, question: "வேலை கிடைக்குமா?" }).refused, "சாதாரணக் கேள்வி");
+let threw = false; try { J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 12 }); } catch (_) { threw = true; } ok(threw, "ஆருடம் வரம்பு");
+
+console.log(`test-jamakkol: ${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);

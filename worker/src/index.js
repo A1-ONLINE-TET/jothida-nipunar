@@ -15,7 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeYearlyReport, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
-import { computeYearTimeline } from "./compute.js";
+import { computeYearTimeline, computeJamakkol } from "./compute.js";
 import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification, computeTransitTable, computeCompare } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
@@ -453,6 +453,21 @@ export default {
         const startISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.startISO || "") ? body.startISO : null;
         const h = buildHoroscope(birth, await fetchSwiss(env, birth));
         return json(env, origin, { result: computeYearTimeline(h, birth, startISO) });
+      }
+
+      // ── /api/jamakkol — ஜாமக்கோள் ஆருடம் (2026-12-03; src/jamakkol.js) — இலவசம்; பிறப்பு விவரம் தேவையில்லை (இடம் + ஆருட ராசி மட்டும்) ──
+      if (url.pathname === "/api/jamakkol") {
+        const now = engine.civilNow();
+        const p2 = (n) => String(n).padStart(2, "0");
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(body?.date || "") ? body.date : `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
+        const time = /^\d{2}:\d{2}$/.test(body?.time || "") ? body.time : `${p2(now.getHours())}:${p2(now.getMinutes())}`;
+        const lat = Number(body?.lat), lon = Number(body?.lon);
+        const arudam = Number(body?.arudam);
+        if (!Number.isInteger(arudam) || arudam < 0 || arudam > 11) return json(env, origin, { error: "arudam" }, 400);
+        const topic = clampStr(body?.topic, 16) || "general";
+        const opp = Number(body?.opponentArudam);
+        const result = computeJamakkol({ date, time, lat: Number.isFinite(lat) ? lat : 13.0827, lon: Number.isFinite(lon) ? lon : 80.2707, tz: 5.5, arudam, topic, question: clampStr(body?.question, 300), opponentArudam: Number.isInteger(opp) ? opp : undefined });
+        return json(env, origin, { result });
       }
 
       // ── /api/time-sensitivity — பிறப்பு நேர உறுதி: எந்தக் காரணி எத்தனை நிமிடத்தில் மாறும் (engine scan) ──

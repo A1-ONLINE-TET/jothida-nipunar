@@ -39,7 +39,7 @@ const APP_VERSION = "1.0.0";
 // almanac.js (a tree-shaken client subset — see that file).
 import {
   apiCompute, apiPredict, apiDaily, apiBacktest, apiEventTiming,
-  apiNakBhava, apiPorutham, apiEngine, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
+  apiNakBhava, apiPorutham, apiEngine, apiJamakkol, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
   apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph, apiRectify, apiTransitTable, apiCompare,
   apiYearTimeline,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
@@ -752,7 +752,7 @@ const RELATED_TOOLS = {
   relgraph: ["drishti","nakbhava","eventtiming"],
   bhava: ["divisional","timesens","bhavabala"], divisional: ["shodashavarga","d10","navamsastrength"], d10: ["divisional","shodashavarga","eventtiming"],
   shodashavarga: ["divisional","d10","ashtakavarga"], ashtakavarga: ["bhavabala","transitoverlay","shodashavarga"], upagrahas: ["bhava","divisional"], kp: ["bhava","nakbhava","eventtiming"],
-  jaimini: ["compare","divisional"], prashna: ["muhurtha","rahukalam"], compare: ["jaimini","divisional"], biodata: ["chevvai","compare"],
+  jaimini: ["compare","divisional"], prashna: ["jamakkol","muhurtha","rahukalam"], jamakkol: ["prashna","muhurtha"], compare: ["jaimini","divisional"], biodata: ["chevvai","compare"],
   rahukalam: ["muhurtha","prashna"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
 };
 // பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
@@ -763,12 +763,12 @@ const DEEP_GROUPS = [
   { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext","drishti","relgraph"] },
   { gkey: "charts", color: "#226b66", items: ["bhava","kp","divisional","d10","shodashavarga","ashtakavarga","upagrahas"] },
-  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","compare","biodata"] },
+  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","jamakkol","compare","biodata"] },
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
 // கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
 const FREE_TOOLS = new Set(DEEP_GROUPS.filter((g) => ["charts", "yogadosha", "dayremedy"].includes(g.gkey)).flatMap((g) => g.items));
-FREE_TOOLS.add("yeartimeline"); FREE_TOOLS.add("biodata"); // ஆண்டுக் காலவரிசை இலவசம் (2026-12-03 — போட்டி ஒப்பீடு)
+FREE_TOOLS.add("yeartimeline"); FREE_TOOLS.add("biodata"); FREE_TOOLS.add("jamakkol"); // ஜாமக்கோள் ஆருடம் இலவசம் (2026-12-03 — பிறப்பு விவரம் தேவையில்லாத ஆருடம்) // ஆண்டுக் காலவரிசை இலவசம் (2026-12-03 — போட்டி ஒப்பீடு)
 
 // ── திருமணப் பொருத்தம் — ஒருவரின் விவர அட்டை (2026-12-02; உரிமையாளர்: "அனைத்து விவரங்களையும் உள்ளீடு செய்து… அழகிய டிசைனில்"):
 //    சேமித்த ஜாதகத்திலிருந்து தேர்வு (பாலினம் பொருந்தியவை), பெயர், தேதி, நேரம் + காலை/மாலை, பிறந்த இடம் (தேடல் — நுழைவின் அதே Nominatim). ──
@@ -1054,6 +1054,7 @@ export default function AstrologyApp() {
   const [varshaphalaData, setVarshaphalaData] = useState(null);
   const [familyHealthData, setFamilyHealthData] = useState(null);
   const [prashnaData, setPrashnaData] = useState(null); // null | "loading" | "error" | data
+  const [jk, setJk] = useState({ arudam: null, topic: "general", question: "", data: null }); // ஜாமக்கோள் ஆருடம் (2026-12-03): data = null | "loading" | "error" | result
   const [vimshopakaData, setVimshopakaData] = useState(null);
   const [kalaSarpa, setKalaSarpa] = useState(null);
   const [chevvaiDosham, setChevvaiDosham] = useState(null);
@@ -4450,6 +4451,105 @@ export default function AstrologyApp() {
               )}
             </div>
           )}
+
+          {/* ═══ ஜாமக்கோள் ஆருடம் (2026-12-03 — src/jamakkol.js, /api/jamakkol; தனிக் கருவி, இலவசம் — பிறப்பு விவரம் தேவையில்லை) ═══ */}
+          {advancedView==="jamakkol" && (() => {
+            const JK_TOPIC_KEYS = ["general","work","lost","health","case","travel","money","marriage","job","education","pregnancy","danger","sports"];
+            const toneBg = { good: "#eaf5ef", care: "#fbeeed", neutral: "#f8f3e6", info: "#f5f7fb" }, toneBd = { good: "#cfe6da", care: "#f0d6d3", neutral: "#e9dcc0", info: "#e3e8f2" }, toneFg = { good: "#2e7d5b", care: "#c0564f", neutral: "#7d6a3f", info: "#3b4a66" };
+            const d = jk.data && jk.data !== "loading" && jk.data !== "error" ? jk.data : null;
+            const run = async () => {
+              if (jk.arudam === null) return;
+              const geo = resolveBirthGeo(formData);
+              setJk((o) => ({ ...o, data: "loading" }));
+              try { const r = await apiJamakkol({ lat: geo.lat, lon: geo.lon, arudam: jk.arudam, topic: jk.topic, question: jk.question }); setJk((o) => ({ ...o, data: r })); }
+              catch (e) { setJk((o) => ({ ...o, data: "error" })); }
+            };
+            // தென்னிந்தியக் கட்டம்: வெளிக்கட்டம் (ஜாமக்கோள் பழைய பெயர்) மேலே காவி, உள்கட்டம் (உண்மைக் கோள்) கீழே
+            const GRID = [[11,0,1,2],[10,null,null,3],[9,null,null,4],[8,7,6,5]];
+            const cell = (ri) => {
+              if (ri === null) return null;
+              const marks = [ri === d.udayam.rasi ? "உ" : null, ri === d.arudam.rasi ? "ஆ" : null, ri === d.kavippu.rasi ? "க" : null].filter(Boolean);
+              const outer = d.outer.filter((p) => p.rasi === ri), inner = d.inner.filter((p) => p.rasi === ri);
+              const hi = ri === d.udayam.rasi ? "#fff2e8" : ri === d.arudam.rasi ? "#eaf5ef" : ri === d.kavippu.rasi ? "#f5f7fb" : "#fff";
+              return (
+                <div key={ri} style={{border:"1px solid #ffd6bc",background:hi,minHeight:64,padding:"3px 4px",fontSize:11,lineHeight:1.35,position:"relative"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",color:"#9a7a2a",fontSize:11}}><span>{tRashi(RASHIS[ri]).slice(0,3)}</span><span style={{fontWeight:700,color:"#c44f0e"}}>{marks.join("")}</span></div>
+                  <div style={{color:"#c44f0e",fontWeight:700}}>{outer.map((p) => p.oldName).join(" ")}</div>
+                  <div style={{color:"#1e2a3b"}}>{inner.map((p) => tPlanet(p.planet).slice(0,3) + (p.retro ? "(வ)" : "")).join(" ")}</div>
+                </div>
+              );
+            };
+            return (
+              <div style={{...card,marginBottom:12,padding:"16px"}} data-jk-card>
+                <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>{t("jk.title")}</div>
+                <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>{t("jk.arudamPick")}</div>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6,marginBottom:10}} data-jk-arudam>
+                  {RASHIS.map((r, i) => (
+                    <button key={r} onClick={() => setJk((o) => ({ ...o, arudam: i }))}
+                      style={{minHeight:38,borderRadius:10,border:`1px solid ${jk.arudam===i?"#e8641a":"#ffd6bc"}`,background:jk.arudam===i?"#e8641a":"#fff",color:jk.arudam===i?"#fff":"#1e2a3b",fontSize:12.5,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>{tRashi(r)}</button>
+                  ))}
+                </div>
+                <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>{t("jk.topic")}</div>
+                <select value={jk.topic} onChange={(e) => setJk((o) => ({ ...o, topic: e.target.value }))} data-jk-topic
+                  style={{width:"100%",minHeight:40,borderRadius:10,border:"1px solid #ffd6bc",padding:"8px 10px",fontSize:13.5,fontFamily:"inherit",color:"#1e2a3b",background:"#fff",marginBottom:10}}>
+                  {JK_TOPIC_KEYS.map((k) => <option key={k} value={k}>{t(`jk.t.${k}`)}</option>)}
+                </select>
+                <input value={jk.question} onChange={(e) => setJk((o) => ({ ...o, question: e.target.value.slice(0, 300) }))} placeholder={t("jk.question")} data-jk-q
+                  style={{width:"100%",minHeight:40,borderRadius:10,border:"1px solid #ffd6bc",padding:"8px 10px",fontSize:13.5,fontFamily:"inherit",color:"#1e2a3b",background:"#fff",marginBottom:10,boxSizing:"border-box"}} />
+                <button disabled={jk.arudam === null || jk.data === "loading"} onClick={run} className="jn-shine" style={{...btnGold, marginBottom:12, opacity: jk.arudam === null ? 0.55 : 1}} data-jk-run>
+                  {jk.data === "loading" ? t("common.computing") : t("jk.run")}
+                </button>
+                {jk.data === "error" && <div style={{fontSize:13.5,color:"#c0564f",marginBottom:10}}>{t("common.fetchFail")}</div>}
+                {d && d.refused && <div style={{padding:"10px 12px",borderRadius:12,background:toneBg.care,border:`1px solid ${toneBd.care}`,color:toneFg.care,fontSize:13.5,lineHeight:1.6}} data-jk-refused>{d.reason}</div>}
+                {d && !d.refused && (
+                  <div>
+                    <div style={{padding:"10px 12px",borderRadius:12,background:toneBg[d.verdict.tone],border:`1px solid ${toneBd[d.verdict.tone]}`,marginBottom:10}} data-jk-verdict>
+                      <div style={{fontSize:14.5,fontWeight:700,color:toneFg[d.verdict.tone]}}>{d.verdict.label}</div>
+                      {d.verdict.topicLine && <div style={{fontSize:13.5,color:"#1e2a3b",marginTop:3,lineHeight:1.6}}>{d.verdict.topicLine}</div>}
+                      <div style={{fontSize:12.5,color:"#3b4a66",marginTop:4}}>{d.when.weekday} · {d.when.tamilMonth} {d.when.tamilDate} · {d.jamam.part} {d.jamam.index}ஆம் ஜாமம் ({d.jamam.start}–{d.jamam.end})</div>
+                    </div>
+                    <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}} data-jk-points>
+                      {[[t("jk.udayam"), `${tRashi(d.udayam.name)} · ${d.udayam.navamsa}ஆம் நவாம்சம்`], [t("jk.arudam"), `${tRashi(d.arudam.name)} · ${d.arudam.house}ஆம் இடம்`], [t("jk.kavippu"), `${tRashi(d.kavippu.name)} · ${d.kavippu.house}ஆம் இடம்`], [t("jk.veethi"), tRashi(d.veethi.name)]].map(([k, v]) => (
+                        <div key={k} style={{background:"#fff2e8",border:"1px solid #ffd6bc",borderRadius:10,padding:"6px 10px",fontSize:12.5,color:"#1e2a3b"}}><span style={{color:"#c44f0e",fontWeight:700}}>{k}</span> {v}</div>
+                      ))}
+                    </div>
+                    <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",marginBottom:6}} data-jk-chart>
+                      {GRID.flat().map((ri, idx) => ri === null ? (
+                        idx === 5 ? <div key="c" style={{gridColumn:"2 / span 2",gridRow:"2 / span 2",border:"1px solid #ffd6bc",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",fontSize:12,color:"#3b4a66",textAlign:"center",padding:6,lineHeight:1.6}}>
+                          <div style={{color:"#c44f0e",fontWeight:700}}>{t("jk.outer")}</div><div>{t("jk.inner")}</div><div style={{fontSize:11,color:"#9a7a2a"}}>உ {t("jk.udayam")} · ஆ {t("jk.arudam")} · க {t("jk.kavippu")}</div>
+                        </div> : null
+                      ) : cell(ri))}
+                    </div>
+                    <div style={{fontSize:12.5,color:"#3b4a66",marginBottom:10}}>{d.udayam.type} · {d.udayam.udaya} · {d.attributes.direction} · {d.dmj.result}</div>
+                    <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>{t("jk.lines")}</div>
+                    <div data-jk-lines>
+                      {d.verdict.lines.map((l, i) => (
+                        <div key={i} style={{fontSize:13,color:toneFg[l.tone] || "#3b4a66",marginBottom:4,display:"flex",gap:6,lineHeight:1.55}}>
+                          <span style={{fontWeight:700,flexShrink:0}}>{l.tone === "good" ? "▲" : l.tone === "care" ? "▼" : "•"}</span><span style={{color:l.tone === "info" ? "#5a6478" : "#1e2a3b"}}>{l.text}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",margin:"10px 0 4px"}}>{t("jk.timing")}</div>
+                    <div style={{padding:"8px 10px",borderRadius:12,background:"#f8f3e6",border:"1px solid #e9dcc0",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-timing>
+                      <div style={{fontWeight:700,color:"#7d6a3f"}}>{d.timing.summary}</div>
+                      {d.timing.lines.map((l, i) => <div key={i}>{l.text}</div>)}
+                    </div>
+                    {jk.topic === "danger" && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:toneBg[d.special.danger.level ? "care" : "good"],border:`1px solid ${toneBd[d.special.danger.level ? "care" : "good"]}`,fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-danger>{d.special.danger.text}</div>}
+                    {jk.topic === "pregnancy" && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-pregnancy>{d.special.pregnancy.text}</div>}
+                    {jk.topic === "lost" && (
+                      <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-lost>
+                        <div>{t("jk.lostDir")}: {d.special.lost.direction}{d.special.lost.planetDirection ? ` · ${d.special.lost.planetDirection}` : ""}</div>
+                        <div>{t("jk.lostPlace")}: {d.special.lost.place}{d.special.lost.planetPlace ? ` · ${d.special.lost.planetPlace}` : ""}</div>
+                        {d.special.lost.distance && <div>{t("jk.lostDist")}: {d.special.lost.distance}</div>}
+                        {d.special.lost.person && <div>{t("jk.lostPerson")}: {d.special.lost.person.gender} · {d.special.lost.person.color}</div>}
+                      </div>
+                    )}
+                    {jk.topic === "sports" && d.verdict.sports && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-sports>{t("jk.sportsFirst")} {tRashi(d.verdict.sports.first)} · {t("jk.sportsSecond")} {tRashi(d.verdict.sports.second)} — <b>{d.verdict.sports.winner}</b></div>}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* ═══ கால சர்ப்ப தோஷம் ═══ */}
           {advancedView==="kalasarpa" && kalaSarpa && (

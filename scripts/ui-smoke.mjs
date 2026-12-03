@@ -23,6 +23,7 @@ const handle = async (path, body) => {
     case "/api/period-forecast": return { result: c.computePeriodForecast(h(), birth, body.period || "week", null) };
     case "/api/year-timeline": return { result: c.computeYearTimeline(h(), birth, body.startISO || null) };
     case "/api/nak-bhava": return { result: c.computeNakBhava(h(), birth) };
+    case "/api/jamakkol": return { result: c.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, tz: 5.5, arudam: Number(body.arudam) || 0, topic: body.topic || "general", question: body.question || "" }) };
     case "/api/daily": { const hh = h(); const dd = c.computeDasha(hh, birth); return { daily: c.computeDailyBundle(hh, dd, birth, body.targetDateISO || null), text: "" }; }
     case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
     case "/api/ask": case "/api/ask-ai": case "/api/ask-deep": { const hh = h(); const ask = await import("../worker/src/ask.js"); const cat = ask.classifyQuestion(body.question || "", body.lastTopic || ""); const d = c.computeConsultation(hh, birth, cat); const r = ask.buildAskAnswer(hh, d.dashaData, body.question || "", { ...d, category: cat, name: birth.name }); return { category: r.category, label: r.label, answer: r.answer, ai: false }; }
@@ -68,11 +69,17 @@ try {
     if (tab === "palan") ok((await page.locator("[data-lock]").count()) >= 12, "palan: area details locked");
     if (tab === "dasha") { await page.locator("[data-dasha-system=yogini]").click(); await page.waitForTimeout(300); ok((await page.locator("[data-lock=full]").count()) === 1, "dasha: alt systems locked"); } }
   await page.locator("[data-tab=deep]").click(); await page.waitForTimeout(400);
-  ok((await page.locator("[data-deep]").count()) >= 38, "tools: 38 entries");
-  for (const k of ["integrated", "eventtiming", "periodforecast", "yeartimeline", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "biodata", "muhurtha"]) {
+  ok((await page.locator("[data-deep]").count()) >= 39, "tools: 39 entries");
+  for (const k of ["integrated", "eventtiming", "periodforecast", "yeartimeline", "jamakkol", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "biodata", "muhurtha"]) {
     await page.locator(`[data-deep=${k}]`).click(); await settled(); await page.waitForTimeout(600); await bad(`tool ${k}`);
     if (["integrated","eventtiming","periodforecast","timesens","unified","jaimini"].includes(k)) ok((await page.locator("[data-lock=full]").count()) === 1, `tool ${k}: locked`); else ok((await page.locator("[data-lock]").count()) === 0, `tool ${k}: free`);
     if (k === "yeartimeline") ok((await page.locator("[data-yt-months] > div").count()) === 12, "tool yeartimeline: 12 month cells");
+    if (k === "jamakkol") { // ஜாமக்கோள் ஆருடம் (2026-12-03): ஆருட ராசி தேர்வு → ஆருடம் போடு → தீர்ப்பு + கட்டம்
+      ok((await page.locator("[data-jk-card]").count()) === 1, "tool jamakkol: card");
+      await page.locator("[data-jk-arudam] button").nth(3).click(); await page.locator("[data-jk-run]").click(); await settled(); await page.waitForTimeout(600);
+      ok((await page.locator("[data-jk-verdict]").count()) === 1, "jamakkol: verdict"); ok((await page.locator("[data-jk-chart] > div").count()) >= 13, "jamakkol: 12-cell chart"); ok((await page.locator("[data-jk-lines] > div").count()) >= 5, "jamakkol: reading lines");
+      await bad("jamakkol");
+    }
     if (k === "biodata") ok((await page.locator("[data-bio-field]").count()) >= 10 && (await page.locator("[data-bio-pdf]").count()) === 1, "tool biodata: form + PDF button");
     await page.locator("[data-deep-back]").first().click(); await page.waitForTimeout(300);
   }

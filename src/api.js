@@ -255,6 +255,12 @@ export async function apiAltDashas(birth) {
   return reviveDates(result);
 }
 
+// ஜாமக்கோள் ஆருடம் (2026-12-03) — {date?, time?, lat, lon, arudam (0–11), topic, question?, opponentArudam?}; பிறப்பு விவரம் தேவையில்லை
+export async function apiJamakkol(params) {
+  const { result } = await post("/api/jamakkol", params);
+  return result;
+}
+
 // Generic on-demand engine call (prashna, etc. — args must be JSON-safe,
 // no Date objects).
 export async function apiEngine(fn, args = []) {
