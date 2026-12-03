@@ -276,9 +276,11 @@ async function sendWelcome(env, rec) {
 }
 
 // ── cron 06:00 IST — எல்லாச் சந்தாதாரருக்கும் ──
+// IST wall-clock Date for a UTC ms instant (civilNow()-இன் அதே வடிவம்; cron-இன் nowMs-இலிருந்து நாள் — சோதனையிலும் ஒரே நாள்)
+const civilOf = (ms) => { const n = new Date(ms); return new Date(n.getTime() + (330 + n.getTimezoneOffset()) * 60000); };
 export async function sendWaDaily(env, nowMs = Date.now()) {
   if (!waEnabled(env)) return { sent: 0, skipped: "disabled" };
-  const now = civilNow();
+  const now = civilOf(nowMs);
   const panchangCache = new Map();
   const panchangOf = (geo) => { const k = `${geo.lat},${geo.lon}`; if (!panchangCache.has(k)) panchangCache.set(k, dayPanchangFor(geo.lat, geo.lon, now)); return panchangCache.get(k); };
   const tpl = env.WA_TEMPLATE_DAILY || "daily_panchangam";

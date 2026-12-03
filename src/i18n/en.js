@@ -1048,6 +1048,7 @@ export default {
   "jk.lostPerson": "Taken by",
   "jk.sportsFirst": "First team",
   "jk.sportsSecond": "Opponent",
+  "jk.sportsGoals": "Goals:",
   "jk.topicFromQ": "Topic from your question: {topic}",
   "jk.houseN": "house {n}",
   "jk.navamsaN": "navamsa {n}",

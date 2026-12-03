@@ -1048,6 +1048,7 @@ export default {
   "jk.lostPerson": "लेने वाला",
   "jk.sportsFirst": "पहली टीम",
   "jk.sportsSecond": "विपक्षी",
+  "jk.sportsGoals": "गोल:",
   "jk.topicFromQ": "प्रश्न का विषय: {topic}",
   "jk.houseN": "{n}वाँ भाव",
   "jk.navamsaN": "{n}वाँ नवांश",

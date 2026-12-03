@@ -169,6 +169,24 @@ eq(J.dmjCompound("ஜீவன்", "தாது"), "தாதுமூலம�
   for (let d = 1; d <= 20; d += 2) for (let hh = 6; hh < 20; hh += 2) { const r = J.computeJamakkol({ date: `2026-03-${String(d).padStart(2, "0")}`, time: `${String(hh).padStart(2, "0")}:00`, lat: 13.08, lon: 80.27, arudam: 3 }); if (r.verdict.lines.some((l) => l.text.includes("காரிய சித்தி"))) ks++; }
   ok(ks > 0, `காரிய சித்தி விதி சில நேரங்களில் (${ks})`);
 }
+{ // ஊகித்த விதிகள் (2026-12-03): காதம் அச்சு அட்டவணை, சந்திரன்→உதயம் 2¼, 7-ஆம் இட ஆருடக் கவனம், விளையாட்டு கோல் எண்ணிக்கை
+  eq(J.MOON_DAYS_PER_RASI, 2.25, "ஒரு ராசிக்கு 2¼ நாள் (பின்னிணைப்பு + பக்கியநாதன்)");
+  const r = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5 });
+  const ml = r.timing.lines.find((l) => l.method === "சந்திரன்–உதயம்"); const m = ml && ml.text.match(/உதயம் (\d+) — (\d+) முதல் (\d+) நாள்/);
+  ok(m && Number(m[3]) === Math.round(Number(m[1]) * 2.25), "சந்திரன்–உதயம் வரி ×2¼");
+  let seven = null, notSeven = null;
+  for (let ar = 0; ar < 12; ar++) { const x = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: ar }); const h = ((ar - x.udayam.rasi + 12) % 12) + 1; if (h === 7) seven = x; else if (h === 4) notSeven = x; }
+  ok(seven && seven.verdict.lines.some((l) => /7ஆம் இடம்/.test(l.text) && /கைப்பொருள்/.test(l.text) && l.tone === "care"), "7ஆம் இட ஆருடம் → கைப்பொருள் நஷ்டம் வரி (பொது மரபு)");
+  ok(seven && seven.verdict.lines.some((l) => /உதயம் · .* ஆருடம் — /.test(l.text)), "7ஆம் இட ஆருடம் → நஷ்ட அட்டவணை வரி");
+  ok(notSeven && !notSeven.verdict.lines.some((l) => /கைப்பொருள் நஷ்டம்/.test(l.text) && /7ஆம் இடம்/.test(l.text)), "4ஆம் இடத்தில் அந்த வரி இல்லை");
+  const kd = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5, topic: "lost" });
+  ok(!JSON.stringify(kd).includes("undefined காதம்"), "காதம் அட்டவணை எல்லாக் கோளுக்கும்");
+  const sp = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5, topic: "sports" });
+  const g = sp.verdict.sports && sp.verdict.sports.goals;
+  ok(g && Number.isInteger(g.win) && Number.isInteger(g.lose) && g.win >= 1 && g.lose >= 0 && g.lose < g.win, `விளையாட்டு கோல் மதிப்பீடு ${g && g.text}`);
+  ok(g && /^சுமார் \d+ : \d+ \(தோராயம்\)$/.test(g.text) && !/[A-Za-z]/.test(g.text), "கோல் வரி தமிழ் · தோராயம் குறி");
+}
+
 // கேது வலிமை வரிசையில் கடைசி (ராகுவுக்கு மேல் வராது)
 const anyK = J.computeJamakkol({ date: "2026-12-03", time: "10:15", arudam: 0 });
 ok(anyK.strength.strongestPlanet !== "கேது" || !anyK.inner.some((p) => p.planet === "ராகு" && p.dignity === anyK.inner.find((q) => q.planet === "கேது").dignity), "கேது ராகுவை முந்தாது");
