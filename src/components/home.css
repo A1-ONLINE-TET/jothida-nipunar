@@ -99,6 +99,22 @@
   background: linear-gradient(145deg, #f59a3a, #d9610e); color: #ffffff; box-shadow: 0 4px 10px rgba(217, 97, 14, 0.32);
 }
 
+/* ── செயலியாக நிறுவு (PWA) ── */
+.install-card {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 10px 11px;
+  border: 1.5px solid #f6c99c; border-radius: 18px; background: linear-gradient(180deg, #ffffff, #fff7ec);
+  color: var(--t-ink); box-shadow: 0 8px 20px rgba(217, 97, 14, 0.12), 0 1px 0 #ffffff inset;
+}
+.install-btn {
+  flex-shrink: 0; min-height: 38px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer; font-family: inherit;
+  font-size: 13px; font-weight: 800; color: #ffffff; background: linear-gradient(145deg, #f59a3a, #d9610e);
+  box-shadow: 0 4px 10px rgba(217, 97, 14, 0.32);
+}
+.install-x {
+  flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer;
+  background: transparent; color: #7a8599;
+}
+
 /* ── இன்றைய பஞ்சாங்கம் ── */
 .today-card {
   display: block; width: 100%; margin: 0; padding: 12px 14px 13px;

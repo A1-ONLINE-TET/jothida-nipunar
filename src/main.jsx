@@ -2,6 +2,7 @@ import React, { useState, useEffect, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import AstrologyApp from './App.jsx'
 import { installDomTranslator, useDomTranslator } from './prose.js'
+import { captureInstallPrompt } from './install.js'
 
 // ── Access gate (temporary login) ──────────────────────────────────
 // Enabled only when VITE_REQUIRE_ACCESS === "true". The entered code is
@@ -99,6 +100,8 @@ function OfflineNotice() {
     </div>
   );
 }
+
+captureInstallPrompt(); // PWA நிறுவல் prompt-ஐ React ஏற்றும் முன்பே பிடிக்க (install.js)
 
 // Service worker — app shell-ஐச் சேமித்து இணையம் இல்லாமலும் திறக்க உதவும் (production build மட்டும்).
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

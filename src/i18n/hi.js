@@ -70,6 +70,10 @@ export default {
   // ── मुख्य पृष्ठ ──
   "home.start.title": "अपनी कुंडली बनाएँ",
   "home.start.sub": "जन्म तिथि, समय और स्थान — एक बार भरें, बस इतना ही",
+  "home.install.title": "ऐप के रूप में इंस्टॉल करें",
+  "home.install.sub": "होम स्क्रीन से एक टैप में खुलेगा; पंचांग ऑफ़लाइन भी",
+  "home.install.btn": "इंस्टॉल",
+  "home.install.ios": "शेयर बटन दबाकर \"होम स्क्रीन में जोड़ें\" चुनें",
   "home.today.title": "आज का पंचांग",
   "home.calendar": "पंचांग",
   "home.servicesAria": "सेवाएँ",

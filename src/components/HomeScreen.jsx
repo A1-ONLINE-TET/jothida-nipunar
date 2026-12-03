@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, Moon, CircleCheck, Ban, Bell, ChevronDown, Share2, LayoutGrid, ChevronRight, Sparkles, Flower2 } from "lucide-react";
+import { CalendarDays, Moon, CircleCheck, Ban, Bell, ChevronDown, Share2, LayoutGrid, ChevronRight, Sparkles, Flower2, Download, X } from "lucide-react";
 import { shareCardOrText } from "../share-card.js";
 
 import "./home.css";
@@ -7,6 +7,7 @@ import BottomNav from "./BottomNav.jsx";
 import { kizhamai } from "./tools-data.js";
 import { useLang } from "../i18n/index.js";
 import { ZodiacRingDeco } from "./home-art.jsx";
+import { useInstall } from "../install.js";
 
 // ── நேர உதவிகள் ("HH:MM" → நிமிடம்) ──
 const toMin = (hm) => { const [h, m] = String(hm || "").split(":").map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : NaN; };
@@ -62,6 +63,7 @@ const spacedAll = (s) => String(s || "").replace(/\s*[–—-]\s*/g, " – ");
 // வடிவமைப்பு: பயனர் கொடுத்த Sathya Astro மாதிரிப் படம் (2026-12-02) — தலைப்பு (சின்னம், பெயர், விளக்கு அலங்காரம்),
 // இன்றைய பஞ்சாங்க அட்டை (விசேஷம் · இப்போது · திதி · நல்ல நேரம் · ராகு/எமகண்டம் · 3 பொத்தான்கள்), பொதுச் சேவைகள் 3×2, கீழ்ப்பட்டை.
 export default function HomeScreen({ handle = () => {}, today = null, special = null, hasProfile = false }) {
+  const inst = useInstall();
   const { lang, t, tNak, tTithi, tYogam, tKaranam, tGowri, tRashi, tWeekday, tPhase, tDir, tMonth, tFestival } = useLang();
   const [now, setNow] = useState(() => new Date());
   // "மேலும்" — யோகம், கரணம், சந்திர ராசி, உதயம்/அஸ்தமனம், குளிகை, அபிஜித், சூலம், சந்திராஷ்டமம் (சாதனத்தில் நினைவு)
@@ -105,6 +107,21 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
             <span className="start-copy"><b>{t("home.start.title")}</b><small>{t("home.start.sub")}</small></span>
             <span className="start-go" aria-hidden="true"><ChevronRight size={19} strokeWidth={2.6} /></span>
           </button>
+        )}
+
+        {/* செயலியாக நிறுவு (PWA) — prompt கிடைத்தால் ஒரே தட்டல்; iOS Safari-இல் வழிமுறை (install.js) */}
+        {inst.mode && (
+          <div className={`install-card ${inst.mode}`} data-home-install role="region" aria-label={t("home.install.title")}>
+            <span className="start-icon"><Download size={22} strokeWidth={2.2} /></span>
+            <span className="start-copy">
+              <b>{t("home.install.title")}</b>
+              <small>{inst.mode === "ios" ? t("home.install.ios") : t("home.install.sub")}</small>
+            </span>
+            {inst.mode === "prompt" && (
+              <button className="install-btn" data-home-install-btn onClick={inst.install}>{t("home.install.btn")}</button>
+            )}
+            <button className="install-x" data-home-install-x aria-label={t("common.close")} onClick={inst.dismiss}><X size={16} strokeWidth={2.4} /></button>
+          </div>
         )}
 
         {/* ── இன்றைய பஞ்சாங்கம் (சுருக்கம்: தலைப்பு · இப்போது நிலை · திதி-நட்சத்திரம் · முதல் நல்ல நேரம் · ராகு காலம்; மீதி "மேலும்"-இல்) ── */}

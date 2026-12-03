@@ -70,6 +70,10 @@ export default {
   // ── Home ──
   "home.start.title": "Create your horoscope",
   "home.start.sub": "Birth date, time and place — enter once, that's all",
+  "home.install.title": "Install as an app",
+  "home.install.sub": "Opens from your home screen in one tap; panchangam works offline",
+  "home.install.btn": "Install",
+  "home.install.ios": "Tap the Share button and choose \"Add to Home Screen\"",
   "home.today.title": "Today's panchangam",
   "home.calendar": "Calendar",
   "home.servicesAria": "Services",
