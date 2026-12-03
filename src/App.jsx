@@ -5765,7 +5765,8 @@ export default function AstrologyApp() {
       const body = [top, charts, ten, dosha, house, timing, sumH].join("") + poruthamEndBorder();
       // முகப்புப் பக்கம் (உரிமையாளர் மாதிரி 2026-12-03): இருவர் விவரம் + பத்துப் பொருத்த அட்டவணை + முடிவு + உள்ளடக்கம் + கருத்து/ஆலோசனை
       const sent2 = (t) => String(t || "").split(/(?<=\.)\s+/).slice(0, 2).join(" ");
-      const person = (x, h) => ({ name: x.name, dob: x.dob, tob: tobTa(x.tob, x.ampm), pob: x.pob || "சென்னை (கொள்ளப்பட்டது)", rasi: h.moonRashi, nak: `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்` });
+      const dobTa = (d) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(d || "").trim()); return m ? fmtDateTa(`${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}T00:00:00`) : d; };
+      const person = (x, h) => ({ name: x.name, dob: dobTa(x.dob), tob: tobTa(x.tob, x.ampm), pob: x.pob || "சென்னை (கொள்ளப்பட்டது)", rasi: h.moonRashi, nak: `${h.nakshatra} ${h.nakshatraPada || 1}ஆம் பாதம்` });
       const care0 = F && F.summary && (F.summary.care || [])[0]; const good0 = F && F.summary && (F.summary.good || [])[0];
       const advice = [favList[0] ? `திருமணத்துக்குச் சாதகமான காலம்: ${win(favList[0])}.` : "", good0 ? `${good0}.` : "", care0 ? `கவனிக்க: ${care0}.` : ""].filter(Boolean).join(" ");
       const coverHtml = poruthamCoverHtml({ groom: person(poruthGroom, R.groom), bride: person(poruthBride, R.bride), results: R.results, score: R.totalScore, max: R.maxScore, verdict: F && F.verdict, intro: sent2(F && F.intro), advice }, location.origin);
