@@ -571,7 +571,7 @@ export default {
   "shop.career.t": "Career report",
   "shop.marriage.d": "Marriage windows, partner traits, Mars dosha, remedies, PDF",
   "shop.marriage.t": "Marriage report",
-  "shop.full.d": "Full detail of all 12 areas with every window, 6 dasha systems, 39 tools, full PDF",
+  "shop.full.d": "Full detail of all 12 areas with every window, 6 dasha systems, 41 tools, full PDF",
   "shop.full.t": "Full horoscope report",
 
   // ── Common (additions) ──
@@ -982,7 +982,7 @@ export default {
   "tab.sub.dasha": "Current dasha–bhukti, full table, 6 dasha systems",
   "tab.sub.remedy": "Dosha status, your remedies, gem verdict, today's worship",
   "tab.sub.chart": "Rasi · navamsa charts, planet positions, birth details",
-  "tab.sub.deep": "39 tools for astrologers — timing, strength, charts, birth time",
+  "tab.sub.deep": "41 tools for astrologers — timing, strength, charts, birth time",
   "area.children": "Children",
   "area.property": "Property",
   "area.business": "Business",
