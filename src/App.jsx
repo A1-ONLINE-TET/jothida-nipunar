@@ -2219,21 +2219,34 @@ export default function AstrologyApp() {
       try { const r = await apiJamakkol({ lat: geo.lat, lon: geo.lon, tz, arudam: jk.arudam, topic: jk.topic, question: jk.question }); setJk((o) => ({ ...o, data: r })); }
       catch (e) { setJk((o) => ({ ...o, data: "error" })); }
     };
-    // தென்னிந்தியக் கட்டம்: வெளிக்கட்டம் (ஜாமக்கோள் பழைய பெயர்) மேலே காவி, உள்கட்டம் (உண்மைக் கோள்) கீழே
+    // இரு தென்னிந்தியக் கட்டம்: வெளிக்கட்டம் (ஜாமக்கோள் பழைய பெயர்) தனி, உள்கட்டம் (உண்மைக் கோள்) தனி
     const GRID = [[11,0,1,2],[10,null,null,3],[9,null,null,4],[8,7,6,5]];
-    const cell = (ri) => {
+    const cell = (ri, mode) => {
       if (ri === null) return null;
       const marks = [ri === d.udayam.rasi ? t("jk.markU") : null, ri === d.arudam.rasi ? t("jk.markA") : null, ri === d.kavippu.rasi ? t("jk.markK") : null].filter(Boolean);
-      const outer = d.outer.filter((p) => p.rasi === ri), inner = d.inner.filter((p) => p.rasi === ri);
+      const bodies = mode === "outer" ? d.outer.filter((p) => p.rasi === ri) : d.inner.filter((p) => p.rasi === ri);
       const hi = ri === d.udayam.rasi ? "#fff2e8" : ri === d.arudam.rasi ? "#eaf5ef" : ri === d.kavippu.rasi ? "#f5f7fb" : "#fff";
+      const fg = mode === "outer" ? "#c44f0e" : "#1e2a3b";
       return (
-        <div key={ri} style={{border:"1px solid #ffd6bc",background:hi,minHeight:64,padding:"3px 4px",fontSize:11,lineHeight:1.35,position:"relative"}}>
+        <div key={ri} style={{border:"1px solid #ffd6bc",background:hi,minHeight:56,padding:"3px 4px",fontSize:11,lineHeight:1.35,position:"relative"}}>
           <div style={{display:"flex",justifyContent:"space-between",color:"#9a7a2a",fontSize:11}}><span>{rashiShort(tRashi(RASHIS[ri]))}</span><span style={{fontWeight:700,color:"#c44f0e"}}>{marks.join("")}</span></div>
-          <div style={{color:"#c44f0e",fontWeight:700}}>{outer.map((p) => p.oldName).join(" ")}</div>
-          <div style={{color:"#1e2a3b"}}>{inner.map((p) => tPlanet(p.planet) + (p.retro ? t("jk.retroMark") : "")).join(" ")}</div>
+          <div style={{color:fg,fontWeight:mode === "outer" ? 700 : 600}}>{mode === "outer" ? bodies.map((p) => p.oldName).join(" ") : bodies.map((p) => tPlanet(p.planet) + (p.retro ? t("jk.retroMark") : "")).join(" ")}</div>
         </div>
       );
     };
+    const chartGrid = (mode, label, hook) => (
+      <div style={{marginBottom:10}}>
+        <div style={{fontSize:12.5,fontWeight:700,color: mode === "outer" ? "#c44f0e" : "#1e2a3b",marginBottom:4}}>{label}</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)"}} {...{[hook]: ""}}>
+          {GRID.flat().map((ri, idx) => ri === null ? (
+            idx === 5 ? <div key="c" style={{gridColumn:"2 / span 2",gridRow:"2 / span 2",border:"1px solid #ffd6bc",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",fontSize:11.5,color:"#3b4a66",textAlign:"center",padding:6,lineHeight:1.6}}>
+              <div style={{fontWeight:700,color: mode === "outer" ? "#c44f0e" : "#1e2a3b"}}>{label}</div>
+              <div style={{fontSize:11,color:"#9a7a2a"}}>{t("jk.markU")} {t("jk.udayam")} · {t("jk.markA")} {t("jk.arudam")} · {t("jk.markK")} {t("jk.kavippu")}</div>
+            </div> : null
+          ) : cell(ri, mode))}
+        </div>
+      </div>
+    );
     return (
       <div style={{...card,marginBottom:12,padding:"16px"}} data-jk-card>
         <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>{t("jk.title")}</div>
@@ -2271,13 +2284,8 @@ export default function AstrologyApp() {
                 <div key={k} style={{background:"#fff2e8",border:"1px solid #ffd6bc",borderRadius:10,padding:"6px 10px",fontSize:12.5,color:"#1e2a3b"}}><span style={{color:"#c44f0e",fontWeight:700}}>{k}</span> {v}</div>
               ))}
             </div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",marginBottom:6}} data-jk-chart>
-              {GRID.flat().map((ri, idx) => ri === null ? (
-                idx === 5 ? <div key="c" style={{gridColumn:"2 / span 2",gridRow:"2 / span 2",border:"1px solid #ffd6bc",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",fontSize:12,color:"#3b4a66",textAlign:"center",padding:6,lineHeight:1.6}}>
-                  <div style={{color:"#c44f0e",fontWeight:700}}>{t("jk.outer")}</div><div>{t("jk.inner")}</div><div style={{fontSize:11,color:"#9a7a2a"}}>{t("jk.markU")} {t("jk.udayam")} · {t("jk.markA")} {t("jk.arudam")} · {t("jk.markK")} {t("jk.kavippu")}</div>
-                </div> : null
-              ) : cell(ri))}
-            </div>
+            {chartGrid("outer", t("jk.outer"), "data-jk-chart")}
+            {chartGrid("inner", t("jk.inner"), "data-jk-chart-inner")}
             <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}} data-jk-attrs>{[[t("jk.udayam"), `${d.udayam.type} · ${d.udayam.udaya}`], [t("jk.attrDir"), d.attributes.direction], [t("jk.attrDmj"), d.dmj.result]].map(([k, v]) => <div key={k} style={{background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:10,padding:"5px 9px",fontSize:12.5,color:"#1e2a3b"}}><span style={{color:"#5a6478"}}>{k}</span> {v}</div>)}</div>
             <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>{t("jk.lines")}</div>
             <div data-jk-lines>
