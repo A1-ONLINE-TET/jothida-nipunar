@@ -1,0 +1,31 @@
+# 05 · 12 வாழ்க்கைப் பிரிவு + ஒருங்கிணைந்த பலன் (keyAreas, computeIntegrated)
+
+**வேலை:** திருமணம்/தொழில்/ஆரோக்கியம்/செல்வம்/கல்வி/குழந்தை/குடும்பம்/சொத்து/வணிகம்/வெளிநாடு/சுயம்/ஆன்மீகம் — ஒவ்வொன்றுக்கும் தீர்ப்பு + காரணிகள் + காலம்; அத்துடன் 6 கருவி அட்டைகள் (18 block). பலன்கள் tab, சுருக்கம், அரட்டை (08), PDF (16), பொருத்தம் (09) எல்லாம் இதையே.
+
+## கணக்கீட்டுச் சங்கிலி
+1. **`analyzeKeyLifeAreas(h, ctx)`** (`src/deep-analysis.js`) → marriage · health · career (அங்கேயே) + **`analyzeExtendedAreas`** (`src/life-areas.js`): `analyzeChildren` (அத். 16 + சப்தாம்சம்), `analyzeEducation` (அத். 7, 12.5, சரஸ்வதி/புத-ஆதித்ய, D24), `analyzeWealth` (அத். 13, 22, 41.16, 42 தரித்திர, D2), `analyzeProperty` (அத். 15, D4), `analyzeForeign` (23.11–12 + 9/12), `analyzeBusiness` (7/10/11 அதிபதிகள், புதன், அமாத்யகாரகன், D10), `analyzeFamily` (15.6–7, 20.3–11, D12), `analyzeSelf` (12.1–7, காரகாம்சம், ஆரூட லக்னம்), `analyzeSpirituality` (23.10, 79.2, D20).
+   - ctx = vargas (D2/D4/D7/D9/D10/D12/D20/D24 + varga லக்னம்), ஆரூட பதங்கள், சர காரகர்கள், யோகங்கள், தசை (எல்லாம் 01/02/03/04-இலிருந்து).
+   - ஒவ்வொரு காரணி = `"<காரணம்> — <பலன்>"` எடை ±1/±2 → score → verdict ≥3/≥1/≥−1 (வெளிநாடு/வணிகம்/ஆன்மீகம்: குறைந்த score = "தீமை" அல்ல).
+   - இரட்டிப்புக் கணக்கு நீக்கம் (CLAUDE.md audit): காரகன் = 7-ஆம் அதிபதி ஒருமுறை, ராகு/கேது அச்சு…
+2. **`computeIntegrated(h, birth, category, {graph, nakBhava})`** (compute.js) → `computeFullReport` → **`buildIntegratedReport`** (`worker/src/integrate.js`, அட்டவணை `worker/src/topics18.js`: 12 life + 6 module):
+   - ஒவ்வொரு life block: வீடுகள் (அதிபதி, நிலை, இணைப்புப் பலம், SAV/சோதித்த SAV, குடியிருப்போர்), காரகர், ஆதரவு/எதிர் காரணிகள் (deep-analysis வரம்புகள்), முரண்பாடு+தீர்வு, தசை-புக்தி தொடர்பு (முழு வாக்கியம்), மெதுவான கோசாரம், தோஷம், `verdict` (marriage/health/career → keyAreas அப்படியே; மற்றவை score)
+   - **timing** (இரு Mode-இலும்): `calcEventTiming` (06) → {mood, promise, windows ≤3, next}
+   - Mode 2 (category இல்லை) கூடுதலாக `overview` = {strong, care, activates, upcoming, doshas, reading 12 வரி}
+   - 6 module ctx (`moduleContext`): 12 முகூர்த்தம் = `computeMonthMuhurta` 30 நாள் + இன்றைய நேரம்; 13 ஆன்மீகம்+`computeRemedyPlan` சுருக்கம்; 14 யோகங்கள்; 15 தோஷங்கள்; 16 பலன் = இன்று+`computePeriodForecast` மாதம்+வர்ஷபலன்; 17 பொருத்தம் = `poruthamProfile`; 18 தசை/கோசாரம்/வர்கோத்தமம்/SAV
+   - கேட்டால் மட்டும்: `buildRelationshipGraph` (`graph:true`), `computeNakBhava` (`nakBhava:true`) → Mode 2 ≈ 420 ms
+   - முடிவில் `deepSoften`.
+3. index.js `/api/integrated`: உரிமம் இல்லையெனில் life block-இன் ஆழ்புலங்கள் நீக்கி `locked:true` (இலவசம் = தீர்ப்பு, தொனி, அடுத்த காலம், overview, 6 module, பரிகாரம், தோஷம்).
+
+## வெளியீடு
+`/api/integrated` → `{ categories[] | block, overview }`; client `apiIntegrated` → `ensureIntegrated()` (App.jsx — பலன்கள் tab + கருவிகள் › முழுப் பலன் ஒரே ஏற்றம்). `keyAreas` report-உடன் (`bhavaPhalam.areas`, `AREA_ORDER`).
+
+## திரையில்
+சுருக்கம் (12 தீர்ப்பு, `data-summary-area`) · **பலன்கள்** (`renderOverview` → 12 `renderAreaCard`/`renderFamilyCard` → 6 `renderModuleCard` → `data-print-view`) · ஒவ்வொரு அட்டையில் `data-area-timing`, `data-kind-line` · கருவிகள் › `integrated` (எல்லாம் விரிந்து).
+
+## சோதனை
+`test-life-areas.mjs` (5 ஜாதகம் × 9 பிரிவு invariants + விதித் தூண்டல்கள்), `test-integrated.mjs` (structure, Latin-free, 6 கருவி அட்டை, 9 அரட்டை வழி, Mode 2 overview).
+
+## கவனம்
+- **புதிய ஜோதிட விதி இல்லை** integrate.js-இல் — engine மதிப்புகளின் இணைப்பு மட்டும்; விதி = deep-analysis/life-areas.
+- `computeRemedyPlan` engine tz-ஐ IST ஆக்கும் → எப்போதும் **கடைசியாக** அழை.
+- காரணி உரை "—"க்குப் பின் உள்ளதை மட்டும் பலன்கள் tab காட்டும்.

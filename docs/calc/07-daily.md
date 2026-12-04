@@ -1,0 +1,26 @@
+# 07 · தினப்பலன் (computeDailyBundle)
+
+**வேலை:** ஒரு நாளுக்கு (இயல்பு: இன்று, IST) ஜாதகம் சார்ந்த நிலை: முடிவு, இப்போது ஹோரை, நல்ல/தவிர்க்க நேரம், செய்யவேண்டியவை, இந்தக் காலம் (தசை/ஏழரைச் சனி/தாரா/குரு), பஞ்சாங்கம், அதிர்ஷ்டம், கோசாரம் — 8 அட்டை. Push/WhatsApp செய்திகளும் (push.js, wa-daily.js) இதே கூறுகளை.
+**உள்ளீடு:** `h` (01), `dashaData` (02), `birth`, `targetDateISO` (விருப்பம்).
+
+## கணக்கீட்டுச் சங்கிலி (`computeDailyBundle(h, dasha, birth, targetDateISO)`)
+1. நாள் = `targetDateISO` அல்லது `civilNow()`; `calcSunriseSunset` ×3 (இன்று/நேற்று/நாளை — உதய காலத் திதி, தியாஜ்யம் எல்லை).
+2. **கோசாரம்:** `getTodayTranist` (அன்றைய கிரக நிலை, engine) → `calculateGochara` (`GOCHARA_RULES` சுப வீடு + வேதை `GOCHARA_VEDHA`/`isVedhaExempt`) → ஒவ்வொரு வரிக்கும் `getAshtakavargaTransitScore` (`calcAshtakavarga` raw bindu + கக்ஷ்யா) · `calcDoubleTransit` (குரு+சனி இரட்டைக் கோசாரம் → "இந்தக் காலம்" அட்டை).
+3. **தாரா/சனி/குரு:** `calcTaraBala` (பிறப்பு நட்சத்திரத்திலிருந்து 9-சுழற்சி, சந்திராஷ்டமம்) · `calcSadeSati` · `calcGuruPeyarchi`.
+4. **நேரம்:** `calcMuhurtham` (ராகு/எம/குளிகை `RAHU_KALAM_SEG…`, நல்ல நேரம் = கௌரி பகுதிகள் − தவிர்க்க நேரம் → முரண் இல்லை), `calcTyajyaKalam` (உதய நட்சத்திரம் + அடுத்தது, bisect நிமிடம், நாளுக்குள்), `brahmaMuhurtham` (உதயம் −96..−48 நிமி), `moonRiseSet` (compute.js: சந்திர தீர்க்காம்சம்+அட்சம் → அடிவானம், vratham 0.95° விதி), ஹோரை `calcCurrentHorai`.
+5. **அதிர்ஷ்டம்/நியமம்:** `calcDailyLuckyNumbers` (`RASHI_LUCKY`), `getPersonalizedRemedy` (`RASHI_REMEDIES`, `DAY_REMEDIES`, `TITHI_GUIDANCE`).
+6. திதி/நட்சத்திரம் = **உதய காலம்** (முகப்பு/நாட்காட்டியுடன் ஒன்றே — client `dayPanchang()` panchang-lite.js அதே விதி); முடிவில் `deepSoften`.
+7. index.js `/api/daily`: `withText` (AI தினப்பலன் உரை) = கட்டணம் `verifyPaid(…, "daily")`; இல்லையேல் 402 → engine பகுதிகள் மட்டும்.
+
+## வெளியீடு
+`{ daily: { verdict, horai, goodTimes, avoidTimes (ராகு/எம/குளிகை/தியாஜ்யம்), todo, dasha(4 ஓடு), sadeSati, tara, guru, panchang (திதி/நட்சத்திரம்/யோகம்/கரணம் + "… வரை"), muhurtham {brahma, moonrise, moonset, tyajya}, lucky, gochara.results[] (+av), doubleTransit }, text }` → client `apiDaily` → `reviveDates`.
+
+## திரையில்
+தினப்பலன் 8 அட்டை (`data-daily-card`: தேதி → இன்றைய நிலை (`data-share` படம்) → செய்யவேண்டியவை → AI (`data-pay-daily`) → இந்தக் காலம் (`data-double-transit`) → பஞ்சாங்கம் (`data-tyajya`) → அதிர்ஷ்டம் → கோசாரம்); `?open=daily&pdf=1` → `downloadDailyPDF`; `openDailyAuto()`.
+
+## சோதனை
+`test-integrated.mjs` (தியாஜ்யம், சந்திரோதயம் Drik ≤1 நிமி, திதி மாறும் நேரம்), `test-engine.mjs` (பஞ்சகம் = கிழமை+சந்திரன் ≥300°, அபிஜித் புதன்கிழமை இல்லை, தியாஜ்யம் 6 வரிசை).
+
+## கவனம்
+- Worker UTC → `civilNow()` கட்டாயம் (இல்லையேல் 05:30 வரை நேற்று).
+- "இன்றைய பலன்" ஒரே இடம் — வேறு அட்டை/ஓடு சேர்க்காதே; தினப்பலன் AI கட்டணம் மட்டும்.
