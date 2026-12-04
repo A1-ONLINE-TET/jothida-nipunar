@@ -491,11 +491,27 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("transit table: Sun enters தனுசு once, on 16 Dec 2026", sunR.length === 1 && sunR[0].to === "தனுசு" && sunR[0].dateISO === "2026-12-16");
   const moonR = tt.changes.filter((c) => c.ta === "சந்திரன்" && c.kind === "rashi").length;
   ok("transit table: Moon changes sign 12–14 times a month", moonR >= 12 && moonR <= 14);
-  ok("transit table: each ingress lies between the two daily snapshots that straddle it", tt.changes.every((c) => {
+  // 2026-12-04 ஆடிட்: சாளரம் = நாட்காட்டி மாதம் (1-ஆம் தேதி 00:00 → அடுத்த 1-ஆம் தேதி 00:00); ஒவ்வொரு எல்லையும் தனி மாற்றம்
+  ok("transit table: every change lies inside the calendar month", tt.changes.every((c) => c.dateISO.startsWith("2026-12-")));
+  ok("transit table: the 06:00 row of each day = the last change before it", tt.changes.every((c) => {
     const key = c.kind === "rashi" ? "rashi" : "nakshatra"; const pl = (x) => x.planets.find((p) => p.ta === c.ta)[key];
-    const ms = new Date(`${c.dateISO}T${c.time}:00`).getTime(); const snap = (d) => new Date(2026, 11, d, 6, 0, 0).getTime();
-    for (let i = 0; i < tt.days.length; i++) { const nextVal = i + 1 < tt.days.length ? pl(tt.days[i + 1]) : null; if (pl(tt.days[i]) === c.from && (nextVal === c.to || nextVal === null)) { if (ms >= snap(i + 1) && ms < snap(i + 2)) return true; } }
-    return false; }));
+    const day = Number(c.dateISO.slice(8)), before6 = c.time < "06:00";
+    const next = tt.changes.find((x) => x !== c && x.ta === c.ta && x.kind === c.kind && `${x.dateISO} ${x.time}` > `${c.dateISO} ${c.time}`);
+    const rowIdx = before6 ? day - 1 : day; // first 06:00 snapshot after this change (0-based index = day number when after 06:00)
+    if (rowIdx >= tt.days.length) return true;
+    const nextBeforeRow = next && (`${next.dateISO} ${next.time}` < `${tt.days[rowIdx].dateISO} 06:00`);
+    return nextBeforeRow || pl(tt.days[rowIdx]) === c.to; }));
+  {
+    const chain = (t, ta, kind) => { const xs = t.changes.filter((c) => c.ta === ta && c.kind === kind); return xs.every((c, i) => i === 0 || xs[i - 1].to === c.from); };
+    ok("transit table: consecutive changes chain (to → next from)", ["சந்திரன்", "சூரியன்", "புதன்"].every((ta) => chain(tt, ta, "rashi") && chain(tt, ta, "nakshatra")));
+    // ஜனவரி 2020: 14-ஆம் தேதி சந்திரன் ஒரே 24 மணிக்குள் இரு நட்சத்திர எல்லை (மகம் → பூரம் → உத்திரம்) — முன்பு "மகம் → உத்திரம்" என்று ஒன்று விடுபட்டது
+    const t20 = m.calcTransitTable(2020, 1, 13.0827, 80.2707, "lahiri", natal, 5.5);
+    const mn = t20.changes.filter((c) => c.ta === "சந்திரன்" && c.kind === "nakshatra");
+    ok("transit table: Moon never skips a nakshatra (Jan 2020)", mn.every((c) => (m.NAKSHATRAS.indexOf(c.to) - m.NAKSHATRAS.indexOf(c.from) + 27) % 27 === 1) && mn.some((c) => c.from === "பூரம்" && c.to === "உத்திரம்" && c.dateISO >= "2020-01-14" && c.dateISO <= "2020-01-15"));
+    // பிப்ரவரி 2024: 1-ஆம் தேதி 01:08 மாற்றம் இப்போது பிப்ரவரிப் பட்டியலில் (முன்பு ஜனவரியின் கடைசி வரி)
+    const feb = m.calcTransitTable(2024, 2, 13.0827, 80.2707, "lahiri", natal, 5.5), jan = m.calcTransitTable(2024, 1, 13.0827, 80.2707, "lahiri", natal, 5.5);
+    ok("transit table: pre-dawn change on the 1st belongs to its own month", feb.changes.some((c) => c.dateISO === "2024-02-01" && c.time < "06:00") && jan.changes.every((c) => c.dateISO.startsWith("2024-01-")));
+  }
   ok("transit table: houses from the natal Moon and lagna", tt.days[0].planets.every((p) => p.houseFromMoon >= 1 && p.houseFromMoon <= 12 && p.houseFromLagna >= 1 && p.houseFromLagna <= 12));
   const full15 = m.generateHoroscope("2026-12-15", "06:00", 13.0827, 80.2707, false, "lahiri", 5.5);
   ok("transit table: retrograde flags agree with the full engine on the 15th", ["செவ்வாய்", "புதன்", "குரு", "சுக்கிரன்", "சனி"].every((ta) => tt.days[14].planets.find((p) => p.ta === ta).retro === full15.placements.find((p) => p.ta === ta).isRetrograde));

@@ -221,7 +221,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
         house = ((rashi - lagna_rashi + 12) % 12) + 1
         result["planets"].append({
             "name_en": name_en, "name_ta": name_ta, "symbol": symbol,
-            "ta": name_ta, "fullLong": round(sid_long, 2), "dms": _dms(sid_long),
+            "ta": name_ta, "fullLong": round(sid_long, 2), "fullLongExact": round(sid_long, 6), "dms": _dms(sid_long),
             "speed": round(node_speed, 5),
             "longitude": round(sid_long, 2),
             "rashi": rashi,
@@ -259,6 +259,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
         "degree": lagna_deg,
         "dms": _dms(asc_sidereal),
         "fullLong": round(asc_sidereal, 2),
+        "fullLongExact": round(asc_sidereal, 6),   # varga lagnas / bhava madhya / KP sub-lord need more than 0.01 deg
         "nakshatra_ta": NAKSHATRAS_TA[lagna_nak] if lagna_nak < 27 else "",
         "pada": lagna_pada,
     }
@@ -268,13 +269,14 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
     result["nakshatra_pada"] = moon["nakshatra_pada"]
 
     # Panchangam (tithi / paksham / yogam / karanam) from sidereal Sun & Moon
-    sun_long = result["planets"][0]["fullLong"]
-    moon_long = moon["fullLong"]
+    sun_long = result["planets"][0]["fullLongExact"]
+    moon_long = moon["fullLongExact"]
     elong = (moon_long - sun_long) % 360
     tithi_idx = int(elong / 12)  # 0..29
     TITHIS_TA = ["பிரதமை","த்விதியை","திருதியை","சதுர்த்தி","பஞ்சமி","ஷஷ்டி","சப்தமி",
                  "அஷ்டமி","நவமி","தசமி","ஏகாதசி","த்வாதசி","திரயோதசி","சதுர்தசி","பௌர்ணமி/அமாவாசை"]
-    result["tithi"] = TITHIS_TA[tithi_idx % 15]
+    # 15th tithi: Pournami in the bright half, Amavasai in the dark half (same naming as the in-Worker engine)
+    result["tithi"] = "பௌர்ணமி" if tithi_idx == 14 else "அமாவாசை" if tithi_idx == 29 else TITHIS_TA[tithi_idx % 15]
     result["paksham"] = "சுக்லபக்ஷம் (வளர்பிறை)" if tithi_idx < 15 else "கிருஷ்ணபக்ஷம் (தேய்பிறை)"
     YOGAMS_TA = ["விஷ்கம்பம்","பிரீதி","ஆயுஷ்மான்","சௌபாக்யம்","சோபனம்","அதிகண்டம்","சுகர்மம்",
                  "திருதி","சூலம்","கண்டம்","விருத்தி","துருவம்","வ்யாகாதம்","ஹர்ஷணம்","வஜ்ரம்",

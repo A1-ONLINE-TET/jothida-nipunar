@@ -127,13 +127,20 @@ for (const period of ["week", "month"]) {
 // a sign change the engine must agree with: recompute positions on the change date ± 1 day
 {
   const f = c.computePeriodForecast(h, birth, "month", "2026-01-05");
-  const chk = f.changes.slice(0, 3).every((ch) => {
-    const before = new Date(ch.date + "T06:00:00"); before.setDate(before.getDate() - 1);
-    const tA = m.getTodayTranist(birth.lat, birth.lon, before, "lahiri").placements.find((p) => p.ta === ch.ta);
-    const tB = m.getTodayTranist(birth.lat, birth.lon, new Date(ch.date + "T06:00:00"), "lahiri").placements.find((p) => p.ta === ch.ta);
-    return tA.rashi === ch.from && tB.rashi === ch.to;
-  });
-  ok("month: sign-change dates agree with the transit engine", chk);
+  // 2026-12-04: தேதி = உண்மையான பெயர்ச்சி நாள் (முன்பு "06:00 நிலை மாறிய நாள்") — அன்று 00:00-இல் பழைய ராசி, மறுநாள் 00:00-இல் புதிய ராசி,
+  // கோசார அட்டவணையின் (நிமிட bisect) அதே நாள்.
+  const at = (iso, hm) => m.generateHoroscope(iso, hm, birth.lat, birth.lon, true, "lahiri").placements;
+  const nextDay = (iso) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const chk = f.changes.every((ch) => at(ch.date, "00:00").find((p) => p.ta === ch.ta).rashi === ch.from && at(nextDay(ch.date), "00:00").find((p) => p.ta === ch.ta).rashi === ch.to);
+  ok("month: sign-change dates = the actual ingress day", chk);
+  const tt = [c.computeTransitTable(h, birth, 2026, 1), c.computeTransitTable(h, birth, 2026, 2)].flatMap((t) => t.changes.filter((x) => x.kind === "rashi"));
+  ok("month: sign-change dates = transit table dates", f.changes.length > 5 && f.changes.every((ch) => tt.some((x) => x.ta === ch.ta && x.from === ch.from && x.to === ch.to && x.dateISO === ch.date)));
+  // ஆண்டுக் காலவரிசை: சனி 29.03.2025, குரு 14.05.2025, ராகு/கேது 18.05.2025 — வெளியிடப்பட்ட பெயர்ச்சி நாட்கள்
+  const tl = c.computeYearTimeline(h, birth, "2025-01-01");
+  const dOf = (pl, to) => { const e = tl.events.find((x) => x.kind === "transit" && x.planet === pl && x.text.includes(`→ ${to}`)); if (!e) return null; const d = new Date(e.date); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  ok("year timeline: Saturn → Meena on 2025-03-29", dOf("சனி", "மீனம்") === "2025-03-29");
+  ok("year timeline: Jupiter → Mithuna on 2025-05-14", dOf("குரு", "மிதுனம்") === "2025-05-14");
+  ok("year timeline: Rahu → Kumbha on 2025-05-18", dOf("ராகு", "கும்பம்") === "2025-05-18");
 }
 
 // ── 4. chat answer carries the integrated section (Mode 1 → ask.js) ──

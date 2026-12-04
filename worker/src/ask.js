@@ -185,15 +185,17 @@ function timingLines(et, isCaution) {
   // 2026-12-01: முதல் வரி = காலவரிசையில் அடுத்தது (முழு வாழ்க்கைப் பலனின் `next`-உடன் ஒன்றே); இரண்டாம் வரி = மிக வலுவானது (வேறு எனில்)
   const future = et.windows.filter((w) => new Date(w.end) > now);
   if (!future.length) return out;
-  const byTime = future.slice().sort((a, b) => new Date(a.start) - new Date(b.start));
-  const byScore = future.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
-  const first = byTime[0], best = byScore[0];
+  // 2026-12-04 (இணைப்பு ஆடிட்): integrate.js-இன் `timing.next`-இன் அதே தேர்வு — வலுவான மூன்றில் காலவரிசையில் முதலாவது
+  // (நம்பிக்கை குறைவானது தவிர்த்து). முன்பு ஐந்திலும் முதலாவது → பலன்கள் அட்டையும் அரட்டையும் வேறு காலம் சொன்னன.
+  const byScore = future.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3);
+  const byTime = byScore.slice().sort((a, b) => new Date(a.start) - new Date(b.start));
+  const first = byTime.find((w) => w.confidence !== "குறைவு") || byTime[0], best = byScore[0];
   const fmtW = (w) => { const running = new Date(w.start) <= now; const span = running ? `இப்போதிருந்து ${fmtMonthYear(w.end)} வரை` : `${fmtMonthYear(w.start)} – ${fmtMonthYear(w.end)}`; return { running, span, lord: `${w.md} தசை${w.ad ? `/${w.ad} புக்தி` : ""}` }; };
   const f = fmtW(first);
   if (isCaution) out.push(`${f.running ? "கவனம் தேவைப்படும் காலம்" : "அடுத்த கவனக் காலம்"}: ${f.span} (${f.lord}) — உணவு, ஓய்வு, மருத்துவப் பரிசோதனையில் கவனம்.`);
   else out.push(`${f.running ? "நடப்புக் காலமே சாதகமானது" : "அடுத்த சாதக காலம்"}: ${f.span} (${f.lord}).`);
   if (best !== first) { const b = fmtW(best); out.push(isCaution ? `அதிக கவனம்: ${b.span} (${b.lord}).` : `மிகச் சாதகமான காலம்: ${b.span} (${b.lord}).`); }
-  else if (byTime[1]) { const n = fmtW(byTime[1]); out.push(`அதன் பின்: ${n.span} (${n.lord}).`); }
+  else { const nx = byTime.find((w) => w !== first && new Date(w.start) >= new Date(first.start)); if (nx) { const n = fmtW(nx); out.push(`அதன் பின்: ${n.span} (${n.lord}).`); } }
   return out;
 }
 

@@ -8,7 +8,7 @@
 //   • "வலுவானவை" = காரகர்கள் ∩ ஆளும் கிரகங்கள் (KP வழக்கம்). புதிய ஜோதிட விதி இல்லை; ஆதாரம் KP Reader VI / பொது KP பாடம்.
 // server-only; pure.
 // ═══════════════════════════════════════════════════════════════════
-import { generateHoroscope, civilNow, RASHI_LORD_NAME, getNakshatraLord } from "../../src/engine.js";
+import { generateHoroscope, civilNow, RASHI_LORD_NAME, getNakshatraLord, calcSunriseSunset } from "../../src/engine.js";
 import { subLordOf } from "../../src/precision.js";
 
 const DAY_LORD = ["சூரியன்", "சந்திரன்", "செவ்வாய்", "புதன்", "குரு", "சுக்கிரன்", "சனி"];
@@ -38,12 +38,15 @@ export function computeKp(h, R, birth) {
     const iso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     const t = generateHoroscope(iso, hm, birth.lat, birth.lon, true, birth.ayanamsaKey || "lahiri", Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5);
     const moon = t.placements.find((p) => p.ta === "சந்திரன்");
+    // கிழமை அதிபதி: நாள் உதயத்தில் தொடங்கும் — உதயத்துக்கு முன் முந்தைய கிழமையின் அதிபதி (முன்பு நள்ளிரவிலேயே மாறியது)
+    let vedicDay = now.getDay();
+    try { const sr = calcSunriseSunset(now, birth.lat, birth.lon, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5).sunrise; if (sr && Number.isFinite(sr.decimal) && now.getHours() + now.getMinutes() / 60 < sr.decimal) vedicDay = (vedicDay + 6) % 7; } catch (_) { /* keep civil day */ }
     const roles = [
       { role: "lagnaSign", planet: RASHI_LORD_NAME[t.lagna] },
       { role: "lagnaStar", planet: getNakshatraLord(nakIdxOf(t.lagnaFullLong)).name },
       { role: "moonSign", planet: moon ? RASHI_LORD_NAME[moon.rashiIdx] : null },
       { role: "moonStar", planet: moon ? getNakshatraLord(moon.nakIdx).name : null },
-      { role: "day", planet: DAY_LORD[now.getDay()] },
+      { role: "day", planet: DAY_LORD[vedicDay] },
     ].filter((r) => r.planet);
     ruling = { at: `${iso} ${hm}`, roles, planets: uniq(roles.map((r) => r.planet)) };
   } catch (_) { ruling = null; }

@@ -83,6 +83,8 @@ export function morningMessage(rec, now = civilNow()) {
   const today = getTodayTranist(lat, lon, null, "lahiri");
   const mh = calcMuhurtham(today.dateObj, lat, lon);
   const tc = tithiChangeTime(today.dateObj, lat, lon);
+  // 2026-12-04 (இணைப்பு ஆடிட்): திதி/நட்சத்திரம் = உதய காலம் (முகப்பு, தினப்பலன், "… வரை" நேரத்தின் அதே அடிப்படை) — முன்பு அனுப்பும் கணத்தின் (06:00) மதிப்பு
+  try { const d0 = today.dateObj; const hs = generateHoroscope(`${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`, mh.sunrise, lat, lon, true, "lahiri"); if (hs && hs.tithi) { today.tithi = hs.tithi; today.nakshatra = hs.nakshatra; } } catch (_) { /* இப்போதைய மதிப்பு */ }
   const parts = [`${today.tithi}${tc ? ` (${tc.nextDay ? "மறுநாள் " : ""}${tc.time} வரை, பின் ${tc.next})` : ""} · ${today.nakshatra}`];
   if (mh.abhijit) parts.push(`நல்ல நேரம் ${mh.abhijit}`);
   parts.push(`ராகு காலம் ${mh.rahuKalam}`);

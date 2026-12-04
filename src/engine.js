@@ -164,9 +164,14 @@ function parseBackendResponse(data) {
     // Fallback carries degExact & nakIdx too — downstream varga/strength engines
     // அவற்றை நேரடியாக index செய்வதால் இல்லாவிட்டால் NaN-index விழும்
     if (!ap) return { ...p, rashi:RASHIS[0], rashiEn:RASHI_EN[0], degree:0, degExact:0, house:1, dms:"0:00:00", fullLong:0, nakshatraTa:NAKSHATRAS[0], nakIdx:0, pada:1, rashiIdx:0, isRetrograde:false, isCombust:false, isMoolaTri:false };
+    // ராசிக்குள் பாகை: backend-இன் `degree` 0.01°-க்கு வட்டமிட்டது — அதை வர்க்கங்களுக்கு (நவாம்சம்…ஷஷ்டியம்சம்), சர காரகர்,
+    // அவஸ்தை, வர்ஷபலனுக்குப் பயன்படுத்தினால் எல்லைக்கு 0.005°-க்குள் உள்ள கிரகம் தவறான பகுதியில் விழும் (29.996° → 30.00).
+    // துல்லிய தீர்க்காம்சம் (`fullLongExact`, 6 தசமம்) இருந்தால் அதிலிருந்தே; ராசி backend சொன்னதே (அதற்குள் அடக்கம்).
+    const exactOk = typeof ap.fullLongExact === "number" && Number.isFinite(ap.fullLongExact);
+    const degIn = exactOk ? Math.min(29.999999, Math.max(0, ap.fullLongExact - ap.rashi * 30)) : Math.min(29.99, Math.max(0, ap.degree));
     return {
       ...p, rashi:RASHIS[ap.rashi], rashiEn:RASHI_EN[ap.rashi], rashiIdx:ap.rashi,
-      degree:Math.floor(ap.degree), degExact:ap.degree, dms:ap.dms, fullLong:ap.fullLong, fullLongExact: (typeof ap.fullLongExact === "number" ? ap.fullLongExact : ap.fullLong),
+      degree:Math.floor(degIn), degExact:degIn, dms:ap.dms, fullLong:ap.fullLong, fullLongExact: (exactOk ? ap.fullLongExact : ap.fullLong),
       house:ap.house, nakshatraTa:ap.nakshatra_ta, nakIdx:NAKSHATRAS.indexOf(ap.nakshatra_ta),
       // Backend omits per-planet nakshatra_pada — derive it from the sidereal
       // longitude (each pada = 3°20' = 360/108) so chart labels always have it.
@@ -182,9 +187,16 @@ function parseBackendResponse(data) {
   });
   // Enrich placements with combustion, moolatrikona (same logic as local engine)
   enrichPlacementsWithStates(placements);
+  // 15-ஆம் திதி: backend பழைய பதிப்பு இரண்டுக்கும் "பௌர்ணமி/அமாவாசை" தரும் — in-Worker engine போலவே பக்ஷத்தால் பிரி
+  // (இல்லையேல் அமாவாசைப் பிறப்புக்கு அறிக்கையில் பௌர்ணமி உரை வந்தது).
+  const paksham = data.paksham || "";
+  const tithi = data.tithi === "பௌர்ணமி/அமாவாசை" ? (paksham.includes("சுக்ல") ? "பௌர்ணமி" : "அமாவாசை") : (data.tithi || "");
+  // லக்னம்: துல்லிய மதிப்பு (புதிய backend `fullLongExact`) இருந்தால் அதுவே; ராசிக்குள் அடக்கம் (355.996 → 356.00 ராசி மாறாமல்)
+  const ascExact = typeof asc.fullLongExact === "number" && Number.isFinite(asc.fullLongExact) ? asc.fullLongExact : asc.fullLong;
+  const ascLong = Math.min(lagna * 30 + 29.999999, Math.max(lagna * 30, ascExact));
   return {
     lagna, lagnaName:RASHIS[lagna], lagnaEn:RASHI_EN[lagna],
-    lagnaDeg:Math.floor(asc.degree), lagnaDMS:asc.dms, lagnaFullLong:asc.fullLong,
+    lagnaDeg:Math.floor(ascLong - lagna * 30), lagnaDMS:asc.dms, lagnaFullLong:ascLong,
     lagnaNakshatra:asc.nakshatra_ta, lagnaPada: asc.pada,
     // house-system inputs from Swiss (absent on an older backend → Worker fills from the engine)
     mcFullLong: typeof data.mc === "number" ? data.mc : null, armc: typeof data.armc === "number" ? data.armc : null,
@@ -194,7 +206,9 @@ function parseBackendResponse(data) {
     charaKarakas: calcCharaKarakas(placements),
     nakshatra:data.nakshatra_ta, nakshatraPada:data.nakshatra_pada,
     moonRashi:data.moon_rashi_ta, sunSign:data.sun_rashi_ta,
-    tithi:data.tithi||"", paksham:data.paksham||"", yogam:data.yogam||"", karanam:data.karanam||""
+    tithi, paksham, yogam:data.yogam||"", karanam:data.karanam||"",
+    // ஆரூட / உபபத லக்னம் — in-Worker பாதை போலவே (முழு அறிக்கையின் "ஆரூட லக்னம்" பத்தி Swiss பாதையில் விடுபட்டது)
+    arudhaLagna: calcArudhaLagna(lagna, placements), upapadaLagna: calcUpapadaLagna(lagna, placements),
   };
 }
 
@@ -534,7 +548,9 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
 
   return {
     lagna, lagnaName: RASHIS[lagna], lagnaEn: RASHI_EN[lagna], lagnaDeg,
-    lagnaDMS: toDMS(lagnaFullLong), lagnaFullLong: Math.round(lagnaFullLong*100)/100,
+    // 6 தசமம் + லக்ன ராசிக்குள் அடக்கம்: முன்பு 0.01° வட்டம் — நவாம்ச/வர்க்க லக்னம், பாவ மத்யம், கிருஷ்ணமூர்த்தி துணை அதிபதி எல்லைக்கு
+    // 0.005°-க்குள் தவறின (29.996° → 30.00 = அடுத்த ராசி). காட்சி இடங்கள் தாமே வடிவமைக்கின்றன.
+    lagnaDMS: toDMS(lagnaFullLong), lagnaFullLong: Math.min(lagna * 30 + 29.999999, Math.max(lagna * 30, Math.round(lagnaFullLong*1e6)/1e6)),
     // house-system inputs (ஸ்ரீபதி / பிளாசிடஸ் cusps): sidereal MC, RAMC (local sidereal time, °), mean obliquity (°)
     mcFullLong: Math.round(mcSidereal * 1e4) / 1e4, armc: Math.round(LST * 1e4) / 1e4, obliquity: Math.round(eps * 1e6) / 1e6,
     lagnaNakshatra: NAKSHATRAS[lagnaNakIdx], lagnaPada,
@@ -1274,7 +1290,7 @@ function calcVarshaphala(natalHoro, dobISO, lat, lon, targetYear, ayanamsaKey = 
   let est = new Date(targetYear, bm - 1, bd, 12, 0, 0);
   for (let iter = 0; iter < 7; iter++) {
     const iso = `${est.getFullYear()}-${pad(est.getMonth() + 1)}-${pad(est.getDate())}`;
-    const tob = `${pad(est.getHours())}:${pad(est.getMinutes())}`;
+    const tob = `${pad(est.getHours())}:${pad(est.getMinutes())}:${pad(est.getSeconds())}`;
     // natal chart-இன் ayanamsa-விலேயே தேடு — இல்லையேல் Raman/KP chart-க்கு
     // solar return ~1.5 நாள் தவறாகக் கிடைத்தது
     const h = generateHoroscope(iso, tob, lat, lon, true, ayanamsaKey);
@@ -1282,11 +1298,11 @@ function calcVarshaphala(natalHoro, dobISO, lat, lon, targetYear, ayanamsaKey = 
     if (!sun) break;
     let diff = natalSunLong - (sun.rashiIdx * 30 + sun.degExact);
     while (diff > 180) diff -= 360; while (diff < -180) diff += 360;
-    if (Math.abs(diff) < 0.0008) break;
+    if (Math.abs(diff) < 0.00002) break; // ≈2 வினாடி (முன்பு 0.0008° ≈ 70 வி + நிமிடத்துக்கு வெட்டல் → வர்ஷ லக்னம் ±0.4° ஆடியது)
     est = new Date(est.getTime() + (diff / 0.9856) * 86400000); // Sun ~0.9856°/day
   }
   const pIso = `${est.getFullYear()}-${pad(est.getMonth() + 1)}-${pad(est.getDate())}`;
-  const pTob = `${pad(est.getHours())}:${pad(est.getMinutes())}`;
+  const pTob = `${pad(est.getHours())}:${pad(est.getMinutes())}:${pad(est.getSeconds())}`;
   const annual = generateHoroscope(pIso, pTob, lat, lon, false, ayanamsaKey);
   const age = targetYear - by;
   const munthaIdx = (natalLagnaIdx + age) % 12;
@@ -4216,7 +4232,7 @@ function calcNakshatraBhavaLinks(placements, lagnaIdx, functionalNat, geo, ayana
         : "சுப-அசுப கலப்பு";
       // ── KP உட்பிரிவு அதிபதி — நட்சத்திராதிபதி "எதை" காட்டுவார்;
       //    உட்பிரிவு அதிபதி "நிறைவேறுமா" என்று முடிவு செய்வார் ──
-      const subLord = p.fullLong != null ? subLordOf(p.fullLong) : null;
+      const subLord = p.fullLong != null ? subLordOf(typeof p.fullLongExact === "number" ? p.fullLongExact : p.fullLong) : null; // துல்லிய பாகை — கிருஷ்ணமூர்த்தி கருவியின் அதே மதிப்பு
       const subNature = subLord ? natureOf(subLord) : null;
       const kp = subLord ? { subLord, nature: subNature,
         text: `உப நட்சத்திராதிபதி: ${subLord} (${subNature}) — ${isSubhaNature(subNature) ? "நட்சத்திராதிபதி காட்டும் பலன் நிறைவேற உதவுவார் ✓" : isAsubhaNature(subLord, subNature) ? "பலன் நிறைவேற்றத்தில் தடை/திருப்பம் தருவார் — பரிகாரம் முக்கியம்" : "நடுநிலை — சூழல்படி முடிவு"}` } : null;
@@ -5712,15 +5728,21 @@ function calcMuhurtha(targetDate, birthMoonNakIdx, lat = 13.0827, lon = 80.2707)
   // epoch-anchor இல்லாத போலி சூத்திரம் (சூரிய வேகத்தில் நட்சத்திரம்!) இருந்தது;
   // அதனால் score/verdict தவறான திதி-நட்சத்திரத்தின் மேல் கட்டப்பட்டது.
   const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const dayH = generateHoroscope(iso, "06:00", lat, lon, true);
+  // 2026-12-04 (இணைப்பு ஆடிட்): நாளின் திதி/நட்சத்திரம்/யோகம் = சூரிய உதயத்தில் (முகப்பு `dayPanchang`, தினப்பலன் — அதே மரபு).
+  // முன்பு 06:00 நிலை → உதயம் 06:00-க்கு முன்/பின் இருந்து இடையில் திதி/நட்சத்திரம் மாறிய நாட்களில் (≈2%) நாட்காட்டியும் தினப்பலனும் வேறுபட்டன.
+  const sr = calcSunriseSunset(d, lat, lon, _tz);
+  const srHM = sr && sr.sunrise && Number.isFinite(sr.sunrise.h) ? `${String(sr.sunrise.h).padStart(2,'0')}:${String(sr.sunrise.m).padStart(2,'0')}` : "06:00";
+  const dayH = generateHoroscope(iso, srHM, lat, lon, true);
   const dayMoon = dayH.placements[1];
   const daySun = dayH.placements[0];
-  const elong = ((dayMoon.fullLong - daySun.fullLong) % 360 + 360) % 360;
+  const lngX = (p) => (typeof p.fullLongExact === "number" ? p.fullLongExact : p.fullLong);
+  const elong = ((lngX(dayMoon) - lngX(daySun)) % 360 + 360) % 360;
   const tithiIdx = Math.floor(elong / 12) + 1; // 1..30
   const nakIdx = dayMoon.nakIdx; // அன்றைய சந்திர நட்சத்திரம்
   const yogamName = dayH.yogam;
-  const tithiNames = ["பிரதமை","துவிதியை","திருதியை","சதுர்த்தி","பஞ்சமி","சஷ்டி","சப்தமி","அஷ்டமி","நவமி","தசமி","ஏகாதசி","துவாதசி","திரயோதசி","சதுர்த்தசி","பூர்ணிமை/அமாவாசை"];
-  const tithiName = tithiNames[(tithiIdx - 1) % 15];
+  // பெயர்கள் = engine-இன் திதிப் பட்டியல் (முகப்பு/தினப்பலன் காட்டும் அதே எழுத்து வடிவம்); 15 = பௌர்ணமி, 30 = அமாவாசை (முன்பு இரண்டுக்கும் "பூர்ணிமை/அமாவாசை")
+  const tithiNames = ["பிரதமை","த்விதியை","திருதியை","சதுர்த்தி","பஞ்சமி","ஷஷ்டி","சப்தமி","அஷ்டமி","நவமி","தசமி","ஏகாதசி","த்வாதசி","திரயோதசி","சதுர்தசி","பௌர்ணமி"];
+  const tithiName = tithiIdx === 30 ? "அமாவாசை" : tithiNames[(tithiIdx - 1) % 15];
   const isTithiGood = SUBA_TITHIS.includes(((tithiIdx - 1) % 15) + 1);
   const isNakGood = SUBA_NAKSHATRAS.includes(nakIdx);
   const isDayGood = goodDays.includes(dayOfWeek);
@@ -5737,7 +5759,6 @@ function calcMuhurtha(targetDate, birthMoonNakIdx, lat = 13.0827, lon = 80.2707)
   const verdict = score >= 80 ? "மிகச் சிறந்த முகூர்த்தம்" : score >= 60 ? "நல்ல முகூர்த்தம்" : score >= 40 ? "சுமாரான நாள்" : "தவிர்க்கவும்";
   // சுப நேரங்கள் — உண்மையான சூரிய உதயத்திலிருந்து: பிரம்ம முகூர்த்தம்
   // (உதயத்திற்கு 96→48 நிமிடம் முன்), அபிஜித் (பகல் நடுவம் ± பகல்/30)
-  const sr = calcSunriseSunset(d, lat, lon, _tz);
   const fmtHM = (dec) => {
     let h = Math.floor(dec), mn = Math.round((dec - h) * 60);
     if (mn === 60) { h += 1; mn = 0; }
@@ -6353,11 +6374,26 @@ export { jdUtOf, ayanamsaAt };
 // of the sign being transited at the end; per-day Tara bala (counted from the birth star) and
 // Chandrashtama days; the running dasha/bhukti with a bhukti change date if it falls inside.
 // Structured data only — no prose. period: "week" (7 days) | "month" (30 days).
+// கிரகம் ராசி மாறிய கணம் — இரு நிலைப் படங்களுக்கு (loMs-இல் பழைய ராசி, hiMs-இல் புதிய ராசி) இடையே நிமிடத்துக்கு bisect.
+// 2026-12-04 (இணைப்பு ஆடிட்): வார/மாத கோசாரம், ஆண்டுக் காலவரிசை, ராசி பலன் — "காலை 06:00 நிலை" மாறிய நாளைப் பெயர்ச்சி நாளாகக்
+// காட்டின → 06:00-க்குப் பின் நடக்கும் பெயர்ச்சி ஒரு நாள் தள்ளி வந்தது (சனி 29.03.2025 21:37 → "30"). இனி கோசார அட்டவணையின் அதே நாள்.
+function rashiIngressAt(ta, loMs, hiMs, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri") {
+  const p2 = (n) => String(n).padStart(2, "0");
+  const rOf = (ms) => { const d = new Date(ms); const hs = generateHoroscope(`${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, lat, lon, true, ayanamsaKey);
+    const p = hs.placements.find((x) => x.ta === ta); return p ? p.rashiIdx : null; };
+  const r0 = rOf(loMs);
+  let lo = loMs, hi = hiMs;
+  if (r0 == null || !(hi > lo)) return new Date(hiMs);
+  while (hi - lo > 1000) { const mid = Math.round((lo + hi) / 2); if (rOf(mid) === r0) lo = mid; else hi = mid; } // வினாடிக்கு — கோசார அட்டவணையின் அதே நுணுக்கம்
+  return new Date(hi);
+}
 function calcPeriodForecast(natal, period = "week", startISO = null) {
   const { placements, lagna, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri", dobISO, time24 } = natal;
   const days = period === "month" ? 30 : 7;
   const moonP = placements.find(p => p.ta === "சந்திரன்");
-  const moonLong = moonP ? (moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
+  // 2026-12-04 (இணைப்பு ஆடிட்): துல்லிய சந்திர தீர்க்காம்சம் (fullLongExact) + வினாடி — முதன்மைத் தசை அட்டவணையின் அதே anchor.
+  // முன்பு 0.01° வட்டம் → புக்தி முடிவுத் தேதி தசை tab-இலிருந்து ±3 நாள் வரை வேறுபட்டது.
+  const moonLong = moonP ? (typeof moonP.fullLongExact === "number" ? moonP.fullLongExact : moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
   const birthMoonRashi = moonP ? moonP.rashiIdx : 0;
   const birthNak = Math.floor(moonLong / (360 / 27)) % 27;
   const start = startISO
@@ -6380,7 +6416,7 @@ function calcPeriodForecast(natal, period = "week", startISO = null) {
     last = { date, tp, gochara };
     for (const p of tp) {
       const prev = track[p.ta];
-      if (prev && prev.rashiIdx !== p.rashiIdx) changes.push({ ta: p.ta, date: iso(date), from: RASHIS[prev.rashiIdx], to: RASHIS[p.rashiIdx] });
+      if (prev && prev.rashiIdx !== p.rashiIdx) changes.push({ ta: p.ta, date: iso(rashiIngressAt(p.ta, date.getTime() - 86400000, date.getTime(), lat, lon, ayanamsaKey)), from: RASHIS[prev.rashiIdx], to: RASHIS[p.rashiIdx] });
       track[p.ta] = { rashiIdx: p.rashiIdx };
     }
     const moon = tp.find(p => p.ta === "சந்திரன்");
@@ -6408,8 +6444,8 @@ function calcPeriodForecast(natal, period = "week", startISO = null) {
   let dasha = null;
   if (dobISO) {
     const [y, m, d] = dobISO.split("-").map(Number);
-    const [hh, mm] = String(time24 || "06:00").split(":").map(Number);
-    const dd = calculateDasha(moonLong, new Date(y, m - 1, d, Number.isFinite(hh) ? hh : 6, Number.isFinite(mm) ? mm : 0));
+    const [hh, mm, ss] = String(time24 || "06:00").split(":").map(Number);
+    const dd = calculateDasha(moonLong, new Date(y, m - 1, d, Number.isFinite(hh) ? hh : 6, Number.isFinite(mm) ? mm : 0, Number.isFinite(ss) ? ss : 0));
     const end = new Date(start.getTime() + (days - 1) * 86400000);
     const md = dd.dashas.find(x => start >= x.startDate && start < x.endDate) || null;
     const ad = md ? (md.antardashas || []).find(x => start >= x.startDate && start < x.endDate) || null : null;
@@ -6420,7 +6456,7 @@ function calcPeriodForecast(natal, period = "week", startISO = null) {
   const end = new Date(start.getTime() + (days - 1) * 86400000);
   return { period, days, start: iso(start), end: iso(end), planets, changes, goodDays, cautionDays, chandrashtama, dasha };
 }
-export { calcPeriodForecast };
+export { calcPeriodForecast, rashiIngressAt };
 
 // ═══════════════════════════════════════════════════════════════════
 // பிறப்பு நேர உணர்திறன் — முழு scan (BIRTH-TIME SENSITIVITY SCAN) — 2026-12-01
@@ -6984,20 +7020,32 @@ function calcTransitTable(year, month, lat = 13.0827, lon = 80.2707, ayanamsaKey
         houseFromMoon: moonR != null ? ((p.rashiIdx - moonR + 12) % 12) + 1 : null, houseFromLagna: lagnaR != null ? ((p.rashiIdx - lagnaR + 12) % 12) + 1 : null };
     }) });
   }
-  // ingresses: compare consecutive snapshots, bisect the crossing to the minute
+  // ingresses: bisect every crossing to the minute. Window = the CALENDAR month (00:00 on the 1st → 00:00 on the next 1st);
+  // முன்பு 06:00 → அடுத்த மாத 1-ஆம் தேதி 06:00 என்பதால் 1-ஆம் தேதி விடியற்காலை மாற்றங்கள் முந்தைய மாதப் பட்டியலில் மட்டும் வந்தன.
+  // ஒரே இடைவெளியில் இரு எல்லை (சந்திரன் வேகமாக இருக்கும் நாளில் இரு நட்சத்திரம்) கடந்தால் இரண்டும் தனித்தனியாக —
+  // முன்பு ஒன்று விடுபட்டு "மகம் → உத்திரம்" என்று தாண்டிக் காட்டியது.
   const changes = [];
-  for (let i = 0; i < daysIn; i++) {
-    const a = snaps[i], b = snaps[i + 1];
-    a.h.placements.forEach((pa, k) => {
-      const pb = b.h.placements[k];
+  const cache = new Map(snaps.map((x) => [x.ms, x.h]));
+  const snapAt = (ms) => { if (!cache.has(ms)) cache.set(ms, at(ms)); return cache.get(ms); };
+  const bounds = [new Date(year, month - 1, 1, 0, 0, 0).getTime(), ...snaps.slice(0, daysIn).map((x) => x.ms), new Date(year, month - 1, daysIn + 1, 0, 0, 0).getTime()];
+  const valOf = (pl, kind) => (kind === "rashi" ? pl.rashiIdx : pl.nakIdx);
+  for (let i = 0; i + 1 < bounds.length; i++) {
+    const loMs = bounds[i], hiMs = bounds[i + 1];
+    const ha = snapAt(loMs), hb = snapAt(hiMs);
+    ha.placements.forEach((pa, k) => {
       for (const kind of ["rashi", "nakshatra"]) {
-        const va = kind === "rashi" ? pa.rashiIdx : pa.nakIdx, vb = kind === "rashi" ? pb.rashiIdx : pb.nakIdx;
-        if (va === vb) continue;
-        let lo = a.ms, hi = b.ms;
-        while (hi - lo > 60000) { const mid = Math.round((lo + hi) / 2); const pm = at(mid).placements[k]; const vm = kind === "rashi" ? pm.rashiIdx : pm.nakIdx; if (vm === va) lo = mid; else hi = mid; }
-        const t = new Date(hi);
-        changes.push({ ta: pa.ta, kind, from: kind === "rashi" ? RASHIS[va] : NAKSHATRAS[va], to: kind === "rashi" ? RASHIS[vb] : NAKSHATRAS[vb],
-          dateISO: `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`, time: `${p2(t.getHours())}:${p2(t.getMinutes())}`, ms: hi, retro: pa.ta !== "சூரியன்" && pa.ta !== "சந்திரன்" && ((vb - va + (kind === "rashi" ? 12 : 27)) % (kind === "rashi" ? 12 : 27)) !== 1 });
+        const n = kind === "rashi" ? 12 : 27, names = kind === "rashi" ? RASHIS : NAKSHATRAS;
+        const vEnd = valOf(hb.placements[k], kind);
+        let va = valOf(pa, kind), lo0 = loMs;
+        for (let guard = 0; va !== vEnd && guard < 4; guard++) {
+          let lo = lo0, hi = hiMs;
+          while (hi - lo > 1000) { const mid = Math.round((lo + hi) / 2); if (valOf(at(mid).placements[k], kind) === va) lo = mid; else hi = mid; }
+          const vNew = hi === hiMs ? vEnd : valOf(at(hi).placements[k], kind);
+          const t = new Date(hi);
+          changes.push({ ta: pa.ta, kind, from: names[va], to: names[vNew],
+            dateISO: `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`, time: `${p2(t.getHours())}:${p2(t.getMinutes())}`, ms: hi, retro: pa.ta !== "சூரியன்" && pa.ta !== "சந்திரன்" && ((vNew - va + n) % n) !== 1 });
+          va = vNew; lo0 = hi;
+        }
       }
     });
   }
