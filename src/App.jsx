@@ -752,8 +752,8 @@ const RELATED_TOOLS = {
   relgraph: ["drishti","nakbhava","eventtiming"],
   bhava: ["divisional","timesens","bhavabala"], divisional: ["shodashavarga","d10","navamsastrength"], d10: ["divisional","shodashavarga","eventtiming"],
   shodashavarga: ["divisional","d10","ashtakavarga"], ashtakavarga: ["bhavabala","transitoverlay","shodashavarga"], upagrahas: ["bhava","divisional"], kp: ["bhava","nakbhava","eventtiming"],
-  jaimini: ["compare","divisional"], prashna: ["jamakkol","muhurtha","rahukalam"], jamakkol: ["prashna","muhurtha"], compare: ["jaimini","divisional"], biodata: ["chevvai","compare"],
-  rahukalam: ["muhurtha","prashna"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
+  jaimini: ["compare","divisional"], compare: ["jaimini","divisional"], biodata: ["chevvai","compare"],
+  rahukalam: ["muhurtha"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
 };
 // பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
 const DEEP_GROUPS = [
@@ -763,12 +763,23 @@ const DEEP_GROUPS = [
   { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext","drishti","relgraph"] },
   { gkey: "charts", color: "#226b66", items: ["bhava","kp","divisional","d10","shodashavarga","ashtakavarga","upagrahas"] },
-  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","jamakkol","compare","biodata"] },
+  { gkey: "special", color: "#6f4c92", items: ["jaimini","compare","biodata"] }, // ஜாமக்கோள்/பிரச்னம் முகப்பில் மட்டும் (2026-12-04 — இரட்டிப்பு நீக்கம்)
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
 // கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
 const FREE_TOOLS = new Set(DEEP_GROUPS.filter((g) => ["charts", "yogadosha", "dayremedy"].includes(g.gkey)).flatMap((g) => g.items));
 FREE_TOOLS.add("yeartimeline"); FREE_TOOLS.add("biodata"); FREE_TOOLS.add("jamakkol"); // ஜாமக்கோள் ஆருடம் இலவசம் (2026-12-03 — பிறப்பு விவரம் தேவையில்லாத ஆருடம்) // ஆண்டுக் காலவரிசை இலவசம் (2026-12-03 — போட்டி ஒப்பீடு)
+// எளிமை (2026-12-04 — உரிமையாளர்: "அதிக ஆப்ஷன்கள் = குப்பை கிடங்கு"): நிபுணக்/அரிதான கருவிகள் இயல்பாக மறைவு; "ஜோதிடர் கருவிகள்"
+// toggle-இல் மட்டும் தெரியும். ⚠ காட்சி மட்டும் — கணக்கீடு, endpoint, api.js எதுவும் மாறவில்லை; தொடர்புடைய links / நேரடி வழிசெலுத்தல்
+// (pickAdvancedView) இந்தக் கருவிகளை எப்போதும் திறக்கும். இங்கே key சேர்த்தால்/நீக்கினால் பட்டியல் காட்சி மட்டுமே மாறும்.
+const PRO_TOOLS = new Set([
+  "sudarshana", "nakbhava", "sequence", "transittable", "backtest",      // timing — நிபுணம்
+  "timesens", "rectify",                                                  // birthtime — முழு குழுவும் நிபுணம்
+  "grahabala", "unified", "shadbala", "navamsastrength", "avasthas",
+  "bhavabala", "funcnature", "planetcontext", "drishti", "relgraph",      // strength — முழு குழுவும் நிபுணம்
+  "kp", "upagrahas", "d10", "shodashavarga",                             // charts — நிபுணம்
+  "jaimini", "compare", "biodata",                                        // special — நிபுணம்
+]);
 
 // ── திருமணப் பொருத்தம் — ஒருவரின் விவர அட்டை (2026-12-02; உரிமையாளர்: "அனைத்து விவரங்களையும் உள்ளீடு செய்து… அழகிய டிசைனில்"):
 //    சேமித்த ஜாதகத்திலிருந்து தேர்வு (பாலினம் பொருந்தியவை), பெயர், தேதி, நேரம் + காலை/மாலை, பிறந்த இடம் (தேடல் — நுழைவின் அதே Nominatim). ──
@@ -1033,6 +1044,7 @@ export default function AstrologyApp() {
   const [mahapurushaYogas, setMahapurushaYogas] = useState([]);
   const [classicalYogas, setClassicalYogas] = useState([]);
   const [advancedView, setAdvancedView] = useState("");
+  const [proToolsOpen, setProToolsOpen] = useState(() => { try { return localStorage.getItem("jn_pro_tools") === "1"; } catch (_) { return false; } });
   const [ashtakavargaData, setAshtakavargaData] = useState(null);
   const [drishtiData, setDrishtiData] = useState([]);
   const [d10Data, setD10Data] = useState(null);
@@ -3699,11 +3711,14 @@ export default function AstrologyApp() {
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:4}}>{t("deep.heading")}</div>
               
-              {DEEP_GROUPS.map(g=>(
+              {DEEP_GROUPS.map(g=>{
+                const items = proToolsOpen ? g.items : g.items.filter(k=>!PRO_TOOLS.has(k));
+                if (!items.length) return null;
+                return (
                 <div key={g.gkey} style={{marginBottom:16}}>
                   <div style={{fontSize: 13,fontWeight:700,color:g.color,marginBottom:7}}>{t(`deep.grp.${g.gkey}`)}</div>
                   <div style={{border:"1px solid #efe4d6",borderRadius:14,overflow:"hidden"}}>
-                    {g.items.map((k,i)=>(
+                    {items.map((k,i)=>(
                       <button key={k} data-deep={k} onClick={()=>pickAdvancedView(k)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:52,
                         padding:"10px 14px",background:"#ffffff",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:i?"1px solid #f6efe6":"none",cursor:"pointer",textAlign:"left"}}>
                         <span style={{minWidth:0}}>
@@ -3715,8 +3730,13 @@ export default function AstrologyApp() {
                     ))}
                   </div>
                 </div>
-              ))}
-              
+                );
+              })}
+
+              <button type="button" data-pro-toggle onClick={()=>setProToolsOpen(v=>{ const n=!v; try{ localStorage.setItem("jn_pro_tools", n?"1":"0"); }catch(_){} return n; })}
+                style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,width:"100%",minHeight:44,padding:"10px 14px",background:"#fff7ef",border:"1px dashed #e3b98a",borderRadius:12,cursor:"pointer",fontSize:13,fontWeight:600,color:"#c2580c"}}>
+                {proToolsOpen ? t("deep.proHide") : t("deep.proShow")}
+              </button>
             </div>
           )}
           {resultTab==="deep" && advancedView && (
@@ -4424,7 +4444,7 @@ export default function AstrologyApp() {
                         background:v.percentage>=70?"#e6f5e8":v.percentage>=45?"#fdf9f3":"#fdecea",
                         border:`1px solid ${v.percentage>=70?"#cfead3":v.percentage>=45?"#efe4d6":"#f8d2cf"}`}}>
                         <div style={{fontWeight:700,color:"#1b3a6b"}}>{v.ta}</div>
-                        <div style={{color:v.percentage>=70?"#1e7d32":v.percentage>=45?"#c2580c":"#d32f2f",fontWeight:700}}>{v.total}/20 ({v.percentage}%)</div>
+                        <div style={{color:v.percentage>=70?"#1e7d32":v.percentage>=45?"#c2580c":"#d32f2f",fontWeight:700}}>{v.total}/20</div>
                         {v.classification && v.classification!=="—" && <div style={{color:"#5a6478",fontSize:12}}>{v.classification}</div>}
                       </div>
                     ))}
@@ -5634,7 +5654,6 @@ export default function AstrologyApp() {
                           <div style={{fontSize:14,fontWeight:700,color:m.score>=60?"#1e7d32":"#c2580c"}}>{m.verdict}</div>
                           <div style={{fontSize:13.5,color:"#1f2d4d",marginTop:2}}>{m.vaaram} — திதி: {m.tithiName}</div>
                         </div>
-                        <div style={{fontSize:28,fontWeight:900,color:m.score>=60?"#1e7d32":"#c2580c"}}>{m.score}%</div>
                       </div>
                     </div>
                     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:10}}>

@@ -748,6 +748,8 @@ export default {
 
   "deep.heading": "Tools for astrologers",
   "deep.backList": "← Tools",
+  "deep.proShow": "Show astrologer tools",
+  "deep.proHide": "Hide astrologer tools",
   "deep.grp.strength": "How strong are the planets?",
   "deep.grp.yogadosha": "Any yoga or dosha?",
   "deep.grp.charts": "Charts and vargas",
