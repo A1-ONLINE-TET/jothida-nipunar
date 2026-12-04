@@ -1061,7 +1061,6 @@ export default {
   "jk.lostPerson": "लेने वाला",
   "jk.sportsFirst": "पहली टीम",
   "jk.sportsSecond": "विपक्षी",
-  "jk.sportsGoals": "गोल:",
   "jk.attrDir": "दिशा",
   "jk.attrDmj": "धातु · मूल · जीव",
   "pr.title": "प्रश्न",

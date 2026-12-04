@@ -2310,7 +2310,7 @@ export default function AstrologyApp() {
                 {d.special.lost.person && <div>{t("jk.lostPerson")}: {d.special.lost.person.gender} · {d.special.lost.person.color}</div>}
               </div>
             )}
-            {d.topic === "sports" && d.verdict.sports && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-sports>{t("jk.sportsFirst")} {tRashi(d.verdict.sports.first)} · {t("jk.sportsSecond")} {tRashi(d.verdict.sports.second)} — <b>{d.verdict.sports.winner}</b>{d.verdict.sports.goals && <span> · {t("jk.sportsGoals")} {d.verdict.sports.goals.text}</span>}</div>}
+            {d.topic === "sports" && d.verdict.sports && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-sports>{t("jk.sportsFirst")} {tRashi(d.verdict.sports.first)} · {t("jk.sportsSecond")} {tRashi(d.verdict.sports.second)} — <b>{d.verdict.sports.winner}</b></div>}
           </div>
         )}
       </div>
