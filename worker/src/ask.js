@@ -318,6 +318,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     });
     sec("◆ பிரிவு வாரியாக", rl);
     if (fr.doshas && fr.doshas.length) sec("◆ தோஷம்", fr.doshas.map((d) => `• ${d.name} (${d.status})`));
+    if (Array.isArray(extras.psychLines) && extras.psychLines.length) sec("◆ உங்கள் இயல்பு", extras.psychLines.map((l) => `• ${l}`));
     lines.push("ஒவ்வொரு பிரிவின் காரணிகள், முரண்பாடுகள், நுண்-காலங்கள்: ஜாதகம் → கருவிகள் → ஒருங்கிணைந்த பலன். எந்தப் பிரிவு பற்றியும் தனியே கேளுங்கள்.");
     return { category: cat, label: "முழு வாழ்க்கைப் பலன்", answer: lines.join("\n\n") };
   }
@@ -446,6 +447,8 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     if (con.length) sup.push(`கவனம்:\n${con.join("\n")}`);
     sec("◆ மேலும் சாதகம் / கவனம்", sup);
   }
+  // ── உங்கள் இயல்பு & அணுகுமுறை (psychology.js personalityForNeed — கட்டம் 2, 2026-12-04): பிரிவு வாரியான 2–3 வரி; தொடர் கேள்வியில் மீண்டும் இல்லை ──
+  if (!extras.followUp && Array.isArray(extras.psychLines) && extras.psychLines.length) sec("◆ உங்கள் இயல்பு & அணுகுமுறை", extras.psychLines.map((l) => `• ${l}`));
   sec(isCaution ? "◆ கவனம் தேவை காலம்" : "◆ எப்போது", timing);
 
   // ── கவனிக்க வேண்டியவை — தோஷம்/ஏழரைச் சனி/கால சர்ப்பம்/சந்ததி (ஒரே இடத்தில்) ──

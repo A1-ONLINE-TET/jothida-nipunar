@@ -44,6 +44,8 @@ for (const b of CHARTS) {
   const S = docStrings(doc);
   const keys = doc.chapters.map((c) => c.key);
   ok(doc.chapters.length >= 14 && ["intro", "birth", "charts", "lagna", "planets", "houses", "yogas", "life", "dasha", "transit", "strength", "vargas", "remedy", "closing"].every((k) => keys.includes(k)), `${doc.chapters.length} அதிகாரங்கள் — எல்லா முக்கிய அதிகாரமும் உண்டு`);
+  const psy = doc.chapters.find((c) => c.key === "psych");
+  ok(psy && keys.indexOf("psych") === keys.indexOf("lagna") + 1 && psy.sections.length >= 8 && psy.sections.some((s) => s.title === "உறவில் உங்கள் அணுகுமுறை") && psy.sections.some((s) => s.title === "வேலையில் உங்கள் அணுகுமுறை"), "ஆளுமை & உள்ளம் அதிகாரம் லக்னத்துக்குப் பின்; ≥8 பகுதி (உறவு/வேலை/பணம்/உடல் அணுகுமுறை)");
   ok(doc.chapters.every((c) => c.sections.length && c.sections.every((s) => s.blocks.length)), "ஒவ்வொரு பகுதியிலும் உள்ளடக்கம் (காலி இல்லை)");
   ok(doc.chapters.find((c) => c.key === "houses").sections.length === 12 && doc.chapters.find((c) => c.key === "planets").sections.length === 9, "12 வீடு · 9 கிரகம் பகுதிகள்");
   ok(doc.chapters.find((c) => c.key === "life").sections.length === 12, "12 வாழ்க்கைப் பிரிவுகள்");

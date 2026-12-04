@@ -227,7 +227,7 @@ import { categoryForAskTopic } from "./topics18.js";
 import { activityFit } from "./muhurta-activities.js";
 import { computeKp } from "./kp.js";
 import { computeJamakkol as jkCompute } from "../../src/jamakkol.js";
-import { computePersonality as calcPersonality } from "../../src/psychology.js";
+import { computePersonality as calcPersonality, personalityForNeed, pairPersonality } from "../../src/psychology.js";
 
 // ஆளுமை & உள்ளம் — உளவியல்/ஆளுமை profile (2026-12-04). engine மதிப்புகளின் map; புதிய ஜோதிட விதி இல்லை.
 // unifiedStrength + jaiminiData தேவை → computeFullReport மறுபயன்பாடு; வெளியீடு deepSoften (கனிவான தொனி).
@@ -503,6 +503,8 @@ export function computeConsultation(h, birth, category, { full = false } = {}) {
     })(),
     // குடும்பம் / சுயம் / ஆன்மீகம் — நிகழ்வு காலக்கணிப்புத் தலைப்பு இல்லை (CAT_TO_EVENT); ask.js தசைத் தொடர்பால் மட்டும் காலம் சொல்லும்
     timingAvailable: !!evKey,
+    // ஆளுமை & உள்ளம் (psychology.js — கட்டம் 2, 2026-12-04): அதே 6 காரணி → பிரிவு வாரியான "உங்கள் இயல்பு & அணுகுமுறை" 2–3 வரி (ask.js). கணக்கு மாறாது.
+    psychLines: (() => { try { return personalityForNeed(calcPersonality(h, r), category); } catch (_) { return null; } })(),
     // தனிப்பட்ட பரிகாரத் திட்டம் (remedy.js — பரிகாரம் tab-இன் அதே கணக்கு; 2026-12-02 ஆடிட்: அரட்டைக்கு வரவில்லை → இப்போது வரும்).
     // கடைசியில் — computeRemedyPlan engine நேர மண்டலத்தை IST ஆக்கும்; அதன் பின் வேறு கணக்கு இல்லை.
     remedyPlan: (() => {
@@ -851,6 +853,9 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const bride = each(h1, b1, "குரு");
   const groom = each(h2, b2, "சுக்கிரன்");
   const R1 = bride._R, R2 = groom._R; delete bride._R; delete groom._R;
+  // மனப் பொருத்தம் (psychology.js — கட்டம் 2, 2026-12-04): இருவரின் ஆளுமை profile → சந்திர தத்துவம் × இயல்பு விளக்கம்; மதிப்பெண்/தீர்ப்பில் சேராது.
+  let psych = null;
+  try { psych = pairPersonality(calcPersonality(h1, R1), calcPersonality(h2, R2), { a: b1.name || "பெண்", b: b2.name || "ஆண்" }); } catch (_) { psych = null; }
   // ── ஜாதக ஒப்பீடு ──
   const cmp = computeCompare(h1, b1, h2, b2);
   const good = [], care = [];
@@ -972,7 +977,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     good: [ `பத்தில் ${okNames.filter((n) => n !== "நாடி").length} பொருத்தங்கள்${okNames.length ? ` (${okNames.join(", ")})` : ""}`, ...good.slice(0, 3), ...(commonBhuktis.length ? [`${fmtMYs(commonBhuktis[0].start)} — ${fmtMYs(commonBhuktis[0].end)} இருவருக்கும் சாதகப் புக்தி இணைவு`] : []) ],
     care: [ ...(badNames.length ? [`${badNames.join(", ")} பொருந்தவில்லை`] : []), ...(chevvaiMismatch ? ["செவ்வாய் தோஷ சமநிலை முழுமையாக இல்லை"] : []), ...(!papaOk ? ["பாப சாம்யம் சமநிலை இல்லை"] : []), ...care.slice(0, 3) ],
   };
-  return { bride, groom, doshas, tenCalc, intro, summary, chevvaiDetail: { bride: cvDetail(ctx.chevvai && ctx.chevvai.bride, h1), groom: cvDetail(ctx.chevvai && ctx.chevvai.groom, h2) }, commonBhuktis: commonBhuktis.slice(0, 4), compare: { good: good.slice(0, 5), care: care.slice(0, 5), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, score, max, reasons, advice }, notes };
+  return { bride, groom, doshas, tenCalc, intro, summary, chevvaiDetail: { bride: cvDetail(ctx.chevvai && ctx.chevvai.bride, h1), groom: cvDetail(ctx.chevvai && ctx.chevvai.groom, h2) }, commonBhuktis: commonBhuktis.slice(0, 4), compare: { good: good.slice(0, 5), care: care.slice(0, 5), moonDistance: cmp.moonDistance, lagnaDistance: cmp.lagnaDistance }, commonWindows: commonWindows.slice(0, 3), verdict: { label, tone, score, max, reasons, advice }, notes, psych };
 }
 
 // ═══════════════════════════════════════════════════════════════════

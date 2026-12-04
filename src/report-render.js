@@ -479,6 +479,7 @@ function chapterIcon(ch, doc, origin = "") {
     case "special": return `${origin}/needs/doshas.webp`;
     case "remedy": return pdfArtUrl("spirituality", origin);
     case "life": return `${origin}/needs/fullreading.webp`;
+    case "psych": return pdfArtUrl("self", origin);
     default: return "";
   }
 }

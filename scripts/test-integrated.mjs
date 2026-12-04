@@ -143,6 +143,12 @@ for (const period of ["week", "month"]) {
   const ans = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, category: "career", name: "" }).answer;
   ok("chat: மேலும் சாதகம் / கவனம் section present", ans.includes("◆ மேலும் சாதகம் / கவனம்"));
   ok("chat: factual lines (no Latin) in that section", !LATIN.test(ans.split("◆ மேலும் சாதகம் / கவனம்")[1].split("◆")[0]));
+  // கட்டம் 2 (2026-12-04): ஆளுமை — பிரிவு வாரியான "உங்கள் இயல்பு & அணுகுமுறை" (psychology.js personalityForNeed; தொடர் கேள்வியில் இல்லை)
+  ok("chat: psychLines in consultation (2–3)", Array.isArray(career.psychLines) && career.psychLines.length >= 2 && career.psychLines.length <= 3);
+  ok("chat: ◆ உங்கள் இயல்பு & அணுகுமுறை section present, before ◆ எப்போது", ans.includes("◆ உங்கள் இயல்பு & அணுகுமுறை") && ans.indexOf("◆ உங்கள் இயல்பு & அணுகுமுறை") < ans.indexOf("◆ எப்போது"));
+  ok("chat: இயல்பு lines Tamil-only", !LATIN.test(ans.split("◆ உங்கள் இயல்பு & அணுகுமுறை")[1].split("◆")[0]));
+  const fu = buildAskAnswer(h, career.dashaData, "எப்போது?", { ...career, category: "career", name: "", followUp: true }).answer;
+  ok("chat: follow-up omits இயல்பு section", !fu.includes("◆ உங்கள் இயல்பு & அணுகுமுறை"));
   const noIg = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, integrated: null, category: "career", name: "" }).answer;
   ok("chat: section omitted when no integrated block", !noIg.includes("◆ மேலும் சாதகம் / கவனம்"));
   // 2026-12-01 பயனர் பார்வை ஆய்வு: காரணிகள் இரட்டிக்கக் கூடாது, முறை விளக்க வரிகள் இல்லை, தசை வரி தேதிகளுடன், காலம் காலவரிசையில்
@@ -309,6 +315,7 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
     ok("porutham full: karaka = குரு (பெண்) / சுக்கிரன் (ஆண்)", F.bride.karaka.name === "குரு" && F.groom.karaka.name === "சுக்கிரன்");
     ok("porutham full: doshas table 6 rows (செவ்வாய், கால சர்ப்பம், ஏழரைச் சனி, நாடி, ரஜ்ஜு, பாப சாம்யம்) both sides", Array.isArray(F.doshas) && F.doshas.length === 6 && F.doshas.every((d) => d.name && d.bride && d.groom && typeof d.bride.t === "string" && ["good", "care", "mid"].includes(d.bride.tone)));
     ok("porutham full: verdict label/tone/reasons/advice", F.verdict && ["good", "care", "bad"].includes(F.verdict.tone) && /^(சிறப்பான பொருத்தம்|நல்ல பொருத்தம்|கவனத்துடன் பொருந்தும்|பொருத்தம் குறைவு)$/.test(F.verdict.label) && Number.isInteger(F.verdict.score) && F.verdict.reasons.length >= 2 && F.verdict.advice.length > 20);
+    ok("porutham full: psych (மனப் பொருத்தம்) headline + 2 lines + stress + both sides; not in score", F.psych && F.psych.headline && Array.isArray(F.psych.lines) && F.psych.lines.length === 2 && F.psych.stress && F.psych.a && F.psych.b && ![F.psych.headline, ...F.psych.lines, F.psych.stress, F.psych.a.essence, F.psych.b.essence].some((x) => LATIN.test(x)) && Number.isInteger(F.verdict.score));
     ok("porutham full: commonWindows sorted Date ranges", Array.isArray(F.commonWindows) && F.commonWindows.every((w, i) => w.start instanceof Date && w.end > w.start && (i === 0 || w.start >= F.commonWindows[i - 1].start)));
     ok("porutham full: compare good/care lines, no notes when geo+time given", F.compare && Array.isArray(F.compare.good) && Array.isArray(F.compare.care) && F.notes.length === 0);
     const prose = [F.verdict.label, F.verdict.advice, ...F.verdict.reasons, ...F.compare.good, ...F.compare.care, ...F.notes, ...["bride", "groom"].flatMap((k) => [F[k].verdict, F[k].summary, ...F[k].factors, ...(F[k].spouse ? F[k].spouse.traits : [])])];

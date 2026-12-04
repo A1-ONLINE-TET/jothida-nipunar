@@ -1,7 +1,7 @@
 // ஆளுமை & உள்ளம் (src/psychology.js) சோதனை — அமைப்பு, தமிழ் தூய்மை, கடுஞ்சொல்/முறை விளக்கம் இல்லை, ஜாதகம் வாரியான வேறுபாடு (Barnum இல்லை).
 // ஓட்ட: node scripts/test-psychology.mjs   (npm test-இல்)
 import { buildHoroscope, computePersonalityReport } from "../worker/src/compute.js";
-import { PSYCH_TABLES } from "../src/psychology.js";
+import { PSYCH_TABLES, PSYCH_NEED_TABLES, personalityForNeed, pairPersonality } from "../src/psychology.js";
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("  ✗", m); } };
@@ -56,6 +56,35 @@ const sigs = profiles.map(sig);
 ok(new Set(sigs).size === profiles.length, "வேறுபாடு: 4 ஜாதகம் 4 வேறு profile");
 ok(new Set(profiles.map((p) => p.soulPurpose)).size >= 3, "வேறுபாடு: ஆன்ம நோக்கம் ≥3 வகை");
 ok(new Set(profiles.map((p) => p.essence)).size >= 3, "வேறுபாடு: சாராம்சம் ≥3 வகை");
+
+
+// ── கட்டம் 2: பிரிவு வாரியான இயல்பு (அரட்டை/PDF) + மனப் பொருத்தம் ──
+for (const s of strings(PSYCH_NEED_TABLES)) { ok(!/[A-Za-z]/.test(s), `தேவை அட்டவணை Latin: ${s.slice(0, 40)}`); ok(!HARSH.test(s), `தேவை அட்டவணை கடுஞ்சொல்: ${s.slice(0, 40)}`); ok(!METHOD.test(s), `தேவை அட்டவணை முறை விளக்கம்: ${s.slice(0, 40)}`); }
+ok(Object.keys(PSYCH_NEED_TABLES.NEED_EL).length === 8 && Object.values(PSYCH_NEED_TABLES.NEED_EL).every((t) => Object.keys(t).length === 4), "தேவை அட்டவணை: 8 பிரிவு × 4 தத்துவம்");
+ok(Object.keys(PSYCH_NEED_TABLES.NEED_Q).length === 3 && Object.values(PSYCH_NEED_TABLES.NEED_Q).every((t) => Object.keys(t).length === 3), "தேவை அட்டவணை: 3 பிரிவு × 3 இயல்பு");
+ok(Object.keys(PSYCH_NEED_TABLES.PAIR_EL).length === 10 && Object.keys(PSYCH_NEED_TABLES.PAIR_Q).length === 6, "மனப் பொருத்தம்: 10 தத்துவ இணை + 6 இயல்பு இணை");
+const CATS = ["marriage", "career", "wealth", "health", "education", "children", "travel", "property", "business", "family", "spirituality", "general", "foreign", "finance", "self"];
+for (const cat of CATS) {
+  const outs = profiles.map((p) => personalityForNeed(p, cat));
+  for (const [i, o] of outs.entries()) {
+    ok(Array.isArray(o) && o.length >= 2 && o.length <= 3, `${cat}/${BIRTHS[i].t}: 2–3 வரி`);
+    for (const l of o || []) { ok(typeof l === "string" && l.length > 15 && !/[A-Za-z]/.test(l) && !HARSH.test(l) && !/undefined|NaN/.test(l), `${cat}/${BIRTHS[i].t}: வரி சுத்தம் — ${String(l).slice(0, 40)}`); }
+    ok(new Set(o || []).size === (o || []).length, `${cat}/${BIRTHS[i].t}: இரட்டிப்பு இல்லை`);
+    ok(!(o || []).some((l) => /முடிவெடுப்பில் முடிவுகளில்/.test(l)), `${cat}/${BIRTHS[i].t}: "முடிவெடுப்பில் முடிவுகளில்" இரட்டிப்புச் சொல் இல்லை`);
+  }
+  ok(new Set(outs.map((o) => (o || []).join("|"))).size >= 3, `${cat}: 4 ஜாதகம் → ≥3 வேறு அணுகுமுறை (Barnum இல்லை)`);
+}
+ok(personalityForNeed(profiles[0], "yogas") === null && personalityForNeed(profiles[0], "doshas") === null, "யோகம்/தோஷம் பிரிவுக்கு இயல்பு வரி இல்லை");
+ok(personalityForNeed(null, "marriage") === null, "profile இல்லை → null");
+// மனப் பொருத்தம்
+const pairs = [[0, 1], [1, 2], [2, 3], [0, 3]].map(([a, b]) => pairPersonality(profiles[a], profiles[b], { a: "அ", b: "ஆ" }));
+for (const [i, pr] of pairs.entries()) {
+  ok(pr && pr.headline && Array.isArray(pr.lines) && pr.lines.length === 2 && pr.stress && pr.a && pr.b && pr.a.essence && pr.b.stress, `இணை ${i}: அமைப்பு (headline, 2 வரி, அழுத்தம், இருவர்)`);
+  for (const l of strings(pr)) ok(!/[A-Za-z]/.test(l) && !HARSH.test(l), `இணை ${i}: சுத்தம் — ${l.slice(0, 40)}`);
+  ok(/^(ஒத்த|இயல்பாக இணையும்|ஒருவரையொருவர் நிறைவு செய்யும்) உணர்வு மொழி$/.test(pr.headline), `இணை ${i}: தலைப்பு 3 வகையில் ஒன்று`);
+  ok(pr.stress.includes("அ:") && pr.stress.includes("ஆ:"), `இணை ${i}: அழுத்த வரியில் இருவர் பெயர்`);
+}
+ok(pairPersonality(profiles[0], null) === null, "இணை: ஒருவர் இல்லை → null");
 
 console.log(fail ? `\nஉளவியல் சோதனை: ${fail} தோல்வி (${pass} சரி)` : `\n✓ ALL ${pass} PSYCHOLOGY CHECKS PASSED`);
 process.exit(fail ? 1 : 0);

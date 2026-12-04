@@ -96,6 +96,13 @@ try {
   await page.locator("[data-jk-arudam] button").nth(5).click(); await page.locator("[data-jk-run]").click(); await settled(); await page.waitForTimeout(600);
   ok((await page.locator("[data-jk-verdict]").count()) === 1, "home jamakkol: verdict"); await bad("home jamakkol");
   await page.locator("[data-back]").click(); await page.locator(".home-v3").waitFor({ timeout: 15000 });
+  // திருமணப் பொருத்தம் — முகப்பு ஓடு → பெண் கையால் (இடம் இல்லாமல் → சென்னை + குறிப்பு), ஆண் = சேமித்த ஜாதகச் சில்லு → தீர்ப்பு + மனப் பொருத்தம் (2026-12-04 கட்டம் 2)
+  await page.locator("[data-home-service=porutham]").click(); await page.locator("[data-poruth-person]").first().waitFor({ timeout: 15000 });
+  { const bride = page.locator("[data-poruth-person=பெண்]"); const ins = bride.locator("input"); await ins.nth(0).fill("சோதனைப் பெண்"); await ins.nth(1).fill("14.07.1995"); await ins.nth(2).fill("08:20"); }
+  await page.locator("[data-poruth-pick]").first().click(); await page.locator("[data-porutham-submit]").click(); await page.locator("[data-porutham-verdict]").waitFor({ timeout: 30000 }); await settled();
+  ok((await page.locator("[data-porutham-verdict]").count()) === 1 && (await page.locator("[data-porutham-psych]").count()) === 1, "home porutham: verdict + மனப் பொருத்தம் card");
+  ok(/உணர்வு மொழி/.test((await page.locator("[data-porutham-psych]").textContent()) || ""), "home porutham: psych headline"); await bad("home porutham");
+  await page.locator("[data-back]").click(); await page.locator(".home-v3").waitFor({ timeout: 15000 });
   // பிரச்னம் — முகப்பு ஓடு → தனித் திரை (2026-12-04)
   await page.locator("[data-home-service=prashna]").click(); await page.locator("[data-pr-card]").waitFor({ timeout: 15000 });
   await page.locator("[data-pr-run]").click(); await settled(); await page.waitForTimeout(600);

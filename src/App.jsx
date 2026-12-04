@@ -6143,7 +6143,9 @@ export default function AstrologyApp() {
         + (R.dashaCompat ? `<div style="margin-top:8px">${li(`<b>தசா-பொருத்தம்:</b> பெண் ${R.dashaCompat.bride} தசை · ஆண் ${R.dashaCompat.groom} தசை — ${escapeHtml(R.dashaCompat.text)}`, R.dashaCompat.ok ? "good" : R.dashaCompat.neutral ? "mid" : "care")}</div>` : "")) : "";
       // 5. திருமண பாவ ஆய்வு
       const bh = (x, who) => `<div>${subh(`${escapeHtml(x.name || who)} — ${x.lagna} லக்னம் · <span style="color:${calmTone(x.verdictColor)}">${escapeHtml(x.verdict || "")}</span>`, who)}${(x.bullets || []).map((t) => li(escapeHtml(t))).join("")}${x.spouse && x.spouse.traits && x.spouse.traits.length ? li(`<b>${who === "பெண்" ? "கணவர் இயல்பு" : "மனைவி இயல்பு"}:</b> ${escapeHtml(x.spouse.traits.join("; "))}`) : ""}</div>`;
-      const house = F && F.bride ? sec("திருமண பாவ ஆய்வு", `<div class="two">${bh(F.bride, "பெண்")}${bh(F.groom, "ஆண்")}</div>`) : "";
+      // மனப் பொருத்தம் (psychology.js pairPersonality — கட்டம் 2, 2026-12-04; விளக்கம் மட்டும், மதிப்பெண்ணில் சேராது) — திருமண பாவ ஆய்வுக்குள் துணைப் பகுதி (பகுதி எண் மாறாது)
+      const psy = F && F.psych ? `${subh(`மனப் பொருத்தம் — ${escapeHtml(F.psych.headline || "")}`)}${(F.psych.lines || []).map((l) => li(escapeHtml(l))).join("")}${F.psych.stress ? li(escapeHtml(F.psych.stress)) : ""}` : "";
+      const house = F && F.bride ? sec("திருமண பாவ ஆய்வு", `<div class="two">${bh(F.bride, "பெண்")}${bh(F.groom, "ஆண்")}</div>${psy}`) : "";
       // 6. தசா–புக்தி + சாதகமான காலம்
       const dtab = (x, who) => `<div>${subh(`${escapeHtml(x.name || who)} — தசை`, who)}<table class="pt"><thead><tr><th>தசை</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${(x.dashas || []).filter((d) => +new Date(d.end) > Date.now() - 5 * 365 * 86400000).slice(0, 5).map((d, i) => `<tr${d.isCurrent ? ' style="font-weight:700"' : i % 2 ? ' class="alt"' : ""}><td>${d.name}${d.isCurrent ? " (நடப்பு)" : ""}</td><td>${fmtMYta(d.start)}</td><td>${fmtMYta(d.end)}</td></tr>`).join("")}</tbody></table></div>`;
       const btab = (x, who) => `<div>${subh(`${escapeHtml(x.name || who)} — ${x.currentDasha ? x.currentDasha.name : ""} தசைப் புக்திகள்`, who)}<table class="pt"><thead><tr><th>புக்தி</th><th>தொடக்கம்</th><th>முடிவு</th></tr></thead><tbody>${(x.bhuktis || []).filter((b) => +new Date(b.end) > Date.now()).map((b, i) => `<tr${b.fav ? ' style="background:#e6f5e8;font-weight:600"' : i % 2 ? ' class="alt"' : ""}><td>${b.md} – ${b.name}${b.isCurrent ? " (நடப்பு)" : ""}</td><td>${fmtMYta(b.start)}</td><td>${fmtMYta(b.end)}</td></tr>`).join("")}</tbody></table></div>`;
@@ -6211,6 +6213,23 @@ export default function AstrologyApp() {
                   </div>
                 );
               })()}
+              {/* மனப் பொருத்தம் (psychology.js pairPersonality — கட்டம் 2, 2026-12-04): சந்திர தத்துவம் × இயல்பு — விளக்கம் மட்டும், மதிப்பெண்/தீர்ப்பில் சேராது */}
+              {poruthResult.full && poruthResult.full.psych && (() => { const P = poruthResult.full.psych; return (
+                <div data-porutham-psych style={{...card,marginBottom:12}}>
+                  <div style={{fontSize:12,color:"#5a6478",fontWeight:600}}>மனப் பொருத்தம்</div>
+                  <div style={{fontSize:15,fontWeight:800,color:"#1e2a3b",margin:"2px 0 6px"}}>{P.headline}</div>
+                  <ul style={{margin:0,paddingLeft:18,fontSize:13,color:"#1f2d4d",lineHeight:1.7}}>{(P.lines||[]).map((l,i)=><li key={i}>{l}</li>)}</ul>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:10}}>
+                    {[[poruthResult.brideName||"பெண்", P.a, "#a63a63", "#fdf2f6"],[poruthResult.groomName||"ஆண்", P.b, "#1b3f8a", "#eef3fb"]].map(([nm, side, fg, bg], i) => side && (
+                      <div key={i} style={{background:bg,borderRadius:10,padding:"8px 10px",fontSize:12.5,lineHeight:1.6,color:"#1f2d4d"}}>
+                        <div style={{fontWeight:700,color:fg,marginBottom:2}}>{nm}</div>
+                        <div>{side.essence}</div>
+                        <div style={{color:"#5a6478",marginTop:4}}>அழுத்தத்தில்: {side.stress}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ); })()}
               <div style={{...card,textAlign:"center",marginBottom:14}}>
                 <div style={{position:"relative",width:100,height:100,margin:"0 auto 10px"}}>
                   <svg viewBox="0 0 100 100" style={{width:100,height:100}}>

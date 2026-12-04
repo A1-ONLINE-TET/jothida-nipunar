@@ -12,6 +12,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { computeFullReport, computeIntegrated } from "./compute.js";
 import { computeRemedyPlan } from "./remedy.js";
+import { computePersonality, personalityForNeed, behaviorLine } from "../../src/psychology.js";
 import { kindText } from "../../src/kind-tone.js";
 import { RASHIS, RASHI_LORD_NAME, NAKSHATRAS, getNakshatraLord, GRAHA_FRIENDSHIP } from "../../src/engine.js";
 import { PLANET_IN_HOUSE } from "../../src/bhava-phalam.js";
@@ -216,6 +217,29 @@ export function buildFullReportDoc(h, birth, opts = {}) {
       ak ? paras("ஆத்மகாரகன்", [`உங்கள் ஜாதகத்தில் அதிக பாகை பெற்ற கிரகம் ${ak.planet} (${ak.rashi}) — இதுவே உங்கள் ஆத்மகாரகன். ${PLANET_SPEECH[ak.planet]?.karaka || ""} — இவை உங்கள் வாழ்வின் ஆழமான பாடங்கள். இந்தக் கிரகம் குறிக்கும் விஷயங்களில் நீங்கள் கற்கும் பாடங்களே உங்களை முழுமையாக்கும்.`]) : null,
     ].filter(Boolean),
   });
+
+  // ── 4அ. ஆளுமை & உள்ளம் (psychology.js — கட்டம் 2, 2026-12-04; அதே 6 காரணி, புதிய கணக்கு இல்லை) ──
+  try {
+    const PS = computePersonality(h, R);
+    if (PS) {
+      const need = (k) => personalityForNeed(PS, k) || [];
+      chapters.push({
+        key: "psych", title: "ஆளுமை & உள்ளம் — இயல்பு, பலம், போக்கு",
+        sections: [
+          paras("உங்கள் சாராம்சம்", [`${V}, ${PS.essence}`, PS.mind]),
+          list("உங்கள் பலங்கள்", PS.strengths),
+          PS.soulPurpose ? paras("ஆன்ம நோக்கம்", [PS.soulPurpose]) : null,
+          list("மேம்படுத்த வேண்டியவை", PS.growth),
+          list("உங்கள் நடத்தைப் போக்கு", (PS.behavior || []).map(behaviorLine).concat(PS.conjunctions || [])),
+          list("உறவில் உங்கள் அணுகுமுறை", need("marriage")),
+          list("வேலையில் உங்கள் அணுகுமுறை", need("career")),
+          list("பணத்தில் உங்கள் அணுகுமுறை", need("wealth")),
+          list("உடல்–மன நலத்தில் உங்கள் பழக்கம்", need("health")),
+          paras("குறிப்பு", [PS.note]),
+        ].filter(Boolean),
+      });
+    }
+  } catch (_) { /* ஆளுமை இல்லாமலும் அறிக்கை முழுமை */ }
 
   // ── 5. ஒன்பது கிரகங்களின் நிலை ───────────────────────────────────────────────
   chapters.push({
