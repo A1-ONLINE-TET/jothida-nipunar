@@ -4390,10 +4390,6 @@ function planetHitsRashi(planetTa, fromRashiIdx, targetRashiIdx) {
 // எவ்வளவு எடையுடன் காலத்தை activate செய்யும். calcEventTiming (எதிர்காலம்)
 // மற்றும் calcBacktest (கடந்தகால சரிபார்ப்பு) இரண்டும் இதையே பயன்படுத்தும்.
 // ═══════════════════════════════════════════════════════════════════
-// சந்திர லக்னத்திலிருந்து முதன்மை வீடு — அதிபதி/அமர்ந்தவர் எடை. **இப்போது 0 (அணைத்தது)**: 2026-12-04 சோதனை — 1.5 வைத்தபோது
-// ஜாதகம் C-இன் 2008 குழந்தைப் பிறப்பு 0.9 → 5.8 ஆனாலும் ஆண்டு வரிசையில் கீழேயே (2003–07: 9–12); ஜாதகம் A-இன் 2012 "நடுத்தரம்" → "குறை" (பொது அடித்தளம் உயர்ந்தது).
-// 20 ஜாதகச் சோதனையில் மட்டும் மீண்டும் முயல (validation-log ஜாதகம் C).
-const MOON_HOUSE_W = 0;
 function buildActivationWeights(topicKey, placements, lagnaIdx, functionalNat) {
   const topic = EVENT_TOPICS[topicKey];
   if (!topic) return { topic: null, weights: {}, pRashiIdx: 0, pLordName: null, pLord: null };
@@ -4413,19 +4409,6 @@ function buildActivationWeights(topicKey, placements, lagnaIdx, functionalNat) {
   aspectorsOnHouse(placements, lagnaIdx, pRashiIdx).forEach(a => addW(a.planet, 1.2, `${topic.primary}ஐ பார்வை`));
   // அதிபதியின் நட்சத்திராதிபதி வழியாகவும் activation (KP அடிப்படை)
   if (pLord && pLord.nakIdx >= 0) addW(getNakshatraLord(pLord.nakIdx).name, 1.2, `அதிபதியின் நட்சத்திராதிபதி`);
-  // ── சந்திர லக்னம் (2026-12-04 — validation-log ஜாதகம் C: மகன் பிறப்பு புதன்/புதன் தசையில்; புதன் லக்னத்திலிருந்து 12-இல்,
-  //    ஆனால் சந்திரனிலிருந்து 5-இல் — லக்னத்திலிருந்து மட்டும் பார்த்ததால் எடை 0): முதன்மை வீட்டை சந்திரனிலிருந்தும் எண்ணி,
-  //    அங்கு அமர்ந்தவர் + அதிபதி குறைந்த எடை (பாரம்பரிய "சந்திர லக்னத்திலிருந்தும் பார்" விதி — பராசர 2026-12-01 ஆடிட்டின் நீசபங்க/ஆரூட விதிகள் போலவே).
-  //    லக்ன/சந்திர வீடு ஒன்றே எனில் இரட்டிப்பு இல்லை. மாற்ற/அணைக்க = MOON_HOUSE_W மட்டும்.
-  const moonP = placements.find(x => x.ta === "சந்திரன்");
-  if (moonP && MOON_HOUSE_W > 0) {
-    const mRashi = (moonP.rashiIdx + topic.primary - 1) % 12;
-    if (mRashi !== pRashiIdx) {
-      const mLord = RASHI_LORD_NAME[mRashi];
-      if (!weights[mLord]) addW(mLord, MOON_HOUSE_W, `சந்திரனிலிருந்து ${topic.primary}ஆம் அதிபதி`);
-      placements.filter(x => x.rashiIdx === mRashi && !weights[x.ta]).forEach(x => addW(x.ta, MOON_HOUSE_W, `சந்திரனிலிருந்து ${topic.primary}இல் அமர்வு`));
-    }
-  }
   // ── ராகு/கேது பிரதிநிதித்துவம் (NODE AGENCY) — KP + பராசர விதி:
   // நிழல் கிரகங்கள் தமக்கெனப் பலன் தராமல், (1) தம் நட்சத்திராதிபதி
   // (முதன்மை — KP), (2) தம் ராசிநாதன் (இரண்டாம்), (3) தம்முடன் கூடிய

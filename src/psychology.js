@@ -111,7 +111,7 @@ const AK = {
 
 // ── வலுவான கிரகம் — உங்கள் இயல்பான பலம் ──
 const STRONG = {
-  "சூரியன்": "தன்னம்பிக்கை, தலைமை, நேர்மை","சந்திரன்": "உணர்வு வலிமை, அன்பு, உள் உறுதி",
+  "சூரியன்": "தன்னம்பிக்கை, தலைமை, நேர்மை","சந்திரன்": "உணர்வு வலிமை, அன்பு, மக்கள் திறன்",
   "செவ்வாய்": "தைரியம், ஆற்றல், முன்முயற்சி","புதன்": "கூர்மையான புத்தி, தொடர்பாற்றல்","குரு": "ஞானம், நம்பிக்கை, நல்வழிகாட்டல்",
   "சுக்கிரன்": "கலை ரசனை, உறவு நுட்பம், இணக்கம்","சனி": "ஒழுக்கம், பொறுமை, விடாமுயற்சி",
   "ராகு": "புதுமை, லட்சியம், தகவமைப்பு","கேது": "நுண்ணறிவு, உள்ளுணர்வு, தனித்திறன்",
@@ -257,7 +257,7 @@ const ANGER_LAGNA_MALEFIC = {
 };
 const STRONG_HABIT = {
   "சூரியன்": "காலை எழுந்ததும் அன்றைய வேலையை முடிவு செய்வீர்கள்; பொறுப்பை யாரும் சொல்லாமலே ஏற்பீர்கள்",
-  "சந்திரன்": "மனம் எளிதில் சோர்வடையாது; நெருங்கியவர்களுக்கு உறுதியான ஆதரவாக நிற்பீர்கள்",
+  "சந்திரன்": "மக்களின் மனநிலையை முகம் பார்த்தே அறிவீர்கள்; உங்களிடம் பலர் மனம் திறந்து பேசுவார்கள்",
   "செவ்வாய்": "உடல் உறுதி நல்லது; விளையாட்டு, உடற்பயிற்சி, போட்டி — இவற்றில் ஆர்வமும் விடாப்பிடியும்",
   "புதன்": "நினைவாற்றல் கூர்மை; கணக்கு, மொழி, புதிர் — விரைவில் பிடிபடும்; எழுத்தும் பேச்சும் தெளிவு",
   "குரு": "பிறருக்கு அறிவுரை சொல்லும் இடத்தில் தானாக நிற்பீர்கள்; படிப்பிலும் தர்மத்திலும் நம்பிக்கை",
@@ -278,8 +278,6 @@ const WEAK_HABIT = {
   "கேது": "நடப்பதில் மனம் நிற்காமல் பழைய நினைவுகளில் போகும்; உடல் உழைப்பு, நடை — இவை நிகழ்காலத்துக்குக் கொண்டு வரும்",
 };
 const LAGNA_MALEFICS = ["செவ்வாய்", "சனி", "சூரியன்", "ராகு", "கேது"];
-// பழகும் போக்கு — லக்னத்தில் பாபர் (2026-12-04 சரிபார்ப்பு B-2: செவ்வாய்+ராகு லக்னத்தில் — "யாரிடமும் ஒட்டிப் பழக மாட்டான்"); இல்லையேல் லக்ன/சந்திர ராசி வரிகளே போதும்
-const SOCIAL_LAGNA_MALEFIC = "எல்லோரிடமும் எளிதில் ஒட்டிப் பழகமாட்டீர்கள்; எளிதில் அனுசரித்துப் போவதும் இல்லை — ஆனால் நம்பிய சிலருக்கு முழு விசுவாசம்";
 function habitsOf(h, lagIdx, moon, strong, weak) {
   const out = [];
   out.push(LAGNA_HABIT[lagIdx]);
@@ -287,10 +285,9 @@ function habitsOf(h, lagIdx, moon, strong, weak) {
   const inLagna = (h.placements || []).filter((p) => p.house === 1 && LAGNA_MALEFICS.includes(p.ta)).map((p) => p.ta);
   const mal = LAGNA_MALEFICS.find((m) => inLagna.includes(m));
   out.push(mal ? ANGER_LAGNA_MALEFIC[mal] : ANGER[ELEM(moon.rashiIdx)]);
-  if (mal && mal !== "சூரியன்") out.push(SOCIAL_LAGNA_MALEFIC);
   if (strong && STRONG_HABIT[strong]) out.push(STRONG_HABIT[strong]);
   if (weak && weak !== strong && WEAK_HABIT[weak]) out.push(WEAK_HABIT[weak]);
-  return [...new Set(out)].slice(0, 6);
+  return [...new Set(out)].slice(0, 5);
 }
 
 // ── முதன்மை ──
@@ -338,7 +335,7 @@ export function computePersonality(h, report) {
   };
 }
 
-export const PSYCH_TABLES = { LAGNA, MOON_SIGN, MOON_HOUSE, NAK, SUN_HOUSE, AK, STRONG, WEAK, CONJ, LAGNA_HABIT, MOON_HABIT, ANGER, ANGER_LAGNA_MALEFIC, SOCIAL_LAGNA_MALEFIC, STRONG_HABIT, WEAK_HABIT };
+export const PSYCH_TABLES = { LAGNA, MOON_SIGN, MOON_HOUSE, NAK, SUN_HOUSE, AK, STRONG, WEAK, CONJ, LAGNA_HABIT, MOON_HABIT, ANGER, ANGER_LAGNA_MALEFIC, STRONG_HABIT, WEAK_HABIT };
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // கட்டம் 2 (2026-12-04 — உரிமையாளர்: "ஆளுமையை அனைத்து இடங்களிலும் இணை"): அதே 6 காரணி → பிரிவு வாரியான
