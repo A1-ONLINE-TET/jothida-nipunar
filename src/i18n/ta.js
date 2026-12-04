@@ -1079,7 +1079,6 @@ export default {
   "jk.lostPerson": "எடுத்தவர்",
   "jk.sportsFirst": "முதல் அணி",
   "jk.sportsSecond": "எதிரணி",
-  "jk.sportsGoals": "கோல் எண்ணிக்கை:",
   "jk.attrDir": "திசை",
   "jk.attrDmj": "தாது · மூலம் · ஜீவன்",
   "pr.title": "பிரஸ்னம்",

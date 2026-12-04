@@ -184,9 +184,9 @@ eq(J.dmjCompound("ஜீவன்", "தாது"), "தாதுமூலம�
   ok(!JSON.stringify(kd).includes("undefined காதம்"), "காதம் அட்டவணை எல்லாக் கோளுக்கும்");
   eq(J.topicFromQuestion("இன்றைய கிரிக்கெட் மேட்சில் யார் வெல்வார்"), "sports", "கிரிக்கெட்/மேட்ச்/வெல்வார் → விளையாட்டு"); eq(J.topicFromQuestion("கோர்ட் வழக்கில் வெற்றி கிடைக்குமா"), "case", "வழக்கு முதலில்");
   const sp = J.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, arudam: 5, topic: "sports" });
-  const g = sp.verdict.sports && sp.verdict.sports.goals;
-  ok(g && Number.isInteger(g.win) && Number.isInteger(g.lose) && g.win >= 1 && g.lose >= 0 && g.lose < g.win, `விளையாட்டு கோல் மதிப்பீடு ${g && g.text}`);
-  ok(g && /^சுமார் \d+ : \d+ \(தோராயம்\)$/.test(g.text) && !/[A-Za-z]/.test(g.text), "கோல் வரி தமிழ் · தோராயம் குறி");
+  const s = sp.verdict.sports;
+  ok(s && s.first && s.second && ["முதல் அணி", "எதிரணி", "சமம்"].includes(s.winner), `விளையாட்டு வெற்றிக் கணிப்பு (${s && s.winner})`);
+  ok(s && !("goals" in s), "கோல் எண்ணிக்கை ஊகம் நீக்கப்பட்டது (ஆதாரம் இல்லை)");
 }
 
 // கேது வலிமை வரிசையில் கடைசி (ராகுவுக்கு மேல் வராது)
