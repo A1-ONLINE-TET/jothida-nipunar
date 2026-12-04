@@ -3542,7 +3542,7 @@ export default function AstrologyApp() {
               <tbody>
                 {[
                   [t("birth.name"),formData.name],[t("birth.dob"),formData.dob],[t("birth.tob"),birthTime],
-                  [t("birth.pob"),formData.pob||"—"],[t("birth.lagna"),tRashi(horoscope.lagnaName)],[t("birth.rashi"),tRashi(horoscope.moonRashi)],
+                  [t("birth.pob"),formData.pob||"—"],[t("birth.lagna"),tRashi(horoscope.lagnaName)],...(chartMeta?.navamsaLagna ? [[t("birth.navLagna"),tRashi(chartMeta.navamsaLagna)]] : []),[t("birth.rashi"),tRashi(horoscope.moonRashi)],
                   [t("birth.star"),`${tNak(horoscope.nakshatra)}, ${t("birth.pada")} ${horoscope.nakshatraPada||1}`],
                   ...(()=>{ const sy = NAME_SYLLABLES[NAKSHATRAS.indexOf(horoscope.nakshatra)]?.[(horoscope.nakshatraPada||1)-1]; return sy ? [[t("birth.nameLetter"), lang==="ta"?sy[0]:sy[1]]] : []; })(),
                   [t("birth.tithi"),`${tTithi(horoscope.tithi)||""}`],
@@ -4254,6 +4254,10 @@ export default function AstrologyApp() {
                 {psychData.behavior?.length>0 && (<div style={{marginBottom:10}}>
                   <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>{t("psych.behavior")}</div>
                   {psychData.behavior.map((b,i)=><div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55,marginBottom:3}}>{b.label === "முடிவெடுப்பில்" ? b.text : <><b>{b.label}:</b> {b.text}</>}</div>)}
+                </div>)}
+                {psychData.habits?.length>0 && (<div data-psych-habits style={{padding:"12px",background:"#fff2e8",border:"1px solid #ffd6bc",borderRadius:12,marginBottom:10}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#c44f0e",marginBottom:6}}>{t("psych.habits")}</div>
+                  {psychData.habits.map((s,i)=><div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55,marginBottom:3}}>• {s}</div>)}
                 </div>)}
                 {psychData.note && <div style={{fontSize:12,color:"#8a7a6a",lineHeight:1.5,marginTop:6}}>{psychData.note}</div>}
               </div>)}

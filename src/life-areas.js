@@ -31,7 +31,7 @@ const MOVABLE = [0, 3, 6, 9];
 
 const COLOR = { good: "#0d7a30", mid: "#b8860b", bad: "#cc1a1a" };
 
-function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலனில்", to: "பலனுக்கு" }, opts = {}) {
+function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலனில்", to: "பலனுக்கு" }, opts = { sb: true }) {
   const lagna = horoscope.lagna, P = horoscope.placements;
   const find = (ta) => P.find((p) => p.ta === ta) || null;
   const houseOf = (p) => ((p.rashiIdx - lagna + 12) % 12) + 1;
@@ -43,7 +43,7 @@ function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலன�
   const dignity = (p, rashiIdx = p.rashiIdx) => (EXALT[p.ta] === rashiIdx ? "உச்சம்" : (OWN[p.ta] || []).includes(rashiIdx) ? "ஆட்சி" : DEBIL[p.ta] === rashiIdx ? "நீசம்" : null);
   const strengthGB = (ta) => { const g = grahaBala?.find((x) => x.ta === ta); if (!g) return { level: "medium", status: "—" }; return { level: g.score >= 7 ? "strong" : g.score >= 5 ? "medium" : "weak", status: g.status, score: g.score }; };
   // 2026-12-04 (குழந்தைப் பிரிவு ஆடிட்): ஷட்பலம் (ctx.shadBala, total/required) இருந்தால் அதுவே பலம் — நிகழ்வு காலக் கணிப்பின் (calcEventTiming) அதே அளவீடு;
-  // இல்லையேல் grahaBala. ≥1.0 பலம் · 0.85–1.0 நடுத்தரம் · <0.85 பலவீனம். opts.sb === true எனில் மட்டும் (பிரிவு வாரியாகச் சோதித்து மாற்ற).
+  // இல்லையேல் grahaBala. ≥1.0 பலம் · 0.85–1.0 நடுத்தரம் · <0.85 பலவீனம். 2026-12-04 முதல் 9 பிரிவுக்கும் இயல்பு (opts.sb=false → grahaBala).
   const strengthSB = (ta) => { const sb = Array.isArray(ctx?.shadBala) ? ctx.shadBala.find((x) => x.ta === ta) : null;
     if (!sb || typeof sb.total !== "number" || !sb.required) return strengthGB(ta);
     const r = sb.total / sb.required; return { level: r >= 1 ? "strong" : r >= 0.85 ? "medium" : "weak", status: sb.status || "—", score: Math.round(r * 100) / 100 }; };
@@ -93,7 +93,10 @@ function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலன�
   const jupiterOn = (h, label) => { const j = find("குரு"); if (!j) return false; const on = occupants(h).includes(j) || aspectsHouse(j, h); if (on) add(`குரு ${label} வீட்டை ${occupants(h).includes(j) ? "ஆக்கிரமித்து" : "பார்த்து"} — ${A.to} பாதுகாப்பு`, +1); return on; };
   // label already names the planet (e.g. "புத்திர காரகன் குரு")
   const karakaStrength = (ta, label, w = 1) => { const p = find(ta); if (!p) return; const st = strength(ta); const h = houseOf(p);
-    if (st.level === "weak" || p.isCombust || DUSTHANA.includes(h)) add(`${label} ${p.isCombust ? "அஸ்தங்கம்" : DUSTHANA.includes(h) ? `${h}-ஆம் வீட்டில்` : "பலவீனம்"} — ${A.in} கவனம்`, -w);
+    // 2026-12-04 (validation-log ஜாதகம் B-1): காரகன் துஷ்டானத்தில் இருந்தும் ஆட்சி/உச்சம் எனில் முழுத் தண்டனை இல்லை (−1 மட்டும்) — அதிபதிகளுக்கு 2026-12-01 ஆடிட் வைத்த அதே விதி
+    const dg = dignity(p);
+    if (DUSTHANA.includes(h) && !p.isCombust && (dg === "உச்சம்" || dg === "ஆட்சி")) add(`${label} ${h}-ஆம் வீட்டில், ஆனால் ${dg} — ${A.in} பலன் முயற்சியால் வெளிப்படும்`, -1);
+    else if (st.level === "weak" || p.isCombust || DUSTHANA.includes(h)) add(`${label} ${p.isCombust ? "அஸ்தங்கம்" : DUSTHANA.includes(h) ? `${h}-ஆம் வீட்டில்` : "பலவீனம்"} — ${A.in} கவனம்`, -w);
     else if (st.level === "strong") add(`${label} பலம் — ${A.to} பலம்`, +w); };
   const sav = (h, label) => { const s = ctx?.sav?.[rashiOfHouse(h)]; if (typeof s !== "number") return; if (s >= 30) add(`${label} வீட்டின் சர்வாஷ்டகவர்க்கம் ${s} — ${A.to} வலு`, +1); else if (s <= 24) add(`${label} வீட்டின் சர்வாஷ்டகவர்க்கம் ${s} — ${A.to} குறை`, -1); };
   const functional = (ta, label) => { const n = ctx?.functionalNat?.[ta]?.nature; if (n === "யோககாரகன்") add(`${label} ${ta} இந்த லக்னத்துக்கு யோககாரகன் — ${A.in} பலன் உயர்வு`, +1); else if (n === "பாபன்") add(`${label} ${ta} இந்த லக்னத்துக்குப் பாபன் — ${A.in} கலப்பு`, -1); };
@@ -116,7 +119,7 @@ function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலன�
 
 // ── 1. குழந்தை / சந்ததி (5th) ──
 export function analyzeChildren(horoscope, grahaBala, ctx = {}) {
-  const E = mk(horoscope, grahaBala, ctx, { n: "சந்ததி", in: "சந்ததியில்", to: "சந்ததிக்கு" }, { sb: true }); // 2026-12-04: பலம் = ஷட்பலம் (காலக் கணிப்புடன் ஒன்றே)
+  const E = mk(horoscope, grahaBala, ctx, { n: "சந்ததி", in: "சந்ததியில்", to: "சந்ததிக்கு" }); // 2026-12-04: பலம் = ஷட்பலம் (காலக் கணிப்புடன் ஒன்றே)
   const l5 = E.lordPlacement(5, "5-ஆம்");                                   // BPHS 16.1–3, 16.8
   const lagnaLord = E.find(E.lordOfHouse(1));
   if (l5 && lagnaLord && E.conj(l5.lp, lagnaLord)) {                          // 16.3: 5L with lagna lord in a good bhava → early children

@@ -8,6 +8,8 @@
 import { civilNow } from "../../src/engine.js";
 import { kindText } from "../../src/kind-tone.js";
 const RASHIS = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
+// நவாம்ச லக்னம் (2026-12-04 — ஜாதகக் குறிப்பில் உள்ளதை அரட்டையிலும் சொல்ல): லக்னப் பாகையிலிருந்து 3°20′ பகுதி
+const navLagnaOf = (h) => typeof h?.lagnaFullLong === "number" ? RASHIS[(Math.floor(h.lagnaFullLong / 30) * 9 + Math.floor((h.lagnaFullLong % 30) / (10 / 3))) % 12] : null;
 // sign index → ruling planet (Tamil)
 const RASHI_LORD = ["செவ்வாய்","சுக்கிரன்","புதன்","சந்திரன்","சூரியன்","புதன்","சுக்கிரன்","செவ்வாய்","குரு","சனி","சனி","குரு"];
 
@@ -303,7 +305,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   //    நடப்பு தசை தூண்டும் பிரிவுகள், வரும் காலங்கள், 12 பிரிவுக்கு ஒரு வரி, தோஷம். புதிய விதி இல்லை; விளக்க வரிகள் இல்லை. ──
   const fr = extras.fullReading;
   if (fr && Array.isArray(fr.reading) && fr.reading.length) {
-    lines.push(`${greet}உங்கள் லக்னம் ${h.lagnaName}, சந்திர ராசி ${h.moonRashi}, நட்சத்திரம் ${h.nakshatra}. முழு வாழ்க்கைப் பலன்:`);
+    lines.push(`${greet}உங்கள் லக்னம் ${h.lagnaName}${navLagnaOf(h) ? ` (நவாம்ச லக்னம் ${navLagnaOf(h)})` : ""}, சந்திர ராசி ${h.moonRashi}, நட்சத்திரம் ${h.nakshatra}. முழு வாழ்க்கைப் பலன்:`);
     const names = (xs) => (xs || []).map((x) => x.label).join(" · ");
     sec("◆ வலுவான பகுதிகள்", [names(fr.strong)]);
     sec("◆ கவனம் தேவை", [names(fr.care)]);
@@ -327,7 +329,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   }
 
   // ── தொடக்கம் — ஜோதிடர் வரவேற்பு ──
-  lines.push(`${greet}உங்கள் லக்னம் ${h.lagnaName}, சந்திர ராசி ${h.moonRashi}, நட்சத்திரம் ${h.nakshatra}. ${topic.label} பற்றி:`);
+  lines.push(`${greet}உங்கள் லக்னம் ${h.lagnaName}${navLagnaOf(h) ? ` (நவாம்ச லக்னம் ${navLagnaOf(h)})` : ""}, சந்திர ராசி ${h.moonRashi}, நட்சத்திரம் ${h.nakshatra}. ${topic.label} பற்றி:`);
 
   const ka = extras.keyAreas ? extras.keyAreas[cat] : null;
 

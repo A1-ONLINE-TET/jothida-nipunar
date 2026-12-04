@@ -37,8 +37,17 @@ function planetAspectsHouse(planet, lagnaIdx, targetHouseNum) {
 }
 
 // ── Helper: strength status of a planet from grahaBala ──
+// 2026-12-04 (validation-log): ஷட்பலம் (ctx.shadBala) இருந்தால் அதுவே பலம் — life-areas.js / calcEventTiming-இன் அதே அளவீடு;
+// analyzeKeyLifeAreas தொடக்கத்தில் useShadbala(ctx.shadBala), முடிவில் useShadbala(null). இல்லையேல் grahaBala (பழைய முறை).
+let _SB = null;
+function useShadbala(sb) { _SB = Array.isArray(sb) ? sb : null; }
 function strengthLevel(planetName, grahaBala) {
   const g = grahaBala?.find(x => x.ta === planetName);
+  const sb = _SB ? _SB.find(x => x.ta === planetName) : null;
+  if (sb && typeof sb.total === "number" && sb.required) {
+    const r = sb.total / sb.required;
+    return { score: Math.round(r * 100) / 100, status: sb.status || g?.status || "—", level: r >= 1 ? "strong" : r >= 0.85 ? "medium" : "weak", combust: g?.combust };
+  }
   if (!g) return { score: 5, status: "—", level: "medium" };
   const level = g.score >= 7 ? "strong" : g.score >= 5 ? "medium" : "weak";
   return { score: g.score, status: g.status, level, combust: g.combust };
@@ -236,11 +245,11 @@ export function analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStre
       if (axis === "1-7" && !maleficsIn7.some(p => p.ta === "ராகு" || p.ta === "கேது")) { // 2026-12-01 audit: F3-இல் ஏற்கனவே 7-இல் ராகு/கேது கணக்கு எனில் தவிர்
         score -= 1;
         factors.push({ text: "ராகு-கேது அச்சு 1-7 (லக்ன-களத்திர அச்சில்) — திருமணத் தாமதம்/புரிதலின்மை சாத்தியம்; பரிகாரம் உதவும்", weight: -1 });
-        chips.push({ label: "⚠ ராகு-கேது 1-7 அச்சு", tone: "bad" });
+        chips.push({ label: "ராகு-கேது 1-7 அச்சு", tone: "bad" });
       } else if (axis === "2-8") {
         score -= 1;
         factors.push({ text: "ராகு-கேது அச்சு 2-8 (குடும்ப-மாங்கல்ய அச்சில்) — குடும்ப ஒற்றுமையில் எதிர்பாராத தடைகள் சாத்தியம்", weight: -1 });
-        chips.push({ label: "⚠ ராகு-கேது 2-8 அச்சு", tone: "bad" });
+        chips.push({ label: "ராகு-கேது 2-8 அச்சு", tone: "bad" });
       }
     }
   }
@@ -256,7 +265,7 @@ export function analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStre
       if (conj) {
         score -= 1;
         factors.push({ text: "புனர்ப்பு தோஷம் (சனி+சந்திரன் சேர்க்கை) — நிச்சயம் நின்று மீள்தல்/தாமதம் சாத்தியம்; சிவ வழிபாடு பரிகாரம்", weight: -1 });
-        chips.push({ label: "⚠ புனர்ப்பு தோஷம் (சேர்க்கை)", tone: "bad" });
+        chips.push({ label: "புனர்ப்பு தோஷம் (சேர்க்கை)", tone: "bad" });
       } else if (satAspMoon || moonAspSat) {
         factors.push({ text: "புனர்ப்புச் சாயை (சனி↔சந்திரன் பார்வைத் தொடர்பு) — முடிவுகளில் தயக்கம்/சிறு தாமதம் சாத்தியம்", weight: 0 });
         chips.push({ label: "புனர்ப்புச் சாயை (பார்வை)", tone: "warn" });
@@ -280,7 +289,7 @@ export function analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStre
       } else {
         score -= 1;
         factors.push({ text: `மாங்கல்ய தோஷக் குறியீடு — 8ஆம் பாவத்தில் ${mal8.map(p=>p.ta).join(", ")}${h8LordHouse && DUSTHANA.includes(h8LordHouse) ? ` + 8ஆம் அதிபதி துஸ்தானத்தில்` : ""} — பொருத்தத்தில் இரு-தோஷ சமநிலை (பாப சாம்யம்) கட்டாயம்; மாங்கல்ய பரிகாரம் உதவும்`, weight: -1 });
-        chips.push({ label: "⚠ மாங்கல்ய தோஷக் குறியீடு", tone: "bad" });
+        chips.push({ label: "மாங்கல்ய தோஷக் குறியீடு", tone: "bad" });
       }
     }
   }
@@ -305,10 +314,10 @@ export function analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStre
       else if (venusP && rahu && venusP.rashiIdx === rahu.rashiIdx) loveWhy = "சுக்கிரன்+ராகு சேர்க்கை";
     }
     if (loveWhy) {
-      factors.push({ text: `💕 காதல்-திருமணச் சாய்வு (${loveWhy}) — சுய-தேர்வு இணைப்பின் சாத்தியம் மிகுதி`, weight: 0 });
-      chips.push({ label: "💕 காதல் சாய்வு", tone: "info" });
+      factors.push({ text: `காதல்-திருமணச் சாய்வு (${loveWhy}) — சுய-தேர்வு இணைப்பின் சாத்தியம் மிகுதி`, weight: 0 });
+      chips.push({ label: "காதல் சாய்வு", tone: "info" });
     } else {
-      chips.push({ label: "🤝 நிச்சயத் திருமணச் சாய்வு", tone: "info" });
+      chips.push({ label: "நிச்சயத் திருமணச் சாய்வு", tone: "info" });
     }
   }
 
@@ -564,9 +573,9 @@ export function analyzeHealth(horoscope, grahaBala, ctx) {
   }
 
   const chips = [];
-  if (tridosha) chips.push({ label: `${tridosha.dominant === "வாதம்" ? "🌬" : tridosha.dominant === "பித்தம்" ? "🔥" : "💧"} ${tridosha.dominant} மிகுதி${tridosha.close ? ` (+${tridosha.close})` : ""}`, tone: "warn" });
-  chips.push({ label: origin.startsWith("மனம்") ? "🧠 மனம்-சார்ந்த சாய்வு" : origin.startsWith("உடல் + மனம்") ? "🧠+💪 கலப்பு மூலம்" : "💪 உடல்-சார்ந்தது", tone: "info" });
-  chips.push({ label: chronicity.startsWith("நீடிக்கும்") ? "⏳ நீடிக்கும் சாய்வு" : "⚡ தற்காலிகச் சாய்வு", tone: chronicity.startsWith("நீடிக்கும்") ? "warn" : "good" });
+  if (tridosha) chips.push({ label: `${tridosha.dominant === "வாதம்" ? "" : tridosha.dominant === "பித்தம்" ? "" : ""} ${tridosha.dominant} மிகுதி${tridosha.close ? ` (+${tridosha.close})` : ""}`, tone: "warn" });
+  chips.push({ label: origin.startsWith("மனம்") ? "மனம்-சார்ந்த சாய்வு" : origin.startsWith("உடல் + மனம்") ? "கலப்பு மூலம்" : "உடல்-சார்ந்தது", tone: "info" });
+  chips.push({ label: chronicity.startsWith("நீடிக்கும்") ? "⏳ நீடிக்கும் சாய்வு" : "தற்காலிகச் சாய்வு", tone: chronicity.startsWith("நீடிக்கும்") ? "warn" : "good" });
 
   return { area: "ஆரோக்கியம்", icon: "🏥", score, verdict, verdictColor, summary, factors,
            chips, tridosha, healthMeta: { origin, chronicity },
@@ -610,7 +619,7 @@ export function analyzeCareer(horoscope, grahaBala, dashaData, ctx) {
 
   // FACTOR 2: Planets in 10th house → determine career field
   const CAREER_FIELDS = {
-    "சூரியன்": "அரசு பணி, நிர்வாகம், அரசியல், தலைமைப் பொறுப்பு",
+    "சூரியன்": "அரசு பணி, நிர்வாகம், அரசியல், தலைமைப் பொறுப்பு, மருத்துவம்",
     "சந்திரன்": "மக்கள் தொடர்பு, பொது சேவை, திரவம்/பால் தொழில், மனநல துறை",
     "செவ்வாய்": "பொறியியல், ராணுவம், காவல்துறை, அறுவை சிகிச்சை, விளையாட்டு, நிலம்/சொத்து",
     "புதன்": "வியாபாரம், கணக்கு, எழுத்து, தொடர்பு, தகவல் தொழில்நுட்பம், ஆசிரியர், ஆலோசனை",
@@ -703,13 +712,13 @@ export function analyzeCareer(horoscope, grahaBala, dashaData, ctx) {
     if (saturn && (((saturn.rashiIdx - lagnaIdx + 12) % 12) + 1 === 10 || h10LordName === "சனி")) { jobPts += 1; jobWhy.push("சனி (சேவை காரகன்) 10-தொடர்பு"); }
     const lean = jobPts - bizPts >= 1.5 ? "job" : bizPts - jobPts >= 1.5 ? "biz" : "mixed";
     if (lean === "job") {
-      chips.push({ label: "🏢 உத்தியோக (வேலை) சாய்வு", tone: "info" });
+      chips.push({ label: "உத்தியோக (வேலை) சாய்வு", tone: "info" });
       factors.push({ text: `உத்தியோக சாய்வு — ${jobWhy.join(", ")} (10↔6 சேவைத் தொடர்பு). நிலையான சம்பள வேலை/சேவைத் துறை பொருத்தம்`, weight: 0 });
     } else if (lean === "biz") {
-      chips.push({ label: "🛍 சொந்தத் தொழில்/வியாபாரச் சாய்வு", tone: "info" });
+      chips.push({ label: "சொந்தத் தொழில்/வியாபாரச் சாய்வு", tone: "info" });
       factors.push({ text: `வியாபாரச் சாய்வு — ${bizWhy.join(", ")} (10↔7 வாடிக்கையாளர்/கூட்டாண்மைத் தொடர்பு). சொந்தத் தொழில்/கூட்டு முயற்சி பொருத்தம்`, weight: 0 });
     } else {
-      chips.push({ label: "🏢+🛍 வேலை-தொழில் கலப்பு", tone: "info" });
+      chips.push({ label: "வேலை-தொழில் கலப்பு", tone: "info" });
       factors.push({ text: `வேலை/தொழில் இரு சாய்வும் உள்ளன${jobWhy.length||bizWhy.length ? ` (${[...jobWhy,...bizWhy].join(", ")})` : ""} — வேலையுடன் பக்கத் தொழில், அல்லது வேலைக்குப் பின் சுயதொழில் மாற்றம் சாத்தியம்`, weight: 0 });
     }
   }
@@ -721,6 +730,16 @@ export function analyzeCareer(horoscope, grahaBala, dashaData, ctx) {
     const nadiPlanets = placements.filter(p => p.ta !== "சனி" && [2,5,9,10].includes(((p.rashiIdx - saturn.rashiIdx + 12) % 12) + 1));
     const nadiFields = [...new Set(nadiPlanets.map(p => CAREER_FIELDS[p.ta]).filter(Boolean))];
     factors.push({ text: `ஜீவன காரகன் சனி ${satHouse}ஆம் வீட்டில்${nadiPlanets.length ? `; சனிக்கு 2/5/9/10-இல் ${nadiPlanets.map(p=>p.ta).join(", ")} — கூடுதல் துறைச் சாய்வு: ${nadiFields.join(" / ")}` : " — சனிக்கு 2/5/9/10-இல் கிரகம் இல்லை; 10ஆம் பாவ விதியே முதன்மை"}`, weight: 0 });
+  // 2026-12-04 (validation-log ஜாதகம் B-2: மருத்துவ விருப்பம், engine இரண்டாம் வரியில் மட்டும்): மருத்துவ/சிகிச்சைச் சாய்வு —
+  // 6ஆம் அதிபதி (நோய்/சிகிச்சை வீடு) லக்னத்தில் · செவ்வாய் (அறுவை) 1/10-இல் அல்லது 10ஆம் அதிபதி · சூரியன் (ஆரோக்கியம்) 10ஆம் அதிபதி/10-இல் · கேது (மருத்துவம்) 5/10-இல்
+  // — இவற்றில் ≥2 கூடினால் உரை மட்டும் (எடை 0); சரிபார்ப்பு: மருத்துவர் ஜாதகங்கள் 5–10 (validation-log §3.2)
+  { const sig = []; const houseOf = (p) => ((p.rashiIdx - lagnaIdx + 12) % 12) + 1;
+    const l6Name = _RL[(lagnaIdx + 5) % 12], l6 = find(l6Name);
+    if (l6 && houseOf(l6) === 1) sig.push(`6ஆம் அதிபதி ${l6Name} லக்னத்தில்`);
+    const mars = find("செவ்வாய்"); if (mars && ([1, 10].includes(houseOf(mars)) || h10LordName === "செவ்வாய்")) sig.push("செவ்வாய் லக்னம்/10-இல்");
+    if (sun && (h10LordName === "சூரியன்" || houseOf(sun) === 10)) sig.push("சூரியன் 10ஆம் அதிபதி/10-இல்");
+    const ketu = find("கேது"); if (ketu && [5, 10].includes(houseOf(ketu))) sig.push("கேது 5/10-இல்");
+    if (sig.length >= 2) factors.push({ text: `மருத்துவம் / சிகிச்சைத் துறைச் சாய்வு — ${sig.join(", ")}`, weight: 0 }); }
   }
 
   // FACTOR 10: D10 தசாம்ச உறுதிப்பாடு — 10ஆம் அதிபதியின் D10 ராசி நிலை
@@ -787,12 +806,15 @@ export function analyzeKeyLifeAreas(horoscope, grahaBala, chevvaiDosham, navamsa
   if (!horoscope || !horoscope.placements) return null;
   // The nine remaining life areas (life-areas.js) take the same ctx plus vargas/arudha/karakas/yogas/dashaData.
   const extended = analyzeExtendedAreas(horoscope, grahaBala, { ...(ctx || {}), dashaData });
-  return {
+  useShadbala(ctx?.shadBala);
+  const out = {
     marriage: addBalanceNote(analyzeMarriage(horoscope, grahaBala, chevvaiDosham, navamsaStrength, ctx)),
     health: addBalanceNote(analyzeHealth(horoscope, grahaBala, ctx)),
     career: addBalanceNote(analyzeCareer(horoscope, grahaBala, dashaData, ctx)),
     ...extended,
   };
+  useShadbala(null);
+  return out;
 }
 
 // ═══════════════════════════════════════════════════════════════════

@@ -308,7 +308,9 @@ export function computeFullReport(h, birth) {
   const moonP = placements.find((p) => p.ta === "சந்திரன்");
   const moonLong = moonP ? (typeof moonP.fullLongExact === "number" ? moonP.fullLongExact : moonP.fullLong != null ? moonP.fullLong : moonP.rashiIdx * 30 + (moonP.degExact || 0)) : 0;
 
-  const R = { chartMeta: { dobISO, finalTime, geo, ayanamsaKey, name, dob }, horoscope: h };
+  // 2026-12-04 (validation-log ஜாதகம் B-1): நவாம்ச லக்னம் — எழுதிய ஜாதகக் குறிப்பில் உள்ளது, திரை/அரட்டை/அறிக்கையில் இல்லை → chartMeta-இல்
+  const navamsaLagna = typeof h.lagnaFullLong === "number" ? RASHIS[(Math.floor(h.lagnaFullLong / 30) * 9 + Math.floor((h.lagnaFullLong % 30) / (10 / 3))) % 12] : null;
+  const R = { chartMeta: { dobISO, finalTime, geo, ayanamsaKey, name, dob, navamsaLagna }, horoscope: h };
 
   // ── 1. varga charts ──
   R.navamsaData = calculateNavamsa(placements);

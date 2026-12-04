@@ -4370,7 +4370,8 @@ const EVENT_TOPICS = {
   // சுப-நிகழ்வு விதியான குரு-பெயர்ச்சி bonus இங்கு பொருந்தாது.
   health:    { ta:"ஆரோக்கியம்", icon:"🏥", primary:6, support:[8,12], karakas:["சூரியன்","சந்திரன்"], minAge:1, mood:"caution" },
   career:    { ta:"தொழில்/வேலை", icon:"💼", primary:10, support:[6,2,11], karakas:["சனி","சூரியன்","புதன்"], minAge:16 },
-  children:  { ta:"குழந்தை", icon:"👶", primary:5,  support:[2,11], karakas:["குரு"], minAge:17 },
+  // 2026-12-04 சரிபார்ப்பு (validation-log ஜாதகம் A): இரு மகன்களும் 9ஆம் அதிபதி தசையில் — 9 = 5இலிருந்து 5 (பாவாத் பாவம்) துணை வீடு
+  children:  { ta:"குழந்தை", icon:"👶", primary:5,  support:[2,11,9], karakas:["குரு"], minAge:17 },
   property:  { ta:"வீடு/வாகனம்", icon:"🏠", primary:4,  support:[2,11], karakas:["செவ்வாய்","சந்திரன்"], minAge:18 },
   foreign:   { ta:"வெளிநாடு", icon:"✈️", primary:12, support:[9,3], karakas:["ராகு"], minAge:16 },
   education: { ta:"உயர்கல்வி", icon:"🎓", primary:5,  support:[4,9], karakas:["புதன்","குரு"], minAge:14 },

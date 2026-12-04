@@ -20,6 +20,9 @@ const strings = (o, out = []) => { if (typeof o === "string") out.push(o); else 
 // ── அட்டவணை முழுமை ──
 ok(PSYCH_TABLES.LAGNA.length === 12 && PSYCH_TABLES.MOON_SIGN.length === 12 && PSYCH_TABLES.MOON_HOUSE.length === 12 && PSYCH_TABLES.SUN_HOUSE.length === 12, "அட்டவணை: 12 ராசி/வீடு");
 ok(PSYCH_TABLES.NAK.length === 27, "அட்டவணை: 27 நட்சத்திரம்");
+ok(PSYCH_TABLES.LAGNA_HABIT.length === 12 && PSYCH_TABLES.MOON_HABIT.length === 12, "அட்டவணை: பழக்கம் 12 லக்னம்/சந்திர ராசி");
+ok(Object.keys(PSYCH_TABLES.ANGER).length === 4 && Object.keys(PSYCH_TABLES.ANGER_LAGNA_MALEFIC).length === 5, "அட்டவணை: கோபம் 4 பூதம் + 5 பாபர்");
+ok(Object.keys(PSYCH_TABLES.STRONG_HABIT).length === 9 && Object.keys(PSYCH_TABLES.WEAK_HABIT).length === 9, "அட்டவணை: பழக்கம் 9 கிரகம்");
 ok(Object.keys(PSYCH_TABLES.AK).length === 9 && Object.keys(PSYCH_TABLES.STRONG).length === 9 && Object.keys(PSYCH_TABLES.WEAK).length === 9, "அட்டவணை: 9 கிரகம் (ஆத்மகாரகன்/பலம்/மேம்பாடு)");
 for (const s of strings(PSYCH_TABLES)) { ok(!/[A-Za-z]/.test(s), `அட்டவணை Latin: ${s.slice(0, 40)}`); ok(!HARSH.test(s), `அட்டவணை கடுஞ்சொல்: ${s.slice(0, 40)}`); }
 
@@ -36,6 +39,8 @@ for (const b of BIRTHS) {
   ok(typeof p.soulPurpose === "string" && p.soulPurpose.length > 10, `${b.t}: ஆன்ம நோக்கம்`);
   ok(Array.isArray(p.growth) && p.growth.length >= 1 && p.growth.length <= 4, `${b.t}: வளர்ச்சி 1–4`);
   ok(Array.isArray(p.behavior) && p.behavior.length === 2 && p.behavior.every((x) => x.label && x.text), `${b.t}: நடத்தை 2`);
+  ok(Array.isArray(p.habits) && p.habits.length >= 3 && p.habits.length <= 5 && new Set(p.habits).size === p.habits.length, `${b.t}: பழக்கம் 3–5, இரட்டிப்பு இல்லை`);
+  ok(p.habits.some((x) => /கோப/.test(x)), `${b.t}: கோபப் போக்கு ஒரு வரி`);
   ok(Array.isArray(p.conjunctions) && p.conjunctions.length <= 2, `${b.t}: சேர்க்கை ≤2 (குழப்பம் வேண்டாம்)`);
   ok(p.factors && p.factors.lagna && p.factors.moon && p.factors.atmakaraka, `${b.t}: காரணிகள்`);
   const { factors, ...shown } = p; // factors = உரிமையாளர்/debug; திரை உரை மட்டும் சோதிக்க
@@ -46,7 +51,7 @@ for (const b of BIRTHS) {
     ok(!/undefined|NaN|\[object/.test(s), `${b.t} undefined: ${s.slice(0, 50)}`);
   }
   // இரட்டிப்பு இல்லை (ஒரே வரி இரு பட்டியலில் வராது)
-  const all = [...p.strengths, ...p.growth, ...p.conjunctions, ...p.behavior.map((b) => b.text)];
+  const all = [...p.strengths, ...p.growth, ...p.conjunctions, ...p.behavior.map((b) => b.text), ...p.habits];
   ok(new Set(all).size === all.length, `${b.t}: இரட்டிப்பு இல்லை`);
 }
 
