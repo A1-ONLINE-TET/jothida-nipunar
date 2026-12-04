@@ -218,7 +218,7 @@ function planRemedyLines(cat, topic, extras, lagnaIdx, max = 2) {
     if (!out.length) {
       const area = topic.label.split(" / ")[0].trim();
       const nn = (plan.noNeed || []).find((n) => n.title && n.title === area);
-      if (nn) return { lines: [`இப்பகுதிக்குத் தனிப் பரிகாரம் தேவையில்லை — ${stripMarks(nn.why)}`], none: true };
+      if (nn) { const why = stripMarks(nn.why || "").replace(/\s*[—-]?\s*இப்பகுதிக்(?:குத்|கெனத்) தனிப் பரிகாரம் தேவையில்லை\.?/g, "").trim(); return { lines: [why ? `இப்பகுதிக்குத் தனிப் பரிகாரம் தேவையில்லை — ${why}` : "இப்பகுதிக்குத் தனிப் பரிகாரம் தேவையில்லை."], none: true }; }
       // திட்டத்தில் இப்பிரிவின் கிரகங்களுக்குப் பரிகாரம் இல்லை = தேவையில்லை (remedy.js தீர்ப்பு); முழுத் திட்டம் பரிகாரம் tab-இல்
       if (cat !== "doshas") return { lines: ["இப்பகுதிக்குத் தனிப் பரிகாரம் தேவையில்லை. உங்கள் முழுப் பரிகாரத் திட்டம்: ஜாதகம் → பரிகாரம் பகுதி."], none: true };
       return { lines: [], none: true };
@@ -237,11 +237,14 @@ function planRemedyLines(cat, topic, extras, lagnaIdx, max = 2) {
 }
 
 // நிகழ்வுக் காலத் தலைப்பு இல்லாத பிரிவுகளுக்கு — ஒருங்கிணைந்த பலனின் தசை/புக்தி தொடர்பு வாக்கியங்கள் (integrate.js), இல்லையேல் ஒரு வரி
-function dashaRelationLines(ig) {
+function dashaRelationLines(ig, skipMd = new Set()) {
   const out = [];
   const d = ig && ig.dasha;
-  const rel = (name, arr, kind) => (name && Array.isArray(arr) && arr.length) ? `நடப்பு ${name} ${kind} இப்பிரிவைத் தூண்டுகிறது (${name} = ${arr.join(", ")}) — இக்காலத்தில் பலன் வெளிப்படும்.` : "";
-  if (d) { const a = rel(d.md, d.mdRelation, "தசை"), b = rel(d.ad, d.adRelation, "புக்தி"); if (a) out.push(a); if (b) out.push(b); }
+  const rel = (name, arr, kind) => (name && Array.isArray(arr) && arr.length && !(kind.startsWith("தசை") && skipMd.has(name))) ? `நடப்பு ${name} ${kind} இப்பிரிவைத் தூண்டுகிறது (${name} = ${arr.join(", ")}) — இக்காலத்தில் பலன் வெளிப்படும்.` : "";
+  if (d) {
+    if (d.md && d.ad && d.md === d.ad && Array.isArray(d.mdRelation) && d.mdRelation.length) out.push(rel(d.md, d.mdRelation, "தசை · புக்தி"));
+    else { const a = rel(d.md, d.mdRelation, "தசை"), b = rel(d.ad, d.adRelation, "புக்தி"); if (a) out.push(a); if (b) out.push(b); }
+  }
   if (!out.length) out.push("இப்பிரிவின் பலன் தசை/புக்தி அதிபதிகள் இதன் வீட்டுடன் தொடர்பு கொள்ளும் காலத்தில் வெளிப்படும்; மேலே உள்ள தசைக் காலத்தைப் பின்பற்றுங்கள்.");
   return out;
 }
@@ -331,7 +334,7 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   // ── யோகங்கள் (14) / தோஷங்கள் (15) — engine கண்டறிந்தவை அப்படியே; விதி விளக்கம் இல்லை ──
   if (cat === "yogas") {
     const all = [...(extras.classicalYogas || []), ...(extras.mahapurusha || [])];
-    const yl = all.filter((y) => y.type !== "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc).replace(/\s*↔\s*/g, " – ")}` : ""}`);
+    const yl = all.filter((y) => y.type !== "dosha").map((y) => { const dsc = y.desc || y.effect; return `• ${stripMarks(y.name)}${dsc ? ` — ${stripMarks(dsc).replace(/\s*↔\s*/g, " – ")}` : ""}`; });
     const dl = all.filter((y) => y.type === "dosha").map((y) => `• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc).replace(/\s*↔\s*/g, " – ")}` : ""}`);
     sec("◆ உங்கள் ஜாதகத்தில் உள்ள யோகங்கள்", yl.length ? yl : ["தனிப்பட்ட பெயரிடப்பட்ட யோகம் இல்லை — அதிபதிகளின் பலமே பலனைத் தீர்மானிக்கும்."]);
     sec("◆ கவனம் தேவை அமைப்புகள்", dl);
@@ -345,9 +348,9 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     if (cv && cv.present) dl.push(cv.cancelled ? `• செவ்வாய் தோஷம்: உண்டு, ஆனால் நிவர்த்தி — ${stripMarks(cv.cancelReason || "")}` : `• செவ்வாய் தோஷம்: ${cv.severityText || "உள்ளது"}${cv.marsHouseFromLagna ? ` (செவ்வாய் ${cv.marsHouseFromLagna}-ஆம் வீட்டில்)` : ""} — பொருத்தத்தில் சமன் பார்க்கவும்.`);
     else dl.push("• செவ்வாய் தோஷம்: இல்லை.");
     const ks = extras.kalaSarpa;
-    dl.push(ks && ks.present ? `• கால சர்ப்பம்: ${ks.type || "உள்ளது"}${ks.partial ? " (பகுதி)" : ""}.` : "• கால சர்ப்பம்: இல்லை.");
+    dl.push(ks && ks.present ? `• கால சர்ப்பம்: ${ks.type || (ks.partial ? "உள்ளது (பகுதி)" : "உள்ளது")}.` : "• கால சர்ப்பம்: இல்லை.");
     const ss = extras.sadeSati;
-    if (ss) dl.push(ss.active ? `• ${ss.isEzharai ? "ஏழரைச் சனி" : ss.phase}: ${ss.phase}${ss.stage ? ` — ${ss.stage}` : ""}. ${stripMarks(ss.desc || "")}` : "• ஏழரைச் சனி: இப்போது இல்லை.");
+    if (ss) dl.push(ss.active ? (ss.isEzharai ? `• ஏழரைச் சனி: ${ss.phase}${ss.stage ? ` — ${ss.stage}` : ""}. ${stripMarks(ss.desc || "")}` : `• ${ss.phase}: ${stripMarks(ss.desc || "")}`) : "• ஏழரைச் சனி: இப்போது இல்லை.");
     // (2026-12-02) engine கண்டறிந்த மற்ற தோஷ அமைப்புகள் (யோகப் பட்டியலின் type "dosha") + குடும்பப் பிரிவின் பித்ரு குறியீடு
     const allY = [...(extras.classicalYogas || []), ...(extras.mahapurusha || [])];
     for (const y of allY.filter((y) => y.type === "dosha")) dl.push(`• ${stripMarks(y.name)}${y.desc ? ` — ${stripMarks(y.desc).replace(/\s*↔\s*/g, " – ")}` : ""}`);
@@ -424,7 +427,9 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   const tlMain = timingLines(et, isCaution);
   timing.push(...tlMain);
   // குடும்பம் / சுயம் / ஆன்மீகம் — நிகழ்வுக் காலம் இல்லை: ஒருங்கிணைந்த பலனின் தசை/புக்தி தொடர்பே காலத்தைக் காட்டும் (2026-12-02)
-  if (!tlMain.length && extras.timingAvailable === false) timing.push(...dashaRelationLines(extras.integrated));
+  // முக்கிய காரணிகளில் "நடப்பு தசை X — …" (life-areas) ஏற்கனவே இருந்தால் அதே தசை வரி இங்கே மீண்டும் வராது (ஆடிட் 2026-12-04)
+  const factMd = new Set(facts.map((f) => (/நடப்பு தசை (\S+)/.exec(String(f.text || f)) || [])[1]).filter(Boolean));
+  if (!tlMain.length && extras.timingAvailable === false) timing.push(...dashaRelationLines(extras.integrated, factMd));
   // ◆ ஆதரவு / கவனம் — ஒருங்கிணைந்த பலன் (worker/src/integrate.js, Mode 1): இதே பிரிவின் வீடு / அதிபதி /
   // காரகன் / தசை / கோசார உண்மைகள் (±1), முரண்பாடு இருந்தால் அதன் தீர்வு ஒரு வரி. மேலே உள்ள பகுதிகள் மாறவில்லை;
   // AI நடை (engineFindings வழியே) இதையும் பயன்படுத்தும். விளக்க வரிகள் இல்லை — உண்மைகள் மட்டும்.
@@ -434,9 +439,9 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     // சர்வாஷ்டகவர்க்க எண்கள் → எளிய சொல்.
     const PL9 = ["சூரியன்","சந்திரன்","செவ்வாய்","புதன்","குரு","சுக்கிரன்","சனி","ராகு","கேது"];
     const norm = (t) => String(t).replace(/[\s()•:—–-]/g, "");
-    const parse = (t) => ({ n: norm(t), pl: PL9.filter((x) => String(t).includes(x)), hs: [...String(t).matchAll(/(\d{1,2})\s*-?ஆம்/g)].map((m) => m[1]) });
-    const seen = facts.map(parse);
-    const isDup = (c) => seen.some((f) => f.n === c.n || (c.pl.length && c.pl.every((x) => f.pl.includes(x)) && (c.hs.length ? c.hs.some((h) => f.hs.includes(h)) : !f.hs.length)));
+    const parse = (t) => ({ n: norm(t), pl: PL9.filter((x) => String(t).includes(x)), hs: [...String(t).matchAll(/(\d{1,2})\s*-?ஆம்/g)].map((m) => m[1]), ds: /நடப்பு[^\n]*(தசை|புக்தி)/.test(String(t)) });
+    const seen = [...facts.map(parse), ...timing.map(parse)];
+    const isDup = (c) => seen.some((f) => f.n === c.n || (c.ds && f.ds && c.pl.length && c.pl.join() === f.pl.join()) || (c.pl.length && c.pl.every((x) => f.pl.includes(x)) && (c.hs.length ? c.hs.some((h) => f.hs.includes(h)) : !f.hs.length)));
     const plain = (t) => String(t).replace(/(\d{1,2})-ஆம் வீடு \(([^)]+)\) சர்வாஷ்டகவர்க்கம் \d+ பிந்து \(குறைவு\)/, "$1-ஆம் வீட்டுக்கு ($2) அஷ்டகவர்க்க வலு குறைவு")
       .replace(/(\d{1,2})-ஆம் வீடு \(([^)]+)\) சர்வாஷ்டகவர்க்கம் \d+ பிந்து/, "$1-ஆம் வீட்டுக்கு ($2) அஷ்டகவர்க்க வலு")
       .replace(/ வலு \d+%/, " பலம்").replace(/\s*\(\d+(?:\.\d+)?\/10\)/, "");

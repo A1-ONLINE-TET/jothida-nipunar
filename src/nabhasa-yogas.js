@@ -51,7 +51,7 @@ export function detectNabhasaYogas(placements, lagnaIdx) {
   else if ([[2, 6, 10], [3, 7, 11], [4, 8, 12]].some((tri) => allIn(tri) && tri.every((h) => occ.has(h)))) akriti.push(Y("ஹல யோகம்", "Hala", "நாபச · ஆகிருதி", "கேந்திரமல்லாத மூன்று வீடுகளில் எல்லாக் கிரகங்களும் — விவசாயம், உழைப்பு, அலைச்சல்"));
   else if (benH.length && malH.length && sub(benH, [1, 7]) && sub(malH, [4, 10])) akriti.push(Y("வஜ்ர யோகம்", "Vajra", "நாபச · ஆகிருதி", "சுபர் லக்னம்·7, பாபர் 4·10 — தொடக்க/இறுதி வாழ்க்கை சுகம், வீரம், அழகு"));
   else if (benH.length && malH.length && sub(malH, [1, 7]) && sub(benH, [4, 10])) akriti.push(Y("யவ யோகம்", "Yava", "நாபச · ஆகிருதி", "பாபர் லக்னம்·7, சுபர் 4·10 — நடுவாழ்க்கை சுகம், தான தர்மம், உறுதி"));
-  else if (allIn(KENDRA) && KENDRA.every((h) => occ.has(h))) akriti.push(Y("கமல யோகம்", "Kamala", "நாபச · ஆகிருதி", "நான்கு கேந்திரங்களிலும் கிரகங்கள் — புகழ், நீண்ட ஆயுள், அரச மதிப்பு"));
+  else if (allIn(KENDRA) && KENDRA.every((h) => occ.has(h))) akriti.push(Y("கமல யோகம்", "Kamala", "நாபச · ஆகிருதி", "நான்கு கேந்திரங்களிலும் கிரகங்கள் — புகழ், உறுதியான உடல், அரச மதிப்பு"));
   else if ((allIn(PANAPARA) && PANAPARA.every((h) => occ.has(h))) || (allIn(APOKLIMA) && APOKLIMA.every((h) => occ.has(h)))) akriti.push(Y("வாபி யோகம்", "Vapi", "நாபச · ஆகிருதி", "பணபர அல்லது ஆபோக்லிம வீடுகளில் எல்லாக் கிரகங்களும் — சேமிப்பு, நிலையான சுகம்"));
   else {
     const runs = { "யூப யோகம்": [1, 2, 3, 4], "சர யோகம்": [4, 5, 6, 7], "சக்தி யோகம்": [7, 8, 9, 10], "தண்ட யோகம்": [10, 11, 12, 1] };

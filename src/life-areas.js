@@ -209,7 +209,7 @@ export function analyzeWealth(horoscope, grahaBala, ctx = {}) {
   const horaLords = [l2 && l2.lordTa, l11 && l11.lordTa, "குரு"].filter(Boolean).filter((t, i, a) => a.indexOf(t) === i);
   const hOk = horaLords.filter((t) => horaOk(t) === true), hNo = horaLords.filter((t) => horaOk(t) === false);
   if (hOk.length >= 2) E.add(`ஹோரையில் ${hOk.join(", ")} பலமான ஹோரையில் — செல்வப் பலன் முழுமை`, +1);
-  else if (hNo.length >= 2) E.add(`ஹோரையில் ${hNo.join(", ")} பலவீன ஹோரையில் — செல்வப் பலன் தாமதம்`, -1);
+  else if (hNo.length >= 2) E.add(`ஹோரையில் ${hNo.join(", ")} வலு குறைந்த நிலையில் — செல்வப் பலன் தாமதம் வரலாம்`, -1);
   E.arudhaFactor(11, "லாப பதம்"); E.arudhaFactor(2, "தன பதம்");
   E.sav(2, "2-ஆம்"); E.sav(11, "11-ஆம்");
   if (l2) E.functional(l2.lordTa, "2-ஆம் அதிபதி"); if (l11) E.functional(l11.lordTa, "11-ஆம் அதிபதி");
@@ -335,7 +335,7 @@ export function analyzeFamily(horoscope, grahaBala, ctx = {}) {
   // mother — BPHS 15.6–7: benefic in 4th, 4L exalted, Moon strong → long-living / happy mother
   const l4 = E.find(E.lordOfHouse(4)), occ4 = E.occupants(4), moon = E.find("சந்திரன்"), sun = E.find("சூரியன்");
   const ben4 = occ4.filter((p) => BENEFICS.includes(p.ta)).length, mal4 = occ4.filter((p) => MALEFICS.includes(p.ta)).length;
-  if (ben4 && l4 && (E.dignity(l4) === "உச்சம்" || E.dignity(l4) === "ஆட்சி") && E.strength("சந்திரன்").level !== "weak") E.add("4-ஆம் வீட்டில் சுபர், அதிபதி ஆட்சி/உச்சம், சந்திரன் பலம் — தாய் நலம், ஆயுள் ஆதரவு", +2);
+  if (ben4 && l4 && (E.dignity(l4) === "உச்சம்" || E.dignity(l4) === "ஆட்சி") && E.strength("சந்திரன்").level !== "weak") E.add("4-ஆம் வீட்டில் சுபர், அதிபதி ஆட்சி/உச்சம், சந்திரன் பலம் — தாய் நலம், உடல் நலத்துக்கு ஆதரவு", +2);
   else if (ben4) E.add(`4-ஆம் வீட்டில் சுபர் ${occ4.filter((p) => BENEFICS.includes(p.ta)).map((p) => p.ta).join(", ")} — தாய் வழி ஆதரவு`, +1);
   if (mal4) E.add(`4-ஆம் வீட்டில் பாபர் ${occ4.filter((p) => MALEFICS.includes(p.ta)).map((p) => p.ta).join(", ")} — தாய் நலம் / வீட்டு அமைதியில் கவனம்`, -1);
   if (l4 && DUSTHANA.includes(E.houseOf(l4))) E.add(`4-ஆம் அதிபதி ${l4.ta} ${E.houseOf(l4)}-ஆம் வீட்டில் — தாய் வழி கவனம்`, -1);
@@ -389,7 +389,7 @@ export function analyzeSelf(horoscope, grahaBala, ctx = {}) {
   if (ben1.length) E.add(`லக்னத்தில் சுபர் ${ben1.map((p) => p.ta).join(", ")} — இனிய தோற்றம், நல்ல பழக்கம்`, +1);              // 12.4
   if (mal1.length) E.add(`லக்னத்தில் பாபர் ${mal1.map((p) => p.ta).join(", ")} — கடின இயல்பு / உடல் கவனம்`, -1);
   const bjv = ["புதன்", "குரு", "சுக்கிரன்"].map(E.find).filter((p) => p && (KENDRA.includes(E.houseOf(p)) || TRIKONA.includes(E.houseOf(p))));
-  if (bjv.length >= 2) E.add(`${bjv.map((p) => p.ta).join(", ")} கேந்திர/திரிகோணத்தில் — நீண்ட ஆயுள், அறிவு, மதிப்பு`, +1);          // 12.5
+  if (bjv.length >= 2) E.add(`${bjv.map((p) => p.ta).join(", ")} கேந்திர/திரிகோணத்தில் — உடல் வலிமை, அறிவு, மதிப்பு`, +1);          // 12.5
   // 12.3: Moon or lagna with malefic and no benefic aspect
   if (moon) { const mh = E.houseOf(moon); const malOnMoon = E.occupants(mh).some((p) => p.ta !== "சந்திரன்" && MALEFICS.includes(p.ta)) || E.aspectors(mh).some((p) => MALEFICS.includes(p.ta)); const benOnMoon = E.occupants(mh).some((p) => p.ta !== "சந்திரன்" && BENEFICS.includes(p.ta)) || E.aspectors(mh).some((p) => BENEFICS.includes(p.ta));
     if (malOnMoon && !benOnMoon) E.add("சந்திரன் பாபத் தொடர்பில், சுப பார்வை இல்லை — மன அமைதிக்கு முயற்சி", -1); else if (benOnMoon && !malOnMoon) E.add("சந்திரன் சுப தொடர்பில் — மன நிறைவு", +1); }

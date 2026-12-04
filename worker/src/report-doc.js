@@ -10,7 +10,7 @@
 //               boxes?: [{ tone: good|care|neutral|info, title?, text }], chart?: {...} }
 // சேவையகம்: `/api/report/full` (உரிமம் full/super). சோதனை `scripts/test-report.mjs`.
 // ═══════════════════════════════════════════════════════════════════════════
-import { computeFullReport, computeIntegrated } from "./compute.js";
+import { computeFullReport, computeIntegrated, taGenitive } from "./compute.js";
 import { computeRemedyPlan } from "./remedy.js";
 import { computePersonality, personalityForNeed, behaviorLine } from "../../src/psychology.js";
 import { kindText } from "../../src/kind-tone.js";
@@ -204,7 +204,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
         ll && DIGNITY_SPEECH[dignityOf(lagnaLord)] ? `${lagnaLord} இங்கே ${DIGNITY_SPEECH[dignityOf(lagnaLord)]}.${ll.isRetrograde && !["ராகு", "கேது"].includes(lagnaLord) ? " வக்ர கதியில் இருப்பதால் பலன்கள் சில நேரம் தாமதமாக, ஆனால் ஆழமாக வரும்." : ""}${ll.isCombust ? " சூரியனுக்கு அருகில் அஸ்தங்கமாக இருப்பதால் இந்தக் கிரகம் தரும் பலன்களுக்குக் கூடுதல் முயற்சி தேவை." : ""}` : null,
         unifiedOf(lagnaLord) ? `ஒட்டுமொத்தப் பலத்தில் ${lagnaLord} ${unifiedOf(lagnaLord).tier} நிலையில் — ${unifiedOf(lagnaLord).composite >= 60 ? "உங்கள் ஆளுமையும் உடல் வலிமையும் நன்றாகத் தாங்கும்" : unifiedOf(lagnaLord).composite >= 45 ? "ஆளுமை நடுத்தரமாகத் தாங்கும்; ஒழுங்கான பழக்கங்கள் அதை உயர்த்தும்" : "உடல் வலிமைக்கும் தன்னம்பிக்கைக்கும் தொடர் கவனம் தேவை; லக்னாதிபதிக்குப் பரிகாரம் உதவும்"}.` : null,
       ]),
-      lagnaOcc.length ? paras("லக்னத்தில் நிற்கும் கிரகங்கள்", lagnaOcc.map((p) => `${p.ta} லக்னத்தில்: ${PLANET_IN_HOUSE[p.ta]?.[1] || ""}`)) : paras("லக்னத்தில் நிற்கும் கிரகங்கள்", [`உங்கள் லக்னத்தில் எந்தக் கிரகமும் இல்லை. அதனால் லக்னாதிபதி ${lagnaLord}-இன் நிலையும், லக்னத்தைப் பார்க்கும் கிரகங்களும் உங்கள் ஆளுமையைத் தீர்மானிக்கும்.${aspectsOn(1).length ? ` லக்னத்தைப் பார்ப்பவர்கள்: ${aspectsOn(1).map((p) => p.ta).join(", ")}.` : ""}`]),
+      lagnaOcc.length ? paras("லக்னத்தில் நிற்கும் கிரகங்கள்", lagnaOcc.map((p) => `${p.ta} லக்னத்தில்: ${PLANET_IN_HOUSE[p.ta]?.[1] || ""}`)) : paras("லக்னத்தில் நிற்கும் கிரகங்கள்", [`உங்கள் லக்னத்தில் எந்தக் கிரகமும் இல்லை. அதனால் லக்னாதிபதி ${taGenitive(lagnaLord)} நிலையும், லக்னத்தைப் பார்க்கும் கிரகங்களும் உங்கள் ஆளுமையைத் தீர்மானிக்கும்.${aspectsOn(1).length ? ` லக்னத்தைப் பார்ப்பவர்கள்: ${aspectsOn(1).map((p) => p.ta).join(", ")}.` : ""}`]),
       paras(`${h.moonRashi} ராசி — மனம்`, [
         `உங்கள் சந்திரன் ${h.moonRashi} ராசியில், லக்னத்திலிருந்து ${ORD(moon?.house || 0)} வீட்டில். ${MOON_TRAITS[h.moonRashi] || ""}`,
         moon ? PLANET_IN_HOUSE["சந்திரன்"]?.[moon.house] : null,
@@ -277,7 +277,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
       return paras(`${ORD(n)} வீடு — ${HS.name} (${rashiOfHouse(n)})`, [
         `${HS.intro} (${HS.topics}.)`,
         `இந்த வீட்டின் அதிபதி ${lord}${lp ? `, ${lp.rashi} ராசியில் ${ORD(lp.house)} வீட்டில் நிற்கிறார்` : ""}. ${lp ? LORD_IN_HOUSE[n]?.[lp.house] || "" : ""}${lp && DIGNITY_SPEECH[dignityOf(lord)] ? ` ${lord} ${DIGNITY_SPEECH[dignityOf(lord)]}.` : ""}`,
-        occ.length ? `இந்த வீட்டில் நிற்பவர்கள்: ${occ.map((p) => p.ta).join(", ")}. ${occ.map((p) => `${p.ta} — ${PLANET_IN_HOUSE[p.ta]?.[n] || ""}`).join(" ")}` : `இந்த வீட்டில் எந்தக் கிரகமும் இல்லை; அதிபதி ${lord}-இன் நிலையும் பார்வைகளும் பலனைத் தீர்மானிக்கும்.`,
+        occ.length ? `இந்த வீட்டில் நிற்பவர்கள்: ${occ.map((p) => p.ta).join(", ")}. ${occ.map((p) => `${p.ta} — ${PLANET_IN_HOUSE[p.ta]?.[n] || ""}`).join(" ")}` : `இந்த வீட்டில் எந்தக் கிரகமும் இல்லை; அதிபதி ${taGenitive(lord)} நிலையும் பார்வைகளும் பலனைத் தீர்மானிக்கும்.`,
         asp.length ? `இந்த வீட்டைப் பார்க்கும் கிரகங்கள்: ${asp.map((a) => `${a.planet} (${a.text})`).join("; ")}.` : null,
         typeof sav === "number" ? (sav >= 30 ? `இந்த வீட்டுக்கு அஷ்டகவர்க்க ஆதரவு வலுவானது — இப்பகுதியில் முயற்சிகள் எளிதில் பலன் தரும்.` : sav <= 24 ? `இந்த வீட்டுக்கு அஷ்டகவர்க்க ஆதரவு குறைவு — இப்பகுதியில் பொறுமையும் திட்டமிடலும் தேவை.` : `இந்த வீட்டுக்கு அஷ்டகவர்க்க ஆதரவு நடுத்தரம்.`) : null,
         rd && rd.bhavaBala?.verdict ? `வீட்டின் ஒட்டுமொத்த வலிமை: ${rd.bhavaBala.verdict}.` : null,
@@ -369,7 +369,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
       `${d.name} தசை — ${fmtD(d.startDate)} முதல் ${fmtD(d.endDate)} வரை (${yrs(d.startDate, d.endDate)})${isCur ? " — இப்போது நடப்பில்" : toDate(d.endDate) < now ? " — கடந்த காலம்" : ""}.`,
       `இந்தக் காலத்தின் மையம்: ${DS.theme || ""}. ${p ? `${d.name} உங்கள் ஜாதகத்தில் ${ORD(p.house)} வீட்டில் ${p.rashi} ராசியில் நிற்பதால், ${DASHA_HOUSE_SPEECH[p.house]}` : ""}`,
       fn?.nature && !isNode2 ? `${natureLine(d.name, fn)} ${benefic ? "இந்தத் தசை ஒட்டுமொத்தமாக உங்களுக்கு நன்மை செய்யும் காலம்." : fn.nature === "சமம்" ? "இந்தத் தசை நன்மையும் பொறுப்பும் கலந்த காலம்." : "இந்தத் தசை பாடங்களையும் பொறுப்புகளையும் தரும் காலம்; விழிப்புடன் நடந்தால் இதிலும் வளர்ச்சி உண்டு."}` : null,
-      isNode2 ? `${d.name} நிழல் கிரகம்; ${p ? `${p.rashi} ராசியில் இருப்பதால் அதன் அதிபதி ${RASHI_LORD_NAME[p.rashiIdx]}-இன் இயல்பில் செயல்படும்.` : ""} நல்ல பக்கம்: ${DS.good || ""} கவனிக்க: ${DS.care || ""}`
+      isNode2 ? `${d.name} நிழல் கிரகம்; ${p ? `${p.rashi} ராசியில் இருப்பதால் அதன் அதிபதி ${taGenitive(RASHI_LORD_NAME[p.rashiIdx])} இயல்பில் செயல்படும்.` : ""} நல்ல பக்கம்: ${DS.good || ""} கவனிக்க: ${DS.care || ""}`
         : strong ? `${d.name} ${DIGNITY_SPEECH[dg] ? DIGNITY_SPEECH[dg] + " இருப்பதால்" : "பலத்துடன் இருப்பதால்"} — ${DS.good || ""}` : `${d.name} ${DIGNITY_SPEECH[dg] ? DIGNITY_SPEECH[dg] + " இருப்பதால்" : "பலம் குறைந்திருப்பதால்"} — ${DS.care || ""} ${DS.good ? `நல்ல பக்கம்: ${DS.good}` : ""}`,
       (ov?.activates || []).length && isCur ? `இப்போதைய இந்தத் தசை தூண்டும் பகுதிகள்: ${ov.activates.map((x) => x.label).join(", ")}.` : null,
     ];

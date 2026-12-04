@@ -42,6 +42,22 @@ import { poruthamProfile, calcSunriseSunset, RASHI_LORD_NAME } from "../../src/e
 export const useZone = (birth) => setEngineTimezone(birth && Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5);
 
 // Vimshottari dasha for this birth (needed by the daily bundle + prompts).
+// ── தமிழ் ஆறாம் வேற்றுமை (உடைமை) புணர்ச்சி — "கமலா-இன்" போன்ற ஒட்டு இல்லாமல் "கமலாவின்" (ஆடிட் 2026-12-04; உரை மட்டும்) ──
+//   ி/ீ/ை/ே → யின் (ரவி → ரவியின்) · மெய் (்) → ின் (முருகன் → முருகனின், குமார் → குமாரின்) · மற்ற உயிர் முடிவு → வின் (கமலா → கமலாவின்)
+//   ம்-இல் முடியும் பொதுப்பெயர் (ராசி: மேஷம் → மேஷத்தின்) `noun:true` எனில் மட்டும்; தமிழ் அல்லாத பெயர் → "{பெயர்} அவர்களின்"
+const GEN_SPECIAL = { "பெண்": "பெண்ணின்", "ஆண்": "ஆணின்", "மணமகள்": "மணமகளின்", "மணமகன்": "மணமகனின்" };
+export function taGenitive(name, opts = {}) {
+  const n = String(name || "").trim();
+  if (!n) return "";
+  if (GEN_SPECIAL[n]) return GEN_SPECIAL[n];
+  const last = n[n.length - 1];
+  if (!/[\u0B80-\u0BFF]/.test(last)) return `${n} அவர்களின்`;
+  if (opts.noun && n.endsWith("ம்")) return `${n.slice(0, -2)}த்தின்`;
+  if (last === "்") return `${n.slice(0, -1)}ின்`;
+  if ("ிீைே".includes(last) || "இஈஐஏ".includes(last)) return `${n}யின்`;
+  return `${n}வின்`;
+}
+
 export function computeDasha(h, birth) {
   useZone(birth);
   const [dY, dM, dD] = birth.dobISO.split("-").map(Number);
@@ -870,12 +886,12 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   dist(cmp.lagnaDistance, "லக்னம்");
   const side = (list, ownerName, otherName) => {
     for (const p of list) {
-      if (p.ta === "குரு" && [1, 5, 7, 9].includes(p.house)) good.push(`${ownerName}-இன் குரு ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — பாதுகாப்பும் நல்லெண்ணமும் தரும் இணைப்பு.`);
-      else if (p.ta === "சுக்கிரன்" && [1, 5, 7].includes(p.house)) good.push(`${ownerName}-இன் சுக்கிரன் ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — அன்பும் ஈர்ப்பும் நிலைக்கும்.`);
-      else if (p.ta === "சந்திரன்" && [1, 7].includes(p.house)) good.push(`${ownerName}-இன் சந்திரன் ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — மன ஒற்றுமை.`);
-      else if (p.ta === "சனி" && [1, 7, 8].includes(p.house)) care.push(`${ownerName}-இன் சனி ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — உறவில் பொறுப்பும் தாமதமும்; பொறுமை தேவை.`);
-      else if (p.ta === "செவ்வாய்" && [7, 8].includes(p.house)) care.push(`${ownerName}-இன் செவ்வாய் ${otherName}-இன் ${p.house}-ஆம் வீட்டில் — வாக்குவாதம் வரலாம்; சொல்லில் மென்மை தேவை.`);
-      else if ((p.ta === "ராகு" || p.ta === "கேது") && p.house === 7) care.push(`${ownerName}-இன் ${p.ta} ${otherName}-இன் 7-ஆம் வீட்டில் — புரிதலில் குழப்பம் வரலாம்; வெளிப்படையான பேச்சு உதவும்.`);
+      if (p.ta === "குரு" && [1, 5, 7, 9].includes(p.house)) good.push(`${taGenitive(ownerName)} குரு ${taGenitive(otherName)} ${p.house}-ஆம் வீட்டில் — பாதுகாப்பும் நல்லெண்ணமும் தரும் இணைப்பு.`);
+      else if (p.ta === "சுக்கிரன்" && [1, 5, 7].includes(p.house)) good.push(`${taGenitive(ownerName)} சுக்கிரன் ${taGenitive(otherName)} ${p.house}-ஆம் வீட்டில் — அன்பும் ஈர்ப்பும் நிலைக்கும்.`);
+      else if (p.ta === "சந்திரன்" && [1, 7].includes(p.house)) good.push(`${taGenitive(ownerName)} சந்திரன் ${taGenitive(otherName)} ${p.house}-ஆம் வீட்டில் — மன ஒற்றுமை.`);
+      else if (p.ta === "சனி" && [1, 7, 8].includes(p.house)) care.push(`${taGenitive(ownerName)} சனி ${taGenitive(otherName)} ${p.house}-ஆம் வீட்டில் — உறவில் பொறுப்பும் தாமதமும்; பொறுமை தேவை.`);
+      else if (p.ta === "செவ்வாய்" && [7, 8].includes(p.house)) care.push(`${taGenitive(ownerName)} செவ்வாய் ${taGenitive(otherName)} ${p.house}-ஆம் வீட்டில் — வாக்குவாதம் வரலாம்; சொல்லில் மென்மை தேவை.`);
+      else if ((p.ta === "ராகு" || p.ta === "கேது") && p.house === 7) care.push(`${taGenitive(ownerName)} ${p.ta} ${taGenitive(otherName)} 7-ஆம் வீட்டில் — புரிதலில் குழப்பம் வரலாம்; வெளிப்படையான பேச்சு உதவும்.`);
     }
   };
   const nB = b1.name || "பெண்", nG = b2.name || "ஆண்";
@@ -898,7 +914,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     "ராசியாதிபதி": `${h1.moonRashi} அதிபதி ${lA}, ${h2.moonRashi} அதிபதி ${lB}; ${lA}-க்கு ${lB} ${rel(lA, lB)}, ${lB}-க்கு ${lA} ${rel(lB, lA)}`,
     "ரஜ்ஜு": head(ten.results.find((r) => r.name === "ரஜ்ஜு")?.desc),
     "வேதை": ten.results.find((r) => r.name === "வேதை")?.ok ? "இரு நட்சத்திரங்களும் வேதை ஜோடி அல்ல" : "இரு நட்சத்திரங்களும் வேதை ஜோடி",
-    "வசியம்": `${h1.moonRashi}-இன் வசிய ராசிகள்: ${(VASIYA[r1] || []).map((i) => RASHIS[i]).join(", ") || "—"}; ${h2.moonRashi}-இன்: ${(VASIYA[r2] || []).map((i) => RASHIS[i]).join(", ") || "—"}`,
+    "வசியம்": `${taGenitive(h1.moonRashi, { noun: true })} வசிய ராசிகள்: ${(VASIYA[r1] || []).map((i) => RASHIS[i]).join(", ") || "—"}; ${taGenitive(h2.moonRashi, { noun: true })}: ${(VASIYA[r2] || []).map((i) => RASHIS[i]).join(", ") || "—"}`,
     "மகேந்திரம்": `எண்ணிக்கை ${cnt}; 4, 7, 10, 13, 16, 19, 22, 25 நல்லவை`,
     "ஸ்திரீ தீர்க்கம்": `எண்ணிக்கை ${cnt}; 13-க்கு மேல் நல்லது`,
     "நாடி": head(ten.results.find((r) => r.name === "நாடி")?.desc),
@@ -912,7 +928,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   // ── தோஷ நிலைகள் — இருவருக்கும் பக்கம் பக்கமாக (செவ்வாய், கால சர்ப்பம், ஏழரைச் சனி இப்போது, நாடி/ரஜ்ஜு) ──
   const eff = (c) => !!(c && c.present && !c.cancelled);
   const cvT = (c) => !c ? { t: "—", tone: "mid" } : !c.present ? { t: "இல்லை", tone: "good" } : c.cancelled ? { t: "உண்டு — நிவர்த்தி", tone: "mid" } : { t: c.severityText || "உண்டு", tone: "care" };
-  const ksT = (k) => !k ? { t: "—", tone: "mid" } : k.present ? { t: `${k.type || "உண்டு"}${k.partial ? " (பகுதி)" : ""}`, tone: "care" } : { t: "இல்லை", tone: "good" };
+  const ksT = (k) => !k ? { t: "—", tone: "mid" } : k.present ? { t: k.type || (k.partial ? "உண்டு (பகுதி)" : "உண்டு"), tone: "care" } : { t: "இல்லை", tone: "good" };
   const snT = (x) => !x ? { t: "—", tone: "mid" } : x.isSadeSati ? { t: `ஏழரைச் சனி — ${x.phase || ""}`.trim(), tone: "care" } : x.isAshtama ? { t: "அஷ்டமச் சனி", tone: "care" } : x.isKandaka ? { t: "கண்டகச் சனி", tone: "mid" } : { t: `இல்லை (சனி ${x.houseFromMoon}-இல்)`, tone: "good" };
   const tenR = (n) => { const r = ctx.ten.results.find((x) => x.name === n); return r ? { t: r.ok ? "பொருந்தும்" : "பொருந்தாது", tone: r.ok ? "good" : "care" } : { t: "—", tone: "mid" }; };
   const doshas = [
@@ -924,7 +940,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     { name: "பாப சாம்யம்", bride: { t: ctx.papaSamyam ? String(ctx.papaSamyam.bridePapam) : "—", tone: "mid" }, groom: { t: ctx.papaSamyam ? String(ctx.papaSamyam.groomPapam) : "—", tone: "mid" }, note: ctx.papaSamyam ? (ctx.papaSamyam.balanced ? "சமநிலை" : "சமநிலை இல்லை") : "" },
   ];
   // கூட்டு: ஒருவரின் ≥3 கிரகங்கள் மற்றவரின் ஒரே வீட்டில்
-  const stellium = (list, ownerName, otherName) => { const byH = {}; for (const p of list) (byH[p.house] = byH[p.house] || []).push(p.ta); for (const [hh, names] of Object.entries(byH)) if (names.length >= 3) { const n = Number(hh); (n === 2 || n === 7 || n === 5 || n === 11 || n === 1 ? good : care).push(`${ownerName}-இன் ${names.join(", ")} — ${names.length} கிரகங்களும் ${otherName}-இன் ${n}-ஆம் வீட்டில்${n === 2 ? " (குடும்பம், வாக்கு, செல்வம்) — குடும்ப ஈடுபாடு அதிகம்" : n === 7 ? " — துணை மீது கவனம் அதிகம்" : n === 8 || n === 12 || n === 6 ? " — புரிதலில் பொறுமை தேவை" : ""}.`); } };
+  const stellium = (list, ownerName, otherName) => { const byH = {}; for (const p of list) (byH[p.house] = byH[p.house] || []).push(p.ta); for (const [hh, names] of Object.entries(byH)) if (names.length >= 3) { const n = Number(hh); (n === 2 || n === 7 || n === 5 || n === 11 || n === 1 ? good : care).push(`${taGenitive(ownerName)} ${names.join(", ")} — ${names.length} கிரகங்களும் ${taGenitive(otherName)} ${n}-ஆம் வீட்டில்${n === 2 ? " (குடும்பம், வாக்கு, செல்வம்) — குடும்ப ஈடுபாடு அதிகம்" : n === 7 ? " — துணை மீது கவனம் அதிகம்" : n === 8 || n === 12 || n === 6 ? " — புரிதலில் பொறுமை தேவை" : ""}.`); } };
   stellium(cmp.overlay.aInB, nB, nG); stellium(cmp.overlay.bInA, nG, nB);
   // ── இருவருக்கும் ஒரே நேரத்தில் வரும் சாதகப் புக்திகள் (≥ 60 நாள் வெட்டு) ──
   const commonBhuktis = [];

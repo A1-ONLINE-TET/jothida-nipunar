@@ -67,8 +67,8 @@ function shadbalaFactor(ctx, planetName, roleLabel, factors) {
   const sb = ctx?.shadBala?.find(s => s.ta === planetName);
   if (!sb) return 0;
   const ratio = sb.total / sb.required;
-  if (ratio >= 1) { factors.push({ text: `${roleLabel} ${planetName} ஷட்பலத்தில் தேவையை எட்டுகிறார் (${Math.round(sb.total)}/${sb.required} ரூபா)`, weight: +1 }); return 1; }
-  if (ratio < 0.6) { factors.push({ text: `${roleLabel} ${planetName} ஷட்பலத்தில் மிகக் குறைவு (${Math.round(sb.total)}/${sb.required} ரூபா)`, weight: -1 }); return -1; }
+  if (ratio >= 1) { factors.push({ text: `${roleLabel} ${planetName} ஷட்பலத்தில் தேவையான வலு உள்ளது`, weight: +1 }); return 1; }
+  if (ratio < 0.6) { factors.push({ text: `${roleLabel} ${planetName} ஷட்பலத்தில் வலு குறைவு`, weight: -1 }); return -1; }
   return 0;
 }
 // லக்னவாரி இயல்பு — அதே கிரகம் இந்த லக்னத்திற்கு யோககாரகனா/பாபனா
@@ -434,7 +434,7 @@ export function analyzeHealth(horoscope, grahaBala, ctx) {
     const moonStr = strengthLevel("சந்திரன்", grahaBala);
     if (DUSTHANA.includes(moonHouse) || moonStr.level === "weak") {
       score -= 1;
-      factors.push({ text: `சந்திரன் ${moonHouse}ஆம் வீட்டில்${moonStr.level==="weak"?" (பலவீனம்)":""} — மன அழுத்தம், மனநலனில் கவனம்`, weight: -1 });
+      factors.push({ text: `சந்திரன் ${moonHouse}ஆம் வீட்டில்${moonStr.level==="weak"?" (பலவீனம்)":""} — மன அமைதிக்கு ஓய்வும் பகிர்வும் தேவை`, weight: -1 });
     }
   }
 
@@ -517,7 +517,7 @@ export function analyzeHealth(horoscope, grahaBala, ctx) {
   const DOSHA_EFFECTS = {
     "வாதம்": "நரம்புத் தளர்ச்சி, மூட்டு வலி, வாயுத் தொல்லை, தூக்கமின்மை",
     "பித்தம்": "உஷ்ண நோய்கள், அமிலத்தன்மை/வயிற்றுப் புண், தோல் அலர்ஜி, ரத்தக் கொதிப்பு",
-    "கபம்": "சளி, ஆஸ்துமா/சைனஸ், நுரையீரல், உடல் பருமன், நீர்க்கோவை",
+    "கபம்": "சளி, மூச்சுப் பாதை, உடல் எடை, நீர்த் தேக்கம் — கவனம்",
   };
   const doshaPts = { "வாதம்": 0, "பித்தம்": 0, "கபம்": 0 };
   const addDosha = (d, w) => { if (d) doshaPts[d] += w; };
@@ -551,13 +551,13 @@ export function analyzeHealth(horoscope, grahaBala, ctx) {
   let verdict, verdictColor, summary;
   if (score >= 3) {
     verdict = "மிகச் சிறந்த ஆரோக்கியம்"; verdictColor = "#0d7a30";
-    summary = "வலுவான உடல் அமைப்பு — நல்ல நோய் எதிர்ப்பு சக்தி, நீண்ட ஆயுள்.";
+    summary = "வலுவான உடல் அமைப்பு — நல்ல நோய் எதிர்ப்பு சக்தி, நீடித்த ஆரோக்கியம்.";
   } else if (score >= 1) {
     verdict = "நல்ல ஆரோக்கியம்"; verdictColor = "#0d7a30";
     summary = "பொதுவாக நல்ல உடல்நலம் — சாதாரண கவனம் போதும்.";
   } else if (score >= -1) {
     verdict = "நடுத்தர — கவனம் தேவை"; verdictColor = "#b8860b";
-    summary = "உடல்நலத்தில் சில பலவீனங்கள். சரியான உணவு, யோகா, மருத்துவ பரிசோதனை உதவும்.";
+    summary = "உடல்நலத்தில் சில பகுதிகளுக்குக் கவனம் தேவை. சரியான உணவு, யோகா, வழக்கமான மருத்துவப் பரிசோதனை உதவும்.";
   } else {
     verdict = "⚠ ஆரோக்கியத்தில் கவனம் அவசியம்"; verdictColor = "#cc1a1a";
     summary = "பல காரணிகள் உடல்நலத்தில் கவனம் தேவை என்று காட்டுகின்றன. வழக்கமான மருத்துவ பரிசோதனை, பரிகாரம், ஆரோக்கிய பழக்கம் அவசியம்.";
@@ -628,7 +628,7 @@ export function analyzeCareer(horoscope, grahaBala, dashaData, ctx) {
   } else {
     // Empty 10th — career read from the lord's sign
     const lordSignField = CAREER_FIELDS[h10LordName] || "";
-    factors.push({ text: `10ஆம் வீட்டில் கிரகம் இல்லை — அதிபதி ${h10LordName} அடிப்படையில் துறை: ${lordSignField}`, weight: 0 });
+    factors.push({ text: `10ஆம் வீட்டில் கிரகம் இல்லை — அதிபதி ${h10LordName} காட்டும் துறை: ${lordSignField}`, weight: 0 });
   }
 
   // FACTOR 3: Sun (authority/govt), Saturn (service/labor), Mercury (business) — karma karakas

@@ -2304,8 +2304,8 @@ export default function AstrologyApp() {
             {d.topic === "pregnancy" && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-pregnancy>{d.special.pregnancy.text}</div>}
             {d.topic === "lost" && (
               <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-lost>
-                <div>{t("jk.lostDir")}: {d.special.lost.direction}{d.special.lost.planetDirection ? ` · ${d.special.lost.planetDirection}` : ""}</div>
-                <div>{t("jk.lostPlace")}: {d.special.lost.place}{d.special.lost.planetPlace ? ` · ${d.special.lost.planetPlace}` : ""}</div>
+                <div>{t("jk.lostDir")}: {d.special.lost.direction || "—"}{d.special.lost.planetDirection ? ` · ${d.special.lost.planetDirection}` : ""}</div>
+                <div>{t("jk.lostPlace")}: {d.special.lost.place || "—"}{d.special.lost.planetPlace ? ` · ${d.special.lost.planetPlace}` : ""}</div>
                 {d.special.lost.distance && <div>{t("jk.lostDist")}: {d.special.lost.distance}</div>}
                 {d.special.lost.person && <div>{t("jk.lostPerson")}: {d.special.lost.person.gender} · {d.special.lost.person.color}</div>}
               </div>
@@ -4721,7 +4721,7 @@ export default function AstrologyApp() {
             const K = kpData;
             const chip = (name, strong) => (<span key={name} style={{display:"inline-block",padding:"2px 8px",borderRadius:10,fontSize:12.5,fontWeight:700,margin:"2px 4px 2px 0",background:strong?"#e6f5e8":"#fdf9f3",color:strong?"#1e7d32":"#1f2d4d",border:`1px solid ${strong?"#cfead3":"#efe4d6"}`}}>{tPlanet(name)}</span>);
             const rowStyle = (i) => ({display:"flex",gap:10,padding:"8px 0",borderTop:i?"1px solid #f6efe6":"none",fontSize:13,lineHeight:1.5,alignItems:"flex-start"});
-            const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுள்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
+            const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுர்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
             const rp = new Set(K.ruling ? K.ruling.planets : []);
             return (<>
               {K.ruling && (
@@ -4765,7 +4765,7 @@ export default function AstrologyApp() {
           })()}
 
           {advancedView==="bhava" && (houseSystems || (bhavaChart && bhavaChart.cusps)) && (() => {
-            const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுள்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
+            const names = ["தனு","தனம்","சகஜ","சுக","புத்ர","ரிபு","காமம்","ஆயுர்","பாக்யம்","கர்மம்","லாபம்","விரயம்"];
             const hsData = houseSystems ? houseSystems[bhavaSys] : {
               cusps: bhavaChart.cusps.map(c => ({ house:c.house, deg:c.cuspDeg, rashi:c.rashiName, lord:c.lord })),
               planets: bhavaChart.planets.map(p => ({ ta:p.ta, house:p.bhavaHouse, rashiHouse:p.house, differs:p.bhavaDiff })) };

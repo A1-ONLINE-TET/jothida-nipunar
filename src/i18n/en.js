@@ -976,6 +976,7 @@ export default {
   "deep.v.remedies": "Planetary worship table",
   // ── மறுவடிவமைப்பு 2026-12-01: tab விளக்கவரிகள், கருவி விளக்கங்கள், பொது சொற்கள் ──
   "common.more": "More",
+  "common.close": "Close",
   "common.less": "Less",
   "tab.sub.summary": "All 12 areas at a glance, current dasha, yogas, PDF",
   "tab.sub.palan": "Marriage, career, money, health… 12 areas — verdict, timing, ask",

@@ -1431,7 +1431,7 @@ function calcDoubleTransit(birthMoonRashi, lagnaRashiIdx, jupiterRashi, saturnRa
   const HOUSE_MEANINGS = {
     1:"உடல்/ஆளுமை", 2:"குடும்பம்/செல்வம்", 3:"தைரியம்/சகோதரர்",
     4:"வீடு/தாய்/சுகம்", 5:"குழந்தை/கல்வி/புண்ணியம்", 6:"எதிரி/நோய்/கடன்",
-    7:"திருமணம்/கூட்டாளி", 8:"ஆயுள்/மாற்றம்", 9:"பாக்கியம்/தர்மம்/பயணம்",
+    7:"திருமணம்/கூட்டாளி", 8:"மாற்றம்/மறைவு", 9:"பாக்கியம்/தர்மம்/பயணம்",
     10:"தொழில்/பதவி", 11:"லாபம்/வருமானம்", 12:"செலவு/மோக்ஷம்"
   };
 
@@ -1905,7 +1905,7 @@ function calculateAshtakoota(nak1, nak2, rashi1, rashi2, deg1 = 15, deg2 = 15) {
   const r12 = taraRem(nak1, nak2), r21 = taraRem(nak2, nak1);
   const ok12 = !TARA_BAD_REM.includes(r12), ok21 = !TARA_BAD_REM.includes(r21);
   const tara = ok12 && ok21 ? 3 : ok12 || ok21 ? 1.5 : 0;
-  kootas.push({ name: "தாரை", score: tara, max: 3, bride: `மீதி ${r12}`, groom: `மீதி ${r21}`, meaning: "ஆயுள், நலம், அதிர்ஷ்டம்", desc: tara === 3 ? "இரு திசையிலும் நல்ல தாரை" : tara > 0 ? "ஒரு திசையில் மட்டும் நல்ல தாரை" : "இரு திசையிலும் விபத்/பிரத்யக்/வதை தாரை" });
+  kootas.push({ name: "தாரை", score: tara, max: 3, bride: `மீதி ${r12}`, groom: `மீதி ${r21}`, meaning: "நலம், நல்வாழ்வு, அதிர்ஷ்டம்", desc: tara === 3 ? "இரு திசையிலும் நல்ல தாரை" : tara > 0 ? "ஒரு திசையில் மட்டும் நல்ல தாரை" : "இரு திசையிலும் விபத்/பிரத்யக்/வதை தாரை" });
   // 4. யோனி
   const y1 = YONI[nak1], y2 = YONI[nak2];
   const yoni = yoniScore(y1, y2);
@@ -2344,7 +2344,7 @@ const MAHAPURUSHA_INFO = {
   "புதன்":    {name:"பத்ர யோகம்",  nameEn:"Bhadra Yoga",  effect:"கூர்மையான அறிவு, வணிக வெற்றி, சிறந்த பேச்சாற்றல்"},
   "குரு":     {name:"ஹம்ச யோகம்",  nameEn:"Hamsa Yoga",   effect:"ஞானம், புகழ், ஆன்மீக வளர்ச்சி, நல்லொழுக்கம்"},
   "சுக்கிரன்": {name:"மாளவ்ய யோகம்",nameEn:"Malavya Yoga", effect:"அழகு, செல்வம், கலைத்திறமை, சுகபோகம்"},
-  "சனி":      {name:"சச யோகம்",   nameEn:"Sasa Yoga",    effect:"அதிகாரம், நீண்ட ஆயுள், தலைமைப் பொறுப்பு"},
+  "சனி":      {name:"சச யோகம்",   nameEn:"Sasa Yoga",    effect:"அதிகாரம், உறுதியான உடல், தலைமைப் பொறுப்பு"},
 };
 function detectMahapurushaYogas(placements, lagna) {
   const kendras = [1,4,7,10]; // houses from Lagna
@@ -2579,7 +2579,7 @@ function detectClassicalYogas(placements, lagnaRashiIdx) {
     if (cancelled) {
       yogas.push({
         name:"நீசபங்க ராஜயோகம்", nameEn:"Neechabhanga Raja Yoga", type:"yoga", icon:"⚡",
-        desc:`${debP.ta} ${debP.rashi}-ல் நீசம் — ஆனால் ${reason} → நீசபங்கம்! மிகச் சக்தி வாய்ந்த யோகம், தடைகளை வென்று உயர்வு தரும்`
+        desc:`${debP.ta} ${debP.rashi} ராசியில் நீசம்; ஆனால் ${reason} — நீசபங்கம். சக்தி வாய்ந்த யோகம், தடைகளை வென்று உயர்வு தரும்`
       });
     }
   });
