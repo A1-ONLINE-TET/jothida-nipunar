@@ -441,8 +441,11 @@
 .sa-section i { display: block; width: 40px; height: 2px; background: linear-gradient(90deg, transparent, var(--sa-orange)); border-radius: 2px; }
 .sa-section i:last-child { transform: rotate(180deg); }
 .sa-section .lotus { color: var(--sa-orange); flex-shrink: 0; }
-.sa-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.sa-services .sa-card:last-child:nth-child(3n + 1) { grid-column: 2; } /* 7-ஆவது ஓடு நடுவில் */
+.sa-services { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; } /* 6 நெடுவரிசை = ஒரு ஓடு 2 — கடைசி வரிசையில் 1 அல்லது 2 ஓடு இருந்தால் நடுவில் */
+.sa-services .sa-card { grid-column: span 2; }
+.sa-services .sa-card:last-child:nth-child(3n + 1) { grid-column: 3 / span 2; } /* கடைசி வரிசையில் ஒரே ஓடு → நடுவில் */
+.sa-services .sa-card:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; } /* கடைசி வரிசையில் இரு ஓடு → நடுவில் (8 ஓடுகள், 2026-12-04) */
+.sa-services .sa-card:last-child:nth-child(3n + 2) { grid-column: 4 / span 2; }
 .sa-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 150px; padding: 8px 5px 12px; border-radius: 20px; border: 1.5px solid; cursor: pointer; text-align: center; font-family: inherit; box-shadow: 0 6px 16px rgba(27,58,107,0.06); transition: transform .18s ease, box-shadow .18s ease; }
 .sa-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27,58,107,0.12); }
 .sa-card:active { transform: scale(0.98); }

@@ -61,7 +61,7 @@ try {
   const nav = () => page.locator("nav.bottom-nav button");
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
   await page.locator(".home-v3").waitFor({ timeout: 60000 });
-  ok((await page.locator("[data-home-service]").count()) === 7, "home: 7 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
+  ok((await page.locator("[data-home-service]").count()) === 8, "home: 8 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
   await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); ok((await page.locator("[data-pay-daily]").count()) === 1, "daily: paid AI button"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
   ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); ok((await page.locator("[data-report]").count()) === 9, "result: 9 report rows (ஜாதகக் குறிப்பு இலவசம் உட்பட)"); ok((await page.locator("[data-report-buy]").count()) === 8, "result: all reports locked (no licence)"); await bad("summary");
@@ -92,6 +92,11 @@ try {
   ok(await page.locator("[data-wa-card] [data-wa-phone]").count() === 1 && await page.locator("[data-wa-card] [data-wa-fmt]").count() === 2, "account: WhatsApp எண் புலம் + 2 வடிவப் பொத்தான்");
   await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
   // ராசி & நட்சத்திரம் கண்டறி (2026-12-03) — பொதுக் கருவி, சாதனத்திலேயே கணக்கு
+  // ஜாமக்கோள் — முகப்பு ஓடு → தனித் திரை (2026-12-04): ஆருடம் தேர்வு → தீர்ப்பு → பின் → முகப்பு
+  await page.locator("[data-home-service=jamakkol]").click(); await page.locator("[data-jk-card]").waitFor({ timeout: 15000 });
+  await page.locator("[data-jk-arudam] button").nth(5).click(); await page.locator("[data-jk-run]").click(); await settled(); await page.waitForTimeout(600);
+  ok((await page.locator("[data-jk-verdict]").count()) === 1, "home jamakkol: verdict"); await bad("home jamakkol");
+  await page.locator("[data-back]").click(); await page.locator(".home-v3").waitFor({ timeout: 15000 });
   await page.locator("[data-home-service=rashifinder]").click(); await page.locator("[data-rf-dob]").waitFor({ timeout: 15000 });
   await page.locator("[data-rf-dob]").fill("19.10.2003"); await page.locator("[data-rf-hh]").fill("9"); await page.locator("[data-rf-mm]").fill("15"); await page.waitForTimeout(300);
   ok((await page.locator("[data-rf-item]").count()) === 1 && /பூசம்/.test((await page.textContent("[data-rf-result-card]")) || ""), "rashifinder: 19.10.2003 09:15 → பூசம்");

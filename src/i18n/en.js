@@ -93,6 +93,8 @@ export default {
   "svc.navagraha.d": "Mantra, temple, charity",
   "svc.rashifinder.t": "Rashi & Nakshatra",
   "svc.rashifinder.d": "Find from your birth date",
+  "svc.jamakkol.t": "Jamakkol Arudam",
+  "svc.jamakkol.d": "Instant answer to a question",
   "rf.sub": "Give your birth date, time and place to see your rashi, nakshatra and pada at once.",
   "rf.noTime": "Time unknown",
   "rf.noTimeOn": "Time unknown — tap if you know it",

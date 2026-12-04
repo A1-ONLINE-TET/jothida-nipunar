@@ -93,6 +93,8 @@ export default {
   "svc.navagraha.d": "मंत्र, मंदिर, दान",
   "svc.rashifinder.t": "राशि व नक्षत्र",
   "svc.rashifinder.d": "जन्म तिथि से जानें",
+  "svc.jamakkol.t": "जामक्कोल आरूढम्",
+  "svc.jamakkol.d": "प्रश्न का तुरंत उत्तर",
   "rf.sub": "जन्म तिथि, समय और स्थान दें — आपकी राशि, नक्षत्र और चरण तुरंत।",
   "rf.noTime": "समय ज्ञात नहीं",
   "rf.noTimeOn": "समय ज्ञात नहीं — पता हो तो दबाएँ",
