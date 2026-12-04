@@ -1053,7 +1053,6 @@ export default {
   "jk.lostPerson": "Taken by",
   "jk.sportsFirst": "First team",
   "jk.sportsSecond": "Opponent",
-  "jk.sportsGoals": "Goals:",
   "jk.attrDir": "Direction",
   "jk.attrDmj": "Dhatu · Mula · Jiva",
   "pr.title": "Prashna",

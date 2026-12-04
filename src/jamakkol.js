@@ -70,7 +70,7 @@ export function combineDMJ(list, strongest) {
   return all.find((k) => !set.includes(k));
 }
 
-// ── உச்சம் / ஆட்சி / நீசம் (வழக்கமானவை); ராகு/கேது: நூலின் உதாரணங்கள் (பாடம் 30, 43, 49) — உச்சம் விருச்சிகம், நீசம் ரிஷபம் ⚠ ──
+// ── உச்சம் / ஆட்சி / நீசம் (வழக்கமானவை); ராகு/கேது உச்சம் விருச்சிகம், நீசம் ரிஷபம் — வீமேசரம் (தமிழ் நூல்) + தென்னிந்திய மரபு (madhivanan.in) + நூலின் உதாரணங்கள் (பாடம் 30, 43, 49) உறுதி (2026-12-04 இணையத் தேடல்) ──
 const EXALT = { சூரியன்: 0, சந்திரன்: 1, செவ்வாய்: 9, புதன்: 5, குரு: 3, சுக்கிரன்: 11, சனி: 6, ராகு: 7, கேது: 7 };
 const DEBIL = { சூரியன்: 6, சந்திரன்: 7, செவ்வாய்: 3, புதன்: 11, குரு: 9, சுக்கிரன்: 5, சனி: 0, ராகு: 1, கேது: 1 };
 const OWN = { சூரியன்: [4], சந்திரன்: [3], செவ்வாய்: [0, 7], புதன்: [2, 5], குரு: [8, 11], சுக்கிரன்: [1, 6], சனி: [9, 10], ராகு: [], கேது: [] };
@@ -107,17 +107,6 @@ export function aspectFrac(p, h) { return h === 7 ? 1 : (ASPECT_FRAC[p] || {})[h
 
 // ── நஷ்ட அட்டவணை (பாடம் 16 வரி 2550–2562; உதயம் → ஆருடம் → நஷ்டம்?) — அட்டவணையே பின்பற்றப்பட்டது ⚠ (வரி 2541 வாக்கியம் எதிர்த் திசை) ──
 const LOSS_TABLE = { "6-0": false, "0-6": true, "1-7": true, "7-1": false, "8-2": true, "2-8": false, "9-3": false, "3-9": true, "4-10": false, "10-4": true, "11-5": true, "5-11": false };
-
-// ── விளையாட்டு கோல் எண்ணிக்கை — ஊகித்த விதி (2026-12-03; தேவைப்பட்டால் மாற்றலாம்) ──
-// நூல் பக்கம் 59 ஒரே உதாரணம்: "கடகம் 3 · செவ்வாய் 7 · உச்சம் — 7-இல் 3 போனால் 4" → வெற்றி அணி = |கோள் கதிர் − ராசிக் கதிர்|, தோல்வி அணி = சிறியது.
-// வென்ற ராசியில் நிற்கும்/அதைப் பார்க்கும் வலுவான கோள் (உச்சம் முதலில்); கோள் இல்லையேல் ராசி அதிபதி. "தோராயம்" எனத் திரையில்.
-function sportsGoals(ctx, winRasi, loseRasi) {
-  const cands = ctx.inner.filter((p) => p.rasi === winRasi || aspectsRasi(p.planet, p.rasi, winRasi)).sort((a, b) => (DIGNITY_SCORE[b.dignity] || 1) - (DIGNITY_SCORE[a.dignity] || 1));
-  const planet = cands.length ? cands[0].planet : RASI_LORD[winRasi];
-  const pr = PLANET_RAYS[planet], rr = RASI_RAYS[winRasi];
-  const win = Math.max(Math.abs(pr - rr), 1), lose = Math.max(Math.min(Math.min(pr, rr), win - 1), 0);
-  return { planet, win, lose, text: `சுமார் ${win} : ${lose} (தோராயம்)` };
-}
 
 // ── வீடுகள் (பாடம் 22/44) ──
 const HOUSE_MEANING = ["தன்னிலை", "குடும்பம் · பேச்சு · உணவு", "உடன்பிறப்பு · மறைவு", "தாய் · வீடு · நிலம் · வாகனம்", "புத்திரர் · காதல் · பூர்வ புண்ணியம்", "பகை · பிணி · கடன் · வேலை", "துணை · கூட்டாளி · எதிரி", "குலதெய்வம் · ஐயம் · மறைவு", "தந்தை · தர்மம் · அதிர்ஷ்டம்", "தொழில் · அரசு · ஆக்கம்", "லாபம்", "விரயம் · செலவு"];
@@ -485,7 +474,7 @@ function computeVerdict(ctx, strength) {
     const opp = ctx.opponent;
     const s1 = pointStrength(ctx, udayam, "உதய").score, s2 = pointStrength(ctx, opp, "எதிர்");
     const winner = s1 === s2.score ? "சமம்" : s1 > s2.score ? "முதல் அணி" : "எதிரணி";
-    sports = { first: RASHIS[udayam], firstScore: s1, second: RASHIS[opp], secondScore: s2.score, winner, goals: sportsGoals(ctx, winner === "எதிரணி" ? opp : udayam, winner === "எதிரணி" ? udayam : opp) };
+    sports = { first: RASHIS[udayam], firstScore: s1, second: RASHIS[opp], secondScore: s2.score, winner };
   }
   // 9) பிரிவு வாரியான ஒரு வரி
   const topicLine = topicLineOf(ctx, ah, kh, uk, ut);
@@ -540,8 +529,8 @@ const raysUnit = (dig) => dig === "உச்சம்" ? "நாழிகை" : 
 function computeTiming(ctx) {
   const methods = [];
   const moon = ctx.inner.find((p) => p.planet === "சந்திரன்");
-  // (1) சந்திரன் ராசி → உதயம் எண்ணிக்கை: பாடம் 10 விதி 1 = நாள்; ஒரு ராசிக்கு 2¼ நாள் (நூல் பின்னிணைப்பு "1 ராசிக்கு 2¼ நாள்" + பக்கியநாதன் "ஜாமக்கோள் ஆருடம்" வழிகாட்டி: சந்திரன் ஒரு ராசியில் ≈54 மணி)
-  //     பாடம் 11-இன் "8 ராசிக்கு 20 நாள்" (=2½) நூலின் சொந்த முரண் — 2¼ ஊகித்து எடுத்தது (2026-12-03; தேவைப்பட்டால் MOON_DAYS_PER_RASI மாற்றுக)
+  // (1) சந்திரன் ராசி → உதயம் எண்ணிக்கை: பாடம் 10 விதி 1 = நாள்; ஒரு ராசிக்கு 2¼ நாள் (MOON_DAYS_PER_RASI).
+  //     மூன்று ஆதாரம் உறுதி (2026-12-04 இணையத் தேடல்): (அ) நூல் பின்னிணைப்பு "1 ராசிக்கு 2¼ நாள்"; (ஆ) பக்கியநாதன் வழிகாட்டி "சந்திரன் ஒரு ராசியில் ≈54 மணி" (=2.25); (இ) வானியல் 27.3÷12=2.28. பாடம் 11-இன் "8 ராசிக்கு 20 நாள்" (=2½) நூலின் உள்முரண் மட்டுமே.
   const n1 = countFrom(moon.rasi, ctx.udayam);
   const n1b = Math.round(n1 * MOON_DAYS_PER_RASI);
   methods.push({ method: "சந்திரன்–உதயம்", text: `சந்திர ராசியிலிருந்து உதயம் ${n1} — ${n1} முதல் ${n1b} நாள்` });
