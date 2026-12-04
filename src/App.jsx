@@ -4408,47 +4408,50 @@ export default function AstrologyApp() {
 
           {/* ═══ பிரஸ்னம் (Prashna — current-moment horary) ═══ */}
           {advancedView==="prashna" && (
-            <div style={{...card,marginBottom:12,padding:"16px"}}>
+            <div style={{...card,marginBottom:12,padding:"16px"}} data-pr-card>
               <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
-                பிரஸ்னம்
+                {t("pr.title")}
               </div>
               <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>
-                மனதில் ஒரு கேள்வியை நினைத்துக் கொள்ளுங்கள்.
+                {t("pr.hint")}
               </div>
               <button disabled={prashnaData==="loading"} onClick={async ()=>{ const geo=resolveBirthGeo(formData); setPrashnaData("loading"); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){ setPrashnaData("error"); } }}
-                className="jn-shine" style={{...btnGold, marginBottom:12}}>
-                {prashnaData==="loading" ? t("common.computing") : "இப்போது பிரஸ்னம் போடு"}
+                className="jn-shine" style={{...btnGold, marginBottom:12}} data-pr-run>
+                {prashnaData==="loading" ? t("common.computing") : t("pr.run")}
               </button>
-              {prashnaData==="error" && <div style={{fontSize:13.5,color:"#d32f2f",marginBottom:10}}>{t("common.fetchFail")}</div>}
+              {prashnaData==="error" && <div style={{fontSize:13.5,color:"#d32f2f",marginBottom:10}} data-pr-error>{t("common.fetchFail")}</div>}
 
-              {prashnaData && prashnaData!=="loading" && prashnaData!=="error" && (
+              {prashnaData && prashnaData!=="loading" && prashnaData!=="error" && (() => {
+                const n = prashnaData.now instanceof Date ? prashnaData.now : null;
+                const p2 = (x) => String(x).padStart(2, "0");
+                const when = n ? `${n.toLocaleDateString({ en: "en-IN", hi: "hi-IN" }[getLang()] || "ta-IN", { day:"numeric", month:"long", year:"numeric" })} · ${p2(n.getHours())}:${p2(n.getMinutes())}` : "";
+                return (
                 <div>
-                  <div style={{padding:"10px 12px",borderRadius:10,background:`${prashnaData.verdictColor}12`,border:`1px solid ${prashnaData.verdictColor}30`,marginBottom:10}}>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                      <span style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>தீர்ப்பு</span>
-                      <span style={{fontSize:14,fontWeight:700,color:prashnaData.verdictColor}}>{prashnaData.verdict}</span>
+                  <div style={{padding:"10px 12px",borderRadius:10,background:`${prashnaData.verdictColor}12`,border:`1px solid ${prashnaData.verdictColor}30`,marginBottom:10}} data-pr-verdict>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
+                      <span style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>{t("pr.verdict")}</span>
+                      <span style={{fontSize:14,fontWeight:700,color:prashnaData.verdictColor,textAlign:"right"}}>{prashnaData.verdict}</span>
                     </div>
-                    <div style={{fontSize:13,color:"#3b4a66",marginTop:3}}>{prashnaData.now.toLocaleString("ta-IN")}</div>
+                    {when && <div style={{fontSize:13,color:"#3b4a66",marginTop:3,fontVariantNumeric:"tabular-nums"}} data-pr-when>{when}</div>}
                   </div>
 
-                  <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:10,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 10px"}}>
-                    <div><b>பிரஸ்ன லக்னம்:</b> <span style={{color:"#1b3a6b",fontWeight:700}}>{prashnaData.lagnaName}</span> — {prashnaData.lagnaNature}</div>
-                    <div><b>சந்திரன்:</b> {prashnaData.moonSign} ({prashnaData.moonNak}) — {prashnaData.moonHouse}ஆம் வீடு</div>
+                  <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:10,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 10px"}} data-pr-lagna>
+                    <div><b>{t("pr.lagna")}</b> <span style={{color:"#1b3a6b",fontWeight:700}}>{prashnaData.lagnaName}</span> — {prashnaData.lagnaNature}</div>
+                    <div><b>{t("pr.moon")}</b> {prashnaData.moonSign} ({prashnaData.moonNak}) — {t("pr.houseN", { n: prashnaData.moonHouse })}</div>
                   </div>
 
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>காரணிகள்</div>
+                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>{t("pr.factors")}</div>
+                  <div data-pr-factors>
                   {prashnaData.factors.map((f,i)=>(
                     <div key={i} style={{fontSize:13,color:"#3b4a66",marginBottom:3,display:"flex",gap:6}}>
                       <span style={{color:f.good?"#1e7d32":"#d32f2f",fontWeight:700}}>{f.good?"▲":"▼"}</span>
                       <span>{f.text}</span>
                     </div>
                   ))}
-
-                  <div style={{fontSize:12,color:"#5a6478",marginTop:8,lineHeight:1.5}}>
-                    தத்கால பிரஸ்னம் — கேள்வி கேட்ட தருணத்துக்கு லக்னம். சுபன் கேந்திர/திரிகோணத்தில் = சாதகம், பாபன் லக்னத்தில் = தடை, சந்திரனின் நிலை முக்கியம். (கிருஷ்ணமூர்த்தி பத்ததியின் 249 உப நட்சத்திராதிபதி முறை இங்கு பயன்படுத்தப்படவில்லை.)
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </div>
           )}
 

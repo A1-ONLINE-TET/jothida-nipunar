@@ -1332,15 +1332,16 @@ function calcPrashnaChart(lat, lon) {
   let score = 0; const factors = [];
   h.placements.forEach(p => {
     const house = houseOf(p);
-    if (BEN.includes(p.ta) && (KENDRA.includes(house) || TRIKONA.includes(house))) { score++; factors.push({ good: true, text: `சுபன் ${p.ta} ${house}ஆம் வீட்டில் — சாதகம்` }); }
-    if (MAL.includes(p.ta) && house === 1) { score--; factors.push({ good: false, text: `பாபன் ${p.ta} லக்னத்தில் — தடை` }); }
+    // சந்திரனுக்குத் தனி விதி கீழே — சுபர் விதியில் மீண்டும் எண்ணப்படுவதில்லை (2026-12-04 பயனர் நடைச் சோதனை: இரட்டிப்புக் கணக்கு நீக்கம்)
+    if (p.ta !== "சந்திரன்" && BEN.includes(p.ta) && (KENDRA.includes(house) || TRIKONA.includes(house))) { score++; factors.push({ good: true, text: `சுபன் ${p.ta} ${house}ஆம் வீட்டில் — சாதகம்` }); }
+    if (MAL.includes(p.ta) && house === 1) { score--; factors.push({ good: false, text: `பாபன் ${p.ta} லக்னத்தில் — தாமதம் வரலாம்` }); }
   });
   const moon = h.placements.find(p => p.ta === "சந்திரன்");
   const moonHouse = houseOf(moon);
   if ([1, 4, 5, 7, 9, 10, 11].includes(moonHouse)) { score++; factors.push({ good: true, text: `சந்திரன் ${moonHouse}ஆம் வீட்டில் — நல்ல நிலை` }); }
   else { score--; factors.push({ good: false, text: `சந்திரன் ${moonHouse}ஆம் வீட்டில்${[6,8,12].includes(moonHouse) ? " (துஸ்தானம்)" : ""} — கவனம்` }); }
   const lagnaNature = lagnaIdx % 3 === 0 ? "சரம் (விரைவு பலன்)" : lagnaIdx % 3 === 1 ? "ஸ்திரம் (நிலை/தாமத பலன்)" : "உபயம் (கலப்பு பலன்)";
-  const verdict = score >= 2 ? "சாதகம் (ஆம் நோக்கு)" : score <= -2 ? "பாதகம் (சிரமம்/தடை)" : "நடுத்தரம் (கவனம் தேவை)";
+  const verdict = score >= 2 ? "சாதகம் — கைகூடும்" : score <= -2 ? "கவனம் தேவை — தாமதம் வரலாம்" : "நடுத்தரம் — முயற்சியால் கைகூடும்";
   const verdictColor = score >= 2 ? "#0d7a30" : score <= -2 ? "#cc1a1a" : "#a8710a";
   return {
     now, lagnaName: RASHIS[lagnaIdx], lagnaNature,
