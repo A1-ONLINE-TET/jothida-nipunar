@@ -752,8 +752,8 @@ const RELATED_TOOLS = {
   relgraph: ["drishti","nakbhava","eventtiming"],
   bhava: ["divisional","timesens","bhavabala"], divisional: ["shodashavarga","d10","navamsastrength"], d10: ["divisional","shodashavarga","eventtiming"],
   shodashavarga: ["divisional","d10","ashtakavarga"], ashtakavarga: ["bhavabala","transitoverlay","shodashavarga"], upagrahas: ["bhava","divisional"], kp: ["bhava","nakbhava","eventtiming"],
-  jaimini: ["compare","divisional"], prashna: ["jamakkol","muhurtha","rahukalam"], jamakkol: ["prashna","muhurtha"], compare: ["jaimini","divisional"], biodata: ["chevvai","compare"],
-  rahukalam: ["muhurtha","prashna"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
+  jaimini: ["compare","divisional"], compare: ["jaimini","divisional"], biodata: ["chevvai","compare"],
+  rahukalam: ["muhurtha"], muhurtha: ["rahukalam","periodforecast"], remedies: ["chevvai","kalasarpa","yogas"],
 };
 // பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
 const DEEP_GROUPS = [
@@ -763,7 +763,7 @@ const DEEP_GROUPS = [
   { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
   { gkey: "strength", color: "#3e4c99", items: ["grahabala","unified","shadbala","navamsastrength","avasthas","bhavabala","funcnature","planetcontext","drishti","relgraph"] },
   { gkey: "charts", color: "#226b66", items: ["bhava","kp","divisional","d10","shodashavarga","ashtakavarga","upagrahas"] },
-  { gkey: "special", color: "#6f4c92", items: ["jaimini","prashna","jamakkol","compare","biodata"] },
+  { gkey: "special", color: "#6f4c92", items: ["jaimini","compare","biodata"] }, // ஜாமக்கோள்/பிரச்னம் முகப்பில் மட்டும் (2026-12-04 — இரட்டிப்பு நீக்கம்)
   { gkey: "dayremedy", color: "#99496a", items: ["rahukalam","muhurtha","remedies"] },
 ];
 // கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
