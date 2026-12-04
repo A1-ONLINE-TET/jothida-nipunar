@@ -27,6 +27,7 @@ const handle = async (path, body) => {
     case "/api/daily": { const hh = h(); const dd = c.computeDasha(hh, birth); return { daily: c.computeDailyBundle(hh, dd, birth, body.targetDateISO || null), text: "" }; }
     case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
     case "/api/ask": case "/api/ask-ai": case "/api/ask-deep": { const hh = h(); const ask = await import("../worker/src/ask.js"); const cat = ask.classifyQuestion(body.question || "", body.lastTopic || ""); const d = c.computeConsultation(hh, birth, cat); const r = ask.buildAskAnswer(hh, d.dashaData, body.question || "", { ...d, category: cat, name: birth.name }); return { category: r.category, label: r.label, answer: r.answer, ai: false }; }
+    case "/api/engine": { const eng = await import("../src/engine.js"); return { result: eng[body.fn](...(body.args || [])) }; } // பிரச்னம் (calcPrashnaChart) — முகப்பு ஓடு நடை (2026-12-04)
     case "/api/festivals": case "/api/vratham": return { result: [] };
     case "/api/porutham": { const g = (o) => ({ ...o, lat: Number.isFinite(Number(o.lat)) ? Number(o.lat) : NaN, lon: Number.isFinite(Number(o.lon)) ? Number(o.lon) : NaN, tzOffset: 5.5 }); return { result: c.computePorutham(g(body.bride || {}), g(body.groom || {}), body.ayanamsaKey || "lahiri", { brideTime: !!(body.bride && body.bride.timeGiven), groomTime: !!(body.groom && body.groom.timeGiven) }) }; }
     case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
@@ -61,7 +62,7 @@ try {
   const nav = () => page.locator("nav.bottom-nav button");
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
   await page.locator(".home-v3").waitFor({ timeout: 60000 });
-  ok((await page.locator("[data-home-service]").count()) === 8, "home: 8 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
+  ok((await page.locator("[data-home-service]").count()) === 9, "home: 9 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
   await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); ok((await page.locator("[data-pay-daily]").count()) === 1, "daily: paid AI button"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
   ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); ok((await page.locator("[data-report]").count()) === 9, "result: 9 report rows (ஜாதகக் குறிப்பு இலவசம் உட்பட)"); ok((await page.locator("[data-report-buy]").count()) === 8, "result: all reports locked (no licence)"); await bad("summary");
@@ -96,6 +97,11 @@ try {
   await page.locator("[data-home-service=jamakkol]").click(); await page.locator("[data-jk-card]").waitFor({ timeout: 15000 });
   await page.locator("[data-jk-arudam] button").nth(5).click(); await page.locator("[data-jk-run]").click(); await settled(); await page.waitForTimeout(600);
   ok((await page.locator("[data-jk-verdict]").count()) === 1, "home jamakkol: verdict"); await bad("home jamakkol");
+  await page.locator("[data-back]").click(); await page.locator(".home-v3").waitFor({ timeout: 15000 });
+  // பிரச்னம் — முகப்பு ஓடு → தனித் திரை (2026-12-04)
+  await page.locator("[data-home-service=prashna]").click(); await page.locator("[data-pr-card]").waitFor({ timeout: 15000 });
+  await page.locator("[data-pr-run]").click(); await settled(); await page.waitForTimeout(600);
+  ok((await page.locator("[data-pr-verdict]").count()) === 1, "home prashna: verdict"); await bad("home prashna");
   await page.locator("[data-back]").click(); await page.locator(".home-v3").waitFor({ timeout: 15000 });
   await page.locator("[data-home-service=rashifinder]").click(); await page.locator("[data-rf-dob]").waitFor({ timeout: 15000 });
   await page.locator("[data-rf-dob]").fill("19.10.2003"); await page.locator("[data-rf-hh]").fill("9"); await page.locator("[data-rf-mm]").fill("15"); await page.waitForTimeout(300);

@@ -530,7 +530,7 @@ function markOnboarded() {
   try { localStorage.setItem(ONBOARD_KEY, "1"); } catch (e) { /* storage unavailable — skip */ }
 }
 
-const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19, RASHIFINDER:21, JAMAKKOL:22 };
+const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19, RASHIFINDER:21, JAMAKKOL:22, PRASHNA:23 };
 
 // முகப்பு கேள்வி அட்டைகள் — தட்டினால் FORM → ஜாதகம் → அந்தப் பகுதிக்கு நேரடி
 const HOME_QUESTIONS = [
@@ -1870,7 +1870,8 @@ export default function AstrologyApp() {
       case "festivals":   goTo(SCREEN.FESTIVALS); break;
       case "navagraha":   setToolFrom("home"); goTo(SCREEN.NAVAGRAHA); break;
       case "rashifinder": goTo(SCREEN.RASHIFINDER); break; // ராசி & நட்சத்திரம் கண்டறி (பொதுக் கருவி, 2026-12-03)
-      case "jamakkol":    goTo(SCREEN.JAMAKKOL); break; // ஜாமக்கோள் ஆருடம் — முகப்பு ஓடு (2026-12-04); கருவிகள் › சிறப்பு-இலும் அதே renderer
+      case "jamakkol":    goTo(SCREEN.JAMAKKOL); break;
+      case "prashna":     goTo(SCREEN.PRASHNA); break; // பிரச்னம் — முகப்பு ஓடு (2026-12-04); கருவிகள் › சிறப்பு-இலும் அதே renderer
       case "remedy":      openResultView("remedy"); break;
       default:
         if (String(key).startsWith("need:")) openNeed(key.slice(5), "advisory");
@@ -2144,6 +2145,54 @@ export default function AstrologyApp() {
     </div>
   );
 
+  // பிரச்னம் — ஒரே renderer இரு இடத்தில்: கருவிகள் › சிறப்பு (RESULT) + முகப்பு ஓடு → SCREEN.PRASHNA (2026-12-04)
+  const renderPrashna = () => (
+    <div style={{...card,marginBottom:12,padding:"16px"}} data-pr-card>
+      <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
+        {t("pr.title")}
+      </div>
+      <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>
+        {t("pr.hint")}
+      </div>
+      <button disabled={prashnaData==="loading"} onClick={async ()=>{ const geo=resolveBirthGeo(formData); setPrashnaData("loading"); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){ setPrashnaData("error"); } }}
+        className="jn-shine" style={{...btnGold, marginBottom:12}} data-pr-run>
+        {prashnaData==="loading" ? t("common.computing") : t("pr.run")}
+      </button>
+      {prashnaData==="error" && <div style={{fontSize:13.5,color:"#d32f2f",marginBottom:10}} data-pr-error>{t("common.fetchFail")}</div>}
+
+      {prashnaData && prashnaData!=="loading" && prashnaData!=="error" && (() => {
+        const n = prashnaData.now instanceof Date ? prashnaData.now : null;
+        const p2 = (x) => String(x).padStart(2, "0");
+        const when = n ? `${n.toLocaleDateString({ en: "en-IN", hi: "hi-IN" }[getLang()] || "ta-IN", { day:"numeric", month:"long", year:"numeric" })} · ${p2(n.getHours())}:${p2(n.getMinutes())}` : "";
+        return (
+        <div>
+          <div style={{padding:"10px 12px",borderRadius:10,background:`${prashnaData.verdictColor}12`,border:`1px solid ${prashnaData.verdictColor}30`,marginBottom:10}} data-pr-verdict>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
+              <span style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>{t("pr.verdict")}</span>
+              <span style={{fontSize:14,fontWeight:700,color:prashnaData.verdictColor,textAlign:"right"}}>{prashnaData.verdict}</span>
+            </div>
+            {when && <div style={{fontSize:13,color:"#3b4a66",marginTop:3,fontVariantNumeric:"tabular-nums"}} data-pr-when>{when}</div>}
+          </div>
+
+          <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:10,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 10px"}} data-pr-lagna>
+            <div><b>{t("pr.lagna")}</b> <span style={{color:"#1b3a6b",fontWeight:700}}>{prashnaData.lagnaName}</span> — {prashnaData.lagnaNature}</div>
+            <div><b>{t("pr.moon")}</b> {prashnaData.moonSign} ({prashnaData.moonNak}) — {t("pr.houseN", { n: prashnaData.moonHouse })}</div>
+          </div>
+
+          <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>{t("pr.factors")}</div>
+          <div data-pr-factors>
+          {prashnaData.factors.map((f,i)=>(
+            <div key={i} style={{fontSize:13,color:"#3b4a66",marginBottom:3,display:"flex",gap:6}}>
+              <span style={{color:f.good?"#1e7d32":"#d32f2f",fontWeight:700}}>{f.good?"▲":"▼"}</span>
+              <span>{f.text}</span>
+            </div>
+          ))}
+          </div>
+        </div>
+        );
+      })()}
+    </div>
+  );
   // ஜாமக்கோள் ஆருடம் — ஒரே renderer இரு இடத்தில்: கருவிகள் › சிறப்பு (RESULT) + முகப்பு ஓடு → தனித் திரை SCREEN.JAMAKKOL (2026-12-04 — பிறப்பு விவரம் இல்லாமலும் பயன்படும்)
   const renderJamakkol = () => {
     const JK_TOPIC_KEYS = ["general","work","lost","health","case","travel","money","marriage","job","education","pregnancy","danger","sports"];
@@ -2175,6 +2224,7 @@ export default function AstrologyApp() {
     return (
       <div style={{...card,marginBottom:12,padding:"16px"}} data-jk-card>
         <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>{t("jk.title")}</div>
+        <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>{t("jk.hint")}</div>
         <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>{t("jk.arudamPick")}</div>
         <div role="radiogroup" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:6,marginBottom:10}} data-jk-arudam>
           {RASHIS.map((r, i) => (
@@ -2261,6 +2311,14 @@ export default function AstrologyApp() {
       <div style={{...container, paddingTop:18, paddingBottom:104}}>
         <BackLink onClick={()=>goTo(SCREEN.HOME)} label={t("common.back")} />
         {renderJamakkol()}
+      </div>
+    </div>
+  );
+  if(screen===SCREEN.PRASHNA) return (
+    <div style={base}>
+      <div style={{...container, paddingTop:18, paddingBottom:104}}>
+        <BackLink onClick={()=>goTo(SCREEN.HOME)} label={t("common.back")} />
+        {renderPrashna()}
       </div>
     </div>
   );
@@ -4517,53 +4575,7 @@ export default function AstrologyApp() {
           )}
 
           {/* ═══ பிரஸ்னம் (Prashna — current-moment horary) ═══ */}
-          {advancedView==="prashna" && (
-            <div style={{...card,marginBottom:12,padding:"16px"}} data-pr-card>
-              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #5565b8",lineHeight:1.4}}>
-                {t("pr.title")}
-              </div>
-              <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>
-                {t("pr.hint")}
-              </div>
-              <button disabled={prashnaData==="loading"} onClick={async ()=>{ const geo=resolveBirthGeo(formData); setPrashnaData("loading"); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){ setPrashnaData("error"); } }}
-                className="jn-shine" style={{...btnGold, marginBottom:12}} data-pr-run>
-                {prashnaData==="loading" ? t("common.computing") : t("pr.run")}
-              </button>
-              {prashnaData==="error" && <div style={{fontSize:13.5,color:"#d32f2f",marginBottom:10}} data-pr-error>{t("common.fetchFail")}</div>}
-
-              {prashnaData && prashnaData!=="loading" && prashnaData!=="error" && (() => {
-                const n = prashnaData.now instanceof Date ? prashnaData.now : null;
-                const p2 = (x) => String(x).padStart(2, "0");
-                const when = n ? `${n.toLocaleDateString({ en: "en-IN", hi: "hi-IN" }[getLang()] || "ta-IN", { day:"numeric", month:"long", year:"numeric" })} · ${p2(n.getHours())}:${p2(n.getMinutes())}` : "";
-                return (
-                <div>
-                  <div style={{padding:"10px 12px",borderRadius:10,background:`${prashnaData.verdictColor}12`,border:`1px solid ${prashnaData.verdictColor}30`,marginBottom:10}} data-pr-verdict>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
-                      <span style={{fontSize:13,fontWeight:700,color:"#1b3a6b"}}>{t("pr.verdict")}</span>
-                      <span style={{fontSize:14,fontWeight:700,color:prashnaData.verdictColor,textAlign:"right"}}>{prashnaData.verdict}</span>
-                    </div>
-                    {when && <div style={{fontSize:13,color:"#3b4a66",marginTop:3,fontVariantNumeric:"tabular-nums"}} data-pr-when>{when}</div>}
-                  </div>
-
-                  <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.7,marginBottom:10,background:"#fdf9f3",border:"1px solid #efe4d6",borderRadius:12,padding:"8px 10px"}} data-pr-lagna>
-                    <div><b>{t("pr.lagna")}</b> <span style={{color:"#1b3a6b",fontWeight:700}}>{prashnaData.lagnaName}</span> — {prashnaData.lagnaNature}</div>
-                    <div><b>{t("pr.moon")}</b> {prashnaData.moonSign} ({prashnaData.moonNak}) — {t("pr.houseN", { n: prashnaData.moonHouse })}</div>
-                  </div>
-
-                  <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",marginBottom:4}}>{t("pr.factors")}</div>
-                  <div data-pr-factors>
-                  {prashnaData.factors.map((f,i)=>(
-                    <div key={i} style={{fontSize:13,color:"#3b4a66",marginBottom:3,display:"flex",gap:6}}>
-                      <span style={{color:f.good?"#1e7d32":"#d32f2f",fontWeight:700}}>{f.good?"▲":"▼"}</span>
-                      <span>{f.text}</span>
-                    </div>
-                  ))}
-                  </div>
-                </div>
-                );
-              })()}
-            </div>
-          )}
+          {advancedView==="prashna" && renderPrashna()}
 
           {/* ═══ ஜாமக்கோள் ஆருடம் (2026-12-03 — src/jamakkol.js, /api/jamakkol; தனிக் கருவி, இலவசம் — பிறப்பு விவரம் தேவையில்லை) ═══ */}
           {advancedView==="jamakkol" && renderJamakkol()}
