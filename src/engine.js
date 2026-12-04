@@ -2206,6 +2206,8 @@ function calcSadeSati(birthMoonRashi, saturnTodayRashi) {
   if (houseFromMoon === 2)  return { active:true, isEzharai:true, phase:"பாதச் சனி", stage:"கடைசி இரண்டரை ஆண்டு", phaseEn:"Setting Phase", desc:"ஏழரைச் சனியின் இறுதிக் கட்டம்: சனி உங்கள் ராசிக்கு 2ஆம் இடத்தில். குடும்பம், பொருளாதாரம், பேச்சில் கவனம் தேவை.", severity:"caution" };
   if (houseFromMoon === 8)  return { active:true, isEzharai:false, phase:"அஷ்டமச் சனி", stage:"", phaseEn:"Ashtama Shani", desc:"சனி உங்கள் ராசிக்கு 8ஆம் இடத்தில் — ஆரோக்கியம், எதிர்பாராத சிக்கல்களில் கவனம் தேவை.", severity:"caution" };
   if (houseFromMoon === 4)  return { active:true, isEzharai:false, phase:"அர்த்தாஷ்டமச் சனி", stage:"", phaseEn:"Ardhashtama Shani", desc:"சனி உங்கள் ராசிக்கு 4ஆம் இடத்தில் — மனநிலை, வீடு தொடர்பான விஷயங்களில் கவனம்.", severity:"caution" };
+  // 7 = கண்டகச் சனி — பரிகாரத் திட்டம், முழு அறிக்கை, பொருத்தம் ஏற்கனவே இதை நடப்புக் காலமாகச் சொல்கின்றன; எல்லா இடத்திலும் ஒரே நிலை (2026-12-04 ஆடிட்)
+  if (houseFromMoon === 7)  return { active:true, isEzharai:false, phase:"கண்டகச் சனி", stage:"", phaseEn:"Kandaka Shani", desc:"சனி உங்கள் ராசிக்கு 7ஆம் இடத்தில் — உறவு, கூட்டு முயற்சிகளில் பொறுமை தேவை.", severity:"caution" };
   return { active:false, isEzharai:false, phase:"ஏழரைச் சனி இல்லை", stage:"", phaseEn:"No Sade Sati", desc:"தற்போது ஏழரைச் சனி இல்லை. சனியின் கோசார (பெயர்ச்சி) பலனைத் தனியே கீழே பார்க்கவும்.", severity:"none" };
 }
 
@@ -5792,7 +5794,7 @@ const SANI_TRANSIT_EFFECTS = {
   4: {effect:"அசுபம்",desc:"வீடு/வாகன பிரச்சனை, தாயார் ஆரோக்கியம் பாதிக்கும், மனநிம்மதி குறையும்."},
   5: {effect:"அசுபம்",desc:"குழந்தை சம்பந்த கவலை, படிப்பில் தடை, முதலீட்டு நஷ்டம்."},
   6: {effect:"சுபம்",desc:"எதிரிகள் அழிவு, கடன் தீரும், நோய் குணமாகும், வழக்கில் வெற்றி."},
-  7: {effect:"அசுபம்",desc:"கண்டச் சனி — திருமண வாழ்க்கையில் சிக்கல், கூட்டாளிகளுடன் பிரச்சனை, சுகம் குறையும்."},
+  7: {effect:"அசுபம்",desc:"கண்டகச் சனி — திருமண வாழ்க்கையில் சிக்கல், கூட்டாளிகளுடன் பிரச்சனை, சுகம் குறையும்."},
   8: {effect:"அசுபம்",desc:"அஷ்டமச் சனி — உடல்நலம், பணம், எதிர்பாராத சிக்கல்களில் கூடுதல் கவனம் தேவை."},
   9: {effect:"அசுபம்",desc:"தந்தை ஆரோக்கியம் பாதிப்பு, யாத்திரை தடை, பாக்கிய குறைவு. புண்ணியக் கடன் செய்யவும்."},
   10: {effect:"அசுபம்",desc:"தொழிலில் மாற்றம், பதவி இழப்பு அல்லது மாற்றம், கடின உழைப்பு தேவை."},
@@ -5837,6 +5839,7 @@ function calcPlanetTransitAnalysis(birthMoonRashiIdx, transitPlacements, birthNa
       isSadeSati,
       sadeSatiPhase,
       isAshtama: saniHouse === 8,
+      isArdhashtama: saniHouse === 4,
       isKandaka: saniHouse === 7
     } : null,
     guru: jupiter ? {
@@ -6387,9 +6390,10 @@ function rashiIngressAt(ta, loMs, hiMs, lat = 13.0827, lon = 80.2707, ayanamsaKe
   while (hi - lo > 1000) { const mid = Math.round((lo + hi) / 2); if (rOf(mid) === r0) lo = mid; else hi = mid; } // வினாடிக்கு — கோசார அட்டவணையின் அதே நுணுக்கம்
   return new Date(hi);
 }
-function calcPeriodForecast(natal, period = "week", startISO = null) {
+function calcPeriodForecast(natal, period = "week", startISO = null, daysOverride = null) {
   const { placements, lagna, lat = 13.0827, lon = 80.2707, ayanamsaKey = "lahiri", dobISO, time24 } = natal;
-  const days = period === "month" ? 30 : 7;
+  // daysOverride = நாட்காட்டி மாதத்தின் நாட்கள் (ஆண்டு அறிக்கை: 28–31) — இல்லையேல் வாரம் 7 / மாதம் 30
+  const days = Number.isInteger(daysOverride) && daysOverride >= 1 && daysOverride <= 31 ? daysOverride : period === "month" ? 30 : 7;
   const moonP = placements.find(p => p.ta === "சந்திரன்");
   // 2026-12-04 (இணைப்பு ஆடிட்): துல்லிய சந்திர தீர்க்காம்சம் (fullLongExact) + வினாடி — முதன்மைத் தசை அட்டவணையின் அதே anchor.
   // முன்பு 0.01° வட்டம் → புக்தி முடிவுத் தேதி தசை tab-இலிருந்து ±3 நாள் வரை வேறுபட்டது.
@@ -6402,7 +6406,8 @@ function calcPeriodForecast(natal, period = "week", startISO = null) {
   const av = calcAshtakavarga(placements, lagna);
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   // தாரா பலம்: பிறப்பு நட்சத்திரத்திலிருந்து எண்ணிய 9-சுழற்சி — ஜென்ம, சம்பத், விபத், க்ஷேம, பிரத்யக், சாதன, நைதன, மித்ர, பரம மித்ர
-  const TARA = ["ஜென்ம", "சம்பத்", "விபத்", "க்ஷேம", "பிரத்யக்", "சாதன", "நைதன", "மித்ர", "பரம மித்ர"];
+  // பெயர்கள் = நாட்காட்டி/தினப்பலன் காட்டும் `TARA_TYPES` பெயர்களே (சாதக, வத, மைத்ர, பரம மைத்ர) — ஒரே தாரைக்கு இரு சொல் வேண்டாம்
+  const TARA = TARA_TYPES.map((x) => x.name.replace(/ தாரை$/, ""));
   const TARA_GOOD = new Set([1, 3, 5, 7, 8]);
   const TARA_BAD = new Set([2, 4, 6]);
   const track = {}; const changes = []; const goodDays = []; const cautionDays = []; const chandrashtama = [];
@@ -6421,7 +6426,12 @@ function calcPeriodForecast(natal, period = "week", startISO = null) {
     }
     const moon = tp.find(p => p.ta === "சந்திரன்");
     if (moon) {
-      const tIdx = ((moon.nakIdx - birthNak + 27) % 27) % 9;
+      // தாரை = நாளின் நட்சத்திரம் (உதய காலம்) — நாட்காட்டி, தினப்பலனின் அதே நாள் மதிப்பு; சந்திர ராசி/சந்திராஷ்டமம் 06:00 நிலை
+      let dayNak = moon.nakIdx;
+      try { const sr = calcSunriseSunset(date, lat, lon, _tz).sunrise; const p2 = (n) => String(n).padStart(2, "0");
+        if (sr && !(sr.h === 6 && sr.m === 0)) { const hs = generateHoroscope(iso(date), `${p2(sr.h)}:${p2(sr.m)}`, lat, lon, true, ayanamsaKey); const mS = hs.placements.find(p => p.ta === "சந்திரன்"); if (mS && mS.nakIdx >= 0) dayNak = mS.nakIdx; }
+      } catch (_) { /* உதயக் கணக்கு இல்லையெனில் 06:00 நட்சத்திரம் */ }
+      const tIdx = ((dayNak - birthNak + 27) % 27) % 9;
       const day = { date: iso(date), tara: TARA[tIdx], taraIdx: tIdx, moonRashi: RASHIS[moon.rashiIdx] };
       if (((moon.rashiIdx - birthMoonRashi + 12) % 12) === 7) { chandrashtama.push(day.date); cautionDays.push({ ...day, reason: "சந்திராஷ்டமம்" }); }
       else if (TARA_GOOD.has(tIdx)) goodDays.push(day);

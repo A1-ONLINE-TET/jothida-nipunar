@@ -663,7 +663,7 @@ export function analyzeCareer(horoscope, grahaBala, dashaData, ctx) {
 
   // FACTOR 6: Current dasha lord's relation to 10th house
   if (dashaData && dashaData.dashas) {
-    const now = new Date();
+    const now = ctx?.now || new Date(); // சேவையகத்தில் ctx.now = civilNow() (UTC கடிகாரம் அல்ல)
     const md = dashaData.dashas.find(d => now >= d.startDate && now < d.endDate);
     if (md) {
       const dashaLordP = find(md.name);

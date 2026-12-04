@@ -351,7 +351,7 @@ export function computeRemedyPlan(h, R, birth) {
   const transitItems = [];
   const sani = R.planetTransitAnalysis?.sani;
   if (sani) {
-    const kind = sani.isSadeSati ? "ஏழரைச் சனி" : sani.isAshtama ? "அஷ்டம சனி" : sani.isKandaka ? "கண்டக சனி" : null;
+    const kind = sani.isSadeSati ? "ஏழரைச் சனி" : sani.isAshtama ? "அஷ்டம சனி" : sani.isArdhashtama ? "அர்த்தாஷ்டம சனி" : sani.isKandaka ? "கண்டக சனி" : null;
     if (kind) {
       const natal = diag["சனி"]; const sr = PLANET_REMEDIES["சனி"];
       const strongNatal = natal && natal.composite != null && natal.composite >= 60;
@@ -367,7 +367,7 @@ export function computeRemedyPlan(h, R, birth) {
         stage: "now", stageLabel: "இப்போதே", until,
         root: [`கோசார சனி ${sani.currentRashi} ராசியில் — உங்கள் ஜென்ம ராசி (${h.moonRashi})க்கு ${sani.houseFromMoon}ஆம் இடம்`, (() => { const t = clean(String(sani.desc || "").split(/\.\s/)[0]).replace(/\.$/, ""); return t ? `இக்கட்டத்துக்கு மரபு கூறும் பலன்: ${t}` : ""; })()].filter(Boolean),
         role: soft.length ? soft : ["சனி தண்டிப்பவர் அல்ல, ஒழுங்குபடுத்துபவர் — இக்காலத்தில் பொறுமையும் ஒழுக்கமும்தான் உண்மையான பரிகாரம்."],
-        affects: sani.isSadeSati ? ["மன அழுத்தம்", "குடும்பம் · பணம்", "உடல் சோர்வு"] : sani.isAshtama ? ["ஆரோக்கியம்", "எதிர்பாராத செலவு"] : ["கூட்டு · உறவு", "பயணம்"],
+        affects: sani.isSadeSati ? ["மன அழுத்தம்", "குடும்பம் · பணம்", "உடல் சோர்வு"] : sani.isAshtama ? ["ஆரோக்கியம்", "எதிர்பாராத செலவு"] : sani.isArdhashtama ? ["வீடு · வாகனம்", "மன அமைதி"] : ["கூட்டு · உறவு", "பயணம்"],
         approach: "pacify", approachLabel: "பொறுமை + சனி வழிபாடு",
         approachWhy: "இது ஜாதகக் குறை அல்ல; எல்லோருக்கும் சுழற்சியில் வரும் காலகட்டம். காலம் முடியும்போது தானாக விலகும் — அதுவரை நிதானமும் சேவையும் தாக்கத்தைக் குறைக்கும்.",
         steps: [
@@ -383,8 +383,8 @@ export function computeRemedyPlan(h, R, birth) {
         score: (sani.isSadeSati && sani.houseFromMoon === 1) || sani.isAshtama ? 6 : strongNatal ? 3.5 : 5,
       });
     } else {
-      doshas.push({ key: "sani", name: "ஏழரை / அஷ்டம சனி", status: "absent", label: "இல்லை" });
-      noNeed.push({ title: "ஏழரைச் சனி · அஷ்டம சனி", why: `தற்போது இல்லை — கோசார சனி உங்கள் ராசிக்கு ${sani.houseFromMoon}ஆம் இடத்தில்.` });
+      doshas.push({ key: "sani", name: "ஏழரைச் சனி", status: "absent", label: "இல்லை" });
+      noNeed.push({ title: "ஏழரைச் சனி", why: `தற்போது இல்லை — கோசார சனி உங்கள் ராசிக்கு ${sani.houseFromMoon}ஆம் இடத்தில்.` });
     }
   }
 

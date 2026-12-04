@@ -14,7 +14,7 @@ import { computeFullReport, computeIntegrated, taGenitive } from "./compute.js";
 import { computeRemedyPlan } from "./remedy.js";
 import { computePersonality, personalityForNeed, behaviorLine } from "../../src/psychology.js";
 import { kindText } from "../../src/kind-tone.js";
-import { RASHIS, RASHI_LORD_NAME, NAKSHATRAS, getNakshatraLord, GRAHA_FRIENDSHIP } from "../../src/engine.js";
+import { RASHIS, RASHI_LORD_NAME, NAKSHATRAS, getNakshatraLord, GRAHA_FRIENDSHIP, civilNow, setEngineTimezone } from "../../src/engine.js";
 import { PLANET_IN_HOUSE } from "../../src/bhava-phalam.js";
 import {
   voc, nm, LAGNA_TRAITS, MOON_TRAITS, NAK_TRAITS, WEEKDAY_TRAITS, TITHI_TRAITS, YOGA_TRAITS, KARANA_TRAITS,
@@ -100,7 +100,10 @@ export function buildFullReportDoc(h, birth, opts = {}) {
   const R = computeFullReport(h, birth);
   let IG = null; try { IG = computeIntegrated(h, birth, null); } catch (_) { IG = null; }
   let plan = null; try { plan = computeRemedyPlan(h, R, birth); } catch (_) { plan = null; }
-  const now = opts.now instanceof Date ? opts.now : new Date();
+  // "இப்போது" = ஜாதகரின் நேர மண்டலத்தின் கடிகாரம் (சேவையகம் UTC — new Date() எனில் IST 05:30 வரை நேற்றைய தேதி, புக்தி மாற்றம் 5½ மணி தாமதம்).
+  // பரிகாரத் திட்டம் engine மண்டலத்தை IST ஆக்குவதால் அதன் பின் மீண்டும் அமை.
+  setEngineTimezone(Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5);
+  const now = opts.now instanceof Date ? opts.now : civilNow();
   const name = nm(birth.name);
   const V = voc(birth.name);
   const pl = h.placements;
@@ -305,7 +308,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
           : `உங்கள் ஜாதகத்தில் செவ்வாய் தோஷம் இல்லை — திருமண விஷயத்தில் இந்தக் கவலை தேவையில்லை.`,
       }]) : null,
       ks ? boxes("கால சர்ப்ப அமைப்பு", [{ tone: ks.present ? "care" : "good", title: ks.present ? `${ks.type || "கால சர்ப்பம்"}${ks.partial ? " (பகுதி)" : ""}` : "இல்லை", text: ks.present ? `${ks.direction || ""} ${ks.desc || "ராகு–கேது அச்சுக்குள் எல்லாக் கிரகங்களும் — வாழ்வில் ஏற்ற இறக்கம் அதிகம்; ஆனால் முயற்சியால் பெரும் உயர்வும் இதே அமைப்பில் வரும். ராகு–கேது வழிபாடு மனதை நிலைப்படுத்தும்."}` : "ராகு–கேது அச்சு உங்கள் கிரகங்களை முழுமையாகச் சுற்றவில்லை — இந்தக் கவலை தேவையில்லை." }]) : null,
-      sani ? boxes("ஏழரைச் சனி", [{ tone: sani.isSadeSati || sani.isAshtama ? "care" : "good", title: sani.isSadeSati ? `இப்போது ${sani.sadeSatiPhase || "ஏழரைச் சனி"}` : sani.isAshtama ? "இப்போது அஷ்டமச் சனி" : sani.isKandaka ? "இப்போது கண்டகச் சனி" : "இப்போது ஏழரைச் சனி இல்லை", text: `சனி இப்போது ${sani.currentRashi} ராசியில், உங்கள் சந்திரனிலிருந்து ${ORD(sani.houseFromMoon)} வீட்டில் — ${sani.effect}. ${sani.desc || ""}${sani.isSadeSati ? " இந்தக் காலத்தில் பொறுமை, ஒழுங்கு, சனி வழிபாடு, ஏழைகளுக்கு உதவி — இவை சுமையைக் குறைக்கும்." : ""}` }]) : null,
+      sani ? boxes("ஏழரைச் சனி", [{ tone: sani.isSadeSati || sani.isAshtama ? "care" : sani.isArdhashtama || sani.isKandaka ? "neutral" : "good", title: sani.isSadeSati ? `இப்போது ${sani.sadeSatiPhase || "ஏழரைச் சனி"}` : sani.isAshtama ? "இப்போது அஷ்டமச் சனி" : sani.isArdhashtama ? "இப்போது அர்த்தாஷ்டமச் சனி" : sani.isKandaka ? "இப்போது கண்டகச் சனி" : "இப்போது ஏழரைச் சனி இல்லை", text: `சனி இப்போது ${sani.currentRashi} ராசியில், உங்கள் சந்திரனிலிருந்து ${ORD(sani.houseFromMoon)} வீட்டில் — ${sani.effect}. ${sani.desc || ""}${sani.isSadeSati ? " இந்தக் காலத்தில் பொறுமை, ஒழுங்கு, சனி வழிபாடு, ஏழைகளுக்கு உதவி — இவை சுமையைக் குறைக்கும்." : ""}` }]) : null,
     ].filter(Boolean),
   });
 

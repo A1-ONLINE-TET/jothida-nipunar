@@ -212,7 +212,7 @@ export async function apiRasiPalan(rashiIdx, targetDateISO = null, geo = null, a
 }
 // மாத சுப நாட்கள் (+ ஜென்ம நட்சத்திரம்/ராசி இருந்தால் தாரா பலம், சந்திராஷ்டமம்).
 export async function apiMuhurtaMonth(year, month, geo = null, birthNakIdx = null, birthMoonRashi = null) {
-  const { result } = await post("/api/muhurta-month", { year, month, lat: geo?.lat, lon: geo?.lon, birthNakIdx, birthMoonRashi });
+  const { result } = await post("/api/muhurta-month", { year, month, lat: geo?.lat, lon: geo?.lon, tz: geo?.tz || undefined, birthNakIdx, birthMoonRashi });
   return result || [];
 }
 // ராசி பலன் — "week" | "month" | "year" (கோசாரக் கணக்கு).

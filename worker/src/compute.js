@@ -563,6 +563,7 @@ export function computeIntegrated(h, birth, category = null, opts = {}) {
   const etCache = new Map(); // business + career share the "career" topic
   const eventTimingFor = (evKey) => { if (!etCache.has(evKey)) etCache.set(evKey, calcEventTiming(evKey, deps)); return etCache.get(evKey); };
   const modules = moduleContext(h, birth, r, category);
+  useZone(birth); // கருவிப் பிரிவுகள் (பரிகாரத் திட்டம், மாத நாட்காட்டி) engine மண்டலத்தை IST ஆக்குகின்றன — காலக் கணிப்புக்கு முன் ஜாதகரின் மண்டலம்
   const out = buildIntegratedReport(h, birth, r, { category, gochara, sadeSati, nakBhava, eventTimingFor, modules });
   // Mode 2 carries the relationship graph (structured links the categories were read from)
   if (!category && opts.graph) { try { out.graph = buildRelationshipGraph(h, r, { gochara }); } catch (_) { out.graph = null; } }
@@ -701,11 +702,11 @@ export function computeTimeSensitivity(birth) {
   return calcTimeSensitivityScan(birth.dobISO, birth.time24, birth.lat, birth.lon, birth.ayanamsaKey, birth.tzOffset);
 }
 
-export function computePeriodForecast(h, birth, period = "week", startISO = null) {
+export function computePeriodForecast(h, birth, period = "week", startISO = null, days = null) {
   useZone(birth);
   return calcPeriodForecast(
     { placements: h.placements, lagna: h.lagna, lat: birth.lat, lon: birth.lon, ayanamsaKey: birth.ayanamsaKey, dobISO: birth.dobISO, time24: birth.time24 },
-    period, startISO,
+    period, startISO, days,
   );
 }
 
@@ -818,7 +819,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
     const un = (ta) => (R.unifiedStrength || []).find((u) => u.ta === ta) || null;
     const kp = h.placements.find((p) => p.ta === karakaName);
     const occupants = h.placements.filter((p) => p.house === 7).map((p) => p.ta);
-    let kalaSarpa = null; try { kalaSarpa = detectKalaSarpa(h.placements); } catch (_) { kalaSarpa = null; }
+    let kalaSarpa = null; try { kalaSarpa = detectKalaSarpa(h.placements, h.lagna); } catch (_) { kalaSarpa = null; } // லக்னத்துடன் — ஜாதக அறிக்கையின் அதே வகைப் பெயர்
     const sani = R.planetTransitAnalysis ? R.planetTransitAnalysis.sani : null;
     let timing = null;
     try { const ig = computeIntegrated(h, b, "marriage"); const cat = ig.block || (ig.categories || []).find((c) => c.key === "marriage"); timing = cat && cat.timing ? cat.timing : null; } catch (_) { timing = null; }
@@ -867,7 +868,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
       karaka: { name: karakaName, rashi: kp ? kp.rashi : "", house: kp ? kp.house : null, status: gb(karakaName) ? gb(karakaName).status : "", tier: un(karakaName) ? un(karakaName).tier : "", combust: !!(kp && kp.isCombust), retro: !!(kp && kp.isRetrograde) },
       timing: timing ? { mood: timing.mood, windows: (timing.windows || []).map((w) => ({ start: w.start, end: w.end, md: w.md, ad: w.ad })), next: timing.next || null } : null,
       kalaSarpa: kalaSarpa ? { present: !!kalaSarpa.present, type: kalaSarpa.type || "", partial: !!kalaSarpa.partial } : null,
-      saniNow: sani ? { isSadeSati: !!sani.isSadeSati, phase: sani.sadeSatiPhase || "", isAshtama: !!sani.isAshtama, isKandaka: !!sani.isKandaka, houseFromMoon: sani.houseFromMoon, rashi: sani.currentRashi } : null,
+      saniNow: sani ? { isSadeSati: !!sani.isSadeSati, phase: sani.sadeSatiPhase || "", isAshtama: !!sani.isAshtama, isArdhashtama: !!sani.isArdhashtama, isKandaka: !!sani.isKandaka, houseFromMoon: sani.houseFromMoon, rashi: sani.currentRashi } : null,
     };
   };
   const bride = each(h1, b1, "குரு");
@@ -933,7 +934,7 @@ function poruthamFull(h1, b1, h2, b2, ctx) {
   const eff = (c) => !!(c && c.present && !c.cancelled);
   const cvT = (c) => !c ? { t: "—", tone: "mid" } : !c.present ? { t: "இல்லை", tone: "good" } : c.cancelled ? { t: "உண்டு — நிவர்த்தி", tone: "mid" } : { t: c.severityText || "உண்டு", tone: "care" };
   const ksT = (k) => !k ? { t: "—", tone: "mid" } : k.present ? { t: k.type || (k.partial ? "உண்டு (பகுதி)" : "உண்டு"), tone: "care" } : { t: "இல்லை", tone: "good" };
-  const snT = (x) => !x ? { t: "—", tone: "mid" } : x.isSadeSati ? { t: `ஏழரைச் சனி — ${x.phase || ""}`.trim(), tone: "care" } : x.isAshtama ? { t: "அஷ்டமச் சனி", tone: "care" } : x.isKandaka ? { t: "கண்டகச் சனி", tone: "mid" } : { t: `இல்லை (சனி ${x.houseFromMoon}-இல்)`, tone: "good" };
+  const snT = (x) => !x ? { t: "—", tone: "mid" } : x.isSadeSati ? { t: `ஏழரைச் சனி — ${x.phase || ""}`.trim(), tone: "care" } : x.isAshtama ? { t: "அஷ்டமச் சனி", tone: "care" } : x.isArdhashtama ? { t: "அர்த்தாஷ்டமச் சனி", tone: "mid" } : x.isKandaka ? { t: "கண்டகச் சனி", tone: "mid" } : { t: `இல்லை (சனி ${x.houseFromMoon}-இல்)`, tone: "good" };
   const tenR = (n) => { const r = ctx.ten.results.find((x) => x.name === n); return r ? { t: r.ok ? "பொருந்தும்" : "பொருந்தாது", tone: r.ok ? "good" : "care" } : { t: "—", tone: "mid" }; };
   const doshas = [
     { name: "செவ்வாய் தோஷம்", bride: cvT(ctx.chevvai && ctx.chevvai.bride), groom: cvT(ctx.chevvai && ctx.chevvai.groom), note: ctx.chevvai ? (eff(ctx.chevvai.bride) === eff(ctx.chevvai.groom) ? "சமநிலை" : "சமநிலை இல்லை — பரிகாரம் / ஜோதிடர் ஆலோசனை") : "" },
@@ -1011,6 +1012,12 @@ export function computeRasiPalan(rashiIdx, targetDateISO, lat = 13.0827, lon = 8
   const today = getTodayTranist(lat, lon, targetDate, ayanamsaKey);
   const g = calculateGochara(rashiIdx, today.placements);
   const weekday = today.dateObj.getDay();
+  // நாளின் திதி/நட்சத்திரம்/யோகம்/கரணம் = உதய காலம் (தினப்பலன், முகப்பு, நாட்காட்டியின் அதே மதிப்பு); கோசாரம் மட்டும் கேட்ட கணத்தில்.
+  try {
+    const sr = calcSunriseSunset(today.dateObj, lat, lon, 5.5).sunrise; const d = today.dateObj; const p2 = (n) => String(n).padStart(2, "0");
+    const hs = generateHoroscope(`${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, `${p2(sr.h)}:${p2(sr.m)}`, lat, lon, true, ayanamsaKey);
+    today.tithi = hs.tithi; today.paksham = hs.paksham; today.nakshatra = hs.nakshatra; today.yogam = hs.yogam; today.karanam = hs.karanam;
+  } catch (_) { /* உதயக் கணக்கு இல்லையெனில் கேட்ட கணத்தின் மதிப்பு */ }
   const todayNakIdx = NAKSHATRAS.indexOf(today.nakshatra);
   const remedy = getPersonalizedRemedy(rashiIdx, weekday, g.isChandrashtama, today.tithi);
   const sat = today.placements.find((p) => p.ta === "சனி");
@@ -1040,18 +1047,22 @@ export function computeRasiPalan(rashiIdx, targetDateISO, lat = 13.0827, lon = 8
 // மாத சுப நாட்கள் — ஒவ்வொரு நாளுக்கும் பொது முகூர்த்த மதிப்பு (கிழமை + திதி +
 // நட்சத்திரம் + யோகம்). ஜென்ம நட்சத்திரம்/ராசி கொடுத்தால் தாரா பலம், சந்திராஷ்டமம்.
 // ═══════════════════════════════════════════════════════════════════
-export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, birthNakIdx = null, birthMoonRashi = null) {
+export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, birthNakIdx = null, birthMoonRashi = null, tzAt = null) {
   useZone(null);
+  // tzAt(நாள்) = அந்த இடத்தின் நேர மண்டல offset (வெளிநாட்டு இடம் — பகல் சேமிப்பு நேரம் உட்பட); இல்லையேல் IST.
+  // இடமும் கடிகாரமும் ஒரே மண்டலமாக இருக்க வேண்டும் — இல்லையெனில் உதயம்/பிரம்ம முகூர்த்தம்/சந்திரோதயம் தவறான மணியில் வரும்.
+  const tzOf = (d) => { const v = typeof tzAt === "function" ? tzAt(d) : null; return Number.isFinite(v) && v >= -12 && v <= 14 ? v : 5.5; };
   const days = new Date(year, month + 1, 0).getDate();
   const tamil = tamilDatesForMonth(year, month); // சென்னை வழக்கு — civil தமிழ்த் தேதி
   const out = [];
   for (let d = 1; d <= days; d++) {
     const dt = new Date(year, month, d, 6, 0, 0);
+    const tzD = tzOf(d); setEngineTimezone(tzD);
     const m = calcMuhurtha(dt, birthNakIdx, lat, lon);
     const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     // உதய காலம் (calcMuhurtha-வின் அதே கணம்) — கரணம்/சந்திர ராசி/பஞ்சகம் எல்லாம் ஒரே நிலைப் படத்திலிருந்து (2026-12-04)
     let srHM = "06:00";
-    try { const s0 = calcSunriseSunset(dt, lat, lon, 5.5).sunrise; if (s0 && Number.isFinite(s0.h)) srHM = `${String(s0.h).padStart(2, "0")}:${String(s0.m).padStart(2, "0")}`; } catch (_) { /* 06:00 */ }
+    try { const s0 = calcSunriseSunset(dt, lat, lon, tzD).sunrise; if (s0 && Number.isFinite(s0.h)) srHM = `${String(s0.h).padStart(2, "0")}:${String(s0.m).padStart(2, "0")}`; } catch (_) { /* 06:00 */ }
     const h = generateHoroscope(iso, srHM, lat, lon, true);
     // சந்திர ராசி / சந்திராஷ்டமம் = 06:00 நிலை — வார/மாத கோசாரம், ராசி பலன், தினப்பலன் (தேர்ந்த நாள்) பயன்படுத்தும் அதே கணம்
     const moonRashiIdx = RASHIS.indexOf(srHM === "06:00" ? h.moonRashi : generateHoroscope(iso, "06:00", lat, lon, true).moonRashi);
@@ -1059,7 +1070,7 @@ export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, b
     const _mT = h.placements.find((p) => p.ta === "சந்திரன்");
     const pk = m.nakIdx >= 0 ? checkPanchaka(m.nakIdx, dt.getDay(), _mT ? (_mT.fullLongExact ?? _mT.fullLong) : null) : null;
     let extra = {};
-    try { const srs = calcSunriseSunset(dt, lat, lon, 5.5); extra = { brahma: brahmaMuhurtham(srs.sunrise), ...moonRiseSet(dt, lat, lon, "lahiri", 5.5) }; } catch (_) { extra = {}; }
+    try { const srs = calcSunriseSunset(dt, lat, lon, tzD); extra = { brahma: brahmaMuhurtham(srs.sunrise), ...moonRiseSet(dt, lat, lon, "lahiri", tzD) }; } catch (_) { extra = {}; }
     // நிகழ்வு வாரியான பொருத்தம் (2026-12-02; worker/src/muhurta-activities.js — Raman + Kalaprakasika)
     let fit = null;
     try {
@@ -1078,6 +1089,7 @@ export function computeMonthMuhurta(year, month, lat = 13.0827, lon = 80.2707, b
       panchaka: pk && pk.active ? pk.name : null,
     });
   }
+  setEngineTimezone(5.5);
   return out;
 }
 
@@ -1280,13 +1292,16 @@ export function computeYearTimeline(h, birth, startISO = null) {
         const hFromMoon = ((cur[p] - birthMoon + 12) % 12) + 1;
         let tone = "neutral", note = "";
         if (p === "குரு") { const g = calcGuruPeyarchi(birthMoon, cur[p]); tone = g.mood === "good" ? "good" : "caution"; note = g.desc || ""; }
-        else if (p === "சனி") { const ss = satPhase(cur[p]); tone = ss.active ? "caution" : "good"; note = ss.active ? ss.phase : "ஏழரைச் சனி இல்லை"; }
-        else { tone = [3, 6, 10, 11].includes(hFromMoon) ? "good" : "caution"; }
+        // சனி/ராகு/கேது நிறம் = தினப்பலன், ராசி பலன் பயன்படுத்தும் அதே கோசார விதி (3, 6, 11 சுபம்)
+        else if (p === "சனி") { const ss = satPhase(cur[p]); tone = (SANI_TRANSIT_EFFECTS[hFromMoon] || {}).effect === "சுபம்" ? "good" : "caution"; note = ss.active ? ss.phase : "ஏழரைச் சனி இல்லை"; }
+        else { tone = [3, 6, 11].includes(hFromMoon) ? "good" : "caution"; }
         events.push({ date: when, kind: "transit", planet: p, tone, text: `${p} பெயர்ச்சி — ${RASHIS[prev[p]]} → ${RASHIS[cur[p]]} (உங்கள் ராசிக்கு ${hFromMoon}ஆம் இடம்)${note ? ` · ${note}` : ""}` });
       }
     }
-    const ph = satPhase(cur["சனி"]).phase;
-    if (ph !== prevPhase) { const when = satDay || new Date(d); if (inRange(when)) events.push({ date: when, kind: "sadesati", tone: satPhase(cur["சனி"]).active ? "caution" : "good", text: ph === "ஏழரைச் சனி இல்லை" ? "ஏழரைச் சனி நிறைவு" : `${ph} தொடக்கம்` }); prevPhase = ph; }
+    const phNow = satPhase(cur["சனி"]), ph = phNow.phase;
+    // முடிவது எது என்பதை அதன் பெயரிலேயே: ஏழரைச் சனி (12, 1, 2) முடிந்தால் மட்டும் "ஏழரைச் சனி நிறைவு"; அஷ்டம/அர்த்தாஷ்டம/கண்டகச் சனி அதன் பெயரில்
+    if (ph !== prevPhase) { const when = satDay || new Date(d); const was = satPhase(prev["சனி"]);
+      if (inRange(when)) events.push({ date: when, kind: "sadesati", tone: phNow.active ? "caution" : "good", text: phNow.active ? `${ph} தொடக்கம்` : `${was.isEzharai ? "ஏழரைச் சனி" : was.phase} நிறைவு` }); prevPhase = ph; }
     prev = cur;
   }
   events.sort((a, b) => a.date - b.date);
@@ -1299,7 +1314,7 @@ export function computeYearTimeline(h, birth, startISO = null) {
     const ss = satPhase(pos["சனி"]), g = calcGuruPeyarchi(birthMoon, pos["குரு"]);
     const da = dashaAt(mid);
     const tone = ss.active && ss.isEzharai ? "caution" : g.mood === "good" && !ss.active ? "good" : "neutral";
-    months.push({ month: ms.getMonth() + 1, year: ms.getFullYear(), startISO: iso(ms), md: da.md, ad: da.ad, sadeSati: ss.active ? ss.phase : null, guru: { rashi: RASHIS[pos["குரு"]], mood: g.mood }, sani: RASHIS[pos["சனி"]], tone,
+    months.push({ month: ms.getMonth() + 1, year: ms.getFullYear(), startISO: iso(ms), md: da.md, ad: da.ad, sadeSati: ss.active ? ss.phase : null, ezharai: !!ss.isEzharai, guru: { rashi: RASHIS[pos["குரு"]], mood: g.mood }, sani: RASHIS[pos["சனி"]], tone,
       events: events.filter((e) => e.date.getFullYear() === ms.getFullYear() && e.date.getMonth() === ms.getMonth()).length });
   }
   const nowD = dashaAt(now);
@@ -1316,7 +1331,8 @@ export function computeYearlyReport(h, birth, year) {
   for (let m = 1; m <= 12; m++) {
     const startISO = `${y}-${String(m).padStart(2, "0")}-01`;
     let fc = null;
-    try { fc = computePeriodForecast(h, birth, "month", startISO); } catch (_) { fc = null; }
+    // நாட்காட்டி மாதம் முழுவதும் (28–31 நாள்) — நிலையான 30 நாள் எனில் 31-ஆம் தேதி எந்த மாதத்திலும் வராது, பிப்ரவரியில் மார்ச் நாட்கள் வரும்
+    try { fc = computePeriodForecast(h, birth, "month", startISO, new Date(y, m, 0).getDate()); } catch (_) { fc = null; }
     let sadeSati = null, guru = null;
     try {
       const t = getTodayTranist(birth.lat, birth.lon, new Date(y, m - 1, 1, 6, 0, 0), birth.ayanamsaKey);

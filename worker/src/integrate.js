@@ -164,8 +164,9 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
       if (cat.key === "personal") add("தோஷம்", "கால சர்ப்ப யோகம் உள்ளது", -1);
     }
     if (cat.key === "health" && sadeSati && sadeSati.active) {
-      doshas.push({ name: "ஏழரைச் சனி", status: sadeSati.phase || "நடப்பு" });
-      add("கோசாரம்", `ஏழரைச் சனி — ${sadeSati.phase || "நடப்பு"}`, -1);
+      // "ஏழரைச் சனி" என்ற பெயர் 12, 1, 2-க்கு மட்டும்; அஷ்டம/அர்த்தாஷ்டம/கண்டகச் சனி அதன் சொந்தப் பெயரில்
+      doshas.push(sadeSati.isEzharai ? { name: "ஏழரைச் சனி", status: sadeSati.phase || "நடப்பு" } : { name: sadeSati.phase, status: "நடப்பு" });
+      add("கோசாரம்", sadeSati.isEzharai ? `ஏழரைச் சனி — ${sadeSati.phase || "நடப்பு"}` : `சனி கோசாரம் — ${sadeSati.phase}`, -1);
     }
 
     // ── நட்சத்திர-பாவக இணைப்பு (இப்பிரிவு வீடுகள்) ──
@@ -301,7 +302,7 @@ export function buildIntegratedReport(h, birth, R, ctx = {}) {
     const d = doshaBlock.data;
     if (d.chevvai && d.chevvai.present) doshas.push({ name: "செவ்வாய் தோஷம்", status: d.chevvai.cancelled ? "நிவர்த்தி உண்டு" : (d.chevvai.severity || "உள்ளது") });
     if (d.kalaSarpa && d.kalaSarpa.present) doshas.push({ name: "கால சர்ப்ப தோஷம்", status: "உள்ளது" });
-    if (d.sadeSati && d.sadeSati.active) doshas.push({ name: "ஏழரைச் சனி", status: d.sadeSati.phase || "நடப்பு" });
+    if (d.sadeSati && d.sadeSati.active) doshas.push(d.sadeSati.isEzharai ? { name: "ஏழரைச் சனி", status: d.sadeSati.phase || "நடப்பு" } : { name: d.sadeSati.phase, status: "நடப்பு" });
   }
   const reading = life.map((b) => ({ key: b.key, n: b.n, label: b.label, verdict: b.verdict, tone: b.tone,
     mood: b.timing ? b.timing.mood : null, next: b.timing && b.timing.next ? { start: b.timing.next.start, end: b.timing.next.end, md: b.timing.next.md, ad: b.timing.next.ad } : null }));

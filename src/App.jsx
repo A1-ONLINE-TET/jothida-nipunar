@@ -1362,8 +1362,8 @@ export default function AstrologyApp() {
     const cur = !!(horoscope && chartKeyRef.current === birthKey());
     const nakIdx = cur ? NAKSHATRAS.indexOf(horoscope.nakshatra) : -1;
     const rIdx = cur ? RASHIS.indexOf(horoscope.moonRashi) : -1;
-    const geo = resolveBirthGeo(formData);
-    const key = `${calYear}-${calMonth}-${nakIdx}-${rIdx}-${geo.lat}-${geo.lon}`;
+    const geo = { ...resolveBirthGeo(formData), tz: formData.pobTz || "" };
+    const key = `${calYear}-${calMonth}-${nakIdx}-${rIdx}-${geo.lat}-${geo.lon}-${geo.tz}`;
     if (calMuhurta.key === key) return;
     let alive = true;
     setCalMuhurta({ key, days: null });
@@ -3097,7 +3097,7 @@ export default function AstrologyApp() {
       const d = b.data || {};
       if (b.module === "muhurtha") return d.good && d.good.length ? `${t("int.goodDays")}: ${d.good.slice(0,3).map(g=>fmtDay(g.date)).join(", ")}` : t("int.noGoodDay");
       if (b.module === "yogas") return d.yogas && d.yogas.length ? d.yogas.filter(y=>y.type!=="dosha").map(y=>y.name).slice(0,3).join(" · ") || t("int.noYoga") : t("int.noYoga");
-      if (b.module === "doshas") return d.chevvai ? `${t("int.chevvai")}: ${d.chevvai.present ? (d.chevvai.cancelled ? t("int.cancelled") : (d.chevvai.severity || t("int.present"))) : t("int.absent")}${d.kalaSarpa ? ` · ${t("int.kalasarpa")}: ${d.kalaSarpa.present ? t("int.present") : t("int.absent")}` : ""}${d.sadeSati ? ` · ${t("int.sadesati")}: ${d.sadeSati.active ? (d.sadeSati.phase || t("int.running")) : t("int.absent")}` : ""}` : "";
+      if (b.module === "doshas") return d.chevvai ? `${t("int.chevvai")}: ${d.chevvai.present ? (d.chevvai.cancelled ? t("int.cancelled") : (d.chevvai.severity || t("int.present"))) : t("int.absent")}${d.kalaSarpa ? ` · ${t("int.kalasarpa")}: ${d.kalaSarpa.present ? t("int.present") : t("int.absent")}` : ""}${d.sadeSati ? (d.sadeSati.active && !d.sadeSati.isEzharai ? ` · ${d.sadeSati.phase}` : ` · ${t("int.sadesati")}: ${d.sadeSati.active ? (d.sadeSati.phase || t("int.running")) : t("int.absent")}`) : ""}` : "";
       if (b.module === "predictions") { const m = d.month || {}; const parts = []; if (m.changes && m.changes.length) parts.push(`${t("int.signChanges")}: ${m.changes.slice(0,3).map(c=>`${c.ta} ${fmtDay(c.date)}`).join(" · ")}`); if (m.chandrashtama && m.chandrashtama.length) parts.push(`${t("int.chandrashtama")}: ${m.chandrashtama.map(fmtDay).join(", ")}`); return parts.join(" · "); }
       if (b.module === "porutham") return d.profile ? `${d.profile.nakshatra} · ${d.profile.rashi} · ${t("int.ganam")}: ${d.profile.ganam} · ${t("int.nadi")}: ${d.profile.nadi}` : "";
       if (b.module === "advanced") return d.dasha && d.dasha.md ? `${t("int.dasha")}: ${d.dasha.md.name} (${fmtMYta(d.dasha.md.end)} ${t("int.till")}) · ${d.dasha.ad ? d.dasha.ad.name : "—"}` : "";
@@ -3127,7 +3127,7 @@ export default function AstrologyApp() {
           {b.module==="doshas" && (<>
             {d.chevvai && <div style={{...line,marginTop:6}}>• <b>{t("int.chevvai")}:</b> {d.chevvai.present ? (d.chevvai.cancelled ? `${t("int.cancelled")} — ${d.chevvai.cancelReason || ""}` : `${d.chevvai.severity || t("int.present")}${d.chevvai.from.length ? ` (${d.chevvai.from.join(", ")})` : ""}${d.chevvai.remedy ? ` — ${d.chevvai.remedy}` : ""}`) : t("int.absent")}</div>}
             {d.kalaSarpa && <div style={line}>• <b>{t("int.kalasarpa")}:</b> {d.kalaSarpa.present ? `${d.kalaSarpa.type || t("int.present")}${d.kalaSarpa.remedy ? ` — ${d.kalaSarpa.remedy}` : ""}` : t("int.absent")}</div>}
-            {d.sadeSati && <div style={line}>• <b>{t("int.sadesati")}:</b> {d.sadeSati.active ? `${d.sadeSati.phase}${d.sadeSati.stage ? ` — ${d.sadeSati.stage}` : ""}. ${d.sadeSati.desc || ""}` : t("int.absent")}</div>}
+            {d.sadeSati && <div style={line}>• <b>{d.sadeSati.active && !d.sadeSati.isEzharai ? d.sadeSati.phase : t("int.sadesati")}:</b> {d.sadeSati.active ? (d.sadeSati.isEzharai ? `${d.sadeSati.phase}${d.sadeSati.stage ? ` — ${d.sadeSati.stage}` : ""}. ${d.sadeSati.desc || ""}` : (d.sadeSati.desc || "")) : t("int.absent")}</div>}
             <OpenBtn onClick={()=>{ setResultTab("deep"); pickAdvancedView("chevvai"); window.scrollTo({top:0}); }} />
           </>)}
           {b.module==="predictions" && (<>
@@ -4325,7 +4325,7 @@ export default function AstrologyApp() {
                             <div style={{fontSize:12,fontWeight:700,color:fg}}>{mName(m)}</div>
                             <div style={{fontSize:10.5,color:"#3b4a66",lineHeight:1.3,marginTop:2}}>{m.md}</div>
                             <div style={{fontSize:10.5,color:"#5a6478",lineHeight:1.3}}>{m.ad}</div>
-                            {m.sadeSati && <div style={{fontSize:10.5,color:"#d32f2f",lineHeight:1.3,marginTop:2}}>{t("int.sadesati")}</div>}
+                            {m.sadeSati && <div style={{fontSize:10.5,color:"#d32f2f",lineHeight:1.3,marginTop:2}}>{m.ezharai === false ? m.sadeSati : t("int.sadesati")}</div>}
                           </div>
                         ); })}
                       </div>

@@ -605,7 +605,12 @@ export default {
         const intIn = (v, lo, hi) => (typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi ? v : null);
         const birthNakIdx = intIn(body?.birthNakIdx, 0, 26);
         const birthMoonRashi = intIn(body?.birthMoonRashi, 0, 11);
-        return json(env, origin, { result: computeMonthMuhurta(year, month, okGeo ? lat : 13.0827, okGeo ? lon : 80.2707, birthNakIdx, birthMoonRashi) });
+        // இடத்தின் நேர மண்டலம் (client: பிறந்த இடத்தின் IANA பெயர்). இடம் அந்த மண்டலத்துடன் பொருந்தாவிட்டால் (அல்லது மண்டலம் இல்லாமல் இந்தியாவுக்கு வெளியே)
+        // சென்னை + IST — வெளிநாட்டு அட்ச/தீர்க்க ரேகைக்கு IST கடிகாரம் என்ற கலப்பு வரக் கூடாது.
+        const zone = typeof body?.tz === "string" && body.tz.length <= 64 ? body.tz : "";
+        const offOn = (d) => { if (!zone) return 5.5; try { const o = zoneOffsetHours(zone, year, month + 1, d, 6, 0); return Number.isFinite(o) && o >= -12 && o <= 14 ? o : 5.5; } catch { return 5.5; } };
+        const geoFits = okGeo && Math.abs(lat) <= 66 && Math.abs(lon / 15 - offOn(15)) <= 3;
+        return json(env, origin, { result: computeMonthMuhurta(year, month, geoFits ? lat : 13.0827, geoFits ? lon : 80.2707, birthNakIdx, birthMoonRashi, geoFits && zone ? offOn : null) });
       }
 
       // ── /api/push/* — கைபேசி அறிவிப்புகள் (KV `RL` + VAPID தேவை; இல்லையெனில் enabled:false) ──
