@@ -6447,9 +6447,13 @@ function calcPeriodForecast(natal, period = "week", startISO = null) {
     const [hh, mm, ss] = String(time24 || "06:00").split(":").map(Number);
     const dd = calculateDasha(moonLong, new Date(y, m - 1, d, Number.isFinite(hh) ? hh : 6, Number.isFinite(mm) ? mm : 0, Number.isFinite(ss) ? ss : 0));
     const end = new Date(start.getTime() + (days - 1) * 86400000);
-    const md = dd.dashas.find(x => start >= x.startDate && start < x.endDate) || null;
-    const ad = md ? (md.antardashas || []).find(x => start >= x.startDate && start < x.endDate) || null : null;
-    const nextAd = md ? (md.antardashas || []).find(x => x.startDate > start && x.startDate <= end) || null : null;
+    // தசை/புக்தி = தசை tab காட்டும் அதே கணம்: இன்றிலிருந்து எனில் "இப்போது", தேதி கொடுத்தால் அந்த நாளின் தொடக்கம்
+    // (06:00 என்று வைத்தால் புக்தி மாறும் நாளின் விடியற்காலையில் தசை tab-இலிருந்து வேறுபடும்); மாற்றம் = காலத்தின் கடைசி நாள் முடியும் வரை.
+    const ref = startISO ? new Date(startISO + "T00:00:00") : civilNow();
+    const endX = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59);
+    const md = dd.dashas.find(x => ref >= x.startDate && ref < x.endDate) || null;
+    const ad = md ? (md.antardashas || []).find(x => ref >= x.startDate && ref < x.endDate) || null : null;
+    const nextAd = md ? (md.antardashas || []).find(x => x.startDate > ref && x.startDate <= endX) || null : null;
     dasha = { md: md ? md.name : null, ad: ad ? ad.name : null, adEnd: ad ? iso(ad.endDate) : null,
       adChange: nextAd ? { to: nextAd.name, date: iso(nextAd.startDate) } : null };
   }
