@@ -31,7 +31,7 @@ const MOVABLE = [0, 3, 6, 9];
 
 const COLOR = { good: "#0d7a30", mid: "#b8860b", bad: "#cc1a1a" };
 
-function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலனில்", to: "பலனுக்கு" }) {
+function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலனில்", to: "பலனுக்கு" }, opts = {}) {
   const lagna = horoscope.lagna, P = horoscope.placements;
   const find = (ta) => P.find((p) => p.ta === ta) || null;
   const houseOf = (p) => ((p.rashiIdx - lagna + 12) % 12) + 1;
@@ -41,7 +41,13 @@ function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலன�
   const aspectsHouse = (p, h) => { const ph = houseOf(p); return (ASPECT[p.ta] || ASPECT.default).some((o) => ((ph - 1 + o - 1) % 12) + 1 === h); };
   const aspectors = (h) => P.filter((p) => p.rashiIdx !== rashiOfHouse(h) && aspectsHouse(p, h));
   const dignity = (p, rashiIdx = p.rashiIdx) => (EXALT[p.ta] === rashiIdx ? "உச்சம்" : (OWN[p.ta] || []).includes(rashiIdx) ? "ஆட்சி" : DEBIL[p.ta] === rashiIdx ? "நீசம்" : null);
-  const strength = (ta) => { const g = grahaBala?.find((x) => x.ta === ta); if (!g) return { level: "medium", status: "—" }; return { level: g.score >= 7 ? "strong" : g.score >= 5 ? "medium" : "weak", status: g.status, score: g.score }; };
+  const strengthGB = (ta) => { const g = grahaBala?.find((x) => x.ta === ta); if (!g) return { level: "medium", status: "—" }; return { level: g.score >= 7 ? "strong" : g.score >= 5 ? "medium" : "weak", status: g.status, score: g.score }; };
+  // 2026-12-04 (குழந்தைப் பிரிவு ஆடிட்): ஷட்பலம் (ctx.shadBala, total/required) இருந்தால் அதுவே பலம் — நிகழ்வு காலக் கணிப்பின் (calcEventTiming) அதே அளவீடு;
+  // இல்லையேல் grahaBala. ≥1.0 பலம் · 0.85–1.0 நடுத்தரம் · <0.85 பலவீனம். opts.sb === true எனில் மட்டும் (பிரிவு வாரியாகச் சோதித்து மாற்ற).
+  const strengthSB = (ta) => { const sb = Array.isArray(ctx?.shadBala) ? ctx.shadBala.find((x) => x.ta === ta) : null;
+    if (!sb || typeof sb.total !== "number" || !sb.required) return strengthGB(ta);
+    const r = sb.total / sb.required; return { level: r >= 1 ? "strong" : r >= 0.85 ? "medium" : "weak", status: sb.status || "—", score: Math.round(r * 100) / 100 }; };
+  const strength = opts.sb ? strengthSB : strengthGB;
   const conj = (a, b) => a && b && a.rashiIdx === b.rashiIdx;
   const mutualAspect = (a, b) => a && b && aspectsHouse(a, houseOf(b)) && aspectsHouse(b, houseOf(a));
   const related = (a, b) => conj(a, b) || mutualAspect(a, b) || (a && b && RASHI_LORD[a.rashiIdx] === b.ta && RASHI_LORD[b.rashiIdx] === a.ta);
@@ -99,14 +105,18 @@ function mk(horoscope, grahaBala, ctx, A = { n: "பலன்", in: "பலன�
   const dashaNow = () => { const dd = ctx?.dashaData; if (!dd || !Array.isArray(dd.dashas)) return null; const now = ctx?.now || new Date(); const md = dd.dashas.find((d) => now >= d.startDate && now < d.endDate); return md ? find(md.name) : null; };
   const dashaFactor = (houses, karakas, label) => { const dp = dashaNow(); if (!dp) return; const lords = houses.map(lordOfHouse); const h = houseOf(dp);
     if (lords.includes(dp.ta) || karakas.includes(dp.ta) || houses.includes(h)) add(`நடப்பு தசை ${dp.ta} — ${label} பிரிவைத் தூண்டும் காலம்`, +1); };
+  // 2026-12-04: ஒரே கிரகத்தின் ஒரே நிலை பல விதிகளில் எண்ணப்பட்டு கீழ்த் தீர்ப்பு வராமல் — எதிர்க் காரணிகள் குறைந்தது இரு வேறு மூலத்திலிருந்து (கிரகம்/வீடு) வந்தால் மட்டும் கீழ்த் தீர்ப்பு; இல்லையேல் நடுத்தரம்.
+  const PL = ["சூரியன்","சந்திரன்","செவ்வாய்","புதன்","குரு","சுக்கிரன்","சனி","ராகு","கேது"];
+  const negSources = () => { const set = new Set(); for (const f of factors) { if (f.weight >= 0) continue; const pl = PL.filter((p) => f.text.includes(p)); if (pl.length) pl.forEach((p) => set.add(p)); else set.add(f.text.split(" — ")[0]); } return set; };
+  const verdictGuarded = (labels, minSources = 2) => { const v = verdict(labels); if (v.verdictColor === COLOR.bad && negSources().size < minSources) return { verdict: labels[2], verdictColor: COLOR.mid, singleSource: true }; return v; };
   const verdict = (labels, s = score) => (s >= 3 ? { verdict: labels[0], verdictColor: COLOR.good } : s >= 1 ? { verdict: labels[1], verdictColor: COLOR.good } : s >= -1 ? { verdict: labels[2], verdictColor: COLOR.mid } : { verdict: labels[3], verdictColor: COLOR.bad });
   return { lagna, P, find, houseOf, rashiOfHouse, lordOfHouse, occupants, aspectsHouse, aspectors, dignity, strength, conj, mutualAspect, related, factors, chips, add, chip, yogaNames,
-    vRashi, vLagna, vHouse, vargaDignity, lordPlacement, occupantsFactor, jupiterOn, karakaStrength, sav, functional, charaKaraka, arudha, arudhaFactor, dashaFactor, verdict, get score() { return score; } };
+    vRashi, vLagna, vHouse, vargaDignity, lordPlacement, occupantsFactor, jupiterOn, karakaStrength, sav, functional, charaKaraka, arudha, arudhaFactor, dashaFactor, verdict, verdictGuarded, negSources, get score() { return score; } };
 }
 
 // ── 1. குழந்தை / சந்ததி (5th) ──
 export function analyzeChildren(horoscope, grahaBala, ctx = {}) {
-  const E = mk(horoscope, grahaBala, ctx, { n: "சந்ததி", in: "சந்ததியில்", to: "சந்ததிக்கு" });
+  const E = mk(horoscope, grahaBala, ctx, { n: "சந்ததி", in: "சந்ததியில்", to: "சந்ததிக்கு" }, { sb: true }); // 2026-12-04: பலம் = ஷட்பலம் (காலக் கணிப்புடன் ஒன்றே)
   const l5 = E.lordPlacement(5, "5-ஆம்");                                   // BPHS 16.1–3, 16.8
   const lagnaLord = E.find(E.lordOfHouse(1));
   if (l5 && lagnaLord && E.conj(l5.lp, lagnaLord)) {                          // 16.3: 5L with lagna lord in a good bhava → early children
@@ -118,7 +128,9 @@ export function analyzeChildren(horoscope, grahaBala, ctx = {}) {
   if (l5 && [2, 5, 9].includes(l5.lh) && E.dignity(l5.lp) !== "உச்சம்") E.add(`5-ஆம் அதிபதி ${l5.lh}-ஆம் வீட்டில் — குழந்தைப் பேறு உறுதி`, +1); // 16.16
   const occ = E.occupantsFactor(5, "5-ஆம்");
   E.jupiterOn(5, "5-ஆம்");                                                   // 16.16: Jupiter conjoining/aspecting
-  E.karakaStrength("குரு", "புத்திர காரகன் குரு", 2);                        // Jupiter = putra karaka
+  // 2026-12-04 இரட்டிப்பு நீக்கம்: விருச்சிக/கும்ப லக்னத்தில் குருவே 5-ஆம் அதிபதி — அவரது நிலை lordPlacement-இல் ஒருமுறை எண்ணப்பட்டது; காரகன் என்று மீண்டும் எண்ணாதே
+  const jupIs5L = !!(l5 && l5.lordTa === "குரு");
+  if (!jupIs5L) E.karakaStrength("குரு", "புத்திர காரகன் குரு", 2);           // Jupiter = putra karaka
   const nodesIn5 = occ.filter((p) => p.ta === "ராகு" || p.ta === "கேது");
   if (nodesIn5.length) { E.add(`5-ஆம் வீட்டில் ${nodesIn5.map((p) => p.ta).join(", ")} — சந்ததியில் தாமதம்`, -1); E.chip("5-இல் ராகு/கேது", "warn"); } // 16.21 (Rahu in Putr)
   const sat = E.find("சனி"), mer = E.find("புதன்");
@@ -128,21 +140,23 @@ export function analyzeChildren(horoscope, grahaBala, ctx = {}) {
   if (malIn5 >= 2 && l5 && E.dignity(l5.lp) === "நீசம்") { E.add("5-ஆம் வீட்டில் பல பாபர் + அதிபதி நீசம் — சந்தான தோஷம்", -2); E.chip("சந்தான தோஷம்", "bad"); } // 16.17
   // saptamsa (BPHS 7.1: sons and grandsons from saptamsa)
   if (l5) E.vargaDignity("d7", l5.lordTa, "5-ஆம் அதிபதி", "சப்தாம்ச");
-  E.vargaDignity("d7", "குரு", "குரு", "சப்தாம்ச");
+  if (!jupIs5L) E.vargaDignity("d7", "குரு", "குரு", "சப்தாம்ச");             // 5L = குரு எனில் மேலே ஒருமுறை
   const j7 = E.vHouse("d7", "குரு"); if (j7 && [1, 5, 9].includes(j7)) E.add(`சப்தாம்சத்தில் குரு ${j7}-ஆம் வீட்டில் — சந்ததி ஆதரவு`, +1);
   const d7fifthLord = E.vLagna("d7") != null ? RASHI_LORD[(E.vLagna("d7") + 4) % 12] : null;
-  if (d7fifthLord) { const p = E.find(d7fifthLord); const r = E.vRashi("d7", d7fifthLord); if (p && r != null) { const dg = E.dignity(p, r); if (dg === "நீசம்") E.add(`சப்தாம்ச 5-ஆம் அதிபதி ${d7fifthLord} நீசம் — சந்ததியில் கவனம்`, -1); } }
-  // Jaimini putra karaka
+  if (d7fifthLord && d7fifthLord !== (l5 && l5.lordTa) && !(d7fifthLord === "குரு")) { const p = E.find(d7fifthLord); const r = E.vRashi("d7", d7fifthLord); if (p && r != null) { const dg = E.dignity(p, r); if (dg === "நீசம்") E.add(`சப்தாம்ச 5-ஆம் அதிபதி ${d7fifthLord} நீசம் — சந்ததியில் கவனம்`, -1); } }
+  // Jaimini putra karaka (2026-12-04: குரு/5L ஏற்கனவே எண்ணப்பட்டவை — மீண்டும் இல்லை)
   const pk = E.charaKaraka("புத்ரகாரகன்") || E.charaKaraka("Putrakaraka");
-  if (pk) { const st = E.strength(pk.ta); if (st.level === "strong") E.add(`புத்ரகாரகன் ${pk.ta} பலம் — சந்ததிக்கு ஆதரவு`, +1); else if (st.level === "weak" || DUSTHANA.includes(E.houseOf(pk))) E.add(`புத்ரகாரகன் ${pk.ta} பலவீனம் — சந்ததியில் கவனம்`, -1); }
+  if (pk && pk.ta !== "குரு" && pk.ta !== (l5 && l5.lordTa)) { const st = E.strength(pk.ta); if (st.level === "strong") E.add(`புத்ரகாரகன் ${pk.ta} பலம் — சந்ததிக்கு ஆதரவு`, +1); else if (st.level === "weak" || DUSTHANA.includes(E.houseOf(pk))) E.add(`புத்ரகாரகன் ${pk.ta} பலவீனம் — சந்ததியில் கவனம்`, -1); }
   E.arudhaFactor(5, "மந்திர பதம்");
   E.sav(5, "5-ஆம்"); if (l5) E.functional(l5.lordTa, "5-ஆம் அதிபதி");
   E.dashaFactor([5], ["குரு"], "சந்ததி");
-  const v = E.verdict(["சிறந்த சந்தான யோகம்", "நல்ல சந்தான யோகம்", "நடுத்தரம் — கவனம், பரிகாரம் உதவும்", "சந்ததியில் தடை / தாமதம்"]);
-  const summary = v.verdictColor === COLOR.bad ? "குழந்தைப் பேற்றில் தாமதம் அல்லது மருத்துவக் கவனம் தேவைப்படும் அமைப்பு. சந்தான கோபால வழிபாடும் 5-ஆம் அதிபதிக்குப் பரிகாரமும் உதவும்."
+  // 2026-12-04: கீழ்த் தீர்ப்பு = இரு வேறு மூலத்தின் எதிர்க் காரணி இருந்தால் மட்டும் (ஒரே கிரகம் = நடுத்தரம், காலம் தசையைப் பொறுத்தது); "மருத்துவக் கவனம்" நீக்கம் (Play Store விதி)
+  const v = E.verdictGuarded(["சிறந்த சந்தான யோகம்", "நல்ல சந்தான யோகம்", "நடுத்தரம் — காலம் தசையைப் பொறுத்தது", "சந்ததியில் தடை / தாமதம்"]);
+  const summary = v.verdictColor === COLOR.bad ? "குழந்தைப் பேற்றில் தாமதம் வரலாம்; 5-ஆம் அதிபதி, குரு, 9-ஆம் அதிபதி தசை-புக்தி காலத்தில் பலன் வெளிப்படும். சந்தான கோபால வழிபாடும் 5-ஆம் அதிபதிக்குப் பரிகாரமும் உதவும்."
     : v.verdictColor === COLOR.mid ? "குழந்தைப் பேறு உண்டு; காலம் தசையைப் பொறுத்தது. 5-ஆம் அதிபதி/குரு தசை-புக்தி காலம் சாதகம்."
     : "குழந்தைப் பேறும் அவர்களால் மகிழ்ச்சியும் உள்ள அமைப்பு.";
-  return { area: "குழந்தை", score: E.score, ...v, summary, factors: E.factors, chips: E.chips, details: { lord: l5 ? l5.lordTa : null, lordHouse: l5 ? l5.lh : null, occupants: occ.map((p) => p.ta) } };
+  const { singleSource, ...vv } = v;
+  return { area: "குழந்தை", score: E.score, ...vv, summary, factors: E.factors, chips: E.chips, details: { lord: l5 ? l5.lordTa : null, lordHouse: l5 ? l5.lh : null, occupants: occ.map((p) => p.ta) } };
 }
 
 // ── 2. கல்வி / அறிவு (4, 5, 2; புதன், குரு; D24) ──

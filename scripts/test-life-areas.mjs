@@ -55,6 +55,21 @@ const strongAll = PLANETS.map((ta) => ({ ta, score: 6, status: "—" }));
   ok("children: 5L in 8th scores below 5L in own 5th", bad.score < good.score && bad.factors.some((f) => f.text.includes("8-ஆம் வீட்டில்") && f.weight < 0) && good.factors.some((f) => f.text.includes("ஆட்சி") && f.weight > 0));
   ok("children: Rahu in 5th → chip", la.analyzeChildren(mkChart({ "ராகு": 4, "கேது": 10 }), strongAll, {}).chips.some((x) => x.label.includes("ராகு")));
 }
+{ // 2026-12-04 children audit (owner's chart: Scorpio lagna, Jupiter = 5L + putra karaka in 12th, two sons born 2009/2012 → old engine said "தடை/தாமதம்" with −8 from one planet)
+  const sco = { lagna: 7, placements: mkChart({ "குரு": 6, "சூரியன்": 8, "சந்திரன்": 0, "செவ்வாய்": 5, "புதன்": 9, "சுக்கிரன்": 9, "சனி": 5, "ராகு": 2, "கேது": 8 }).placements };
+  const weakAll = PLANETS.map((ta) => ({ ta, score: 3.5, status: "எதிரி வீடு" }));
+  const ch = la.analyzeChildren(sco, weakAll, { vargas: { d7: PLANETS.map((ta) => ({ ta, d7Rashi: ta === "குரு" ? 9 : 0 })) }, vargaLagna: { d7: 7 }, karakas: [{ ta: "புத்ரகாரகன்", planet: "குரு" }] });
+  const jupNeg = ch.factors.filter((f) => f.weight < 0 && f.text.includes("குரு"));
+  ok("children: Jupiter as 5L counted once per kind (placement + varga only)", jupNeg.length <= 3 && !ch.factors.some((f) => f.text.startsWith("புத்திர காரகன்")) && !ch.factors.some((f) => f.text.startsWith("புத்ரகாரகன்")));
+  ok("children: single-planet negatives never give the lowest verdict", ch.score <= -2 && ch.verdictColor !== "#cc1a1a" && ch.verdict.includes("தசையைப் பொறுத்தது"));
+  ok("children: summary has no medical wording", !/மருத்துவ/.test(ch.summary));
+  // shadbala (ctx.shadBala) overrides grahaBala for strength — same measure as calcEventTiming
+  const sb = la.analyzeChildren(sco, weakAll, { shadBala: PLANETS.map((ta) => ({ ta, total: 470, required: 390, status: "பலமுள்ளது" })) });
+  ok("children: shadbala strength used when present", sb.factors.some((f) => f.text.includes("5-ஆம் அதிபதி குரு பலம்") && f.weight > 0));
+  // two independent negative sources (Saturn 5L in 8th + Ketu in 5th) still reach the lowest verdict
+  const two = la.analyzeChildren(mkChart({ "சூரியன்": 7, "கேது": 4, "ராகு": 10, "குரு": 7 }), strongAll, {});
+  ok("children: two different planets negative → lowest verdict still possible", two.score <= -2 && two.verdictColor === "#cc1a1a");
+}
 { // BPHS 13.4: 2L–11L exchange (Aries: 2L Venus in Aquarius, 11L Saturn in Taurus)
   const w = la.analyzeWealth(mkChart({ "சுக்கிரன்": 10, "சனி": 1 }), strongAll, {});
   ok("wealth: 2–11 exchange detected", w.chips.some((x) => x.label === "தன பரிவர்த்தனை") && w.factors.some((f) => f.text.includes("பரிவர்த்தனை") && f.weight === 2));
