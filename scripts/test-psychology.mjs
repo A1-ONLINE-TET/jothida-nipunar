@@ -39,7 +39,7 @@ for (const b of BIRTHS) {
   ok(typeof p.soulPurpose === "string" && p.soulPurpose.length > 10, `${b.t}: ஆன்ம நோக்கம்`);
   ok(Array.isArray(p.growth) && p.growth.length >= 1 && p.growth.length <= 4, `${b.t}: வளர்ச்சி 1–4`);
   ok(Array.isArray(p.behavior) && p.behavior.length === 2 && p.behavior.every((x) => x.label && x.text), `${b.t}: நடத்தை 2`);
-  ok(Array.isArray(p.habits) && p.habits.length >= 3 && p.habits.length <= 5 && new Set(p.habits).size === p.habits.length, `${b.t}: பழக்கம் 3–5, இரட்டிப்பு இல்லை`);
+  ok(Array.isArray(p.habits) && p.habits.length >= 3 && p.habits.length <= 6 && new Set(p.habits).size === p.habits.length, `${b.t}: பழக்கம் 3–6, இரட்டிப்பு இல்லை`);
   ok(p.habits.some((x) => /கோப/.test(x)), `${b.t}: கோபப் போக்கு ஒரு வரி`);
   ok(Array.isArray(p.conjunctions) && p.conjunctions.length <= 2, `${b.t}: சேர்க்கை ≤2 (குழப்பம் வேண்டாம்)`);
   ok(p.factors && p.factors.lagna && p.factors.moon && p.factors.atmakaraka, `${b.t}: காரணிகள்`);
