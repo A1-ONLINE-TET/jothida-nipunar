@@ -448,7 +448,12 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     sec("◆ மேலும் சாதகம் / கவனம்", sup);
   }
   // ── உங்கள் இயல்பு & அணுகுமுறை (psychology.js personalityForNeed — கட்டம் 2, 2026-12-04): பிரிவு வாரியான 2–3 வரி; தொடர் கேள்வியில் மீண்டும் இல்லை ──
-  if (!extras.followUp && Array.isArray(extras.psychLines) && extras.psychLines.length) sec("◆ உங்கள் இயல்பு & அணுகுமுறை", extras.psychLines.map((l) => `• ${l}`));
+  if (!extras.followUp && Array.isArray(extras.psychLines) && extras.psychLines.length) {
+    // "X வலு — …" வரி: முக்கிய காரணிகளில் ஏற்கனவே "X பலம்/வலு" இருந்தால் மீண்டும் வேண்டாம் (ஆடிட் 2026-12-04)
+    const factTxt = facts.map((f) => String(f.text || f)).join("\n");
+    const pl = extras.psychLines.filter((l) => { const m = /^(\S+) வலு —/.exec(l); return !(m && new RegExp(`${m[1]}\\s*(பலம்|வலு)`).test(factTxt)); });
+    if (pl.length) sec("◆ உங்கள் இயல்பு & அணுகுமுறை", pl.map((l) => `• ${l}`));
+  }
   sec(isCaution ? "◆ கவனம் தேவை காலம்" : "◆ எப்போது", timing);
 
   // ── கவனிக்க வேண்டியவை — தோஷம்/ஏழரைச் சனி/கால சர்ப்பம்/சந்ததி (ஒரே இடத்தில்) ──

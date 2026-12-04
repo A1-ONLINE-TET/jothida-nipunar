@@ -184,7 +184,7 @@ body{background:#fff;padding:0;color:#1e2a3b;font-family:'Noto Sans Tamil',sans-
 .page{max-width:190mm;margin:0 auto;border-radius:0;box-shadow:none;background:#fff}
 /* தலைப்புப் பட்டை — சின்னம் இங்கே மட்டும் (வேறு எங்கும் இல்லை) */
 .hdr{background:#fff;color:#1e2a3b;text-align:left;display:flex;align-items:center;gap:16px;padding:10px 0 10px;border-bottom:2.5px solid #e8641a}
-.hdr img{width:138px;background:transparent;padding:0;margin:0;border-radius:0}
+.hdr img{width:60px;height:60px;object-fit:contain;background:transparent;padding:0;margin:0;border-radius:0}
 .hdr .ttl{flex:1;min-width:0}
 .hdr h1{font-family:'Noto Sans Tamil',sans-serif;font-size:18px;font-weight:700;letter-spacing:0;color:#1e2a3b;line-height:1.35}
 .hdr .nm{font-size:13px;font-weight:700;color:#c44f0e;margin-top:2px}
@@ -259,7 +259,7 @@ table.pt tr:last-child td{border-bottom:none}table.pt tr.alt td{background:#fafb
 .sec-hd img.p-ico{width:36px;height:36px}
 .ftr{background:#fff;border-top:2px solid #e8641a;color:#5a6478;font-size:9.5px;padding:9px 0;display:flex;justify-content:space-between;gap:12px;text-align:left;line-height:1.6}
 .ftr span:last-child{text-align:right}
-@media print{.sec{page-break-inside:auto}table.pt tr{page-break-inside:avoid}.charts,.given-two,.box,.ch-hd,.given,.olabox{page-break-inside:avoid}}
+@media print{.sec{page-break-inside:auto}table.pt tr{page-break-inside:avoid}.charts,.given-two,.box,.ch-hd,.given,.olabox{page-break-inside:avoid}.sec-hd,.sub-h,.blk-t{page-break-after:avoid}}
 `;
 
 const esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -337,7 +337,7 @@ table.pt tr.alt td,table.pt tr:nth-child(even) td{background:#fcf7ec}
 .pc-plate{position:absolute;left:50%;top:7mm;transform:translateX(-50%);width:100mm;height:55mm;text-align:center;color:#fff}
 .pc-plate .shape{position:absolute;left:0;top:0;width:100%;height:100%}
 .pc-badge{position:absolute;left:50%;top:-5mm;transform:translateX(-50%);width:15mm;height:15mm;border-radius:50%;background:#fff7ee;border:2.5px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.3);overflow:hidden;z-index:2}
-.pc-badge img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-badge img{width:100%;height:100%;object-fit:contain;padding:0.6mm;box-sizing:border-box;display:block}
 .pc-plate .tx{position:relative;padding-top:11mm;z-index:1}
 .pc-plate h2{font-size:28px;line-height:1.2;font-weight:700;color:#f6d77c;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.5px}
 .pc-plate h2 b{display:block;font-size:31px;font-weight:700}
@@ -429,7 +429,7 @@ export function poruthamCoverHtml(d, origin = "") {
   const rows = (d.results || []).map((r, i) => `<tr><td>${i + 1}</td><td>${esc2(r.name)}</td><td>${r.ok ? `<span class="ok">${PC_ICONS.tick}</span>` : `<span class="no">–</span>`}</td></tr>`).join("");
   const tone = d.verdict && d.verdict.tone === "good" ? "good" : d.verdict && d.verdict.tone === "care" ? "care" : "bad";
   return `<div class="pcover">
-<div class="pc-banner" style="background-image:url('${esc2(img("banner"))}')"><div class="pc-plate">${PC_SHIELD}<div class="pc-badge"><img src="${esc2(origin)}/icon-maskable-512.png" alt=""/></div><div class="tx"><h2>திருமண<b>பொருத்தம்</b></h2><p>ஜாதக அடிப்படையிலான<br>திருமண வாழ்வு இணைப்பாய்வு</p></div></div></div>
+<div class="pc-banner" style="background-image:url('${esc2(img("banner"))}')"><div class="pc-plate">${PC_SHIELD}<div class="pc-badge"><img src="${esc2(origin)}/logo/sathya-astro.webp" alt=""/></div><div class="tx"><h2>திருமண<b>பொருத்தம்</b></h2><p>ஜாதக அடிப்படையிலான<br>திருமண வாழ்வு இணைப்பாய்வு</p></div></div></div>
 <div class="pc-body"><div class="pc-left">
 <div class="pc-cards">${card(d.groom || {}, "groom")}${card(d.bride || {}, "bride")}</div>
 <div class="pc-mid"><div class="pc-ten"><span class="pc-pill">பத்து பொருத்தங்கள் – மதிப்பீடு</span><div class="pc-tbox"><table><thead><tr><th>எண்</th><th>பொருத்தம்</th><th>நிலை</th></tr></thead><tbody>${rows}</tbody></table></div></div>

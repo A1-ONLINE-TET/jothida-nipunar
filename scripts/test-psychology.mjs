@@ -46,7 +46,7 @@ for (const b of BIRTHS) {
     ok(!/undefined|NaN|\[object/.test(s), `${b.t} undefined: ${s.slice(0, 50)}`);
   }
   // இரட்டிப்பு இல்லை (ஒரே வரி இரு பட்டியலில் வராது)
-  const all = [...p.strengths, ...p.growth, ...p.conjunctions];
+  const all = [...p.strengths, ...p.growth, ...p.conjunctions, ...p.behavior.map((b) => b.text)];
   ok(new Set(all).size === all.length, `${b.t}: இரட்டிப்பு இல்லை`);
 }
 
@@ -82,7 +82,8 @@ for (const [i, pr] of pairs.entries()) {
   ok(pr && pr.headline && Array.isArray(pr.lines) && pr.lines.length === 2 && pr.stress && pr.a && pr.b && pr.a.essence && pr.b.stress, `இணை ${i}: அமைப்பு (headline, 2 வரி, அழுத்தம், இருவர்)`);
   for (const l of strings(pr)) ok(!/[A-Za-z]/.test(l) && !HARSH.test(l), `இணை ${i}: சுத்தம் — ${l.slice(0, 40)}`);
   ok(/^(ஒத்த|இயல்பாக இணையும்|ஒருவரையொருவர் நிறைவு செய்யும்) உணர்வு மொழி$/.test(pr.headline), `இணை ${i}: தலைப்பு 3 வகையில் ஒன்று`);
-  ok(pr.stress.includes("அ:") && pr.stress.includes("ஆ:"), `இணை ${i}: அழுத்த வரியில் இருவர் பெயர்`);
+  ok((pr.stress.includes(" அ ") && pr.stress.includes(" ஆ ")) || pr.stress.includes("இருவரும்"), `இணை ${i}: அழுத்த வரியில் இருவர் பெயர் (அல்லது "இருவரும்")`);
+  ok(!/நீங்கள்|வீர்கள்|உங்கள்/.test(pr.stress), `இணை ${i}: அழுத்த வரி படர்க்கை`);
 }
 ok(pairPersonality(profiles[0], null) === null, "இணை: ஒருவர் இல்லை → null");
 

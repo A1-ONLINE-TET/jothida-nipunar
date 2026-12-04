@@ -222,15 +222,19 @@ export function buildFullReportDoc(h, birth, opts = {}) {
   try {
     const PS = computePersonality(h, R);
     if (PS) {
-      const need = (k) => personalityForNeed(PS, k) || [];
+      // ஒரே வரி இரு பகுதிகளில் வராது (ஆடிட் 2026-12-04) — பகுதி வரிசையில் முதலில் வந்ததே நிற்கும்
+      const seen = new Set();
+      const uniq = (arr) => (arr || []).filter((x) => x && !seen.has(x) && seen.add(x));
+      const need = (k) => uniq(personalityForNeed(PS, k) || []);
       chapters.push({
         key: "psych", title: "ஆளுமை & உள்ளம் — இயல்பு, பலம், போக்கு",
         sections: [
-          paras("உங்கள் சாராம்சம்", [`${V}, ${PS.essence}`, PS.mind]),
-          list("உங்கள் பலங்கள்", PS.strengths),
+          paras("உங்கள் சாராம்சம்", [`${V}, உங்களுடையது ${PS.essence}`, PS.mind]),
+          list("உங்கள் பலங்கள்", uniq(PS.strengths)),
           PS.soulPurpose ? paras("ஆன்ம நோக்கம்", [PS.soulPurpose]) : null,
-          list("மேம்படுத்த வேண்டியவை", PS.growth),
-          list("உங்கள் நடத்தைப் போக்கு", (PS.behavior || []).map(behaviorLine).concat(PS.conjunctions || [])),
+          list("மேம்படுத்த வேண்டியவை", uniq(PS.growth)),
+          list("உங்கள் நடத்தைப் போக்கு", uniq((PS.behavior || []).map(behaviorLine))),
+          (PS.conjunctions || []).length ? list("சிறப்புக் கிரகச் சேர்க்கை", uniq(PS.conjunctions)) : null,
           list("உறவில் உங்கள் அணுகுமுறை", need("marriage")),
           list("வேலையில் உங்கள் அணுகுமுறை", need("career")),
           list("பணத்தில் உங்கள் அணுகுமுறை", need("wealth")),

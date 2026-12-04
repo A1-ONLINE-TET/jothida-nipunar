@@ -1,6 +1,6 @@
 // பகிரும் படம் (2026-12-02): தினப்பலன் / இன்றைய பஞ்சாங்கத்தை ஒரு அட்டைப் படமாக வரைந்து (canvas, சாதனத்திலேயே)
 // கைபேசியின் share sheet-இல் (WhatsApp முதலியன) படமாகப் பகிரும். படம் பகிர முடியாத சாதனத்தில் அதே உரை பகிரப்படும்.
-// செயலியின் காவித் தோற்றம்; சின்னம் /logo/sathya-astro.webp; கீழே www.sathyaastro.com. engine/சேவையகம் தொடர்பு இல்லை.
+// செயலியின் காவித் தோற்றம்; சின்னம் /logo/sathya-astro.webp (சதுர badge 328×328, 2026-12-04); கீழே www.sathyaastro.com. engine/சேவையகம் தொடர்பு இல்லை.
 const W = 1080, PAD = 72;
 const ORANGE = "#f07a1f", DEEP = "#d9610e", INK = "#1b3a6b", MUTED = "#5a6478", GOOD = "#1e7d32", BAD = "#d32f2f";
 const FONT = '"Noto Sans Tamil", "Noto Sans Tamil UI", "Latha", "Nirmala UI", "Mukta Malar", system-ui, sans-serif';
@@ -48,7 +48,7 @@ export async function renderShareCard({ title, subtitle, headline, headlineTone 
   // தலைப்புப் பட்டை (காவி gradient)
   const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, ORANGE); g.addColorStop(1, DEEP);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 200);
-  if (logo) { const w = 300, h = Math.round(w * 254 / 780); ctx.save(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(PAD, 100 - h / 2 - 8, w + 24, h + 16, 16); ctx.fill(); ctx.drawImage(logo, PAD + 12, 100 - h / 2, w, h); ctx.restore(); }
+  if (logo) { const w = 112, h = 112; ctx.save(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(PAD, 100 - h / 2 - 8, w + 16, h + 16, 16); ctx.fill(); ctx.drawImage(logo, PAD + 8, 100 - h / 2, w, h); ctx.restore(); }
   ctx.fillStyle = "#fff"; ctx.textBaseline = "middle";
   ctx.font = `800 54px ${FONT}`; ctx.fillText(title || "", PAD + 150, 82);
   ctx.font = `500 34px ${FONT}`; ctx.fillText(subtitle || "", PAD + 150, 136);

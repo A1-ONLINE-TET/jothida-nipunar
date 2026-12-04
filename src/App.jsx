@@ -2026,7 +2026,7 @@ export default function AstrologyApp() {
           display:"flex", flexDirection:"column", alignItems:"center"}}>
           {/* logo/brand — SATHYA ASTRO full logo */}
           <div style={{position:"relative", marginTop:12, marginBottom:18}}>
-            <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="319" style={{position:"relative", width:300, maxWidth:"80vw", height:"auto", objectFit:"contain"}}/>
+            <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="328" height="328" style={{position:"relative", width:132, maxWidth:"40vw", height:"auto", objectFit:"contain"}}/>
           </div>
           <h1 className="jn-serif" style={{fontSize:30, fontWeight:700, margin:"0 0 6px", letterSpacing:1,
             background:"linear-gradient(180deg,#ff9a3c,#f07a1f 60%,#d9610e)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text"}}>ஜோதிட நிபுணர்</h1>
@@ -2274,7 +2274,7 @@ export default function AstrologyApp() {
           <div>
             <div style={{padding:"10px 12px",borderRadius:12,background:toneBg[d.verdict.tone],border:`1px solid ${toneBd[d.verdict.tone]}`,marginBottom:10}} data-jk-verdict>
               <div style={{fontSize:14.5,fontWeight:700,color:toneFg[d.verdict.tone]}}>{d.verdict.label}</div>
-              {d.verdict.topicLine && <div style={{fontSize:13.5,color:"#1e2a3b",marginTop:3,lineHeight:1.6}}>{d.verdict.topicLine}</div>}
+              {d.verdict.topicLine && d.topic !== "danger" && <div style={{fontSize:13.5,color:"#1e2a3b",marginTop:3,lineHeight:1.6}}>{d.verdict.topicLine}</div>}
               {d.topic !== jk.topic && d.topic && <div style={{fontSize:12.5,color:"#5a6478",marginTop:3}}>{t("jk.topicFromQ", { topic: t(`jk.t.${d.topic}`) })}</div>}
               {d.note && <div style={{fontSize:12.5,color:"#5a6478",marginTop:3}}>{d.note}</div>}
               <div style={{fontSize:12.5,color:"#3b4a66",marginTop:4}}>{d.when.weekday} · {d.when.tamilMonth} {d.when.tamilDate} · {d.jamam.part} {t("jk.jamamN", { n: d.jamam.index })} ({d.jamam.start}–{d.jamam.end})</div>
@@ -2297,8 +2297,8 @@ export default function AstrologyApp() {
             </div>
             <div style={{fontSize:13.5,fontWeight:700,color:"#c2580c",margin:"10px 0 4px"}}>{t("jk.timing")}</div>
             <div style={{padding:"8px 10px",borderRadius:12,background:"#f8f3e6",border:"1px solid #e9dcc0",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-timing>
+              {/* ஒரே காலம் மட்டும் (ஆடிட் 2026-12-04): கோள் கதிர் வரி (ஆண்டு/மாதம்) சுருக்கத்துடன் (நாள்) முரண்பட்டது — API-இல் `lines` அப்படியே */}
               <div style={{fontWeight:700,color:"#7d6a3f"}}>{d.timing.summary}</div>
-              {d.timing.lines.map((l, i) => <div key={i}>{l.text}</div>)}
             </div>
             {d.topic === "danger" && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:toneBg[d.special.danger.level ? "care" : "good"],border:`1px solid ${toneBd[d.special.danger.level ? "care" : "good"]}`,fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-danger>{d.special.danger.text}</div>}
             {d.topic === "pregnancy" && <div style={{marginTop:10,padding:"8px 10px",borderRadius:12,background:"#f5f7fb",border:"1px solid #e3e8f2",fontSize:13,color:"#1e2a3b",lineHeight:1.6}} data-jk-pregnancy>{d.special.pregnancy.text}</div>}
@@ -4253,7 +4253,7 @@ export default function AstrologyApp() {
                 </div>)}
                 {psychData.behavior?.length>0 && (<div style={{marginBottom:10}}>
                   <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>{t("psych.behavior")}</div>
-                  {psychData.behavior.map((b,i)=><div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55,marginBottom:3}}><b>{b.label}:</b> {b.text}</div>)}
+                  {psychData.behavior.map((b,i)=><div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55,marginBottom:3}}>{b.label === "முடிவெடுப்பில்" ? b.text : <><b>{b.label}:</b> {b.text}</>}</div>)}
                 </div>)}
                 {psychData.note && <div style={{fontSize:12,color:"#8a7a6a",lineHeight:1.5,marginTop:6}}>{psychData.note}</div>}
               </div>)}
@@ -6213,23 +6213,6 @@ export default function AstrologyApp() {
                   </div>
                 );
               })()}
-              {/* மனப் பொருத்தம் (psychology.js pairPersonality — கட்டம் 2, 2026-12-04): சந்திர தத்துவம் × இயல்பு — விளக்கம் மட்டும், மதிப்பெண்/தீர்ப்பில் சேராது */}
-              {poruthResult.full && poruthResult.full.psych && (() => { const P = poruthResult.full.psych; return (
-                <div data-porutham-psych style={{...card,marginBottom:12}}>
-                  <div style={{fontSize:12,color:"#5a6478",fontWeight:600}}>மனப் பொருத்தம்</div>
-                  <div style={{fontSize:15,fontWeight:800,color:"#1e2a3b",margin:"2px 0 6px"}}>{P.headline}</div>
-                  <ul style={{margin:0,paddingLeft:18,fontSize:13,color:"#1f2d4d",lineHeight:1.7}}>{(P.lines||[]).map((l,i)=><li key={i}>{l}</li>)}</ul>
-                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:10}}>
-                    {[[poruthResult.brideName||"பெண்", P.a, "#a63a63", "#fdf2f6"],[poruthResult.groomName||"ஆண்", P.b, "#1b3f8a", "#eef3fb"]].map(([nm, side, fg, bg], i) => side && (
-                      <div key={i} style={{background:bg,borderRadius:10,padding:"8px 10px",fontSize:12.5,lineHeight:1.6,color:"#1f2d4d"}}>
-                        <div style={{fontWeight:700,color:fg,marginBottom:2}}>{nm}</div>
-                        <div>{side.essence}</div>
-                        <div style={{color:"#5a6478",marginTop:4}}>அழுத்தத்தில்: {side.stress}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ); })()}
               <div style={{...card,textAlign:"center",marginBottom:14}}>
                 <div style={{position:"relative",width:100,height:100,margin:"0 auto 10px"}}>
                   <svg viewBox="0 0 100 100" style={{width:100,height:100}}>
@@ -6256,6 +6239,23 @@ export default function AstrologyApp() {
                   <Share2 size={15}/> பகிர்
                 </button>
               </div>
+              {/* மனப் பொருத்தம் (psychology.js pairPersonality — கட்டம் 2, 2026-12-04): சந்திர தத்துவம் × இயல்பு — விளக்கம் மட்டும், மதிப்பெண்/தீர்ப்பில் சேராது */}
+              {poruthResult.full && poruthResult.full.psych && (() => { const P = poruthResult.full.psych; return (
+                <div data-porutham-psych style={{...card,marginBottom:12}}>
+                  <div style={{fontSize:12,color:"#5a6478",fontWeight:600}}>மனப் பொருத்தம்</div>
+                  <div style={{fontSize:15,fontWeight:800,color:"#1e2a3b",margin:"2px 0 6px"}}>{P.headline}</div>
+                  <ul style={{margin:0,paddingLeft:18,fontSize:13,color:"#1f2d4d",lineHeight:1.7}}>{(P.lines||[]).map((l,i)=><li key={i}>{l}</li>)}</ul>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:10}}>
+                    {[[poruthResult.brideName||"பெண்", P.a, "#a63a63", "#fdf2f6"],[poruthResult.groomName||"ஆண்", P.b, "#1b3f8a", "#eef3fb"]].map(([nm, side, fg, bg], i) => side && (
+                      <div key={i} style={{background:bg,borderRadius:10,padding:"8px 10px",fontSize:12.5,lineHeight:1.6,color:"#1f2d4d"}}>
+                        <div style={{fontWeight:700,color:fg,marginBottom:2}}>{nm}</div>
+                        <div>{side.essence}</div>
+                        <div style={{color:"#5a6478",marginTop:4}}>அழுத்தத்தில்: {side.stress}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ); })()}
               {poruthResult.results.map((r,i)=>(
                 <div key={i} style={{...card,padding:"12px 16px",marginBottom:6,display:"flex",alignItems:"center",gap:12,boxShadow:`inset 3px 0 0 ${r.ok?"#2e9e4a":"#d32f2f"}`}}>
                   <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,fontSize:14,background:r.ok?"#2e9e4a20":"#d98aa320",color:r.ok?"#2e9e4a":"#d32f2f",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700}}>{r.ok?"✓":"✗"}</div>

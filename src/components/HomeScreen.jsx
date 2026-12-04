@@ -98,7 +98,7 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
       <header className="sa-header">
         <ZodiacRingDeco className="sa-deco-wheel" />
         <button className="sa-brand" onClick={() => handle("home")} aria-label="Astro ஜோதிட நிபுணர்">
-          <img className="sa-logo" src="/logo/sathya-astro.webp" alt="" width="780" height="319" decoding="async" fetchpriority="high" />
+          <img className="sa-logo" src="/logo/sathya-astro.webp" alt="" width="328" height="328" decoding="async" fetchpriority="high" />
         </button>
       </header>
 

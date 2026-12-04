@@ -17,7 +17,7 @@ export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) 
     <main className="app-shell">
       <header className="topbar topbar-center">
         <span className="brand brand-logo">
-          <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="780" height="319" style={{ maxWidth: 200, maxHeight: "none" }} />
+          <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="328" height="328" style={{ maxWidth: 88, height: "auto" }} />
         </span>
       </header>
 

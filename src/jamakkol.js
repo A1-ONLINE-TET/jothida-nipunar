@@ -370,13 +370,13 @@ const TIME_OF_HOUSE = (h) => [3, 6, 9, 12].includes(h) ? "கடந்த கா
 // கோள் பலன் (பாடம் 16 வரி 2697–2713, பாடம் 46 வரி 6110–6130)
 const PLANET_EFFECT = {
   குரு: { tone: "good", text: "பொருள் வரவு; சென்றவர் திரும்புவார்; பிணி தீரும்; பகை அடங்கும்" },
-  சுக்கிரன்: { tone: "good", text: "புகழ்; பொருள்; எதிரியை வெல்வீர்; பெண் குழந்தை" },
+  சுக்கிரன்: { tone: "good", text: "புகழ்; பொருள்; எதிரியை வெல்வீர்; குடும்ப மகிழ்ச்சி" },
   சந்திரன்: { tone: "good", text: "நினைத்தது கைகூடும்; அயல் பொருள்; பண வரவு" },
   புதன்: { tone: "good", text: "பகை அடங்கும்; வழக்கில் வெற்றி" },
   சூரியன்: { tone: "care", text: "பொருள் நஷ்டம்; பிணி நீடிக்கும்" },
-  செவ்வாய்: { tone: "care", text: "பொருள் நஷ்டம்; பிணி; காயம்" },
+  செவ்வாய்: { tone: "care", text: "பொருள் நஷ்டம்; பிணி; உடல்நலக் கவனம்" },
   சனி: { tone: "care", text: "பொருள் நஷ்டம்; பிணி நீடிக்கும்; தாமதம்" },
-  ராகு: { tone: "care", text: "திருட்டு · விஷம் · மறைமுகப் பகை பயம்" },
+  ராகு: { tone: "care", text: "பொருள் இழப்பு வாய்ப்பு; மறைமுகத் தடை — கவனம்" },
   கேது: { tone: "care", text: "குழப்பம்; தாமதம்" },
 };
 function computeVerdict(ctx, strength) {
@@ -420,11 +420,14 @@ function computeVerdict(ctx, strength) {
     [...inner.map((p) => ({ ...p, where: "உள்கட்டம்" })), ...outer.map((p) => ({ ...p, where: "வெளிக்கட்டம்" }))].forEach((p) => {
       const key = `${lab}-${p.planet}`; if (seen.has(key)) return; seen.add(key);
       const ef = PLANET_EFFECT[p.planet];
-      let tone = ef.tone, text = `${lab} ${p.planet} (${p.where}, ${p.dignity}${p.retro ? ", வக்ரம்" : ""}) — ${ef.text}`;
-      if (p.dignity === "நீசம்") { tone = "care"; text += "; நீசம் — கைகூடுவது கடினம்"; }
-      if (p.dignity === "பகை") { tone = "care"; text += "; பகை நிலை — காரியத்தில் தடை, போன பொருள் கிட்டாது"; }
-      if (p.dignity === "உச்சம்" && !p.retro) { text += "; உச்சம் — பலன் விரைவு, உறுதி"; if (tone === "care") tone = "neutral"; }
-      if (p.retro && p.where === "உள்கட்டம்") { text += "; வக்ரம் — பலன் தராது"; tone = "neutral"; }
+      // சுபர் பகை/நீச நிலையில் எனில் அதன் நல்ல பலன் பட்டியல் பொருந்தாது — நிலையின் பலன் மட்டும் (ஆடிட் 2026-12-04)
+      const weakBen = ef.tone === "good" && (p.dignity === "நீசம்" || p.dignity === "பகை");
+      let tone = ef.tone; const parts = weakBen ? [] : [ef.text];
+      if (p.dignity === "நீசம்") { tone = "care"; parts.push("நீசம் — கைகூடுவது கடினம்"); }
+      if (p.dignity === "பகை") { tone = "care"; parts.push("பகை நிலை — காரியத்தில் தடை, போன பொருள் கிட்டாது"); }
+      if (p.dignity === "உச்சம்" && !p.retro) { parts.push("உச்சம் — பலன் விரைவு, உறுதி"); if (tone === "care") tone = "neutral"; }
+      if (p.retro && p.where === "உள்கட்டம்") { parts.push("வக்ரம் — பலன் தராது"); tone = "neutral"; }
+      const text = `${lab} ${p.planet} (${p.where}, ${p.dignity}${p.retro ? ", வக்ரம்" : ""}) — ${parts.join("; ")}`;
       push(tone, text, w);
     });
   });
@@ -477,13 +480,19 @@ function computeVerdict(ctx, strength) {
     sports = { first: RASHIS[udayam], firstScore: s1, second: RASHIS[opp], secondScore: s2.score, winner };
   }
   // 9) பிரிவு வாரியான ஒரு வரி
-  const topicLine = topicLineOf(ctx, ah, kh, uk, ut);
-  const tone = score >= 2 ? "good" : score <= -2 ? "care" : "neutral";
+  const tl = topicLineOf(ctx, ah, kh, uk, ut);
+  const topicLine = tl.text;
+  let tone = score >= 2 ? "good" : score <= -2 ? "care" : "neutral";
+  // பிரிவு விதி (நூலின் நேரடி விதி) பொது மதிப்பீட்டுடன் முரண்படின் தீர்ப்புச் சொல் நடுநிலை — "கைகூடும்" + "தள்ளிப்போகும்" ஒன்றாக வராது (ஆடிட் 2026-12-04)
+  if (tl.ok === true && tone === "care") tone = "neutral";
+  if (tl.ok === false && tone === "good") tone = "neutral";
   const label = tone === "good" ? "காரியம் கைகூடும்" : tone === "care" ? "இப்போது கைகூடுவது கடினம்" : "முயற்சியால் கைகூடும்";
   return { tone, label, score: Math.round(score * 10) / 10, lines, topicLine, sports, timeOfQuestion: TIME_OF_HOUSE(ah) };
 }
+// → { text, ok }: ok = true (பிரிவு விதி சாதகம்) / false (தாமதம்/கடினம்) / null (நடுநிலை அல்லது தீர்ப்பில்லை); computeVerdict-இல் தீர்ப்புச் சொல்லுடன் முரண் தவிர்க்க
 function topicLineOf(ctx, ah, kh, uk, ut) {
   const { udayam } = ctx;
+  const R = (text, ok) => ({ text, ok: ok === null || ok === undefined ? null : !!ok }); // எண் (length) → boolean
   const all = [...ctx.inner, ...ctx.outer];
   const inUAK = (names) => all.filter((p) => names.includes(p.planet) && [ctx.udayam, ctx.arudam, ctx.kavippu].includes(p.rasi));
   switch (ctx.topic) {
@@ -492,31 +501,31 @@ function topicLineOf(ctx, ah, kh, uk, ut) {
       const dir = RASI_DIR[ctx.arudam], place = RASI_PLACE[ctx.arudam];
       const strongest = ctx.strength?.strongestPlanet;
       const quick = found && all.some((p) => BENEFICS.includes(p.planet) && [ctx.udayam, ctx.arudam].includes(p.rasi)); // வரி 2544: உதய/ஆருடத்தில் சுபர் → விரைந்து
-      return `${found ? (quick ? "பொருள் விரைவில் கிட்டும்" : "பொருள் கிட்டும்") : "பொருள் கிட்டுவது கடினம்"} · திசை ${dir} · இடம் ${place}${strongest ? ` · ${PLANET_PLACE[strongest]} போன்ற இடம்` : ""}`;
+      return R(`${found ? (quick ? "பொருள் விரைவில் கிட்டும்" : "பொருள் கிட்டும்") : "பொருள் கிட்டுவது கடினம்"} · திசை ${dir} · இடம் ${place}${strongest ? ` · ${PLANET_PLACE[strongest]} போன்ற இடம்` : ""}`, found);
     }
     case "health": {
       // சர உதயம் → தீரும்; ஸ்திர உதயம் → தீர தாமதம் (வரி 5851–5853); உபயம் → மற்ற குறிகளால்
       const cured = ut === "சர" || (ut !== "ஸ்திர" && (ah === 1 || kh === 1 || inUAK(["குரு", "சந்திரன்", "சுக்கிரன்", "புதன்"]).length > inUAK(["சனி", "செவ்வாய்", "சூரியன்"]).length));
-      return cured ? "பிணி தீரும்" : "பிணி தீர தாமதம் வரலாம்; கவனம்";
+      return R(cured ? "பிணி தீரும்" : "பிணி தீர தாமதம் வரலாம்; கவனம்", cured);
     }
     case "case": {
       const win = [5, 10, 11, 3].includes(ah) || inUAK(["புதன்", "சுக்கிரன்"]).length;
-      return win ? "வழக்கில் வெற்றி; பகை அடங்கும்" : "வழக்கு இழுபடும்; பகை அடங்க தாமதம்";
+      return R(win ? "வழக்கில் வெற்றி; பகை அடங்கும்" : "வழக்கு இழுபடும்; பகை அடங்க தாமதம்", win);
     }
     case "travel": {
       const ok = ut !== "உபய" && ![6, 8, 12].includes(ah);
-      return ok ? (ah === 5 || inUAK(["குரு"]).length ? "சென்றவர் திரும்புவார்; பிரயாணம் நல்லது" : "பிரயாணம் ஆகும்") : "பிரயாணம் தள்ளிப்போகும்";
+      return R(ok ? (ah === 5 || inUAK(["குரு"]).length ? "சென்றவர் திரும்புவார்; பிரயாணம் நல்லது" : "பிரயாணம் ஆகும்") : "பிரயாணம் தள்ளிப்போகும்", ok);
     }
-    case "money": return [11, 10, 4, 5].includes(ah) && kh !== 11 ? "பண வரவு உண்டு" : "பண வரவு தாமதம்; செலவு கவனம்";
-    case "pregnancy": return ctx.special?.pregnancy?.confirmed ? "கர்ப்பம் உறுதி" : "இப்போது கர்ப்பக் குறி இல்லை";
-    case "marriage": return [4, 5, 7, 10, 11].includes(ah) && inUAK(["சுக்கிரன்", "குரு", "சந்திரன்"]).length ? "திருமணம் கைகூடும்" : [4, 5, 7, 10, 11].includes(ah) ? "திருமண முயற்சி முன்னேறும்" : "திருமணம் தாமதம்";
-    case "job": return [10, 11, 4].includes(ah) || inUAK(["குரு", "சூரியன்", "புதன்"]).some((p) => p.dignity === "உச்சம்" || p.dignity === "ஆட்சி") ? "வேலை · தொழில் கைகூடும்" : "வேலை முயற்சியில் தாமதம்";
-    case "education": return ut !== "உபய" && [4, 5, 10, 11].includes(ah) ? "கல்வி முழுமை பெறும்" : "கல்வியில் தாமதம் வரலாம்";
-    case "danger": return ctx.special?.danger?.text || "";
-    case "general": return "";
-    case "work": return [1, 3, 4, 5, 10, 11].includes(ah) && kh !== 11 ? (uk === "சிரோதயம்" ? "காரியம் கைகூடும்" : "முயற்சியால் காரியம் கைகூடும்") : "காரியம் இப்போது கைகூடுவது கடினம்; பொறுமை";
-    case "sports": return "";
-    default: return "";
+    case "money": { const ok = [11, 10, 4, 5].includes(ah) && kh !== 11; return R(ok ? "பண வரவு உண்டு" : "பண வரவு தாமதம்; செலவு கவனம்", ok); }
+    case "pregnancy": return R(ctx.special?.pregnancy?.confirmed ? "கர்ப்பம் உறுதி" : "இப்போது கர்ப்பக் குறி இல்லை", null);
+    case "marriage": { const g = [4, 5, 7, 10, 11].includes(ah); const s = g && inUAK(["சுக்கிரன்", "குரு", "சந்திரன்"]).length; return R(s ? "திருமணம் கைகூடும்" : g ? "திருமண முயற்சி முன்னேறும்" : "திருமணம் தாமதம்", s ? true : g ? null : false); }
+    case "job": { const ok = [10, 11, 4].includes(ah) || inUAK(["குரு", "சூரியன்", "புதன்"]).some((p) => p.dignity === "உச்சம்" || p.dignity === "ஆட்சி"); return R(ok ? "வேலை · தொழில் கைகூடும்" : "வேலை முயற்சியில் தாமதம்", ok); }
+    case "education": { const ok = ut !== "உபய" && [4, 5, 10, 11].includes(ah); return R(ok ? "கல்வி முழுமை பெறும்" : "கல்வியில் தாமதம் வரலாம்", ok); }
+    case "danger": return R(ctx.special?.danger?.text || "", null);
+    case "general": return R("", null);
+    case "work": { const g = [1, 3, 4, 5, 10, 11].includes(ah) && kh !== 11; return R(g ? (uk === "சிரோதயம்" ? "காரியம் கைகூடும்" : "முயற்சியால் காரியம் கைகூடும்") : "காரியம் இப்போது கைகூடுவது கடினம்; பொறுமை", g ? true : false); }
+    case "sports": return R("", null);
+    default: return R("", null);
   }
 }
 

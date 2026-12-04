@@ -16,7 +16,7 @@
   border: 1px solid #f6c99c; background: #ffffff; color: var(--ob-teal-dark);
 }
 .ob-logo {
-  width: min(52vw, 210px); height: auto;
+  width: min(28vw, 104px); height: auto;
 }
 
 .ob-progress { margin-top: 6px; }
