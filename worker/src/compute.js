@@ -227,6 +227,15 @@ import { categoryForAskTopic } from "./topics18.js";
 import { activityFit } from "./muhurta-activities.js";
 import { computeKp } from "./kp.js";
 import { computeJamakkol as jkCompute } from "../../src/jamakkol.js";
+import { computePersonality as calcPersonality } from "../../src/psychology.js";
+
+// ஆளுமை & உள்ளம் — உளவியல்/ஆளுமை profile (2026-12-04). engine மதிப்புகளின் map; புதிய ஜோதிட விதி இல்லை.
+// unifiedStrength + jaiminiData தேவை → computeFullReport மறுபயன்பாடு; வெளியீடு deepSoften (கனிவான தொனி).
+export function computePersonalityReport(h, birth) {
+  const report = computeFullReport(h, birth);
+  const p = calcPersonality(h, report);
+  return p ? deepSoften(p) : null;
+}
 
 export function buildHoroscope(birth, swissJson) {
   useZone(birth);

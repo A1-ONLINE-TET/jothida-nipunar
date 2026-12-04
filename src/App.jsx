@@ -41,7 +41,7 @@ import {
   apiCompute, apiPredict, apiDaily, apiBacktest, apiEventTiming,
   apiNakBhava, apiPorutham, apiEngine, apiJamakkol, apiRasiPalan, apiMuhurtaMonth, apiAltDashas, apiRemedyPlan,
   apiIntegrated, apiPeriodForecast, apiTimeSensitivity, apiRelGraph, apiRectify, apiTransitTable, apiCompare,
-  apiYearTimeline,
+  apiYearTimeline, apiPersonality,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
 } from "./api.js";
 import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser } from "./firebase.js";
@@ -757,7 +757,7 @@ const RELATED_TOOLS = {
 };
 // பயனர் கேள்வி வாரியாக 8 குழு (2026-12-01 மறுவடிவமைப்பு); ஒவ்வொரு கருவிக்கும் ஒரு வரி விளக்கம் `deep.d.<key>`
 const DEEP_GROUPS = [
-  { gkey: "full", color: "#c2580c", items: ["integrated"] },
+  { gkey: "full", color: "#c2580c", items: ["integrated","personality"] },
   { gkey: "timing", color: "#c2580c", items: ["eventtiming","yeartimeline","periodforecast","transitoverlay","transittable","saniguru","varshaphala","sudarshana","nakbhava","sequence","backtest"] },
   { gkey: "yogadosha", color: "#53763c", items: ["yogas","chevvai","kalasarpa"] },
   { gkey: "birthtime", color: "#226b66", items: ["timesens","rectify"] },
@@ -768,7 +768,7 @@ const DEEP_GROUPS = [
 ];
 // கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
 const FREE_TOOLS = new Set(DEEP_GROUPS.filter((g) => ["charts", "yogadosha", "dayremedy"].includes(g.gkey)).flatMap((g) => g.items));
-FREE_TOOLS.add("yeartimeline"); FREE_TOOLS.add("biodata"); FREE_TOOLS.add("jamakkol"); // ஜாமக்கோள் ஆருடம் இலவசம் (2026-12-03 — பிறப்பு விவரம் தேவையில்லாத ஆருடம்) // ஆண்டுக் காலவரிசை இலவசம் (2026-12-03 — போட்டி ஒப்பீடு)
+FREE_TOOLS.add("yeartimeline"); FREE_TOOLS.add("biodata"); FREE_TOOLS.add("jamakkol"); FREE_TOOLS.add("personality"); // ஆளுமை & உள்ளம் இலவசம் (2026-12-04) // ஜாமக்கோள் ஆருடம் இலவசம் (2026-12-03 — பிறப்பு விவரம் தேவையில்லாத ஆருடம்) // ஆண்டுக் காலவரிசை இலவசம் (2026-12-03 — போட்டி ஒப்பீடு)
 // எளிமை (2026-12-04 — உரிமையாளர்: "அதிக ஆப்ஷன்கள் = குப்பை கிடங்கு"): நிபுணக்/அரிதான கருவிகள் இயல்பாக மறைவு; "ஜோதிடர் கருவிகள்"
 // toggle-இல் மட்டும் தெரியும். ⚠ காட்சி மட்டும் — கணக்கீடு, endpoint, api.js எதுவும் மாறவில்லை; தொடர்புடைய links / நேரடி வழிசெலுத்தல்
 // (pickAdvancedView) இந்தக் கருவிகளை எப்போதும் திறக்கும். இங்கே key சேர்த்தால்/நீக்கினால் பட்டியல் காட்சி மட்டுமே மாறும்.
@@ -1081,6 +1081,7 @@ export default function AstrologyApp() {
   const [nakBhavaData, setNakBhavaData] = useState(null);
   const [integratedData, setIntegratedData] = useState(null);   // ஒருங்கிணைந்த பலன் (18 பிரிவு) — on demand
   const [periodData, setPeriodData] = useState(null);           // வார / மாத கோசாரம் — on demand
+  const [psychData, setPsychData] = useState(null);             // ஆளுமை & உள்ளம் — /api/personality, on demand
   const [yearTimeline, setYearTimeline] = useState(null);
   // திருமண விவரக் குறிப்பு (biodata, 2026-12-03): படிவம் சாதனத்தில் மட்டும் (`jn_biodata_<ஜாதகக் குறி>`); சேவையகத்துக்குச் செல்வதில்லை
   const [bio, setBio] = useState(null);      // ஆண்டுக் காலவரிசை — on demand (2026-12-03)
@@ -1559,7 +1560,7 @@ export default function AstrologyApp() {
     setHouseSystems(r.houseSystems || null); setUpagrahas(r.upagrahas || null); setSudarshana(r.sudarshana || null); setKpData(r.kp || null);
     setDashaSandhi(r.dashaSandhi || null);
     setTamilDate(r.tamilDate || null);
-    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setYearTimeline(null); setTimeSensData(null); setRelGraphData(null); setTtData(null); setCmpData(null); setViewedViews(new Set());
+    setNakBhavaData(null); setIntegratedData(null); setPeriodData(null); setPsychData(null); setYearTimeline(null); setTimeSensData(null); setRelGraphData(null); setTtData(null); setCmpData(null); setViewedViews(new Set());
   };
 
   const handleSubmit = async () => {
@@ -2834,6 +2835,16 @@ export default function AstrologyApp() {
             const geoG = chartMeta?.geo || resolveBirthGeo(formData);
             setRelGraphData(await apiRelGraph(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoG)));
           } catch (e) { setRelGraphData("error"); }
+        })();
+      }
+      // ஆளுமை & உள்ளம் — server psychology.js (2026-12-04; இலவசம்; முதல் திறப்பில் மட்டும்)
+      if (v === "personality" && (!psychData || psychData === "error") && horoscope && chartMeta) {
+        setPsychData("loading");
+        (async () => {
+          try {
+            const geoQ = chartMeta?.geo || resolveBirthGeo(formData);
+            setPsychData(await apiPersonality(buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geoQ)));
+          } catch (e) { setPsychData("error"); }
         })();
       }
       window.scrollTo({ top: 0 });
@@ -4211,6 +4222,35 @@ export default function AstrologyApp() {
             </div>
           )}
 
+          {/* ═══ ஆளுமை & உள்ளம் (2026-12-04) — server psychology.js; இலவசம்; எடை போட்ட 6 காரணி ═══ */}
+          {advancedView==="personality" && (
+            <div style={{...card,marginBottom:12,padding:"16px"}}>
+              <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:10,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>{t("deep.v.personality")}</div>
+              {psychData==="loading" && <div style={{fontSize:13,color:"#5a6478"}}>{t("common.computing")}</div>}
+              {psychData==="error" && (<div><div style={{fontSize:13,color:"#d32f2f",marginBottom:8}}>{t("common.fetchFail")}</div><button type="button" onClick={()=>pickAdvancedView("personality")} style={{...btnOutline,minHeight:40}}>{t("common.retry")}</button></div>)}
+              {psychData && typeof psychData==="object" && (<div data-psych>
+                <div data-psych-essence style={{padding:"12px",background:"#fff2e8",border:"1px solid #ffd6bc",borderRadius:12,marginBottom:10,fontSize:14,fontWeight:600,color:"#1f2d4d",lineHeight:1.6}}>{psychData.essence}</div>
+                <div style={{fontSize:13.5,color:"#1f2d4d",lineHeight:1.6,marginBottom:12}}>{psychData.mind}</div>
+                {psychData.strengths?.length>0 && (<div style={{padding:"12px",background:"#eaf5ef",border:"1px solid #cfe6da",borderRadius:12,marginBottom:10}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#2e7d5b",marginBottom:6}}>{t("psych.strengths")}</div>
+                  {psychData.strengths.map((s,i)=><div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55}}>• {s}</div>)}
+                </div>)}
+                {psychData.soulPurpose && (<div style={{padding:"12px",background:"#f8f3e6",border:"1px solid #e9dcc0",borderRadius:12,marginBottom:10}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#7d6a3f",marginBottom:4}}>{t("psych.soul")}</div>
+                  <div style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55}}>{psychData.soulPurpose}</div>
+                </div>)}
+                {psychData.growth?.length>0 && (<div style={{padding:"12px",background:"#f5f7fb",border:"1px solid #e3e8f2",borderRadius:12,marginBottom:10}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#3b4a66",marginBottom:6}}>{t("psych.growth")}</div>
+                  {psychData.growth.map((s,i)=><div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55}}>• {s}</div>)}
+                </div>)}
+                {psychData.behavior?.length>0 && (<div style={{marginBottom:10}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#1e2a3b",marginBottom:6}}>{t("psych.behavior")}</div>
+                  {psychData.behavior.map((b,i)=><div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.55,marginBottom:3}}><b>{b.label}:</b> {b.text}</div>)}
+                </div>)}
+                {psychData.note && <div style={{fontSize:12,color:"#8a7a6a",lineHeight:1.5,marginTop:6}}>{psychData.note}</div>}
+              </div>)}
+            </div>
+          )}
           {advancedView==="periodforecast" && (
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{fontSize:15,fontWeight:700,color:"#f07a1f",marginBottom:12,paddingLeft:10,borderLeft:"3px solid #c2580c",lineHeight:1.4}}>

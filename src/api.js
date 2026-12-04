@@ -125,6 +125,12 @@ export async function apiFullReport(birth) {
   return doc;
 }
 
+// ஆளுமை & உள்ளம் — உளவியல்/ஆளுமை profile (2026-12-04; இலவசம்): { title, essence, mind, strengths, soulPurpose, growth, behavior }
+export async function apiPersonality(birth) {
+  const { result } = await post("/api/personality", { ...birth });
+  return reviveDates(result);
+}
+
 // கட்டணம் இயக்கத்தில் உள்ளதா + விலைகள் (ரூபாய்): { enabled, prices: {chat, predict, daily} }
 export async function apiPayStatus() {
   return post("/api/pay/status", {});

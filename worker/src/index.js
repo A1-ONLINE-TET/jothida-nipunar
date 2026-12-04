@@ -15,7 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeYearlyReport, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
-import { computeYearTimeline, computeJamakkol } from "./compute.js";
+import { computeYearTimeline, computeJamakkol, computePersonalityReport } from "./compute.js";
 import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification, computeTransitTable, computeCompare } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
@@ -515,6 +515,13 @@ export default {
         if (R && Array.isArray(R.categories)) R.categories = await Promise.all(R.categories.map(strip));
         else if (R && R.kind === "life") Object.assign(R, await strip(R));
         return json(env, origin, { result: R });
+      }
+
+      // ── /api/personality — ஆளுமை & உள்ளம் (உளவியல்/ஆளுமை profile; இலவசம்) ──
+      if (url.pathname === "/api/personality") {
+        const birth = normalizeBirth(body);
+        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        return json(env, origin, { result: computePersonalityReport(h, birth) });
       }
 
       // ── /api/porutham — marriage matching (10 porutham + dasha compat) ──

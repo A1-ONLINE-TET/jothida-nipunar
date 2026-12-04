@@ -20,6 +20,7 @@ const handle = async (path, body) => {
     case "/api/rectify": return { result: c.computeRectification(birth, body.events, body.rangeMin) };
     case "/api/transit-table": return { result: c.computeTransitTable(h(), birth, body.year, body.month) };
     case "/api/integrated": return { result: c.computeIntegrated(h(), birth, body.category || null) };
+    case "/api/personality": return { result: c.computePersonalityReport(h(), birth) }; // ஆளுமை & உள்ளம் (2026-12-04)
     case "/api/period-forecast": return { result: c.computePeriodForecast(h(), birth, body.period || "week", null) };
     case "/api/year-timeline": return { result: c.computeYearTimeline(h(), birth, body.startISO || null) };
     case "/api/nak-bhava": return { result: c.computeNakBhava(h(), birth) };
@@ -74,7 +75,7 @@ try {
   await page.locator("[data-pro-toggle]").click(); await page.waitForTimeout(300); // ஜோதிடர் கருவிகள் காட்டு → மீதி நிபுணக் கருவிகள்
   ok((await page.locator("[data-deep]").count()) >= 39, "tools: 39 entries (pro shown)");
   // ஜாமக்கோள்/பிரச்னம் முகப்பு service வழியே மட்டும் சோதிக்கப்படும் (கீழே) — கருவிப் பட்டியலில் இல்லை (2026-12-04 இரட்டிப்பு நீக்கம்)
-  for (const k of ["integrated", "eventtiming", "periodforecast", "yeartimeline", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "biodata", "muhurtha"]) {
+  for (const k of ["integrated", "personality", "eventtiming", "periodforecast", "yeartimeline", "yogas", "chevvai", "timesens", "unified", "bhava", "kp", "shodashavarga", "jaimini", "biodata", "muhurtha"]) {
     await page.locator(`[data-deep=${k}]`).click(); await settled(); await page.waitForTimeout(600); await bad(`tool ${k}`);
     if (["integrated","eventtiming","periodforecast","timesens","unified","jaimini"].includes(k)) ok((await page.locator("[data-lock=full]").count()) === 1, `tool ${k}: locked`); else ok((await page.locator("[data-lock]").count()) === 0, `tool ${k}: free`);
     if (k === "yeartimeline") ok((await page.locator("[data-yt-months] > div").count()) === 12, "tool yeartimeline: 12 month cells");
