@@ -4444,7 +4444,7 @@ export default function AstrologyApp() {
                         background:v.percentage>=70?"#e6f5e8":v.percentage>=45?"#fdf9f3":"#fdecea",
                         border:`1px solid ${v.percentage>=70?"#cfead3":v.percentage>=45?"#efe4d6":"#f8d2cf"}`}}>
                         <div style={{fontWeight:700,color:"#1b3a6b"}}>{v.ta}</div>
-                        <div style={{color:v.percentage>=70?"#1e7d32":v.percentage>=45?"#c2580c":"#d32f2f",fontWeight:700}}>{v.total}/20 ({v.percentage}%)</div>
+                        <div style={{color:v.percentage>=70?"#1e7d32":v.percentage>=45?"#c2580c":"#d32f2f",fontWeight:700}}>{v.total}/20</div>
                         {v.classification && v.classification!=="—" && <div style={{color:"#5a6478",fontSize:12}}>{v.classification}</div>}
                       </div>
                     ))}
@@ -5654,7 +5654,6 @@ export default function AstrologyApp() {
                           <div style={{fontSize:14,fontWeight:700,color:m.score>=60?"#1e7d32":"#c2580c"}}>{m.verdict}</div>
                           <div style={{fontSize:13.5,color:"#1f2d4d",marginTop:2}}>{m.vaaram} — திதி: {m.tithiName}</div>
                         </div>
-                        <div style={{fontSize:28,fontWeight:900,color:m.score>=60?"#1e7d32":"#c2580c"}}>{m.score}%</div>
                       </div>
                     </div>
                     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:10}}>
