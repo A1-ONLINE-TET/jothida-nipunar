@@ -748,6 +748,8 @@ export default {
 
   "deep.heading": "ज्योतिषी के उपकरण",
   "deep.backList": "← उपकरण",
+  "deep.proShow": "ज्योतिषी उपकरण दिखाएँ",
+  "deep.proHide": "ज्योतिषी उपकरण छिपाएँ",
   "deep.grp.strength": "ग्रह कितने बलवान?",
   "deep.grp.yogadosha": "योग या दोष है?",
   "deep.grp.charts": "चक्र और वर्ग",

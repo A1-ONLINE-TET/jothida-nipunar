@@ -769,6 +769,17 @@ const DEEP_GROUPS = [
 // கட்டணம் (2026-12-02): இலவசக் கருவிகள் = கட்டம்/யோகம்-தோஷம்/நாள்-பரிகாரம் குழுக்கள்; மற்ற 26 கருவிகள் = "முழு ஜாதக அறிக்கை" (full/super) உரிமம்
 const FREE_TOOLS = new Set(DEEP_GROUPS.filter((g) => ["charts", "yogadosha", "dayremedy"].includes(g.gkey)).flatMap((g) => g.items));
 FREE_TOOLS.add("yeartimeline"); FREE_TOOLS.add("biodata"); FREE_TOOLS.add("jamakkol"); // ஜாமக்கோள் ஆருடம் இலவசம் (2026-12-03 — பிறப்பு விவரம் தேவையில்லாத ஆருடம்) // ஆண்டுக் காலவரிசை இலவசம் (2026-12-03 — போட்டி ஒப்பீடு)
+// எளிமை (2026-12-04 — உரிமையாளர்: "அதிக ஆப்ஷன்கள் = குப்பை கிடங்கு"): நிபுணக்/அரிதான கருவிகள் இயல்பாக மறைவு; "ஜோதிடர் கருவிகள்"
+// toggle-இல் மட்டும் தெரியும். ⚠ காட்சி மட்டும் — கணக்கீடு, endpoint, api.js எதுவும் மாறவில்லை; தொடர்புடைய links / நேரடி வழிசெலுத்தல்
+// (pickAdvancedView) இந்தக் கருவிகளை எப்போதும் திறக்கும். இங்கே key சேர்த்தால்/நீக்கினால் பட்டியல் காட்சி மட்டுமே மாறும்.
+const PRO_TOOLS = new Set([
+  "sudarshana", "nakbhava", "sequence", "transittable", "backtest",      // timing — நிபுணம்
+  "timesens", "rectify",                                                  // birthtime — முழு குழுவும் நிபுணம்
+  "grahabala", "unified", "shadbala", "navamsastrength", "avasthas",
+  "bhavabala", "funcnature", "planetcontext", "drishti", "relgraph",      // strength — முழு குழுவும் நிபுணம்
+  "kp", "upagrahas", "d10", "shodashavarga",                             // charts — நிபுணம்
+  "jaimini", "compare", "biodata",                                        // special — நிபுணம்
+]);
 
 // ── திருமணப் பொருத்தம் — ஒருவரின் விவர அட்டை (2026-12-02; உரிமையாளர்: "அனைத்து விவரங்களையும் உள்ளீடு செய்து… அழகிய டிசைனில்"):
 //    சேமித்த ஜாதகத்திலிருந்து தேர்வு (பாலினம் பொருந்தியவை), பெயர், தேதி, நேரம் + காலை/மாலை, பிறந்த இடம் (தேடல் — நுழைவின் அதே Nominatim). ──
@@ -1033,6 +1044,7 @@ export default function AstrologyApp() {
   const [mahapurushaYogas, setMahapurushaYogas] = useState([]);
   const [classicalYogas, setClassicalYogas] = useState([]);
   const [advancedView, setAdvancedView] = useState("");
+  const [proToolsOpen, setProToolsOpen] = useState(() => { try { return localStorage.getItem("jn_pro_tools") === "1"; } catch (_) { return false; } });
   const [ashtakavargaData, setAshtakavargaData] = useState(null);
   const [drishtiData, setDrishtiData] = useState([]);
   const [d10Data, setD10Data] = useState(null);
@@ -3699,11 +3711,14 @@ export default function AstrologyApp() {
             <div style={{...card,marginBottom:12,padding:"16px"}}>
               <div style={{...secTitle,marginBottom:4}}>{t("deep.heading")}</div>
               
-              {DEEP_GROUPS.map(g=>(
+              {DEEP_GROUPS.map(g=>{
+                const items = proToolsOpen ? g.items : g.items.filter(k=>!PRO_TOOLS.has(k));
+                if (!items.length) return null;
+                return (
                 <div key={g.gkey} style={{marginBottom:16}}>
                   <div style={{fontSize: 13,fontWeight:700,color:g.color,marginBottom:7}}>{t(`deep.grp.${g.gkey}`)}</div>
                   <div style={{border:"1px solid #efe4d6",borderRadius:14,overflow:"hidden"}}>
-                    {g.items.map((k,i)=>(
+                    {items.map((k,i)=>(
                       <button key={k} data-deep={k} onClick={()=>pickAdvancedView(k)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%",minHeight:52,
                         padding:"10px 14px",background:"#ffffff",borderLeft:"none",borderRight:"none",borderBottom:"none",borderTop:i?"1px solid #f6efe6":"none",cursor:"pointer",textAlign:"left"}}>
                         <span style={{minWidth:0}}>
@@ -3715,8 +3730,13 @@ export default function AstrologyApp() {
                     ))}
                   </div>
                 </div>
-              ))}
-              
+                );
+              })}
+
+              <button type="button" data-pro-toggle onClick={()=>setProToolsOpen(v=>{ const n=!v; try{ localStorage.setItem("jn_pro_tools", n?"1":"0"); }catch(_){} return n; })}
+                style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,width:"100%",minHeight:44,padding:"10px 14px",background:"#fff7ef",border:"1px dashed #e3b98a",borderRadius:12,cursor:"pointer",fontSize:13,fontWeight:600,color:"#c2580c"}}>
+                {proToolsOpen ? t("deep.proHide") : t("deep.proShow")}
+              </button>
             </div>
           )}
           {resultTab==="deep" && advancedView && (
