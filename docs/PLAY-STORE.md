@@ -148,7 +148,7 @@ AI ஜோதிட உதவியாளர்
 | Messages → **Other in-app messages** (AI உதவியாளரிடம் கேட்கும் கேள்விகள், கருத்து/புகார்) | Yes | No | Optional | App functionality |
 | Messages → **Other in-app messages** (மனித ஜோதிடருடன் அரட்டை — 30 நாள் பின் நீக்கம்) | Yes | No (பயனர் தானே மற்றொரு பயனருக்கு அனுப்புவது — Play வரையறையில் "sharing" விலக்கு) | Optional | App functionality |
 | Audio → **Voice or sound recordings** | **No** — குரல் அழைப்பு நேரடி (WebRTC); பதிவும் சேமிப்பும் இல்லை. ஒலிவாங்கி அனுமதி அழைப்பின்போது மட்டும் | — | — | — |
-| Financial info → **Purchase history** (பணப்பை நிரப்புதல், நிமிடக் கட்டணம், திருப்பம்) | Yes | No | Optional | App functionality |
+| Financial info → **Purchase history** (பணப்பை நிரப்புதல், பணப்பையிலிருந்து வாங்கல், நிமிடக் கட்டணம், திருப்பம், நண்பர் பரிந்துரைப் பரிசு — யார் யாரை அழைத்தார்) | Yes | No | Optional | App functionality |
 | Personal info → **Other info** (ஜோதிடர் மட்டும்: யுபிஐ முகவரி — பணம் செலுத்த) | Yes | No | Optional | App functionality |
 
 - சேகரிக்காதவை: Location, Health and fitness, Photos/Videos, Audio recordings, Files, Calendar, Contacts,

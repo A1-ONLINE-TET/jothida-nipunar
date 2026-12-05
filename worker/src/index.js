@@ -24,11 +24,12 @@ import { buildFullReportDoc } from "./report-doc.js";
 import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
 import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaReminders, waWebhookVerify, waSignatureOk, waWebhookHandle } from "./wa-daily.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
-import { BridgeHub, handleBridge, bridgeSocket, iceServers } from "./bridge.js";
+import { BridgeHub, handleBridge, bridgeSocket, iceServers, chargeFor, undoCharge } from "./bridge.js";
 export { BridgeHub }; // Durable Object class — wrangler.toml [[durable_objects.bindings]] BRIDGE
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NEED_CAT } from "./ask.js";
 import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
+const PAYDEPS = { payEnabled, verifyPaid };
 import { signLicense, licensed, licenseEnabled } from "./license.js";
 import { chartKey, pairKey, yearlyKey, LICENSED, CAT_PRODUCT } from "../../src/products.js";
 import { buildGeminiAstrologerPrompt, isPersona } from "./gemini.js";
@@ -347,7 +348,7 @@ export default {
       // ── /api/predict — birth-chart AI reading (prompt built server-side) ──
       if (url.pathname === "/api/predict") {
         // 2026-12-02: AI பலன் = கட்டணம் (kind "predict"); கட்டணம் இல்லாமல் AI அழைப்பு இல்லை
-        if (!(await verifyPaid(env, body, "predict"))) return json(env, origin, { error: "payment required" }, 402);
+        if (!(await chargeFor(env, user, body, "predict", PAYDEPS))) return json(env, origin, { error: "payment required" }, 402);
         const birth = normalizeBirth(body);
         const swiss = await fetchSwiss(env, birth);
         const h = buildHoroscope(birth, swiss);
@@ -377,7 +378,7 @@ export default {
         const daily = computeDailyBundle(h, dashaData, birth, targetDateISO, nowPlace);
         let text = "";
         // AI உரை = கட்டணம் (kind "daily", 2026-12-02); கட்டணம் சரியில்லை எனில் 402 — கணக்கு மட்டும் கேட்கும் அழைப்பு (withText:false) இலவசம்
-        if (withText && !(await verifyPaid(env, body, "daily"))) return json(env, origin, { error: "payment required" }, 402);
+        if (withText && !(await chargeFor(env, user, body, "daily", PAYDEPS))) return json(env, origin, { error: "payment required" }, 402);
         // AI வரம்பு தாண்டினால் கணக்கு மட்டும் திரும்பும் (AI உரை இல்லாமல்) — தினப்பலன் பக்கம் தடைபடாது
         if (withText && (await rateLimit(env, `ai:${user.sub}`, 40, 3600))) {
           const lang = okLang(body?.lang);
@@ -674,7 +675,7 @@ export default {
 
       // ── /api/wa/* — WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா (2026-12-03; KV `RL` + WA_TOKEN/WA_PHONE_ID தேவை; இல்லையெனில் enabled:false) ──
       if (url.pathname === "/api/wa/status") return json(env, origin, await waStatus(env, user.sub));
-      if (url.pathname === "/api/wa/subscribe") { const r = await waSubscribe(env, user.sub, body || {}); return json(env, origin, r, r.ok ? 200 : r.error === "payment" ? 402 : 400); }
+      if (url.pathname === "/api/wa/subscribe") { const r = await waSubscribe(env, user.sub, body || {}, Date.now(), (k) => chargeFor(env, user, body || {}, k, PAYDEPS)); return json(env, origin, r, r.ok ? 200 : r.error === "payment" ? 402 : 400); }
       if (url.pathname === "/api/wa/update") { const r = await waUpdate(env, user.sub, body || {}); return json(env, origin, r, r.ok ? 200 : 400); }
       if (url.pathname === "/api/wa/unsubscribe") return json(env, origin, await waUnsubscribe(env, user.sub));
 
@@ -752,15 +753,16 @@ export default {
       if (url.pathname === "/api/license/issue") {
         const kind = clampStr(body?.kind, 12), key = clampStr(body?.key, 120);
         if (!LICENSED.includes(kind) || !key) return json(env, origin, { error: "bad kind/key" }, 400);
-        if (!(await verifyPaid(env, body, kind))) return json(env, origin, { error: "payment verification failed" }, 402);
-        const token = await signLicense(env, { product: kind, key, paymentId: body?.razorpay_payment_id });
-        if (!token) return json(env, origin, { error: "license unavailable" }, 503);
-        return json(env, origin, { token, product: kind, key });
+        const charge = await chargeFor(env, user, body, kind, PAYDEPS);
+        if (!charge) return json(env, origin, { error: "payment verification failed" }, 402);
+        const token = await signLicense(env, { product: kind, key, paymentId: charge.id });
+        if (!token) { await undoCharge(env, user, charge); return json(env, origin, { error: "license unavailable" }, 503); }
+        return json(env, origin, { token, product: kind, key, paymentId: charge.id, via: charge.via });
       }
 
       // ── /api/ask-premium — AI விரிவான பதில், கட்டணச் சரிபார்ப்புக்குப் பின் மட்டும் (kind "chat") ──
       if (url.pathname === "/api/ask-premium") {
-        if (!(await verifyPaid(env, body, "chat"))) return json(env, origin, { error: "payment verification failed" }, 402);
+        if (!(await chargeFor(env, user, body, "chat", PAYDEPS))) return json(env, origin, { error: "payment verification failed" }, 402);
         const birth = normalizeBirth(body);
         const question = clampStr(body?.question, 300);
         const lastTopic = clampStr(body?.lastTopic, 40);

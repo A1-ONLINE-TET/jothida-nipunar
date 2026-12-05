@@ -32,6 +32,11 @@ export const BRIDGE = {
   skills: ["marriage", "career", "health", "education", "wealth", "children", "porutham", "prashna", "muhurtham", "numerology", "remedy", "general"],
   langs: ["ta", "en", "hi", "te", "ml", "kn"],
 };
+// ── பணப்பையிலிருந்து செலுத்துதல் + நண்பர் பரிந்துரை (2026-12-05) ──
+// பணப்பை இருப்பால் எந்தப் பொருளையும் வாங்கலாம் (wallet_* தவிர). பரிந்துரை: நண்பர் இணைப்பு வழியே வந்து, முதல் முறை ≥ minPay உண்மைக் கட்டணம் (Razorpay) செலுத்தியதும்
+// இருவருக்கும் `bonus` பணப்பை வரவு. bonus × 2 < minPay — தனக்குத்தானே பரிந்துரைத்தால் லாபம் இல்லை. ஒருவருக்கு அதிகபட்சம் maxRewards பரிசு.
+export const REFERRAL = { bonus: 2000, minPay: 9900, maxRewards: 50, site: "https://www.sathyaastro.com" };
+export const walletPayable = (kind) => !!PRICES[kind] && !/^wallet_/.test(kind);
 export const AREA_PRODUCTS = ["marriage", "career", "wealth", "health", "education"];
 export const LICENSED = ["full", ...AREA_PRODUCTS, "porutham", "yearly", "super"]; // உரிமம் தரும் பொருள்கள் (AI-க்கு உரிமம் இல்லை)
 export const AI_KINDS = ["chat", "predict", "daily"];

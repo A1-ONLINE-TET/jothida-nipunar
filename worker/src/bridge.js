@@ -11,7 +11,7 @@
 //   • Worker (index.js) அங்கீகாரம் செய்து அடையாளத்தை (uid, மின்னஞ்சல், நிர்வாகியா) இங்கே அனுப்பும்; இந்த DO பொது இணையத்துக்குத் திறந்தது அல்ல.
 //     WebSocket = ஒருமுறை ticket (60 வி) — Firebase token URL-இல் செல்லாது.
 // ═══════════════════════════════════════════════════════════════════
-import { BRIDGE, WALLET_PACKS, PRICES } from "../../src/products.js";
+import { BRIDGE, WALLET_PACKS, PRICES, REFERRAL, walletPayable } from "../../src/products.js";
 import { screenQuestion, answerIsUnsafe } from "./safety.js";
 import { sendPushTo } from "./push.js";
 
@@ -65,6 +65,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS ticket (t TEXT PRIMARY KEY, uid TEXT, sid TEXT, role TEXT, exp INTEGER)`,
   `CREATE TABLE IF NOT EXISTS block (user TEXT, astro TEXT, PRIMARY KEY (user, astro))`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
+  // பணப்பையிலிருந்து பொருள் வாங்கல் (ref = client தரும் ஒருமுறை எண்; மீண்டும் பயன்படாது)
+  `CREATE TABLE IF NOT EXISTS spend (ref TEXT PRIMARY KEY, uid TEXT, kind TEXT, amount INTEGER, at INTEGER, refunded INTEGER DEFAULT 0)`,
+  // நண்பர் பரிந்துரை: ஒவ்வொருவரின் குறியீடு · யார் யாரை அழைத்தார் · முதல் உண்மைக் கட்டண நாள் (புதியவரா என்று அறிய)
+  `CREATE TABLE IF NOT EXISTS refcode (uid TEXT PRIMARY KEY, code TEXT UNIQUE, at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS referral (uid TEXT PRIMARY KEY, referrer TEXT, at INTEGER, rewarded INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS firstpay (uid TEXT PRIMARY KEY, at INTEGER)`,
 ];
 
 const ACTIVE = new Set(["requested", "active"]);
@@ -102,8 +108,38 @@ export class BridgeHub {
     return this.tx(() => {
       if (this.one("SELECT pid FROM payment WHERE pid=?", pid)) return { balance: this.bal(uid), duplicate: true };
       this.run("INSERT INTO payment(pid, uid, amount, kind, at) VALUES(?,?,?,?,?)", pid, uid, amount, kind || "topup", this.now());
-      return { balance: this.move(uid, amount, "topup", pid, kind || "") };
+      const balance = this.move(uid, amount, "topup", pid, kind || "");
+      this.realPaid(uid, amount);
+      return { balance: this.bal(uid) || balance };
     });
+  }
+  // உண்மைக் கட்டணம் (Razorpay) — முதல் கட்டண நாள் பதிவு; பரிந்துரை வழி வந்தவர் எனில் (≥ minPay) இருவருக்கும் பரிசு. transaction-க்குள் அழைக்கப்பட வேண்டும்.
+  realPaid(uid, amount) {
+    this.run("INSERT OR IGNORE INTO firstpay(uid, at) VALUES(?,?)", uid, this.now());
+    const r = this.one("SELECT * FROM referral WHERE uid=? AND rewarded=0", uid);
+    if (!r || !(amount >= REFERRAL.minPay)) return false;
+    const n = this.one("SELECT COUNT(*) AS n FROM referral WHERE referrer=? AND rewarded=1", r.referrer).n;
+    this.run("UPDATE referral SET rewarded=? WHERE uid=?", n >= REFERRAL.maxRewards ? -1 : 1, uid);
+    if (n >= REFERRAL.maxRewards) return false;
+    this.move(r.referrer, REFERRAL.bonus, "referral", "", "");
+    this.move(uid, REFERRAL.bonus, "referral", "", "");
+    this.pendingPush = { uid: r.referrer };
+    return true;
+  }
+  refCode(uid) {
+    const r = this.one("SELECT code FROM refcode WHERE uid=?", uid);
+    if (r) return r.code;
+    const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    for (let i = 0; i < 20; i++) {
+      const b = new Uint8Array(6); crypto.getRandomValues(b);
+      const code = Array.from(b, (x) => A[x % A.length]).join("");
+      if (!this.one("SELECT uid FROM refcode WHERE code=?", code)) { this.run("INSERT INTO refcode(uid, code, at) VALUES(?,?,?)", uid, code, this.now()); return code; }
+    }
+    fail("server", 500);
+  }
+  async flushPush() {
+    const p = this.pendingPush; this.pendingPush = null;
+    if (p) await sendPushTo(this.env, p.uid, { title: "நண்பர் பரிந்துரைப் பரிசு", body: `உங்கள் நண்பர் இணைந்தார் — ₹${REFERRAL.bonus / 100} உங்கள் பணப்பையில் சேர்ந்தது`, url: "/?open=bridge", tag: "jn-referral" }).catch(() => {});
   }
 
   // ── ஜோதிடர் ──
@@ -373,7 +409,59 @@ export class BridgeHub {
         return { balance: this.bal(uid), ledger: this.q("SELECT delta, kind, ref, note, at FROM ledger WHERE uid=? ORDER BY id DESC LIMIT 60", uid) };
       case "_credit": {
         if (!id.internal) fail("forbidden", 403);
-        return this.credit(uid, Number(b.amount), clip(b.pid, 64), clip(b.kind, 20));
+        const r = this.credit(uid, Number(b.amount), clip(b.pid, 64), clip(b.kind, 20));
+        await this.flushPush();
+        return r;
+      }
+      case "balance": return { balance: this.bal(uid) };
+      // பணப்பையிலிருந்து பொருள் வாங்கல் — Worker மட்டும் (தொகை சேவையக விலை அட்டவணையிலிருந்து); ref ஒருமுறை மட்டும்
+      case "_spend": {
+        if (!id.internal) fail("forbidden", 403);
+        const kind = clip(b.kind, 20), ref = clip(b.ref, 40);
+        if (!walletPayable(kind) || !/^[A-Za-z0-9_-]{8,40}$/.test(ref)) fail("bad spend");
+        return this.tx(() => {
+          if (this.one("SELECT ref FROM spend WHERE ref=?", ref)) fail("used", 409);
+          const amount = PRICES[kind];
+          this.run("INSERT INTO spend(ref, uid, kind, amount, at) VALUES(?,?,?,?,?)", ref, uid, kind, amount, t);
+          return { balance: this.move(uid, -amount, "spend", ref, kind), id: `w_${ref}` };
+        });
+      }
+      // சேவை தர முடியாமல் போனால் (Worker) — அதே பயனரின் அதே வாங்கல் மட்டும், ஒருமுறை
+      case "_unspend": {
+        if (!id.internal) fail("forbidden", 403);
+        const ref = clip(b.ref, 40);
+        return this.tx(() => {
+          const r = this.one("SELECT * FROM spend WHERE ref=? AND uid=? AND refunded=0", ref, uid);
+          if (!r) return { ok: false };
+          this.run("UPDATE spend SET refunded=1 WHERE ref=?", ref);
+          return { ok: true, balance: this.move(uid, r.amount, "refund", ref, r.kind) };
+        });
+      }
+      // Razorpay வழி பொருள் வாங்கிய பின் (Worker சரிபார்த்தது) — முதல் கட்டணம் / பரிந்துரைப் பரிசு
+      case "_paid": {
+        if (!id.internal) fail("forbidden", 403);
+        const amount = intIn(b.amount, 1, 1e8) || 0;
+        const rewarded = this.tx(() => this.realPaid(uid, amount));
+        await this.flushPush();
+        return { rewarded };
+      }
+      // ── நண்பர் பரிந்துரை ──
+      case "refInfo": {
+        const code = this.refCode(uid);
+        const st = this.one("SELECT COUNT(*) AS n, SUM(CASE WHEN rewarded=1 THEN 1 ELSE 0 END) AS r FROM referral WHERE referrer=?", uid);
+        const mine = this.one("SELECT rewarded FROM referral WHERE uid=?", uid);
+        return { code, link: `${REFERRAL.site}/?ref=${code}`, joined: st.n || 0, rewarded: st.r || 0, earned: (st.r || 0) * REFERRAL.bonus,
+          bonus: REFERRAL.bonus, minPay: REFERRAL.minPay, invited: mine ? (mine.rewarded === 1 ? "rewarded" : "pending") : null, balance: this.bal(uid) };
+      }
+      case "refClaim": {
+        const code = clip(b.code, 12).toUpperCase();
+        const owner = this.one("SELECT uid FROM refcode WHERE code=?", code);
+        if (!owner) return { status: "invalid" };
+        if (owner.uid === uid) return { status: "self" };
+        if (this.one("SELECT uid FROM referral WHERE uid=?", uid)) return { status: "already" };
+        if (this.one("SELECT uid FROM firstpay WHERE uid=?", uid) || this.one("SELECT uid FROM refcode WHERE uid=?", uid)) return { status: "notNew" };
+        this.run("INSERT INTO referral(uid, referrer, at) VALUES(?,?,?)", uid, owner.uid, t);
+        return { status: "claimed", bonus: REFERRAL.bonus, minPay: REFERRAL.minPay };
       }
       case "start": {
         const a = this.astro(clip(b.astro, 128));
@@ -475,6 +563,7 @@ export class BridgeHub {
           this.run("UPDATE sess SET shared=NULL, uname='', review='' WHERE user=?", uid);
           this.run("DELETE FROM block WHERE user=?", uid);
           this.run("DELETE FROM ticket WHERE uid=?", uid);
+          this.run("DELETE FROM refcode WHERE uid=?", uid);
           this.run("UPDATE astro SET status='deleted', online=0, bio='', payout_info='', email='', note='பயனர் தரவை நீக்கினார்', updated=? WHERE uid=?", t, uid);
         });
         return { ok: true, balance: this.bal(uid) };
@@ -649,6 +738,27 @@ async function callHub(env, action, id, body) {
   const j = await res.json().catch(() => ({ ok: false, error: "server" }));
   return { status: res.status, j };
 }
+// ── பணப்பையிலிருந்து / Razorpay வழி பொருள் வாங்கல் (index.js, wa-daily.js) ──
+// body.wallet === true → பணப்பையிலிருந்து (கட்டணம் இயக்கத்தில் இருக்கும்போது மட்டும்); இல்லையேல் Razorpay சரிபார்ப்பு + முதல் கட்டணம்/பரிந்துரைப் பதிவு.
+// வெற்றி → {via, id, ref?}; தோல்வி → null.
+export async function chargeFor(env, user, body, kind, deps) {
+  const uid = user && user.sub;
+  if (body && body.wallet === true) {
+    if (!bridgeEnabled(env) || !deps.payEnabled(env) || !uid || !walletPayable(kind)) return null;
+    const ref = clip(body.walletRef, 40);
+    const { j } = await callHub(env, "_spend", { uid, internal: true }, { kind, ref });
+    return j.ok ? { via: "wallet", id: j.r.id, ref } : null;
+  }
+  if (!(await deps.verifyPaid(env, body, kind))) return null;
+  if (bridgeEnabled(env) && uid) await callHub(env, "_paid", { uid, internal: true }, { amount: PRICES[kind] }).catch(() => null);
+  return { via: "razorpay", id: clip(body.razorpay_payment_id, 64) };
+}
+// சேவை தர முடியாவிட்டால் பணப்பை வாங்கலைத் திருப்பு (Razorpay — நிர்வாகம் கையால்)
+export async function undoCharge(env, user, charge) {
+  if (!charge || charge.via !== "wallet" || !bridgeEnabled(env)) return;
+  await callHub(env, "_unspend", { uid: user.sub, internal: true }, { ref: charge.ref }).catch(() => null);
+}
+
 // POST /api/bridge {action, ...} — பணப்பை நிரப்புதல் (topup) இங்கே கட்டணச் சரிபார்ப்புக்குப் பின் `_credit`.
 export async function handleBridge(env, user, body, deps) {
   if (!bridgeEnabled(env)) return { status: body && body.action === "status" ? 200 : 503, json: body && body.action === "status" ? { enabled: false } : { error: "disabled" } };

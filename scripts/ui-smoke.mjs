@@ -10,7 +10,8 @@ if (!chromium) { console.log("  ✗ Playwright இல்லை — npm i --no-sa
 const c = await import("../worker/src/compute.js");
 const PORT = 4179;
 // ── மனித ஜோதிடர் பாலம் (2026-12-05): உண்மை BridgeHub (node:sqlite) — உலாவியின் /api/bridge + WebSocket இதனுடன் இணையும் ──
-const { BridgeHub, handleBridge } = await import("../worker/src/bridge.js");
+const { BridgeHub, handleBridge, chargeFor } = await import("../worker/src/bridge.js");
+const { signLicense } = await import("../worker/src/license.js");
 const { fakeState, FakeWS } = await import("./lib/fake-do.mjs");
 const bhub = new BridgeHub(fakeState(), {});
 const bEnv = { BRIDGE_ADMINS: "astroX", BRIDGE: { idFromName: () => "hub", get: () => ({ fetch: (u, init) => bhub.fetch(new Request(u, init)) }) } };
@@ -49,6 +50,9 @@ const handle = async (path, body) => {
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
     case "/api/report/full": { const rd = await import("../worker/src/report-doc.js"); return { doc: rd.buildFullReportDoc(h(), birth) }; }
+    case "/api/license/issue": { // பணப்பையிலிருந்து வாங்கல் (2026-12-05) — உண்மை chargeFor + hub
+      const ch = await chargeFor(bEnv, bUser, body, body.kind, bDeps); if (!ch) throw Object.assign(new Error("payment"), { status: 402 });
+      return { token: await signLicense({ LICENSE_SECRET: "smoke" }, { product: body.kind, key: body.key, paymentId: ch.id }), product: body.kind, key: body.key, paymentId: ch.id, via: ch.via }; }
     case "/api/bridge": { bPending++; let r; try { r = await handleBridge(bEnv, bUser, body, bDeps); } finally { bPending--; } if (r.status !== 200) throw Object.assign(new Error(r.json.error || "bridge"), { status: r.status }); return r.json; }
     default: return { result: null };
   }
@@ -145,6 +149,20 @@ try {
   await page.locator("[data-wa-card] [data-wa-subscribe]").waitFor({ timeout: 30000 }).catch(() => {}); // நிலை அழைப்பு Firebase token காத்திருப்பால் தாமதிக்கலாம்
   ok(await page.locator("[data-wa-card] [data-wa-subscribe]").count() === 1, "account: WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா அட்டை + சந்தா பொத்தான்");
   ok(await page.locator("[data-wa-card] [data-wa-phone]").count() === 1 && await page.locator("[data-wa-card] [data-wa-fmt]").count() === 2, "account: WhatsApp எண் புலம் + 2 வடிவப் பொத்தான்");
+  // நண்பர் பரிந்துரை அட்டை (2026-12-05) — கட்டணம் + பாலம் இயக்கத்தில்
+  await page.locator("[data-ref-card] [data-ref-code]").waitFor({ timeout: 40000 }).catch(() => {});
+  ok(/^[A-Z2-9]{6}$/.test(((await page.locator("[data-ref-code]").textContent().catch(() => "")) || "").trim()), "account: referral card with code");
+  ok(/₹/.test((await page.locator("[data-ref-wallet]").textContent().catch(() => "")) || ""), "account: wallet balance row"); await bad("referral card");
+  // பணப்பையிலிருந்து அறிக்கை வாங்கல்: ஆண்டுப் பலன் ₹149 → தேர்வுப் பெட்டி → பணப்பை → உரிமம்
+  { const before = bhub.bal("smokeUser");
+    await nav().nth(2).click(); await page.locator("[data-tab=summary]").click(); await page.locator("[data-report-buy=yearly]").waitFor({ timeout: 30000 });
+    await page.locator("[data-report-buy=yearly]").click(); await page.locator("[data-pay-choose] [data-pay-wallet]").waitFor({ timeout: 40000 });
+    ok(/₹149/.test((await page.locator("[data-pay-wallet]").textContent()) || ""), "wallet pay: chooser shows price + balance");
+    await page.locator("[data-pay-wallet]").click();
+    for (let i = 0; i < 80 && (await page.locator("[data-report-buy=yearly]").count()) > 0; i++) await page.waitForTimeout(500);
+    ok((await page.locator("[data-report-buy=yearly]").count()) === 0 && bhub.bal("smokeUser") === before - 14900, "wallet pay: yearly unlocked, ₹149 debited from wallet");
+    await bad("wallet pay");
+    await nav().nth(4).click(); await settled(); }
   await page.locator("[data-astro-link]").click(); await page.locator("[data-astro-desk] .br-card").first().waitFor({ timeout: 40000 });
   ok(/Google/.test((await page.textContent("[data-astro-desk]")) || ""), "astro desk: join needs Google link (anonymous)"); await bad("astro desk");
   await page.locator("[data-back]").first().click(); await page.waitForTimeout(600);
@@ -197,6 +215,17 @@ try {
   // இன்றைய பஞ்சாங்க அட்டை இயல்பில் மடங்கியது (2026-12-02) — முதலில் விரித்து, பின் நாட்காட்டிப் பொத்தான்
   await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").waitFor({ timeout: 5000 });
   await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");
+  // நண்பர் பரிந்துரை இணைப்பு (?ref=) → புதிய பயனர் பதிவு; URL-இலிருந்து param நீக்கம்
+  { const code = bhub.one("SELECT code FROM refcode WHERE uid='smokeUser'")?.code;
+    await page.waitForTimeout(9000); for (let i = 0; i < 60 && bPending > 0; i++) await page.waitForTimeout(500);
+    bUser = { sub: "refNew", firebase: { sign_in_provider: "anonymous" } };
+    await page.evaluate(() => { localStorage.removeItem("jn_ref_done"); });
+    await page.goto(`http://localhost:${PORT}/?ref=${code}`); await page.locator(".home-v3").waitFor({ timeout: 60000 });
+    for (let i = 0; i < 80 && !bhub.one("SELECT referrer FROM referral WHERE uid='refNew'"); i++) await page.waitForTimeout(500);
+    ok(bhub.one("SELECT referrer FROM referral WHERE uid='refNew'")?.referrer === "smokeUser", "referral link: new user recorded under referrer");
+    ok(!/ref=/.test(page.url()) && (await page.evaluate(() => localStorage.getItem("jn_ref_done"))) === "claimed", "referral link: param removed, claim done once");
+    await page.waitForTimeout(9000); for (let i = 0; i < 60 && bPending > 0; i++) await page.waitForTimeout(500);
+    bUser = { sub: "smokeUser", firebase: { sign_in_provider: "anonymous" } }; }
   const real = errors.filter((e) => !/ERR_FAILED/.test(e)); ok(real.length === 0, "no page/console errors" + (real.length ? " — " + real.slice(0, 3).join(" | ") : ""));
   await browser.close();
 } catch (e) { fails++; console.log("  ✗ smoke crashed:", e.message); }

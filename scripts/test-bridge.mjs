@@ -1,8 +1,8 @@
 // மனித ஜோதிடர் பாலம் (worker/src/bridge.js) — உண்மை SQLite-இல் (node:sqlite) முழு ஓட்டம்:
 // மறைத்தல் · பணப்பை/பேரேடு · ஜோதிடர் விண்ணப்பம்/ஒப்புதல் · கோரிக்கை/ஏற்பு · நிமிடக் கட்டணம் · கமிஷன் · திருப்பங்கள் · காலாவதி ·
 // பாதுகாப்பு · மதிப்பீடு · பணம் எடுப்பு · புகார்/தடை · ticket · செய்தி நீக்கம் · Worker வாயில் (topup/_credit/disabled/admin).
-import { BridgeHub, maskContact, handleBridge, isBridgeAdmin, identityOf } from "../worker/src/bridge.js";
-import { BRIDGE, PRICES } from "../src/products.js";
+import { BridgeHub, maskContact, handleBridge, isBridgeAdmin, identityOf, chargeFor, undoCharge } from "../worker/src/bridge.js";
+import { BRIDGE, PRICES, REFERRAL } from "../src/products.js";
 import { fakeState, FakeWS } from "./lib/fake-do.mjs";
 
 let pass = 0, fails = 0;
@@ -227,6 +227,67 @@ ok(tp2.json.balance === PRICES.wallet_200 && tp2.json.duplicate, "same payment t
 ok((await handleBridge(env, user, { action: "_credit", amount: 999999, pid: "x" }, deps)).status === 409, "client cannot call _credit (409, not 403 — api.js reloads on 403)");
 ok((await handleBridge(env, user, { action: "admin", op: "overview" }, deps)).status === 409, "non-admin → 409 (never 403)");
 ok((await handleBridge(env, user, { action: "nonsense" }, deps)).status === 400, "unknown action 400");
+
+// ── 18. பணப்பையிலிருந்து வாங்கல் (chargeFor) ──
+{ const bal0 = hub2.bal("u9"); // ₹200 (topup)
+  const D = { payEnabled: () => true, verifyPaid: async (_e, b) => b.razorpay_payment_id === "pay_x" };
+  ok((await chargeFor(env, user, { wallet: true, walletRef: "ref_aaaa1111" }, "full", D)) === null, "wallet: ₹249 > ₹200 balance → refused");
+  ok(hub2.bal("u9") === bal0, "refused spend leaves balance");
+  const c1 = await chargeFor(env, user, { wallet: true, walletRef: "ref_bbbb2222" }, "porutham", D);
+  ok(c1 && c1.via === "wallet" && hub2.bal("u9") === bal0 - PRICES.porutham, "wallet: porutham ₹99 debited");
+  ok((await chargeFor(env, user, { wallet: true, walletRef: "ref_bbbb2222" }, "chat", D)) === null, "wallet ref one-time (replay refused)");
+  ok((await chargeFor(env, user, { wallet: true, walletRef: "ref_cccc3333" }, "wallet_100", D)) === null, "wallet cannot buy wallet top-up");
+  ok((await chargeFor(env, user, { wallet: true, walletRef: "x" }, "chat", D)) === null, "bad ref rejected");
+  ok((await chargeFor(env, user, { wallet: true, walletRef: "ref_dddd4444" }, "chat", { ...D, payEnabled: () => false })) === null, "wallet spend off when payments off (trial)");
+  ok((await chargeFor({}, user, { wallet: true, walletRef: "ref_eeee5555" }, "chat", D)) === null, "wallet spend off without bridge");
+  await undoCharge(env, user, c1);
+  ok(hub2.bal("u9") === bal0, "undo → refunded");
+  await undoCharge(env, user, c1);
+  ok(hub2.bal("u9") === bal0, "undo only once");
+  ok((await handleBridge(env, user, { action: "_spend", kind: "chat", ref: "ref_ffff6666" }, deps)).status === 409, "client cannot call _spend");
+  ok(st2.db.prepare("SELECT COALESCE(SUM(delta),0) s FROM ledger WHERE uid='u9'").get().s === hub2.bal("u9"), "ledger = balance after spend/undo");
+  ok((await chargeFor(env, user, { razorpay_payment_id: "pay_bad" }, "chat", D)) === null, "razorpay: unverified → null");
+  const c2 = await chargeFor(env, user, { razorpay_payment_id: "pay_x" }, "chat", D);
+  ok(c2 && c2.via === "razorpay" && c2.id === "pay_x", "razorpay: verified → charge id"); }
+
+// ── 19. நண்பர் பரிந்துரை ──
+{ const D = { payEnabled: () => true, verifyPaid: async (_e, b) => String(b.razorpay_payment_id || "").startsWith("pay_") };
+  const R = { sub: "ref_owner" }, N = { sub: "newbie" }, N2 = { sub: "newbie2" }, OLD = { sub: "u9" };
+  const info = (await handleBridge(env, R, { action: "refInfo" }, deps)).json;
+  ok(/^[A-Z2-9]{6}$/.test(info.code) && info.link.endsWith(`/?ref=${info.code}`) && info.joined === 0, "refInfo: code + link");
+  ok((await handleBridge(env, R, { action: "refInfo" }, deps)).json.code === info.code, "code stable");
+  ok((await handleBridge(env, R, { action: "refClaim", code: info.code }, deps)).json.status === "self", "self-referral refused");
+  ok((await handleBridge(env, N, { action: "refClaim", code: "ZZZZZZ" }, deps)).json.status === "invalid", "invalid code");
+  ok((await handleBridge(env, OLD, { action: "refClaim", code: info.code }, deps)).json.status === "notNew", "already-paid user cannot be referred");
+  ok((await handleBridge(env, N, { action: "refClaim", code: info.code.toLowerCase() }, deps)).json.status === "claimed", "new user claims (case-insensitive)");
+  ok((await handleBridge(env, N, { action: "refClaim", code: info.code }, deps)).json.status === "already", "claim once");
+  // சிறு கட்டணம் (₹49 < minPay) → பரிசு இல்லை, ஆனால் பின்னர் பெரிய கட்டணமும் முதல் கட்டணம் அல்ல — பரிசு காத்திருக்கும்
+  await chargeFor(env, N, { razorpay_payment_id: "pay_n1" }, "chat", D);
+  ok(hub2.bal("newbie") === 0 && hub2.bal("ref_owner") === 0, "payment below ₹99 → no reward yet");
+  await chargeFor(env, N, { razorpay_payment_id: "pay_n2" }, "full", D);
+  ok(hub2.bal("newbie") === REFERRAL.bonus && hub2.bal("ref_owner") === REFERRAL.bonus, "₹249 payment → both get ₹20");
+  await chargeFor(env, N, { razorpay_payment_id: "pay_n3" }, "full", D);
+  ok(hub2.bal("ref_owner") === REFERRAL.bonus, "reward once per referred friend");
+  ok(REFERRAL.bonus * 2 < REFERRAL.minPay, "self-referral never profitable (2×bonus < minPay)");
+  // பணப்பை நிரப்புதலும் உண்மைக் கட்டணமே
+  await handleBridge(env, N2, { action: "refClaim", code: info.code }, deps);
+  const D2 = { payEnabled: () => true, verifyPaid: async (_e, b, kind) => b.razorpay_payment_id === "pay_t1" && kind === "wallet_100" };
+  await handleBridge(env, N2, { action: "topup", pack: 100, razorpay_payment_id: "pay_t1" }, D2);
+  ok(hub2.bal("newbie2") === 10000 + REFERRAL.bonus && hub2.bal("ref_owner") === 2 * REFERRAL.bonus, "₹100 wallet top-up counts as first payment → rewards");
+  const i2 = (await handleBridge(env, R, { action: "refInfo" }, deps)).json;
+  ok(i2.joined === 2 && i2.rewarded === 2 && i2.earned === 2 * REFERRAL.bonus, "refInfo stats");
+  ok((await handleBridge(env, N, { action: "refInfo" }, deps)).json.invited === "rewarded", "friend sees own reward");
+  ok((await handleBridge(env, N, { action: "_paid", amount: 99999 }, deps)).status === 409, "client cannot call _paid");
+  for (const u of ["ref_owner", "newbie", "newbie2"]) ok(st2.db.prepare("SELECT COALESCE(SUM(delta),0) s FROM ledger WHERE uid=?").get(u).s === hub2.bal(u), "ledger = balance: " + u);
+  // அதிகபட்ச வரம்பு
+  st2.db.prepare("UPDATE referral SET rewarded=1 WHERE referrer='ref_owner'").run();
+  for (let i = 0; i < REFERRAL.maxRewards; i++) st2.db.prepare("INSERT INTO referral(uid, referrer, at, rewarded) VALUES(?,?,?,1)").run("fake" + i, "ref_owner", 1);
+  await handleBridge(env, { sub: "late" }, { action: "refClaim", code: info.code }, deps);
+  const before = hub2.bal("ref_owner");
+  await chargeFor(env, { sub: "late" }, { razorpay_payment_id: "pay_l1" }, "full", D);
+  ok(hub2.bal("ref_owner") === before && hub2.bal("late") === 0, "cap: no reward after maxRewards");
+  await handleBridge(env, R, { action: "forget" }, deps);
+  ok((await handleBridge(env, { sub: "z1" }, { action: "refClaim", code: info.code }, deps)).json.status === "invalid", "forget removes referral code"); }
 
 console.log(fails ? `✗ ${fails} BRIDGE CHECKS FAILED (${pass} passed)` : `✓ ALL ${pass} BRIDGE CHECKS PASSED`);
 process.exit(fails ? 1 : 0);

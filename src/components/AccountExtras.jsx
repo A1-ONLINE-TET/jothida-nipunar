@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle, MapPin } from "lucide-react";
+import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle, MapPin, Gift, Wallet } from "lucide-react";
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import { payStatus, payFor, isTwa } from "../pay.js";
@@ -89,7 +89,53 @@ function NowPlaceCard({ card, cardTitle, nowPlace, guessZone, t, note }) {
   );
 }
 
-export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {}, pushExtra = null, nowPlace = null, guessZone = null }) {
+// நண்பர் பரிந்துரை + பணப்பை இருப்பு (2026-12-05) — கட்டணம் இயக்கத்தில் இருக்கும்போது மட்டும் (பரிசு உண்மைக் கட்டணத்துக்குப் பின்தான்; சோதனைக் காலம்/Android app-இல் மறைவு)
+function ReferralCard({ card, cardTitle, t, onOpenBridge }) {
+  const [info, setInfo] = useState(null);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const ps = await payStatus().catch(() => ({ enabled: false }));
+      if (!ps.enabled) return;
+      const st = await apiBridge("status").catch(() => null);
+      if (!st || !st.enabled || !st.pay) return;
+      const r = await apiBridge("refInfo").catch(() => null);
+      if (alive && r && r.code) setInfo(r);
+    })();
+    return () => { alive = false; };
+  }, []);
+  if (!info) return null;
+  const rs = (p) => `₹${Math.round(p) / 100}`;
+  const text = t("ref.shareText", { link: info.link });
+  const share = async () => {
+    try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(info.link); setMsg(t("ref.copied")); } catch (_) { setMsg(info.link); } };
+  return (
+    <div data-ref-card style={{ ...card, marginTop: 14, padding: 16 }}>
+      <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Gift size={17} /> {t("ref.title")}</div>
+      <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#3b4a66" }}>{t("ref.lead", { b: rs(info.bonus), m: rs(info.minPay) })}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+        <span style={{ fontSize: 13, color: "#5a6478" }}>{t("ref.code")}</span>
+        <b data-ref-code style={{ fontSize: 17, letterSpacing: 2, color: "#1e2a3b", fontVariantNumeric: "tabular-nums", background: "#fff2e8", border: "1px dashed #f6c99c", borderRadius: 8, padding: "4px 10px" }}>{info.code}</b>
+      </div>
+      <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+        <button data-ref-share onClick={share} style={pill(true)}>{t("ref.share")}</button>
+        <button data-ref-copy onClick={copy} style={pill(false)}>{t("ref.copy")}</button>
+      </div>
+      {msg ? <div style={note("good")}>{msg}</div> : null}
+      <div data-ref-stats style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.7, marginTop: 10 }}>{t("ref.stats", { n: info.joined, r: rs(info.earned) })}</div>
+      {info.invited === "pending" ? <div style={note("")}>{t("ref.youPending", { b: rs(info.bonus), m: rs(info.minPay) })}</div> : null}
+      <button data-ref-wallet onClick={onOpenBridge} style={{ ...rowBtn, marginTop: 8 }}>
+        <Wallet size={17} /><span style={{ flex: 1 }}>{t("ref.wallet", { b: rs(info.balance) })}<span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#5a6478", lineHeight: 1.5 }}>{t("ref.walletSub")}</span></span><ChevronRight size={18} />
+      </button>
+    </div>
+  );
+}
+
+export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {}, pushExtra = null, nowPlace = null, guessZone = null, onOpenBridge = () => {} }) {
   const { lang, t, setLang } = useLang();
   // கைபேசி அறிவிப்புகள் (2026-12-02): சேவையகம் enabled எனில் மட்டும் toggle-கள்; prefs சேவையகத்தில்
   const [push, setPush] = useState({ loaded: false, enabled: false, publicKey: "", prefs: null });
@@ -297,6 +343,8 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
           {linkMsg && <div style={note(linkMsg.kind)}>{linkMsg.text}</div>}
         </div>
       )}
+
+      <ReferralCard card={card} cardTitle={cardTitle} t={t} onOpenBridge={onOpenBridge} />
 
       <div data-wa-card style={{ ...card, marginTop: 14, padding: 16 }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><MessageCircle size={17} /> {t("acct.wa.title")}</div>

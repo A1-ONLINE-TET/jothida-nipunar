@@ -33,6 +33,7 @@ import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport 
 import { payStatus, payFor } from "./pay.js";
 import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED } from "./products.js";
 import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
+import { claimReferral } from "./referral.js";
 import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa, pdfArtUrl, rasiIcons, poruthamCoverHtml, poruthamCss, poruthamEndBorder } from "./report-render.js";
 
 // ── FREE MODE ──────────────────────────────────────────────────────
@@ -973,6 +974,8 @@ export default function AstrologyApp() {
   // இந்தச் சாதனப் பட்டியலுடன் சேர்க்கும்; அதன் பின் ஒவ்வொரு மாற்றமும் மேகத்தில் சேமிக்கப்படும்.
   // மேகத்தை அடைய முடியாவிட்டால் (இணையம் இல்லை) இந்த அமர்வில் எழுதுவதில்லை — காலிப் பட்டியல்
   // மேகப் பிரதியை அழித்துவிடக் கூடாது.
+  // நண்பர் பரிந்துரை (?ref=) — தொடக்கத்தில் ஒருமுறை (post() token-க்குக் காத்திருக்கும்; பாலம் இல்லையேல் குறியீடு பின்னர்)
+  useEffect(() => { claimReferral().catch(() => {}); }, []);
   const cloudUidRef = useRef(null);
   const profilesRef = useRef(profiles);
   profilesRef.current = profiles;
@@ -1022,7 +1025,7 @@ export default function AstrologyApp() {
     try {
       const proof = await payFor(kind, { name: formData.name, description: tt(`shop.${kind}.t`) });
       const r = await apiLicenseIssue(kind, key, proof);
-      addLicense({ product: r.product, key: r.key, token: r.token, paymentId: proof.razorpay_payment_id });
+      addLicense({ product: r.product, key: r.key, token: r.token, paymentId: r.paymentId || proof.razorpay_payment_id || "" });
       if (after) after();
     } catch (e) { if (String(e?.message) !== "cancelled") alert(tt("pay.failed")); }
     finally { setBuying(""); }
@@ -2505,7 +2508,7 @@ export default function AstrologyApp() {
             <ChevronRight size={18} color="#9aa0ad" style={{flexShrink:0}}/>
           </button>
 
-          <AccountExtras card={card} cardTitle={cardTitle} profileCount={profiles.length}
+          <AccountExtras card={card} cardTitle={cardTitle} profileCount={profiles.length} onOpenBridge={() => handleNav("bridge")}
             nowPlace={nowGeo()} guessZone={guessBirthZone}
             pushExtra={(() => { const g = nowGeo(); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "", phone: formData.phone || "" }; })()}
             onWiped={() => {
