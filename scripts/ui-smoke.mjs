@@ -47,6 +47,7 @@ const handle = async (path, body) => {
     case "/api/festivals": case "/api/vratham": return { result: [] };
     case "/api/porutham": { const g = (o) => ({ ...o, lat: Number.isFinite(Number(o.lat)) ? Number(o.lat) : NaN, lon: Number.isFinite(Number(o.lon)) ? Number(o.lon) : NaN, tzOffset: 5.5 }); return { result: c.computePorutham(g(body.bride || {}), g(body.groom || {}), body.ayanamsaKey || "lahiri", { brideTime: !!(body.bride && body.bride.timeGiven), groomTime: !!(body.groom && body.groom.timeGiven) }) }; }
     case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399, annual: 399, babyname: 49, muhurtham: 79, wa_month: 30 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
+    case "/api/push/status": return { enabled: true, publicKey: "smoke", prefs: null }; // அறிவிப்பு அட்டை (3 toggle) வரைந்து தெரிய
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
     case "/api/report/naming": { const rx = await import("../worker/src/reports-extra.js"); return { result: rx.computeNamingReport({ nakIdx: body.nakIdx, pada: body.pada, lat: body.lat, lon: body.lon, startISO: body.startISO }) }; }
@@ -152,6 +153,16 @@ try {
   await nav().nth(4).click(); await settled(); await bad("account");
   await page.locator("[data-wa-card] [data-wa-subscribe]").waitFor({ timeout: 30000 }).catch(() => {}); // நிலை அழைப்பு Firebase token காத்திருப்பால் தாமதிக்கலாம்
   ok(await page.locator("[data-wa-card] [data-wa-subscribe]").count() === 1, "account: WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா அட்டை + சந்தா பொத்தான்");
+  await page.locator("[data-notif-toggle=special]").waitFor({ timeout: 30000 }).catch(() => {});
+  ok(await page.locator("[data-notif-toggle]").count() === 3 && await page.locator("[data-notif-toggle=special]").count() === 1, "account: 3 notification toggles incl. special days" + ((await page.locator("[data-notif-toggle]").count()) === 3 ? "" : " — " + ((await page.locator("[data-notif-card]").textContent().catch(() => "")) || "").slice(0, 160)));
+  // தோற்றம் (2026-12-05): இருண்ட தோற்றம் + எழுத்து அளவு — html class / zoom, மீண்டும் இயல்புக்கு
+  { await page.locator("[data-dark-toggle]").click(); await page.locator("[data-font=l]").click(); await page.waitForTimeout(300);
+    const st = await page.evaluate(() => ({ dark: document.documentElement.classList.contains("jn-dark"), zoom: getComputedStyle(document.getElementById("root")).zoom, ls: [localStorage.getItem("jn_theme"), localStorage.getItem("jn_font")] }));
+    ok(st.dark && Math.abs(Number(st.zoom) - 1.12) < 0.01 && st.ls[0] === "dark" && st.ls[1] === "l", "appearance: dark mode + large text applied and saved");
+    await page.locator("[data-appearance-card]").scrollIntoViewIfNeeded().catch(() => {}); await shot("appearance-dark");
+    await page.locator("[data-dark-toggle]").click(); await page.locator("[data-font=m]").click(); await page.waitForTimeout(200);
+    const st2 = await page.evaluate(() => ({ dark: document.documentElement.classList.contains("jn-dark"), ls: [localStorage.getItem("jn_theme"), localStorage.getItem("jn_font")] }));
+    ok(!st2.dark && st2.ls[0] === null && st2.ls[1] === null, "appearance: back to default clears storage"); await bad("appearance"); }
   ok(await page.locator("[data-wa-card] [data-wa-phone]").count() === 1 && await page.locator("[data-wa-card] [data-wa-fmt]").count() === 2, "account: WhatsApp எண் புலம் + 2 வடிவப் பொத்தான்");
   // நண்பர் பரிந்துரை அட்டை (2026-12-05) — கட்டணம் + பாலம் இயக்கத்தில்
   await page.locator("[data-ref-card] [data-ref-code]").waitFor({ timeout: 40000 }).catch(() => {});

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle, MapPin, Gift, Wallet } from "lucide-react";
+import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle, MapPin, Gift, Wallet, Moon, Type } from "lucide-react";
+import { getAppearance, setAppearance } from "../appearance.js";
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import { payStatus, payFor, isTwa } from "../pay.js";
@@ -66,7 +67,7 @@ function NowPlaceCard({ card, cardTitle, nowPlace, guessZone, t, note }) {
     setQ(""); setResults([]); setMsg({ kind: "ok", text: t("acct.place.saved") });
   };
   return (
-    <div data-now-place-card style={{ ...card, marginBottom: 12 }}>
+    <div data-now-place-card style={{ ...card, marginTop: 14 }}>
       <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><MapPin size={17} /> {t("acct.place.title")}</div>
       <div data-now-place-current style={{ fontSize: 14, fontWeight: 700, color: "#1e2a3b", lineHeight: 1.6 }}>{t("acct.place.now", { name: nowPlace.name })}</div>
       <div style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6 }}>{t(`acct.place.src.${nowPlace.source || "default"}`)}</div>
@@ -92,6 +93,30 @@ function NowPlaceCard({ card, cardTitle, nowPlace, guessZone, t, note }) {
 }
 
 // நண்பர் பரிந்துரை + பணப்பை இருப்பு (2026-12-05) — கட்டணம் இயக்கத்தில் இருக்கும்போது மட்டும் (பரிசு உண்மைக் கட்டணத்துக்குப் பின்தான்; சோதனைக் காலம்/Android app-இல் மறைவு)
+// தோற்றம் (2026-12-05): இருண்ட தோற்றம் + எழுத்து அளவு — சாதனத்தில் மட்டும் (src/appearance.js)
+function AppearanceCard({ card, cardTitle, rowBtn, t }) {
+  const [ap, setAp] = useState(getAppearance);
+  const pick = (patch) => setAp(setAppearance(patch));
+  const chip = (on) => ({ flex: 1, minHeight: 40, borderRadius: 10, cursor: "pointer", fontFamily: "inherit", fontWeight: 700, border: on ? "1.5px solid #f07a1f" : "1px solid #efe4d6", background: on ? "#fff2e8" : "#ffffff", color: on ? "#d9610e" : "#3b4a66" });
+  return (
+    <div data-appearance-card style={{ ...card, marginTop: 14, padding: "16px 16px 12px" }}>
+      <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Moon size={17} /> {t("acct.look.title")}</div>
+      <button data-dark-toggle aria-pressed={ap.dark} onClick={() => pick({ dark: !ap.dark })} style={{ ...rowBtn, borderTop: "none", alignItems: "center" }}>
+        <span style={{ flex: 1 }}>{t("acct.look.dark")}</span>
+        <span aria-hidden="true" style={{ width: 44, height: 26, borderRadius: 999, background: ap.dark ? "#f07a1f" : "#d6dbe4", position: "relative", flexShrink: 0, transition: "background .2s" }}>
+          <span style={{ position: "absolute", top: 3, left: ap.dark ? 21 : 3, width: 20, height: 20, borderRadius: 999, background: "#ffffff", transition: "left .2s" }} />
+        </span>
+      </button>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#1f2d4d", margin: "10px 0 8px" }}><Type size={16} /> {t("acct.look.font")}</div>
+      <div style={{ display: "flex", gap: 6 }}>
+        {[["s", 13], ["m", 15], ["l", 17], ["xl", 19]].map(([k, px]) => (
+          <button key={k} data-font={k} aria-pressed={ap.font === k} aria-label={t(`acct.look.f.${k}`)} onClick={() => pick({ font: k })} style={{ ...chip(ap.font === k), fontSize: px }}>{t("acct.look.glyph")}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ReferralCard({ card, cardTitle, t, onOpenBridge }) {
   const [info, setInfo] = useState(null);
   const [msg, setMsg] = useState("");
@@ -145,13 +170,14 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
   useEffect(() => { let alive = true; pushStatus().then((st) => { if (alive) setPush({ loaded: true, enabled: !!st.enabled, publicKey: st.publicKey || "", prefs: st.prefs || null }); }); return () => { alive = false; }; }, []);
   const togglePush = async (key) => {
     if (busy) return;
-    const cur = push.prefs || { morning: false, evening: false };
+    const cur = push.prefs || { morning: false, evening: false, special: false };
     const next = { ...cur, [key]: !cur[key] };
+    const anyOn = next.morning || next.evening || next.special;
     setBusy("push"); setPushMsg(null);
     try {
       if (!pushSupported()) { setPushMsg({ kind: "bad", text: t("acct.notif.unsupported") }); return; }
-      const r = next.morning || next.evening ? await enablePush(next, { lang, ...(pushExtra || {}) }, push.publicKey) : await disablePush();
-      if (r && r.ok) { setPush((p) => ({ ...p, prefs: next.morning || next.evening ? next : null })); setPushMsg({ kind: "good", text: t("acct.notif.saved") }); }
+      const r = anyOn ? await enablePush(next, { lang, ...(pushExtra || {}) }, push.publicKey) : await disablePush();
+      if (r && r.ok) { setPush((p) => ({ ...p, prefs: anyOn ? next : null })); setPushMsg({ kind: "good", text: t("acct.notif.saved") }); }
       else setPushMsg({ kind: "bad", text: r && r.error === "denied" ? t("acct.notif.denied") : t("acct.notif.fail") });
     } catch (_) { setPushMsg({ kind: "bad", text: t("acct.notif.fail") }); }
     finally { setBusy(""); }
@@ -183,7 +209,7 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
         if (!ps.enabled) { setWaMsg({ kind: "", text: t("acct.wa.webOnly") }); return; }
         proof = await payFor("wa_month", { name: (pushExtra && pushExtra.name) || "", description: t("acct.wa.payDesc") });
       }
-      const r = await apiWaSubscribe({ ...proof, phone: waDigits, format: waFmt, lang, geo: pushExtra && pushExtra.geo, nakIdx: pushExtra ? pushExtra.nakIdx : null, moonRashiIdx: pushExtra ? pushExtra.moonRashiIdx : null, name: (pushExtra && pushExtra.name) || "" });
+      const r = await apiWaSubscribe({ ...proof, phone: waDigits, format: waFmt, lang, geo: pushExtra && pushExtra.geo, nakIdx: pushExtra ? pushExtra.nakIdx : null, moonRashiIdx: pushExtra ? pushExtra.moonRashiIdx : null, name: (pushExtra && pushExtra.name) || "", bday: (pushExtra && pushExtra.bday) || "" });
       if (r && r.ok) { setWa((w) => ({ ...w, sub: r.sub })); setWaMsg({ kind: "good", text: r.welcome ? t("acct.wa.welcome") : t("acct.wa.saved") }); }
       else setWaMsg({ kind: "bad", text: r && r.error === "bad phone" ? t("acct.wa.badPhone") : t("acct.wa.fail") });
     } catch (e) { if (!/cancelled/.test(String(e && e.message))) setWaMsg({ kind: "bad", text: t("acct.wa.fail") }); }
@@ -274,9 +300,9 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
         ))}
       </div>
 
-      {(canLink || info.linked) && (
-        <div data-sync-card style={{ ...card, marginTop: 14, padding: 16 }}>
-          <div data-readings-card style={{ ...card, marginBottom: 12 }}>
+      <AppearanceCard card={card} cardTitle={cardTitle} rowBtn={rowBtn} t={t} />
+
+          <div data-readings-card style={{ ...card, marginTop: 14 }}>
             <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Bookmark size={17} /> {t("acct.readings.title")}</div>
             {readings.length === 0 ? <div style={{ fontSize: 13, color: "#5a6478", lineHeight: 1.6 }}>{t("acct.readings.empty")}</div> : readings.map((r, i) => (
               <div key={r.at} data-reading style={{ borderTop: "1px solid #efe4d6", padding: "10px 0" }}>
@@ -297,13 +323,13 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
             ))}
           </div>
           <NowPlaceCard card={card} cardTitle={cardTitle} nowPlace={nowPlace} guessZone={guessZone} t={t} note={note} />
-          <div data-notif-card style={{ ...card, marginBottom: 12 }}>
+          <div data-notif-card style={{ ...card, marginTop: 14 }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Bell size={17} /> {t("acct.notif.title")}</div>
         {!push.loaded ? null : !push.enabled ? (
           <div style={note("")}>{t("acct.notif.soon")}</div>
         ) : (
           <>
-            {[["morning", t("acct.notif.morning"), t("acct.notif.morningSub")], ["evening", t("acct.notif.evening"), t("acct.notif.eveningSub")]].map(([k, title, sub]) => {
+            {[["morning", t("acct.notif.morning"), t("acct.notif.morningSub")], ["evening", t("acct.notif.evening"), t("acct.notif.eveningSub")], ["special", t("acct.notif.special"), t("acct.notif.specialSub")]].map(([k, title, sub]) => {
               const on = !!(push.prefs && push.prefs[k]);
               return (
                 <button key={k} data-notif-toggle={k} onClick={() => togglePush(k)} disabled={busy === "push"} aria-pressed={on} style={{ ...rowBtn, alignItems: "center" }}>
@@ -322,6 +348,8 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
         )}
       </div>
 
+      {(canLink || info.linked) && (
+        <div data-sync-card style={{ ...card, marginTop: 14, padding: 16 }}>
       <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><CloudUpload size={17} /> {t("acct.protect")}</div>
           {info.linked ? (
             <>

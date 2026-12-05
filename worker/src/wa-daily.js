@@ -24,6 +24,7 @@ import { gowriForDay, VARA_SOOLAM } from "../../src/components/tools-data.js";
 import { tamilDatesForMonth, computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { tithiChangeTime } from "./push.js";
+import { specialItems, bdayOf } from "./special-days.js";
 import { computeRasiPalan } from "./compute.js";
 import { verifyPaid, payEnabled, PRICES } from "./pay.js";
 
@@ -78,6 +79,7 @@ function recFromBody(body, existing, nowMs) {
     nakIdx: Number.isInteger(body.nakIdx) && body.nakIdx >= 0 && body.nakIdx < 27 ? body.nakIdx : (existing ? existing.nakIdx : null),
     moonRashiIdx: Number.isInteger(body.moonRashiIdx) && body.moonRashiIdx >= 0 && body.moonRashiIdx < 12 ? body.moonRashiIdx : (existing ? existing.moonRashiIdx : null),
     name: clamp(body.name, 40) || (existing && existing.name) || "",
+    bday: bdayOf(body.bday) || (existing && existing.bday) || "", // "MM-DD" மட்டும் — பிறந்தநாள் வாழ்த்து வரி
     since: (existing && existing.since) || nowMs, updatedAt: nowMs,
   };
 }
@@ -260,6 +262,11 @@ export function personalLine(rec, p) {
   return parts.join(" · ");
 }
 
+// சிறப்பு நாள் வரிகள் (பிறந்தநாள் / ஜென்ம நட்சத்திரம் / திங்கள் வாரப் பலன் — special-days.js; push அறிவிப்பின் அதே)
+function specialOf(rec, p) {
+  try { return p && p.dateObj ? specialItems(rec, p.dateObj) : []; } catch (_) { return []; }
+}
+
 // முழு உரைச் செய்தி (24 மணி நேரக் காலத்துக்குள் / சோதனை)
 // WhatsApp உரையில் வண்ண எழுத்து இல்லை; *தடிமன்* (asterisk) மட்டுமே ஆதரிக்கப்படும் →
 // ஒவ்வொரு தலைப்பும் தடிமனாக + வெற்று வரிகளால் பிரிவுகள் தனித்து (நல்ல நேரம் / தவிர்க்க / ராசி பலன்).
@@ -286,6 +293,8 @@ export function dailyMessageText(rec, p) {
     if (rpLines.length) { L.push(b(`உங்கள் ராசி பலன்`)); for (const l of rpLines) L.push(l); }
     if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
   }
+  const sp = specialOf(rec, p);
+  if (sp.length) { L.push(""); for (const x of sp) L.push(`${b(x.title)} — ${x.body}`); }
   L.push("");
   L.push(rec.format === "pdf" ? `PDF: ${SITE}/?open=daily&pdf=1` : `உங்கள் தினப்பலன்: ${SITE}/?open=daily`);
   L.push("— Sathya Astro");
@@ -306,7 +315,7 @@ export function dailyTemplateParams(rec, p) {
     param(p.good ? `${p.good}${p.abhijit ? ` · அபிஜித் ${p.abhijit}` : ""}` : p.abhijit ? `அபிஜித் ${p.abhijit}` : "—"),
     param(`ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`),
     param(p.specials.length ? p.specials.join(", ") : `சூலம் ${p.soolam}${p.chandrashtama ? ` · சந்திராஷ்டமம் ${p.chandrashtama}` : ""}`),
-    param([rp, pl].filter(Boolean).join(" · ") || "இன்று வழக்கமான நாள்"),
+    param([...specialOf(rec, p).filter((x) => x.key !== "weekly").map((x) => x.title), rp, pl].filter(Boolean).join(" · ") || "இன்று வழக்கமான நாள்"),
   ];
 }
 

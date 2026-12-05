@@ -5,6 +5,9 @@ import { installDomTranslator, useDomTranslator } from './prose.js'
 import { captureInstallPrompt } from './install.js'
 import { captureReferral } from './referral.js'
 import { loadEphGrid, refreshEphGrid } from './eph-grid-client.js'
+import { applyAppearance } from './appearance.js'
+
+applyAppearance(); // இருண்ட தோற்றம் / எழுத்து அளவு — முதல் வரைதலுக்கு முன்
 
 // ── Access gate (temporary login) ──────────────────────────────────
 // Enabled only when VITE_REQUIRE_ACCESS === "true". The entered code is

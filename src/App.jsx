@@ -2525,7 +2525,7 @@ export default function AstrologyApp() {
 
           <AccountExtras card={card} cardTitle={cardTitle} profileCount={profiles.length} onOpenBridge={() => handleNav("bridge")}
             nowPlace={nowGeo()} guessZone={guessBirthZone}
-            pushExtra={(() => { const g = nowGeo(); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "", phone: formData.phone || "" }; })()}
+            pushExtra={(() => { const g = nowGeo(); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "", phone: formData.phone || "", bday: (/^(\d{2})\.(\d{2})\.\d{4}$/.exec(formData.dob || "") || []).slice(1).reverse().join("-") }; })()}
             onWiped={() => {
               try { ["jn_profiles_v2", "jn_backtests_v1", "jn_chart_style", "jn_ref_link", "jn_readings"].forEach((k) => localStorage.removeItem(k)); } catch (_) { /* ignore */ }
               cloudUidRef.current = null;
