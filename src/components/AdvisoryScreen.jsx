@@ -1,4 +1,4 @@
-import { MessageCircleQuestionMark, ChevronRight } from "lucide-react";
+import { MessageCircleQuestionMark, ChevronRight, UsersRound } from "lucide-react";
 
 import "./home.css";
 import BottomNav from "./BottomNav.jsx";
@@ -40,6 +40,12 @@ export default function AdvisoryScreen({ onPick = () => {}, onNav = () => {} }) 
             </button>
           ))}
         </div>
+        {/* மனித ஜோதிடர் பாலம் (2026-12-05) — AI உதவியாளரிலிருந்து தனி அடையாளம்: உண்மையான ஜோதிடர்கள், நிமிடக் கட்டணம் */}
+        <button className="need-card need-ask need-human" data-adv-human onClick={() => onNav("bridge")}>
+          <span className="need-icon"><UsersRound size={22} strokeWidth={1.9} /></span>
+          <span className="need-copy"><b>{t("br.advTitle")}</b><small>{t("br.advSub")}</small></span>
+          <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
+        </button>
         <button className="need-card need-ask" data-adv-ask onClick={() => onPick("general")}>
           <span className="need-icon"><MessageCircleQuestionMark size={22} strokeWidth={1.9} /></span>
           <span className="need-copy"><b>{t("adv.ask")}</b><small>{t("adv.askSub")}</small></span>

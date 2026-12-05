@@ -212,7 +212,8 @@ const tp = await handleBridge(env, user, { action: "topup", pack: 200, razorpay_
 ok(tp.status === 200 && tp.json.balance === PRICES.wallet_200, "verified topup credits ₹200");
 const tp2 = await handleBridge(env, user, { action: "topup", pack: 200, razorpay_payment_id: "pay_ok" }, deps);
 ok(tp2.json.balance === PRICES.wallet_200 && tp2.json.duplicate, "same payment twice → credited once");
-ok((await handleBridge(env, user, { action: "_credit", amount: 999999, pid: "x" }, deps)).status === 403, "client cannot call _credit");
+ok((await handleBridge(env, user, { action: "_credit", amount: 999999, pid: "x" }, deps)).status === 409, "client cannot call _credit (409, not 403 — api.js reloads on 403)");
+ok((await handleBridge(env, user, { action: "admin", op: "overview" }, deps)).status === 409, "non-admin → 409 (never 403)");
 ok((await handleBridge(env, user, { action: "nonsense" }, deps)).status === 400, "unknown action 400");
 
 console.log(fails ? `✗ ${fails} BRIDGE CHECKS FAILED (${pass} passed)` : `✓ ALL ${pass} BRIDGE CHECKS PASSED`);

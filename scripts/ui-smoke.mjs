@@ -9,6 +9,20 @@ for (const spec of ["playwright", "/opt/node-tools/node_modules/playwright/index
 if (!chromium) { console.log("  ✗ Playwright இல்லை — npm i --no-save playwright && npx playwright install chromium"); process.exit(1); }
 const c = await import("../worker/src/compute.js");
 const PORT = 4179;
+// ── மனித ஜோதிடர் பாலம் (2026-12-05): உண்மை BridgeHub (node:sqlite) — உலாவியின் /api/bridge + WebSocket இதனுடன் இணையும் ──
+const { BridgeHub, handleBridge } = await import("../worker/src/bridge.js");
+const { fakeState, FakeWS } = await import("./lib/fake-do.mjs");
+const bhub = new BridgeHub(fakeState(), {});
+const bEnv = { BRIDGE_ADMINS: "astroX", BRIDGE: { idFromName: () => "hub", get: () => ({ fetch: (u, init) => bhub.fetch(new Request(u, init)) }) } };
+let bPending = 0; // நிலுவையில் உள்ள /api/bridge அழைப்புகள் — அடையாளம் மாற்றும் முன் காத்திருக்க
+let bUser = { sub: "smokeUser", firebase: { sign_in_provider: "anonymous" } };
+const bDeps = { payEnabled: () => true, verifyPaid: async () => false };
+const ASTRO = { uid: "astroX", email: "x@y.com", verified: true, provider: "google.com" };
+await bhub.rpc("apply", ASTRO, { name: "சோதனை ஜோதிடர்", bio: "25 ஆண்டு அனுபவம்", langs: ["ta"], skills: ["marriage", "career"], years: 25, rate: 1500, payout: "a@okaxis" });
+await bhub.rpc("admin", { uid: "owner", admin: true }, { op: "decide", uid: "astroX", decision: "approve" });
+await bhub.rpc("online", ASTRO, { on: true });
+const astroLobby = new FakeWS(); bhub.attachSocket(astroLobby, bhub.takeTicket((await bhub.rpc("ticket", ASTRO, { sid: "lobby" })).ticket));
+await bhub.rpc("_credit", { uid: "smokeUser", internal: true }, { amount: 50000, pid: "smoke_pay", kind: "wallet_500" });
 const mkBirth = (b) => ({ dobISO: b.dobISO, time24: b.time24 || "06:00", lat: Number(b.lat), lon: Number(b.lon), ayanamsaKey: b.ayanamsaKey || "lahiri", nodeType: "mean", tz: "Asia/Kolkata", tzOffset: 5.5, name: b.name || "", gender: b.gender || null, dob: b.dob || "", tob: b.tob || "", ampm: b.ampm || "", pob: b.pob || "" });
 const handle = async (path, body) => {
   const birth = mkBirth(body); const h = () => c.buildHoroscope(birth, null);
@@ -35,6 +49,7 @@ const handle = async (path, body) => {
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
     case "/api/report/full": { const rd = await import("../worker/src/report-doc.js"); return { doc: rd.buildFullReportDoc(h(), birth) }; }
+    case "/api/bridge": { bPending++; let r; try { r = await handleBridge(bEnv, bUser, body, bDeps); } finally { bPending--; } if (r.status !== 200) throw Object.assign(new Error(r.json.error || "bridge"), { status: r.status }); return r.json; }
     default: return { result: null };
   }
 };
@@ -52,7 +67,17 @@ try {
   await page.route("**/api/**", async (route) => {
     const req = route.request(); const u = new URL(req.url()); let body = {}; try { body = JSON.parse(req.postData() || "{}"); } catch (_) {}
     try { const out = await handle(u.pathname, body); await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(out) }); }
-    catch (e) { errors.push("api " + u.pathname + ": " + e.message); await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: String(e.message) }) }); }
+    catch (e) { if (!e.status) errors.push("api " + u.pathname + ": " + e.message); await route.fulfill({ status: e.status || 500, contentType: "application/json", body: JSON.stringify({ error: String(e.message) }) }); }
+  });
+  // பாலம் WebSocket → உள்ளூர் hub (ஒருமுறை ticket)
+  await page.routeWebSocket(/\/api\/bridge\/ws/, (ws) => {
+    const tk = bhub.takeTicket(new URL(ws.url()).searchParams.get("ticket"));
+    if (!tk) { ws.close(); return; }
+    const ad = { closed: false, att: null, send: (x) => { try { ws.send(typeof x === "string" ? x : JSON.stringify(x)); } catch (_) {} },
+      serializeAttachment(a) { this.att = JSON.parse(JSON.stringify(a)); }, deserializeAttachment() { return this.att && JSON.parse(JSON.stringify(this.att)); }, close() { this.closed = true; } };
+    bhub.attachSocket(ad, tk);
+    ws.onMessage((m) => { bhub.webSocketMessage(ad, String(m)).catch((e) => errors.push("ws " + e.message)); });
+    ws.onClose(() => { ad.closed = true; bhub.webSocketClose(ad); });
   });
   await page.addInitScript(() => {
     localStorage.setItem("jn_lang", "ta"); localStorage.setItem("jn_onboarded_v2", "1");
@@ -85,10 +110,66 @@ try {
   await nav().nth(3).click(); await settled(); ok((await page.locator("[data-adv-need]").count()) >= 14, "advisory: need tiles"); ok((await page.locator("[data-adv-ask]").count()) === 1, "advisory: free question"); ok((await page.locator("[data-ai-notice], .adv-ai-notice").count()) >= 0, "advisory ok");
   await page.locator("[data-adv-ask]").click(); await page.waitForTimeout(1200); await bad("chat"); ok((await page.locator(".chat-premium-btn").count()) === 1, "chat: paid AI button shown when pay enabled");
   await page.locator(".chat-back").click(); await page.waitForTimeout(500);
+  // ── மனித ஜோதிடர் பாலம்: ஆலோசனை அட்டை → பட்டியல் → கோரிக்கை → ஏற்பு → அரட்டை → முடிவு → மதிப்பீடு ──
+  await page.locator("[data-adv-human]").click(); await page.locator("[data-bridge]").waitFor({ timeout: 20000 });
+  await page.locator("[data-br-astro=astroX]").waitFor({ timeout: 10000 });
+  ok(/இணைப்பில்/.test((await page.locator("[data-br-astro=astroX]").textContent()) || ""), "bridge: astrologer listed online");
+  ok(/500/.test((await page.locator("[data-br-wallet]").textContent()) || ""), "bridge: wallet chip shows ₹500"); await bad("bridge list");
+  await page.locator("[data-br-tab=wallet]").click(); await page.locator("[data-br-pack]").first().waitFor({ timeout: 10000 });
+  ok((await page.locator("[data-br-pack]").count()) === 5, "bridge: 5 top-up packs"); await bad("bridge wallet");
+  await page.locator("[data-br-tab=list]").click();
+  await page.locator("[data-br-astro=astroX] [data-br-start=chat]").click(); await page.locator("[data-br-sheet]").waitFor({ timeout: 5000 });
+  ok((await page.locator("[data-br-share]").count()) >= 2, "bridge: share-birth options (profile + none)");
+  await page.locator("[data-br-send]").click(); await page.locator("[data-br-chat=requested]").waitFor({ timeout: 40000 }); // harness-இல் ஒவ்வொரு API அழைப்பும் Firebase token-க்கு ~8 வி
+  ok(astroLobby.last("req") && astroLobby.last("req").session.shared && astroLobby.last("req").session.shared.name === "சோதனை", "bridge: astrologer received request with shared birth (no phone)");
+  { const sid = astroLobby.last("req").session.id; const acc = await bhub.rpc("accept", ASTRO, { sid });
+    const aws = new FakeWS(); bhub.attachSocket(aws, bhub.takeTicket(acc.ticket));
+    await page.locator("[data-br-chat=active]").waitFor({ timeout: 20000 }); ok(true, "bridge: user saw session become active");
+    await page.locator("[data-br-input]").fill("என் திருமணம் எப்போது? என் எண் 9876543210"); await page.locator("[data-br-sendmsg]").click();
+    await page.waitForTimeout(500);
+    ok(aws.last("msg") && /•••/.test(aws.last("msg").m.text) && !/9876543210/.test(aws.last("msg").m.text), "bridge: phone masked before reaching astrologer");
+    ok(/பகிர முடியாது/.test((await page.textContent("body")) || ""), "bridge: user shown masking notice");
+    await bhub.webSocketMessage(aws, JSON.stringify({ t: "msg", text: "வணக்கம், உங்கள் ஜாதகம் பார்க்கிறேன்" }));
+    await page.locator("[data-br-msg=astro]").waitFor({ timeout: 5000 }); ok(true, "bridge: astrologer reply shown");
+    await bad("bridge chat");
+    page.once("dialog", (d) => d.accept());
+    await page.locator("[data-br-end]").click(); await page.locator("[data-br-ended]").waitFor({ timeout: 20000 });
+    ok((await page.locator("[data-br-rate]").count()) === 1, "bridge: ended → rating box");
+    await page.locator("[data-br-star='5']").click(); await page.locator("[data-br-rate] button.br-btn").click(); for (let i = 0; i < 40 && bhub.astro("astroX").r_n !== 1; i++) await page.waitForTimeout(500);
+    ok(bhub.astro("astroX").r_n === 1, "bridge: rating saved"); await bad("bridge ended"); }
+  await page.locator("[data-back]").first().click(); await page.locator("[data-bridge]").waitFor({ timeout: 30000 });
+  await page.locator("[data-br-tab=history]").click(); await page.locator("[data-br-hist]").first().waitFor({ timeout: 30000 });
+  ok((await page.locator("[data-br-hist=ended]").count()) === 1, "bridge: history shows ended session"); await bad("bridge history");
+  await page.locator("[data-back]").first().click(); await page.waitForTimeout(500);
   await nav().nth(4).click(); await settled(); await bad("account");
   await page.locator("[data-wa-card] [data-wa-subscribe]").waitFor({ timeout: 30000 }).catch(() => {}); // நிலை அழைப்பு Firebase token காத்திருப்பால் தாமதிக்கலாம்
   ok(await page.locator("[data-wa-card] [data-wa-subscribe]").count() === 1, "account: WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா அட்டை + சந்தா பொத்தான்");
   ok(await page.locator("[data-wa-card] [data-wa-phone]").count() === 1 && await page.locator("[data-wa-card] [data-wa-fmt]").count() === 2, "account: WhatsApp எண் புலம் + 2 வடிவப் பொத்தான்");
+  await page.locator("[data-astro-link]").click(); await page.locator("[data-astro-desk] .br-card").first().waitFor({ timeout: 40000 });
+  ok(/Google/.test((await page.textContent("[data-astro-desk]")) || ""), "astro desk: join needs Google link (anonymous)"); await bad("astro desk");
+  await page.locator("[data-back]").first().click(); await page.waitForTimeout(600);
+  // ── ஜோதிடர் மேசை (ஒப்புதல் பெற்ற ஜோதிடர் + நிர்வாகி அடையாளம்): இணைப்பில் → கோரிக்கை → ஏற்பு → அரட்டை; நிர்வாகப் பகுதி ──
+  bUser = { sub: "astroX", email: "x@y.com", email_verified: true, firebase: { sign_in_provider: "google.com" } };
+  await page.locator("[data-astro-link]").click(); await page.locator("[data-br-online]").waitFor({ timeout: 40000 });
+  ok((await page.locator("[data-br-online][aria-pressed=true]").count()) === 1, "astro desk: approved astrologer shown online");
+  for (let i = 0; i < 60 && bhub.sockets("astro:astroX").length < 2; i++) await page.waitForTimeout(500);
+  ok(bhub.sockets("astro:astroX").length >= 2, "astro desk: browser lobby socket connected");
+  await bhub.rpc("_credit", { uid: "u2", internal: true }, { amount: 20000, pid: "smoke_pay2", kind: "wallet_200" });
+  await bhub.rpc("start", { uid: "u2" }, { astro: "astroX", share: { name: "இரண்டாம் பயனர்", dob: "14.07.1995", time: "08:20", pob: "சென்னை", lat: 13.08, lon: 80.27 } });
+  await page.locator("[data-br-req=requested]").waitFor({ timeout: 10000 }); ok(true, "astro desk: incoming request appears live");
+  await page.locator("[data-br-accept]").click(); await page.locator("[data-br-chat=active]").waitFor({ timeout: 40000 });
+  ok((await page.locator("[data-br-shared]").count()) === 1, "astro chat: shared birth panel");
+  await page.locator("[data-br-input]").fill("வணக்கம், சொல்லுங்கள்"); await page.locator("[data-br-sendmsg]").click();
+  for (let i = 0; i < 20 && !bhub.sess(bhub.q("SELECT id FROM sess WHERE user='u2'")[0].id).spoke; i++) await page.waitForTimeout(300);
+  ok(bhub.q("SELECT spoke FROM sess WHERE user='u2'")[0].spoke === 1, "astro chat: astrologer message reached hub"); await bad("astro chat");
+  page.once("dialog", (d) => d.accept());
+  await page.locator("[data-br-end]").click(); await page.locator("[data-br-ended]").waitFor({ timeout: 20000 }); ok(true, "astro chat: ended");
+  await page.locator("[data-back]").first().click(); await page.locator("[data-br-admin-tab]").waitFor({ timeout: 40000 });
+  await page.locator("[data-br-admin-tab]").click(); await page.locator("[data-br-admin]").waitFor({ timeout: 40000 });
+  ok(/சோதனை ஜோதிடர்/.test((await page.textContent("[data-br-admin]")) || ""), "admin: overview lists astrologers"); await bad("admin");
+  await page.locator("[data-back]").first().click(); await page.waitForTimeout(600);
+  await page.waitForTimeout(9000); for (let i = 0; i < 60 && bPending > 0; i++) await page.waitForTimeout(500); // மேசையின் நிலுவை அழைப்புகள் (lobby ticket; harness-இல் token-க்கு 8 வி) முடிந்த பின் அடையாளம் மாற்று
+  bUser = { sub: "smokeUser", firebase: { sign_in_provider: "anonymous" } };
   await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
   // ராசி & நட்சத்திரம் கண்டறி (2026-12-03) — பொதுக் கருவி, சாதனத்திலேயே கணக்கு
   // ஜாமக்கோள் — முகப்பு ஓடு → தனித் திரை (2026-12-04): ஆருடம் தேர்வு → தீர்ப்பு → பின் → முகப்பு

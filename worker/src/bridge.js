@@ -647,11 +647,12 @@ export async function handleBridge(env, user, body, deps) {
     if (!deps.payEnabled(env)) return { status: 503, json: { error: "payment not available" } };
     if (!(await deps.verifyPaid(env, body, kind))) return { status: 402, json: { error: "payment verification failed" } };
     const { status, j } = await callHub(env, "_credit", { ...id, internal: true }, { amount: PRICES[kind], pid: clip(body.razorpay_payment_id, 64), kind });
-    return { status, json: j.ok ? j.r : { error: j.error } };
+    return { status: status === 403 ? 409 : status, json: j.ok ? j.r : { error: j.error } };
   }
-  if (action.startsWith("_")) return { status: 403, json: { error: "forbidden" } };
+  // client api.js எந்த 403-ஐயும் "அணுகல் மறுப்பு" எனக் கருதிப் பக்கத்தை reload செய்யும் — பாலத்தின் வணிகப் பிழைகள் 403 ஆகச் செல்லக் கூடாது (→ 409)
+  if (action.startsWith("_")) return { status: 409, json: { error: "forbidden" } };
   const { status, j } = await callHub(env, action, id, body || {});
-  if (!j.ok) return { status, json: { error: j.error } };
+  if (!j.ok) return { status: status === 403 ? 409 : status, json: { error: j.error } };
   if (action === "status") return { status: 200, json: { enabled: true, pay: deps.payEnabled(env), ...j.r } };
   return { status: 200, json: j.r };
 }

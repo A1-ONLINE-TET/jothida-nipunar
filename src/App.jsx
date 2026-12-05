@@ -9,6 +9,10 @@ import HomeScreen from "./components/HomeScreen";
 // முகப்பு உடனே தேவை; மற்ற திரைகள் திறக்கும்போது ஏற்றப்படும் (முதல் திறப்பு வேகமாக).
 const AdvisoryScreen = lazy(() => import("./components/AdvisoryScreen"));
 const ChatScreen = lazy(() => import("./components/ChatScreen"));
+// மனித ஜோதிடர் பாலம் (2026-12-05) — பயனர் பட்டியல்/பணப்பை, அமர்வு (அரட்டை+குரல்), ஜோதிடர் மேசை + நிர்வாகம்
+const BridgeScreen = lazy(() => import("./components/Bridge.jsx"));
+const BridgeChat = lazy(() => import("./components/Bridge.jsx").then((m) => ({ default: m.BridgeChat })));
+const AstroDesk = lazy(() => import("./components/Bridge.jsx").then((m) => ({ default: m.AstroDesk })));
 import { personaFor, PERSONA_FOR_AREA, localizePersona } from "./components/personas.js";
 import BottomNav from "./components/BottomNav.jsx";
 import { NEED_BY_KEY } from "./components/needs.js";
@@ -46,7 +50,7 @@ import {
   apiYearTimeline, apiPersonality,
   apiRasiPeriod, apiFestivals, apiNavagraha, apiVratham,
 } from "./api.js";
-import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser } from "./firebase.js";
+import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser, accountInfo, linkGoogle } from "./firebase.js";
 import { sendReport } from "./report.js";
 import Onboarding from "./components/Onboarding.jsx";
 import { getLang, hasLang, setLang as setAppLang, useLang, t as tt, term } from "./i18n/index.js";
@@ -532,7 +536,7 @@ function markOnboarded() {
   try { localStorage.setItem(ONBOARD_KEY, "1"); } catch (e) { /* storage unavailable — skip */ }
 }
 
-const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19, RASHIFINDER:21, JAMAKKOL:22, PRASHNA:23 };
+const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19, RASHIFINDER:21, JAMAKKOL:22, PRASHNA:23, BRIDGE:24, BRIDGE_CHAT:25, ASTRO:26 };
 
 // முகப்பு கேள்வி அட்டைகள் — தட்டினால் FORM → ஜாதகம் → அந்தப் பகுதிக்கு நேரடி
 const HOME_QUESTIONS = [
@@ -930,6 +934,10 @@ export default function AstrologyApp() {
   const [chatInitialQ, setChatInitialQ] = useState(""); // ஆலோசனை தலைப்பிலிருந்து chat-க்கு auto கேள்வி
   const [chatPersona, setChatPersona] = useState("general"); // அரட்டையில் உள்ள உதவியாளர் (personas.js key)
   const [chatNeed, setChatNeed] = useState(""); // தேவைப் பலன் முறை — needs.js key (""= சாதாரண அரட்டை)
+  const [bridgeSid, setBridgeSid] = useState("");            // மனித ஜோதிடர் அமர்வு (BRIDGE_CHAT)
+  const [bridgeRole, setBridgeRole] = useState("user");
+  const bridgeTicketRef = useRef("");                          // start/accept தந்த ஒருமுறை ticket — அமர்வுத் திரையின் முதல் இணைப்புக்கு
+  const [bridgeFrom, setBridgeFrom] = useState(24);           // அமர்விலிருந்து "பின்" — பட்டியல் (பயனர்) / மேசை (ஜோதிடர்)
   const [chatFrom, setChatFrom] = useState("advisory");      // அரட்டை எங்கிருந்து திறந்தது — "பின்" அங்கேயே திரும்பும்
   const [toolFrom, setToolFrom] = useState("home");          // நவகிரக/பொருத்தம் எங்கிருந்து திறந்தது — "பின்" அங்கேயே திரும்பும் (பரிகாரம் அல்லது முகப்பு)
 
@@ -1443,7 +1451,7 @@ export default function AstrologyApp() {
       let target = st[d].jn, view = st[d].view || "";
       const g = navGuard.current;
       // தேவையான தரவு இல்லாத திரைக்குத் திரும்ப முடியாது (எ.கா. தரவு நீக்கிய பின்) → முகப்பு.
-      if (NAV_TRANSIENT.includes(target) || (target === SCREEN.RESULT && !g.hasChart) || (target === SCREEN.DAILY && !g.hasDaily) || (target === SCREEN.CHAT && !g.hasBirth)) { target = SCREEN.HOME; view = ""; }
+      if (NAV_TRANSIENT.includes(target) || (target === SCREEN.RESULT && !g.hasChart) || (target === SCREEN.DAILY && !g.hasDaily) || (target === SCREEN.CHAT && !g.hasBirth) || (target === SCREEN.BRIDGE_CHAT && !g.hasBridge)) { target = SCREEN.HOME; view = ""; }
       // நுழைவின் உள்ளே "பின்" — திரையை விடாமல் முந்தைய கேள்விக்கு (fade இல்லை).
       if (target === SCREEN.ONBOARD && obStepCtl.current) { obStepCtl.current(Number(view) || 0); return; }
       setAdvancedView(view);
@@ -1454,7 +1462,7 @@ export default function AstrologyApp() {
     return () => window.removeEventListener("popstate", onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  navGuard.current = { hasChart: !!horoscope, hasDaily: !!dailyData, hasBirth: !!(formData.name && formData.dob) };
+  navGuard.current = { hasChart: !!horoscope, hasDaily: !!dailyData, hasBirth: !!(formData.name && formData.dob), hasBridge: !!bridgeSid };
   // "ஆழம்" பகுதியில் ஒரு பகுப்பாய்வு திறந்தால் தனி வரலாற்றுப் பதிவு; மூடினால் அது நீங்கும்.
   useEffect(() => {
     if (!histOK || screen !== SCREEN.RESULT) return;
@@ -1480,6 +1488,7 @@ export default function AstrologyApp() {
         goTo(SCREEN.HOME);
         if (open === "daily") setTimeout(() => openDailyAuto(), 0);
         else if (open === "calendar") setTimeout(() => handleNav("calendar"), 0);
+        else if (open === "astro" || open === "bridge") setTimeout(() => handleNav(open), 0); // ஜோதிடருக்குப் புதிய கோரிக்கை அறிவிப்பு / பாலம்
       }
     },5600); return()=>clearTimeout(t); }
   }, [screen, goTo]);
@@ -1900,6 +1909,8 @@ export default function AstrologyApp() {
       case "jamakkol":    goTo(SCREEN.JAMAKKOL); break;
       case "prashna":     goTo(SCREEN.PRASHNA); break; // பிரச்னம் — முகப்பு ஓடு (2026-12-04); கருவிகள் › சிறப்பு-இலும் அதே renderer
       case "remedy":      openResultView("remedy"); break;
+      case "bridge":      goTo(SCREEN.BRIDGE); break;   // மனித ஜோதிடர் ஆலோசனை (ஆலோசனைப் பக்க அட்டை)
+      case "astro":       goTo(SCREEN.ASTRO); break;    // ஜோதிடர் மேசை + நிர்வாகம் (கணக்குப் பக்க அட்டை)
       default:
         if (String(key).startsWith("need:")) openNeed(key.slice(5), "advisory");
         else if (String(key).startsWith("names:")) { const [, n, p] = String(key).split(":"); setNamesPreset({ nak: Number(n), pada: Number(p) }); goTo(SCREEN.NAMES); } // கண்டறிந்த நட்சத்திரத்தின் பெயர் எழுத்துக்கள்
@@ -1957,6 +1968,20 @@ export default function AstrologyApp() {
       else goTo(SCREEN.FORM);
     };
     return <AdvisoryScreen onPick={pickPersona} onNav={handleNav} />;
+  }
+
+  // ═══════ மனித ஜோதிடர் பாலம் (2026-12-05) ═══════
+  const openBridgeSession = (sid, role, ticket = "") => { bridgeTicketRef.current = ticket; setBridgeSid(sid); setBridgeRole(role); setBridgeFrom(role === "astro" ? SCREEN.ASTRO : SCREEN.BRIDGE); goTo(SCREEN.BRIDGE_CHAT); };
+  if(screen===SCREEN.BRIDGE) {
+    return <BridgeScreen onBack={()=>goTo(SCREEN.ADVISORY)} onOpen={openBridgeSession} profiles={profiles}
+      pay={{ payFor, twa: !!pay.twa }} onAstroDesk={()=>goTo(SCREEN.ASTRO)} />;
+  }
+  if(screen===SCREEN.BRIDGE_CHAT) {
+    if (!bridgeSid) { goTo(SCREEN.BRIDGE); return null; }
+    return <BridgeChat key={bridgeSid} sid={bridgeSid} role={bridgeRole} ticket={bridgeTicketRef.current} onBack={()=>goTo(bridgeFrom)} />;
+  }
+  if(screen===SCREEN.ASTRO) {
+    return <AstroDesk onBack={()=>goTo(SCREEN.ACCOUNT)} onOpen={openBridgeSession} account={accountInfo()} linkGoogle={linkGoogle} />;
   }
 
   // ═══════ CHAT — rule-based ஜோதிடர் உரையாடல் (LLM இல்லை) ═══════
@@ -2469,6 +2494,16 @@ export default function AstrologyApp() {
               <span style={{fontSize: 13,lineHeight:1.6,color:"#1f2d4d"}}>{t("acct.allFree")}</span>
             </div>
           )}
+
+          {/* மனித ஜோதிடர் பாலம் — ஜோதிடராகச் சேர / ஜோதிடர் மேசை / நிர்வாகம் (2026-12-05) */}
+          <button data-astro-link onClick={()=>handleNav("astro")} style={{...card,display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",padding:"14px 16px",cursor:"pointer",margin:"14px 0"}}>
+            <span style={{width:40,height:40,borderRadius:12,background:"#eaf5ef",color:"#2e7d5b",display:"grid",placeItems:"center",flexShrink:0}}><UserRound size={20} strokeWidth={1.8}/></span>
+            <span style={{flex:1,minWidth:0}}>
+              <span style={{display:"block",fontSize: 14.5,fontWeight:700,color:"#1b3a6b"}}>{t("br.acctTitle")}</span>
+              <span style={{display:"block",fontSize: 12,color:"#5a6478"}}>{t("br.acctSub")}</span>
+            </span>
+            <ChevronRight size={18} color="#9aa0ad" style={{flexShrink:0}}/>
+          </button>
 
           <AccountExtras card={card} cardTitle={cardTitle} profileCount={profiles.length}
             nowPlace={nowGeo()} guessZone={guessBirthZone}

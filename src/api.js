@@ -286,3 +286,13 @@ export async function apiGeocode(q) {
   const { results } = await get("/api/geocode?q=" + encodeURIComponent(q));
   return results || [];
 }
+
+// ── மனித ஜோதிடர் பாலம் (2026-12-05) — worker/src/bridge.js ──
+// action: status | list | profile | wallet | topup | start | accept | decline | end | ticket | rate | report | history | messages |
+//         apply | astroMe | astroUpdate | online | payout | admin | ice. பிழை → Error(message = சேவையகக் குறியீடு, .status)
+export function apiBridge(action, body = {}) { return post("/api/bridge", { ...body, action }); }
+// WebSocket முகவரி — ஒருமுறை ticket (apiBridge("ticket")) மட்டும்; Firebase token URL-இல் செல்லாது
+export function bridgeWsUrl(ticket) {
+  const base = BASE || (typeof location !== "undefined" ? location.origin : "");
+  return base.replace(/^http/, "ws") + "/api/bridge/ws?ticket=" + encodeURIComponent(ticket);
+}
