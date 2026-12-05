@@ -216,6 +216,17 @@ for (const period of ["week", "month"]) {
   const dh = c.computeConsultation(h, birth, "health");
   ok("cause: health keeps the normal answer", !buildAskAnswer(h, dh.dashaData, "உடல்நலம் ஏன் சரியில்லை?", { ...dh, category: "health", name: "" }).answer.includes("இதுவரை ஏன்"));
   ok("cause: no past scan for family/self (no event topic)", c.computeConsultation(h, birth, "family").pastActivation === null);
+  // சொல் வேறுபாடுகள் + பொதுக் கேள்வி (தலைப்பு இல்லை, நினைவு இல்லை) → "எது பற்றி?" ஒரு வரி
+  const dm = c.computeConsultation(h, birth, "marriage");
+  for (const q of ["எதனால் திருமணம் தாமதம் ஆகிறது?", "திருமணம் எதற்காக இன்னும் ஆகவில்லை?", "शादी क्यों नहीं हो रही?"]) {
+    const cat = classifyQuestion(q, "");
+    ok(`cause variant "${q}" → marriage cause`, cat === "marriage" && buildAskAnswer(h, dm.dashaData, q, { ...dm, category: cat, name: "" }).answer.includes("இதுவரை ஏன்"));
+  }
+  const dg = c.computeConsultation(h, birth, "general");
+  const gen = buildAskAnswer(h, dg.dashaData, "ஏன் இன்னும் நடக்கவில்லை?", { ...dg, category: "general", name: "" }).answer;
+  ok("cause without topic → asks which area", gen.includes("எது பற்றிக் கேட்கிறீர்கள்") && !LATIN.test(gen));
+  // தலைப்பு நினைவு (தேவை ஓடு / பலன்கள் அட்டை → அரட்டை) இருந்தால் அதே பிரிவின் காரணம்
+  ok("cause with remembered topic → cause branch", buildAskAnswer(h, dm.dashaData, "ஏன் இன்னும் நடக்கவில்லை?", { ...dm, category: classifyQuestion("ஏன் இன்னும் நடக்கவில்லை?", "marriage"), name: "", followUp: true }).answer.includes("இதுவரை ஏன்"));
 }
 
 // ── 4a2. 18 தேவைகள் (src/components/needs.js): ஒவ்வொரு தேவையின் கேள்வியும் அதன் engine பிரிவுக்கே வகைப்பட வேண்டும் ──

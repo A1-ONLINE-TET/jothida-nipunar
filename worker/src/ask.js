@@ -93,7 +93,7 @@ function detectIntent(q) {
   const has = (arr) => arr.some((k) => s.includes(k));
   if (has(["எப்போது", "எப்பொழுது", "எப்போ", "when", "eppo", "எந்த வருட", "எந்த வருஷ", "எந்த காலம்", "எந்த நேர", "நேரம்", "சரியாகும்", "ஆகுமா", "ஆகும்", "நடக்கும்", "முடியும்", "aagum", "sariyaagum", "nadakum", "naal"])) return "timing";
   if (has(["பரிகார", "பரிஹார", "remedy", "என்ன செய்ய", "தீர்வு", "parikaram", "seiya"])) return "remedy";
-  if (has(["ஏன்", "காரண", "why", "yen"])) return "cause";
+  if (has(["ஏன்", "காரண", "எதனால்", "எதற்காக", "எதுக்கு", "why", "yen", "ethanal", "क्यों", "क्यूँ", "कारण"])) return "cause";
   if (has(["எப்படி", "how", "தன்மை", "eppadi"])) return "quality";
   return null;
 }
@@ -348,9 +348,12 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   const isCaution = cat === "health";
 
   // ── "ஏன் இதுவரை நடக்கவில்லை?" — முதல் கேள்வியாகவோ தொடர் கேள்வியாகவோ (causeAnswer மேலே) ──
-  if (detectIntent(question) === "cause" && CAUSE_CATS.has(cat)) {
-    const ca = causeAnswer({ cat, topic, extras, greet, lagnaIdx, dashaData });
-    if (ca) return ca;
+  if (detectIntent(question) === "cause") {
+    if (CAUSE_CATS.has(cat)) { const ca = causeAnswer({ cat, topic, extras, greet, lagnaIdx, dashaData }); if (ca) return ca; }
+    // பொதுக் கேள்வி ("ஏன் இன்னும் நடக்கவில்லை?" — எது என்று சொல்லாமல், தலைப்பு நினைவும் இல்லாமல்): ஜோதிடர் போல ஒரு வரி கேள்வி
+    if (cat === "general" && !extras.fullReading) {
+      return { category: cat, label: topic.label, answer: `${greet}எது பற்றிக் கேட்கிறீர்கள் — திருமணம், குழந்தை, வேலை/தொழில், பணம், கல்வி, சொத்து, வெளிநாடு? ஒரு வார்த்தையில் சொல்லுங்கள்; அந்தப் பகுதிக்கு ஜாதகக் காரணமும் காலமும் சொல்கிறேன்.` };
+    }
   }
 
   // ── follow-up: "எப்போது?/பரிகாரம்?" போன்ற தொடர் கேள்விக்கு — குவிந்த பதில்
