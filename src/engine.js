@@ -5323,8 +5323,47 @@ function calcActualDailyMotion(dobISO, tob, lat, lon) {
   return motions;
 }
 
-function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon, ayanamsaKey = "lahiri") {
+// ── திக் பலம் & சேஷ்டா பலம் — பாகைத் துல்லியம் (2026-12-05) ──
+// ஆதாரம்: B.V. Raman, "Graha and Bhava Balas" (1942; archive.org OCR) அத். IV §44–45, அத். VI §86–106 — பராசரர் சொன்ன
+// "4-ஆம் பாவத்தைச் சூரியன்/செவ்வாயிலிருந்து, 7-ஐக் குரு/புதனிலிருந்து, 10-ஐச் சுக்கிரன்/சந்திரனிலிருந்து, லக்னத்தைச் சனியிலிருந்து
+// கழி; 180°-க்கு மேல் எனில் 360-இலிருந்து கழி; ÷3" (திக் பலம்) + ஸ்ரீபதியின் சேஷ்டா கேந்திரம்.
+//   திக் பலம் = (கிரகம் − பலமற்ற புள்ளி) வில் ÷ 3;  பலமற்ற புள்ளி = பாவ மத்யம் (10 = MC, 4 = MC+180, 7 = லக்னம்+180).
+//   சேஷ்டா கேந்திரம் = சீக்ரோச்சம் − (மத்யம கிரகம் + ஸ்புட கிரகம்) ÷ 2;  180°-க்கு மேல் எனில் 360 − அது;  சேஷ்டா பலம் = ÷ 3.
+//   செவ்வாய்/குரு/சனி: மத்யமம் = கிரகத்தின் சூரிய-மைய சராசரி தீர்க்காம்சம், சீக்ரோச்சம் = மத்யம சூரியன்.
+//   புதன்/சுக்கிரன்: மத்யமம் = மத்யம சூரியன், சீக்ரோச்சம் = கிரகத்தின் சூரிய-மைய சராசரி தீர்க்காம்சம்.
+// நூலின் "Standard Horoscope" உதாரணங்கள் 14–15, 49–50 test-engine.mjs-இல் golden (அதே உள்ளீட்டுக்கு அதே விடை).
+// மத்யம தீர்க்காம்சங்கள்: Meeus, Astronomical Algorithms அட்டவணை 31.A (நாளின் சராசரி விஷுவம்) — நூலின் 1900 அட்டவணைகளுக்குப் பதில்.
+const DIG_POWERLESS = { "சூரியன்": "ic", "செவ்வாய்": "ic", "குரு": "desc", "புதன்": "desc", "சந்திரன்": "mc", "சுக்கிரன்": "mc", "சனி": "asc" };
+function digBalaArc(ta, planetLong, ascLong, mcLong) {
+  const pt = { asc: ascLong, desc: ascLong + 180, mc: mcLong, ic: mcLong + 180 }[DIG_POWERLESS[ta]];
+  if (!Number.isFinite(pt) || !Number.isFinite(planetLong)) return null;
+  const d = (((planetLong - pt) % 360) + 360) % 360;
+  return d > 180 ? 360 - d : d;
+}
+function meanLongitudesOfDate(T) {
+  const n = (x) => ((x % 360) + 360) % 360;
+  return { "சூரியன்": n(280.46646 + 36000.76983 * T + 0.0003032 * T * T), "புதன்": n(252.250906 + 149474.0722491 * T), "சுக்கிரன்": n(181.979801 + 58519.2130302 * T),
+    "செவ்வாய்": n(355.433 + 19141.6964471 * T), "குரு": n(34.351519 + 3036.3027748 * T), "சனி": n(50.077444 + 1223.5110686 * T) };
+}
+function cheshtaKendraOf(seeghrochcha, meanLong, trueLong) {
+  const mid = meanLong + ((((trueLong - meanLong) % 360) + 540) % 360 - 180) / 2; // வட்ட நடுப்புள்ளி (359° + 1° → 0°)
+  return (((seeghrochcha - mid) % 360) + 360) % 360;
+}
+// ஐந்து தாரா கிரகங்களுக்கு மட்டும்; trueTropLong = நிராயன ஸ்புடம் + அயனாம்சம் (மத்யமங்களின் அதே சட்டகம்)
+function cheshtaBalaOf(ta, trueTropLong, T) {
+  const M = meanLongitudesOfDate(T); if (!(ta in M) || ta === "சூரியன்" || !Number.isFinite(trueTropLong)) return null;
+  const inferior = ta === "புதன்" || ta === "சுக்கிரன்";
+  const k = inferior ? cheshtaKendraOf(M[ta], M["சூரியன்"], trueTropLong) : cheshtaKendraOf(M["சூரியன்"], M[ta], trueTropLong);
+  return (k > 180 ? 360 - k : k) / 3;
+}
+export { digBalaArc, meanLongitudesOfDate, cheshtaKendraOf, cheshtaBalaOf };
+
+function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon, ayanamsaKey = "lahiri", opts = {}) {
   const drishti = calcGrahaDrishti(placements);
+  // opts.ascLong / opts.mcLong (நிராயன லக்னம், MC பாகை) இருந்தால் திக் பலம் பாகைத் துல்லியத்தில்; இல்லையேல் பழைய முழு-ராசி முறை
+  const ascLongSB = Number.isFinite(opts.ascLong) ? opts.ascLong : null, mcLongSB = Number.isFinite(opts.mcLong) ? opts.mcLong : null;
+  const jdSB = jdUtOf(dobISO, tob, _tz), T_SB = (jdSB - 2451545.0) / 36525;
+  const ayanSB = ayanamsaAt(ayanamsaKey, jdSB);
 
   // Birth date/time breakdown, needed for the Kala Bala sub-components below
   const [by, bm, bd] = dobISO.split('-').map(Number);
@@ -5476,7 +5515,9 @@ function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon, ayanamsaKey =
     const digHouse = DIG_BALA_HOUSES[p.ta] || 1;
     // houseFromLagna already computed above in Kendradi Bala
     const digDist = Math.min(Math.abs(houseFromLagna - digHouse), 12 - Math.abs(houseFromLagna - digHouse));
-    const digBala = Math.max(0, 60 - digDist * 10);
+    const pLongSB = Number.isFinite(p.fullLongExact) ? p.fullLongExact : p.fullLong;
+    const digArc = ascLongSB != null && mcLongSB != null ? digBalaArc(p.ta, pLongSB, ascLongSB, mcLongSB) : null;
+    const digBala = digArc != null ? Math.round((digArc / 3) * 10) / 10 : Math.max(0, 60 - digDist * 10);
 
     // 3. கால பலம் (Temporal Strength) — 6 of the classical sub-parts, computed from this
     // chart's actual birth date/time: Nathonnata, Paksha, Tribhaga, Vara, Hora and now
@@ -5512,6 +5553,8 @@ function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon, ayanamsaKey =
     } else if (p.ta === "சந்திரன்") {
       cheshtaBala = thisPakshaBala; // BPHS 27.18: Moon's Cheshta Bala IS her Paksha Bala
     } else {
+      // 2026-12-05: சேஷ்டா கேந்திரச் சூத்திரம் (Raman அத். VI) — கீழே உள்ள வேக ஏணி இப்போது மாற்று வழி மட்டும்
+      const ckBala = cheshtaBalaOf(p.ta, pLongSB + ayanSB, T_SB);
       const actual = dailyMotion[p.ta] || 0;
       const mean = MEAN_DAILY_MOTION[p.ta] || 1;
       const rel = actual / mean;
@@ -5524,6 +5567,7 @@ function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon, ayanamsaKey =
       else if (rel < 1.25) cheshtaBala = 7.5;  // சம — mean speed (classical: 7.5 ஷஷ்டியம்சம்)
       else if (rel < 1.75) cheshtaBala = 45;   // சார — faster than mean
       else cheshtaBala = 30;                    // அதிசார — much faster
+      if (ckBala != null) cheshtaBala = Math.round(ckBala * 10) / 10;
     }
 
     // 5. நைசர்கிக பலம் (Natural Strength)
@@ -5542,7 +5586,7 @@ function calcShadbala(placements, lagnaIdx, dobISO, tob, lat, lon, ayanamsaKey =
     });
     const drikBala = Math.round((drikSum / 4) * 10) / 10;
 
-    const total = sthanaBala + digBala + kalaBala + cheshtaBala + naisargikaBala + drikBala;
+    const total = Math.round((sthanaBala + digBala + kalaBala + cheshtaBala + naisargikaBala + drikBala) * 10) / 10;
     const required = p.ta === "சூரியன்" ? 390 : p.ta === "சந்திரன்" ? 360 : p.ta === "செவ்வாய்" ? 300 :
                      p.ta === "புதன்" ? 420 : p.ta === "குரு" ? 390 : p.ta === "சுக்கிரன்" ? 330 : 300;
     // Classical விதி: total ≥ required (பழைய ×0.6 discount எல்லா கிரகங்களையும்

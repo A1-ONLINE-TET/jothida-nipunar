@@ -370,7 +370,10 @@ export function computeFullReport(h, birth) {
   // ── 2. multi-metric strength engines ──
   const grahaBalaR = calcGrahaBala(placements);
   R.grahaBala = grahaBalaR;
-  const shadBalaR = calcShadbala(placements, lagnaIdx, dobISO, finalTime, lat, lon, ayanamsaKey);
+  // திக் பலம் பாகைத் துல்லியத்தில்: லக்னம் + MC (Swiss தராவிட்டால் engine-இன் MC)
+  let mcSB = h.mcFullLong;
+  if (typeof mcSB !== "number") { try { mcSB = generateHoroscope(dobISO, finalTime, lat, lon, true, ayanamsaKey).mcFullLong; } catch (_) { mcSB = null; } }
+  const shadBalaR = calcShadbala(placements, lagnaIdx, dobISO, finalTime, lat, lon, ayanamsaKey, { ascLong: h.lagnaFullLong, mcLong: mcSB });
   R.shadBala = shadBalaR;
   const vimshopakaR = placements.filter((p) => CLASSICAL_7.includes(p.ta)).map((p) => ({ ta: p.ta, symbol: p.symbol, ...calcVimshopakaBala(p, lagnaIdx, placements) }));
   R.vimshopakaData = vimshopakaR;

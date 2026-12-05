@@ -629,5 +629,38 @@ const eq = (name, got, want) => ok(`${name}: got ${JSON.stringify(got)}, want ${
   ok("bphs36: every yoga Tamil-only with a group", m.detectClassicalYogas(mk(base), 0).every((y) => !/[A-Za-z]/.test(y.name + (y.desc || ""))));
 }
 
+// ── ஷட்பலம்: திக் பலம் & சேஷ்டா பலம் (2026-12-05) — B.V. Raman, "Graha and Bhava Balas", Standard Horoscope ──
+{
+  const dm = (d, mi) => d + mi / 60, r2 = (x) => Math.round(x * 100) / 100;
+  // உதாரணம் 14–15: பாவ மத்யம் 4 = 34°55′, 7 = 114°57′, 10 = 214°55′, லக்னம் = 294°57′ (MC ≠ லக்னம் − 90)
+  const asc = dm(294, 57), mc = dm(214, 55);
+  const rows = [["சூரியன்", dm(179, 8), 48.07], ["சந்திரன்", dm(311, 40), 32.25], ["செவ்வாய்", dm(229, 49), 55.03], ["புதன்", dm(180, 33), 21.86], ["குரு", dm(83, 35), 10.45], ["சுக்கிரன்", dm(170, 4), 14.95], ["சனி", dm(124, 51), 56.70]];
+  for (const [ta, L, want] of rows) ok(`dig bala (Raman ex. 15) ${ta}: ${r2(m.digBalaArc(ta, L, asc, mc) / 3)} ≈ ${want}`, Math.abs(m.digBalaArc(ta, L, asc, mc) / 3 - want) < 0.02);
+  ok("dig bala: 60 at the powerful point, 0 at the powerless point", Math.abs(m.digBalaArc("சூரியன்", mc, asc, mc) - 180) < 1e-9 && m.digBalaArc("சனி", asc, asc, mc) === 0 && Math.abs(m.digBalaArc("குரு", asc, asc, mc) - 180) < 1e-9);
+  // உதாரணம் 49: சேஷ்டா கேந்திரம் = சீக்ரோச்சம் − (மத்யமம் + ஸ்புடம்)/2
+  const ck = [["செவ்வாய்", 181.23, 266.34, 229.82, 293.15], ["புதன்", 174.49, 181.2275, 180.55, 353.60], ["குரு", 181.23, 66.91, 83.58, 105.99], ["சுக்கிரன்", 158.35, 181.2275, 170.07, 342.70], ["சனி", 181.23, 111.23, 124.85, 63.19]];
+  for (const [ta, se, me, tr, want] of ck) ok(`cheshta kendra (Raman ex. 49) ${ta}: ${r2(m.cheshtaKendraOf(se, me, tr))} ≈ ${want}`, Math.abs(m.cheshtaKendraOf(se, me, tr) - want) < 0.02);
+  ok("cheshta kendra: circular midpoint across 0°", Math.abs(m.cheshtaKendraOf(100, 359, 3) - 99) < 1e-9);
+  // அதே ஜாதகம் நம் வானியல் கணக்கில் (16-10-1918, 14:00 உள்ளூர் நேரம், 13°N 77°35′E): வெளிக் கிரகங்களின் கேந்திரம் நூலுடன் ≤ 2°
+  m.setEngineTimezone(77.5833 / 15);
+  const jd = m.jdUtOf("1918-10-16", "14:00", 77.5833 / 15), T = (jd - 2451545) / 36525, ay = m.ayanamsaAt("lahiri", jd);
+  const hs = m.generateHoroscope("1918-10-16", "14:00", 13.0, 77.5833, false, "lahiri");
+  const M = m.meanLongitudesOfDate(T), trop = (ta) => hs.placements.find((p) => p.ta === ta).fullLongExact + ay;
+  for (const [ta, want] of [["செவ்வாய்", 293.15], ["குரு", 105.99], ["சனி", 63.19]]) { const k = m.cheshtaKendraOf(M["சூரியன்"], M[ta], trop(ta)); ok(`cheshta kendra, modern mean elements ${ta}: ${r2(k)} within 2° of ${want}`, Math.abs(k - want) < 2); }
+  ok("cheshta bala: Mars ≈ 22, Jupiter ≈ 35.5, Saturn ≈ 21 (Raman 22.28 / 35.33 / 21.06)", Math.abs(m.cheshtaBalaOf("செவ்வாய்", trop("செவ்வாய்"), T) - 22.28) < 0.7 && Math.abs(m.cheshtaBalaOf("குரு", trop("குரு"), T) - 35.33) < 0.7 && Math.abs(m.cheshtaBalaOf("சனி", trop("சனி"), T) - 21.06) < 0.7);
+  m.setEngineTimezone(5.5);
+  // பண்பு: வக்ர கிரகம் எப்போதும் அதிக சேஷ்டா பலம்; எல்லா மதிப்பும் 0–60
+  let retroOk = true, rangeOk = true, digRange = true, n = 0;
+  for (const [d, t] of [["1981-01-29", "10:30"], ["1990-05-15", "14:20"], ["1975-11-02", "03:10"], ["2001-08-21", "19:45"], ["1964-03-07", "07:05"], ["2012-12-12", "12:12"], ["1958-06-30", "23:40"], ["1999-09-09", "09:09"]]) {
+    const h = m.generateHoroscope(d, t, 13.0827, 80.2707, false, "lahiri");
+    const sb = m.calcShadbala(h.placements, h.lagna, d, t, 13.0827, 80.2707, "lahiri", { ascLong: h.lagnaFullLong, mcLong: h.mcFullLong });
+    for (const x of sb) { n++; const p = h.placements.find((q) => q.ta === x.ta);
+      if (!(x.cheshtaBala >= 0 && x.cheshtaBala <= 120)) rangeOk = false; if (!(x.digBala >= 0 && x.digBala <= 60)) digRange = false;
+      if (!["சூரியன்", "சந்திரன்"].includes(x.ta) && p.isRetrograde && x.cheshtaBala < 35) retroOk = false; }
+  }
+  ok(`shadbala: retrograde planets carry high cheshta bala (${n} planets)`, retroOk);
+  ok("shadbala: cheshta and dig bala stay in range", rangeOk && digRange);
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} ENGINE REGRESSION TESTS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }
