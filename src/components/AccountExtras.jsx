@@ -3,7 +3,7 @@ import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import { payStatus, payFor, isTwa } from "../pay.js";
-import { apiWaStatus, apiWaSubscribe, apiWaUpdate, apiWaUnsubscribe } from "../api.js";
+import { apiWaStatus, apiWaSubscribe, apiWaUpdate, apiWaUnsubscribe, apiPushUnsubscribe } from "../api.js";
 import {
   accountInfo, googleLinkAvailable, linkGoogle, signOutToAnonymous, deleteAccountData, onUser,
 } from "../firebase.js";
@@ -204,6 +204,8 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
   const doDelete = async () => {
     if (busy) return;
     setBusy("del"); setDelMsg(null);
+    // கணக்கை நீக்கும் முன் சேவையகச் சந்தாக்களை நீக்கு (KV `wa:`/`wap:`/`push:` சுத்தம் — இன்னும் உள்நுழைந்திருக்கும்போதே)
+    try { await Promise.allSettled([apiWaUnsubscribe(), apiPushUnsubscribe()]); } catch (_) { /* best-effort */ }
     const r = await deleteAccountData();
     setBusy("");
     if (!r.ok) { setDelMsg({ kind: "bad", text: t("acct.delFail") }); return; }
