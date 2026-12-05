@@ -204,22 +204,49 @@ export function dayPanchangFor(lat, lon, now = civilNow()) {
   };
 }
 
-// சந்தாதாரரின் ராசி பலன் வரி — சந்திர ராசி எண்ணிலிருந்து அன்றைய கோசார மொத்த நிலை (பிறப்பு விவரம் தேவையில்லை; இடம்+ராசி+நாள் வாரியாக cache)
+// சந்தாதாரரின் ராசி பலன் — சந்திர ராசி எண்ணிலிருந்து அன்றைய கோசாரம் (பிறப்பு விவரம் தேவையில்லை; இடம்+ராசி+நாள் வாரியாக cache)
 const rasiCache = new Map();
-export function rasiPalanLine(rec, p) {
-  if (rec.moonRashiIdx == null || !p || !p.iso) return "";
+function rasiData(rec, p) {
+  if (rec.moonRashiIdx == null || !p || !p.iso) return null;
   const geo = rec.geo || { lat: 13.08, lon: 80.27 };
   const k = `${geo.lat},${geo.lon},${rec.moonRashiIdx},${p.iso}`;
   if (!rasiCache.has(k)) {
-    let mood = null;
-    try { const r = computeRasiPalan(rec.moonRashiIdx, p.iso, geo.lat, geo.lon); mood = r && r.gochara ? r.gochara.overallMood : null; } catch (_) { mood = null; }
+    let d = null;
+    try {
+      const r = computeRasiPalan(rec.moonRashiIdx, p.iso, geo.lat, geo.lon);
+      const g = r && r.gochara ? r.gochara : null;
+      d = {
+        rashi: (r && r.rashi) || RASHIS[rec.moonRashiIdx],
+        mood: g ? g.overallMood : null,
+        good: g ? g.results.filter((x) => x.effect === "good").map((x) => x.ta) : [],
+        sani: r && r.sadeSati && r.sadeSati.active ? r.sadeSati.phase : "",
+        lucky: Array.isArray(r && r.luckyNums) ? r.luckyNums : [],
+        remedy: r && r.remedy && r.remedy.dayInfo ? String(r.remedy.dayInfo.remedy || "") : "",
+      };
+    } catch (_) { d = null; }
     if (rasiCache.size > 2000) rasiCache.clear();
-    rasiCache.set(k, mood);
+    rasiCache.set(k, d);
   }
-  const mood = rasiCache.get(k);
-  if (!mood) return "";
-  const phrase = mood === "good" ? "இன்று பொதுவாகச் சாதகமான நாள்" : mood === "caution" ? "இன்று கவனத்துடன் செயல்படுங்கள்" : "இன்று நடுநிலையான நாள்";
-  return `உங்கள் ராசி (${RASHIS[rec.moonRashiIdx]}) — ${phrase}`;
+  return rasiCache.get(k);
+}
+// ஒற்றை வரி (template param-க்கு) — "உங்கள் ராசி (…) — நிலை"
+export function rasiPalanLine(rec, p) {
+  const d = rasiData(rec, p);
+  if (!d || !d.mood) return "";
+  const phrase = d.mood === "good" ? "இன்று பொதுவாகச் சாதகமான நாள்" : d.mood === "caution" ? "இன்று கவனத்துடன் செயல்படுங்கள்" : "இன்று நடுநிலையான நாள்";
+  return `உங்கள் ராசி (${d.rashi}) — ${phrase}`;
+}
+// விரிவான ராசி பலன் வரிகள் (உரைச் செய்திக்கு — நிலை + சாதகக் கோள் + சனி நிலை + அதிர்ஷ்ட எண் + இன்றைய பரிகாரம்)
+export function rasiPalanBlock(rec, p) {
+  const line = rasiPalanLine(rec, p);
+  if (!line) return [];
+  const d = rasiData(rec, p);
+  const out = [line];
+  if (d.good.length) out.push(`சாதகக் கோள்கள்: ${d.good.join(", ")}`);
+  if (d.sani) out.push(`${d.sani} நடைபெறுகிறது — பொறுமையும் கவனமும் நல்லது`);
+  if (d.lucky.length) out.push(`அதிர்ஷ்ட எண்: ${d.lucky.join(", ")}`);
+  if (d.remedy) out.push(`இன்றைய பரிகாரம்: ${d.remedy}`);
+  return out;
 }
 
 // சந்தாதாரரின் தனிப்பட்ட வரி (தாரா பலம், சந்திராஷ்டமம்) — பிறப்பு விவரம் இல்லாமல் நட்சத்திர/ராசி எண்ணிலிருந்து மட்டும்
@@ -250,11 +277,11 @@ export function dailyMessageText(rec, p) {
   L.push(`${b("தவிர்க்க வேண்டிய நேரம்")} — ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`);
   L.push(`${b("சூலம்")} ${p.soolam}${p.chandrashtama ? ` · ${b("சந்திராஷ்டம ராசி")} ${p.chandrashtama}` : ""}`);
   if (p.specials.length) L.push(`${b("இன்று")} ${p.specials.join(", ")}`);
-  const rp = rasiPalanLine(rec, p);
+  const rpLines = rasiPalanBlock(rec, p);
   const pl = personalLine(rec, p);
-  if (rp || pl) {
+  if (rpLines.length || pl) {
     L.push("");
-    if (rp) L.push(rp);
+    if (rpLines.length) { L.push(b(`உங்கள் ராசி பலன்`)); for (const l of rpLines) L.push(l); }
     if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
   }
   L.push("");
@@ -267,7 +294,8 @@ export function dailyMessageText(rec, p) {
 const param = (s, n = 180) => String(s || "—").replace(/\s+/g, " ").trim().slice(0, n) || "—";
 export function dailyTemplateParams(rec, p) {
   const pl = personalLine(rec, p);
-  const rp = rasiPalanLine(rec, p);
+  const d = rasiData(rec, p);
+  const rp = rasiPalanLine(rec, p) + (d && d.lucky && d.lucky.length ? ` · அதிர்ஷ்ட எண் ${d.lucky.join(",")}` : "");
   return [
     param(`${p.dateLine}, ${p.weekday}${p.tamilDate ? ` (${p.tamilDate})` : ""}`),
     param(`${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`),
