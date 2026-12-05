@@ -12,7 +12,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // விலை (பைசா) — Clickastro தமிழ் (2026-12-02, GST உட்பட): முழு ₹1,416 · திருமணம் ₹613 · தொழில்/செல்வம் ₹1,768 · கல்வி ₹1,060 · பொருத்தம் ₹470 · ஆண்டு ₹1,178 · எல்லாம் ₹1,770; Prokerala பொருத்தம் ₹99.
 // நமது = அவர்களின் ~1/5 (உரிமையாளர்: "சற்று குறைவாக, ஆனால் தரத்தைக் குறைத்து மதிப்பிடாமல்"); மாற்ற = இங்கே மட்டும் (client/worker இரண்டும் இதையே படிக்கும்).
-export const PRICES = { chat: 4900, predict: 4900, daily: 1200, full: 24900, marriage: 12900, career: 12900, wealth: 12900, health: 12900, education: 12900, porutham: 9900, yearly: 14900, super: 39900, wa_month: 4900 }; // wa_month = WhatsApp தினசரிப் பஞ்சாங்கம் 30 நாள் (2026-12-03; worker/src/wa-daily.js)
+export const PRICES = { chat: 4900, predict: 4900, daily: 1200, full: 24900, marriage: 12900, career: 12900, wealth: 12900, health: 12900, education: 12900, porutham: 9900, yearly: 14900, super: 39900, wa_month: 3000 }; // wa_month = WhatsApp தினசரிப் பஞ்சாங்கம் 30 நாள் = ₹30 (2026-12-05 அறிமுக விலை; நாளொன்றுக்கு ₹1; worker/src/wa-daily.js)
 export const AREA_PRODUCTS = ["marriage", "career", "wealth", "health", "education"];
 export const LICENSED = ["full", ...AREA_PRODUCTS, "porutham", "yearly", "super"]; // உரிமம் தரும் பொருள்கள் (AI-க்கு உரிமம் இல்லை)
 export const AI_KINDS = ["chat", "predict", "daily"];

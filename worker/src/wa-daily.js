@@ -11,7 +11,7 @@
 //     அதனால் தினசரிச் செய்தி = template (8 பகுதி — டெம்ப்ளேட் உரை docs/PLAY-STORE.md 6ஆ); பயனர் 24 மணி நேரத்துக்குள் ஏதேனும்
 //     பதில் அனுப்பியிருந்தால் (`lastInbound`) முழு விரிவான உரைச் செய்தி.
 //   • சந்தா சேமிப்பு: KV `RL` — `wa:<uid>` (பதிவு), `wap:<எண்>` → uid (webhook "நிறுத்து"-க்கு). KV இல்லையெனில் enabled:false.
-//   • கட்டணம்: 30 நாள் = PRICES.wa_month (products.js; ₹49). Razorpay keys இல்லாத சோதனைக் காலத்தில் இலவசமாகச் சேரலாம் (licensed() போலவே).
+//   • கட்டணம்: 30 நாள் = PRICES.wa_month (products.js; ₹30 அறிமுக விலை = நாளொன்றுக்கு ₹1). Razorpay keys இல்லாத சோதனைக் காலத்தில் இலவசமாகச் சேரலாம் (licensed() போலவே).
 //     காலாவதி + 3 நாள் சலுகை வரை அனுப்பப்படும்; முடிவுக்கு 3 நாள் முன் ஒரு நினைவூட்டல் (18:00 cron).
 //   • சேமிப்பது: WhatsApp எண், தோராய இடம் (0.01°), நட்சத்திர/ராசி எண், மொழி, பெயர், வடிவம், காலாவதி நாள் — பிறப்பு விவரம் இல்லை.
 //     நிறுத்தினால் (செயலி அல்லது WhatsApp-இல் "நிறுத்து"/"STOP") பதிவு நீக்கம்/முடக்கம். privacy.html + Data safety-இல் சொல்லப்பட்டுள்ளது.
@@ -24,6 +24,7 @@ import { gowriForDay, VARA_SOOLAM } from "../../src/components/tools-data.js";
 import { tamilDatesForMonth, computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { tithiChangeTime } from "./push.js";
+import { computeRasiPalan } from "./compute.js";
 import { verifyPaid, payEnabled, PRICES } from "./pay.js";
 
 export const WA_KIND = "wa_month";
@@ -203,6 +204,24 @@ export function dayPanchangFor(lat, lon, now = civilNow()) {
   };
 }
 
+// சந்தாதாரரின் ராசி பலன் வரி — சந்திர ராசி எண்ணிலிருந்து அன்றைய கோசார மொத்த நிலை (பிறப்பு விவரம் தேவையில்லை; இடம்+ராசி+நாள் வாரியாக cache)
+const rasiCache = new Map();
+export function rasiPalanLine(rec, p) {
+  if (rec.moonRashiIdx == null || !p || !p.iso) return "";
+  const geo = rec.geo || { lat: 13.08, lon: 80.27 };
+  const k = `${geo.lat},${geo.lon},${rec.moonRashiIdx},${p.iso}`;
+  if (!rasiCache.has(k)) {
+    let mood = null;
+    try { const r = computeRasiPalan(rec.moonRashiIdx, p.iso, geo.lat, geo.lon); mood = r && r.gochara ? r.gochara.overallMood : null; } catch (_) { mood = null; }
+    if (rasiCache.size > 2000) rasiCache.clear();
+    rasiCache.set(k, mood);
+  }
+  const mood = rasiCache.get(k);
+  if (!mood) return "";
+  const phrase = mood === "good" ? "இன்று பொதுவாகச் சாதகமான நாள்" : mood === "caution" ? "இன்று கவனத்துடன் செயல்படுங்கள்" : "இன்று நடுநிலையான நாள்";
+  return `உங்கள் ராசி (${RASHIS[rec.moonRashiIdx]}) — ${phrase}`;
+}
+
 // சந்தாதாரரின் தனிப்பட்ட வரி (தாரா பலம், சந்திராஷ்டமம்) — பிறப்பு விவரம் இல்லாமல் நட்சத்திர/ராசி எண்ணிலிருந்து மட்டும்
 export function personalLine(rec, p) {
   const parts = [];
@@ -226,6 +245,8 @@ export function dailyMessageText(rec, p) {
   L.push(`தவிர்க்க — ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`);
   L.push(`சூலம்: ${p.soolam}${p.chandrashtama ? ` · சந்திராஷ்டம ராசி: ${p.chandrashtama}` : ""}`);
   if (p.specials.length) L.push(`இன்று: ${p.specials.join(", ")}`);
+  const rp = rasiPalanLine(rec, p);
+  if (rp) L.push(rp);
   const pl = personalLine(rec, p);
   if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
   L.push(rec.format === "pdf" ? `PDF: ${SITE}/?open=daily&pdf=1` : `உங்கள் தினப்பலன்: ${SITE}/?open=daily`);
@@ -237,6 +258,7 @@ export function dailyMessageText(rec, p) {
 const param = (s, n = 180) => String(s || "—").replace(/\s+/g, " ").trim().slice(0, n) || "—";
 export function dailyTemplateParams(rec, p) {
   const pl = personalLine(rec, p);
+  const rp = rasiPalanLine(rec, p);
   return [
     param(`${p.dateLine}, ${p.weekday}${p.tamilDate ? ` (${p.tamilDate})` : ""}`),
     param(`${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`),
@@ -245,7 +267,7 @@ export function dailyTemplateParams(rec, p) {
     param(p.good ? `${p.good}${p.abhijit ? ` · அபிஜித் ${p.abhijit}` : ""}` : p.abhijit ? `அபிஜித் ${p.abhijit}` : "—"),
     param(`ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`),
     param(p.specials.length ? p.specials.join(", ") : `சூலம் ${p.soolam}${p.chandrashtama ? ` · சந்திராஷ்டமம் ${p.chandrashtama}` : ""}`),
-    param(pl || "இன்று வழக்கமான நாள்"),
+    param([rp, pl].filter(Boolean).join(" · ") || "இன்று வழக்கமான நாள்"),
   ];
 }
 
