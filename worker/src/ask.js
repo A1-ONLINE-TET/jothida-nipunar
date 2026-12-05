@@ -7,6 +7,7 @@
 
 import { civilNow } from "../../src/engine.js";
 import { kindText } from "../../src/kind-tone.js";
+import { DASHA_SPEECH } from "./report-text.js";
 const RASHIS = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
 // நவாம்ச லக்னம் (2026-12-04 — ஜாதகக் குறிப்பில் உள்ளதை அரட்டையிலும் சொல்ல): லக்னப் பாகையிலிருந்து 3°20′ பகுதி
 const navLagnaOf = (h) => typeof h?.lagnaFullLong === "number" ? RASHIS[(Math.floor(h.lagnaFullLong / 30) * 9 + Math.floor((h.lagnaFullLong % 30) / (10 / 3))) % 12] : null;
@@ -40,12 +41,12 @@ const KEYWORDS = [
   // குறிப்பானவை முதலில் — "சொத்து" செல்வத்துக்கு முன், "வணிகம்" தொழிலுக்கு முன், "தோஷம்/யோகம்" திருமணத்துக்கு முன் (பொருத்தம் → திருமணம் அப்படியே)
   ["doshas",   ["दोष","कालसर्प","काल सर्प","साढ़े साती","साढ़ेसाती","साढ़े-साती","मांगलिक","मंगल दोष","தோஷ","தோசம்","கால சர்ப்ப","காலசர்ப்ப","ஏழரை","ஏழரைச்","அஷ்டம சனி","அஷ்டமச்","சர்ப்ப","நாக தோஷ","dosha","dosham","kalasarpa","kala sarpa","sade sati","sadesati","manglik","ezharai","thosham"]],
   ["yogas",    ["योग","राजयोग","राज योग","யோகங்","யோகம்","யோக ","யோகா","ராஜயோக","ராஜ யோக","தன யோக","பஞ்ச மகாபுருஷ","மகாபுருஷ","yoga","yogam","yogas","rajayoga","raja yoga"]],
-  ["property", ["संपत्ति","सम्पत्ति","घर खरीद","मकान","जमीन","ज़मीन","प्लॉट","वाहन","गाड़ी","சொத்து","சொத்","வீடு வாங்","வீடு கட்ட","வீடு வாங்க","புது வீடு","சொந்த வீடு","வீடு அமை","வீடு கிடை","நிலம்","மனை","வாகன","கார்","பைக்","இடம் வாங்","வீட்டு வசதி","property","house purchase","land","plot","vehicle","car ","bike","flat ","sothu","veedu vaang","nilam","vaaganam","car vaang"]],
+  ["property", ["संपत्ति","सम्पत्ति","घर खरीद","मकान","जमीन","ज़मीन","प्लॉट","वाहन","गाड़ी","சொத்து","சொத்","வீடு வாங்","வீடு கட்ட","வீடு வாங்க","புது வீடு","சொந்த வீடு","வீடு அமை","வீடு ","வீடு?","வீட்டை","வீடு மாற","இடம் மாற","ஊர் மாற","வீடு கிடை","நிலம்","மனை","வாகன","கார்","பைக்","இடம் வாங்","வீட்டு வசதி","property","house purchase","land","plot","vehicle","car ","bike","flat ","sothu","veedu vaang","nilam","vaaganam","car vaang"]],
   ["business", ["व्यापार","व्यवसाय","बिज़नेस","बिजनेस","दुकान","साझेदारी","स्टार्टअप","வணிக","வியாபார","பிசினஸ","தொழில் தொடங்","சுயதொழில்","சுய தொழில்","கூட்டாண்மை","பார்ட்னர்ஷிப்","கடை","ஸ்டார்ட்","business","startup","self employ","partnership","shop","trade","vyabaram","vyaabaram","thozhil thodang","suyathozhil","kadai"]],
   ["family",   ["परिवार","माता","पिता","माँ","मां","भाई","बहन","रिश्तेदार","குடும்ப","பெற்றோர்","அப்பா","அம்மா","தாய்","தந்தை","சகோதர","அண்ணன்","தம்பி","அக்கா","தங்கை","உறவினர்","family","parents","father","mother","sibling","brother","sister","kudumbam","amma","appa","thaai","thandhai","sagotharar"]],
   ["spirituality", ["आध्यात्म","अध्यात्म","धर्म","मोक्ष","साधना","भक्ति","इष्ट","मंदिर","पूजा","ஆன்மீக","தர்ம","மோட்ச","தியான","தெய்வ","இஷ்ட தெய்வ","பக்தி","ஆலய","கோயில் போ","தீட்சை","ஞான","வழிபாடு எது","spiritual","dharma","moksha","meditation","deity","devotion","ishta","aanmeegam","aanmigam","dharmam","moksham","dhyanam","theivam"]],
   ["marriage", [
-    "विवाह","वैवाहिक","शादी","जीवनसाथी","पति","पत्नी","प्रेम","सगाई","मंगनी","திருமண","கல்யாண","மணம்","மண ","வாழ்க்கைத் துணை","வாழ்க்கை துணை","துணை","கணவ","மனைவ","வரன்","வர ","மாப்பிள்ள","பெண் பார்","பொருத்த","ஜோடி","சம்பந்த","நிச்சயதார்த்த","காதல்","லவ்",
+    "विवाह","वैवाहिक","शादी","जीवनसाथी","पति","पत्नी","प्रेम","सगाई","मंगनी","तलाक","திருமண","கல்யாண","மணம்","மண ","விவாகரத்","divorce","வாழ்க்கைத் துணை","வாழ்க்கை துணை","துணை","கணவ","மனைவ","வரன்","வர ","மாப்பிள்ள","பெண் பார்","பொருத்த","ஜோடி","சம்பந்த","நிச்சயதார்த்த","காதல்","லவ்",
     "marriage","married","wedding","spouse","partner","love","match","fiance",
     "thirumanam","thirumana","kalyanam","kalyana","manam","varan","pondatti","pondaatti","purushan","maapillai","kaadhal","jodi"]],
   ["career",   [
@@ -70,7 +71,7 @@ const KEYWORDS = [
     "kuzhandhai","kuzhanthai","pillai","santhathi","magan","magal","varisu","garbam"]],
   ["travel",   [
     "यात्रा","विदेश","वीज़ा","वीजा","प्रवास","स्थानांतरण","तबादला","ट्रांसफर","பயண","வெளிநா","வெளியூர","இடம் மாற்","குடியேற்ற","சொந்த ஊர","ஊர் மாற்","வெளிமாநில","இடமாற்ற",
-    "visa","travel","transfer","abroad","foreign","migrat","relocat","settle",
+    "visa","travel","transfer","abroad","foreign","migrat","relocat","settle","relocation",
     "payanam","velinadu","veliyur","velinaadu","kudiyettam","ur maatram","foreign trip"]],
 ];
 
@@ -88,7 +89,7 @@ function classify(q) {
 }
 const VALID_TOPICS = new Set(["marriage", "career", "wealth", "health", "education", "children", "travel", "property", "business", "family", "spirituality", "yogas", "doshas"]);
 // follow-up கேள்வியின் நோக்கம் — எப்போது / பரிகாரம் / ஏன் / எப்படி
-function detectIntent(q) {
+export function detectIntent(q) {
   const s = (q || "").toLowerCase();
   const has = (arr) => arr.some((k) => s.includes(k));
   if (has(["எப்போது", "எப்பொழுது", "எப்போ", "when", "eppo", "எந்த வருட", "எந்த வருஷ", "எந்த காலம்", "எந்த நேர", "நேரம்", "சரியாகும்", "ஆகுமா", "ஆகும்", "நடக்கும்", "முடியும்", "aagum", "sariyaagum", "nadakum", "naal"])) return "timing";
@@ -333,6 +334,175 @@ function causeAnswer({ cat, topic, extras, greet, lagnaIdx, dashaData }) {
   return { category: cat, label: topic.label, answer: kindText(out.join("\n\n")) };
 }
 
+
+// ═══════════════════════════════════════════════════════════════════
+// 2026-12-05 (உரிமையாளர்: "பொதுவான பதிலாக இல்லாமல் தனித்துவமான பதில்; முதலில் கிரக நிலைகளின் தன்மை, இரண்டாவது அதனால் என்ன ஆகும்")
+//   • துணைத் தலைப்பு (subtopics.js engine) → ◆ கிரக நிலை → ◆ இதனால் → ◆ எப்போது → ◆ என்ன செய்ய
+//   • காலக் கேள்வி (இன்று/நாளை/வாரம்/மாதம்/ஆண்டு — compute.js computePeriodContext) → ◆ கிரக நிலை → ◆ இதனால் → ◆ நல்ல நாள் / கவனம் → ◆ என்ன செய்ய
+//   • "இப்போது ஏன் எல்லாம் கஷ்டம்" (subtopics.js computeNowHard) → அதே வரிசை, "எப்போது மாறும்" உடன்
+// சூத்திரம்/எடை/முறை விளக்கம் இல்லை; kindText கனிவான தொனி; எண்கள் = வீடு/தேதி மட்டும்.
+// ═══════════════════════════════════════════════════════════════════
+const HFM = (n) => `உங்கள் ராசிக்கு ${n}-ஆம் இடத்தில்`;
+const effWord = (e) => (e === "good" ? "சாதகம்" : e === "bad" ? "கவனம்" : "நடுநிலை");
+// கோசாரப் பலன் — கிரகம் × சந்திரனிலிருந்து இடம் (engine GOCHARA_RULES-இன் அதே சுபம்/அசுபம் முடிவு; இங்கே ஒரு வரிப் பொருள்)
+const GOCHARA_WORD = {
+  "சூரியன்": { good: "அங்கீகாரம், ஆற்றல், அதிகாரிகள் ஆதரவு", bad: "உடல் சோர்வு, அதிகாரிகளுடன் முரண், செலவு" },
+  "சந்திரன்": { good: "மன நிறைவு, குடும்ப இணக்கம்", bad: "மன அலைச்சல், சிறு சோர்வு" },
+  "செவ்வாய்": { good: "துணிவு, முயற்சிக்கு வெற்றி", bad: "கோபம், அவசரம், சிறு விவாதம்" },
+  "புதன்": { good: "பேச்சு, கணக்கு, வணிகத்தில் லாபம்", bad: "தவறான தகவல், ஆவணக் குழப்பம்" },
+  "குரு": { good: "நன்மை, குரு அருள், சுப நிகழ்வு", bad: "செலவு, தாமதம், அதிக எதிர்பார்ப்பு" },
+  "சுக்கிரன்": { good: "சுகம், மகிழ்ச்சி, உறவு இணக்கம்", bad: "ஆடம்பரச் செலவு, உறவில் சிறு பிணக்கு" },
+  "சனி": { good: "உழைப்பின் பலன், நிலைத்த முன்னேற்றம்", bad: "தாமதம், சுமை, பொறுமை தேவை" },
+  "ராகு": { good: "புதிய வாய்ப்பு, திடீர் லாபம்", bad: "குழப்பம், எதிர்பாராத திருப்பம்" },
+  "கேது": { good: "ஆன்மீக அமைதி, தெளிவு", bad: "பற்றின்மை, திடீர் விலகல்" },
+};
+function subtopicAnswer({ st, greet, dashaData, extras, isCaution }) {
+  const out = [`${greet}${st.title} — உங்கள் ஜாதகத்தில் உள்ள நிலையைப் பார்ப்போம்.`];
+  const sec = (t, items) => { const a = (items || []).filter((x) => x && String(x).trim()); if (a.length) out.push(`${t}\n${a.map((x) => (x.startsWith("•") ? x : `• ${x}`)).join("\n")}`); };
+  sec("◆ கிரக நிலை", st.nature);
+  sec("◆ இதனால்", st.effect);
+  // எப்போது — தசை வரி + தாய்ப் பிரிவின் நிகழ்வு காலம் + தலைப்புக்கே உரிய கூடுதல் வரிகள்
+  const when = [];
+  const dl = dashaNowLine(dashaData); if (dl) when.push(dl);
+  when.push(...(st.when || []));
+  if (!["lucky", "gem", "partnerCompare", "course", "pastLife"].includes(st.key)) {
+    const tl = timingLines(extras.eventTiming, isCaution);
+    if (tl.length) when.push(...tl);
+  }
+  sec("◆ எப்போது", when);
+  const todo = [...(st.todo || [])];
+  if (!["lucky", "gem", "partnerCompare", "abroadDirection", "course", "pastLife"].includes(st.key)) {
+    const topic = TOPICS[st.cat] || TOPICS.general;
+    const pr = planRemedyLines(st.cat, topic, extras, extras.lagnaIdx, 2);
+    if (!pr.none) todo.push(...pr.lines.map((l) => l.replace(/^•\s*/, "")));
+  }
+  sec("◆ என்ன செய்ய", todo);
+  if (st.note) out.push(st.note);
+  return { category: st.cat, label: st.title, answer: kindText(out.join("\n\n")) };
+}
+
+function nowHardAnswer({ nh, greet }) {
+  const out = [`${greet}இப்போது ஏன் கடினமாக உள்ளது என்று ஜாதகத்தில் பார்ப்போம்.`];
+  const sec = (t, items) => { const a = (items || []).filter((x) => x && String(x).trim()); if (a.length) out.push(`${t}\n${a.map((x) => `• ${x}`).join("\n")}`); };
+  sec("◆ கிரக நிலை", nh.nature);
+  sec("◆ இதனால்", nh.effect);
+  sec("◆ எப்போது மாறும்", nh.when);
+  sec("◆ என்ன செய்ய", nh.todo);
+  out.push("கடினமான காலம் கடந்து போகும் — இப்போது பெரிய முடிவுகளைத் தள்ளிப்போட்டு, கடமையைத் தொடர்வது நல்லது.");
+  return { category: "general", label: "இப்போதைய காலம்", answer: kindText(out.join("\n\n")) };
+}
+
+// ── காலக் கேள்வி ──
+function periodAnswer({ pc, h, greet, dashaData, extras }) {
+  const out = [`${greet}${pc.label} உங்களுக்கு எப்படி என்று பார்ப்போம்.`];
+  const sec = (t, items) => { const a = (items || []).filter((x) => x && String(x).trim()); if (a.length) out.push(`${t}\n${a.map((x) => `• ${x}`).join("\n")}`); };
+  const nature = [], effect = [], days = [], todo = [];
+  const dl = dashaNowLine(dashaData); if (dl) nature.push(dl);
+  const { md, ad } = currentLords(dashaData);
+  const dashaEff = (name, kind) => { const sp = DASHA_SPEECH[name]; return sp ? `${name} ${kind} — ${sp.theme}: ${sp.good}` : ""; };
+  if (pc.kind === "today" || pc.kind === "tomorrow") {
+    const g = pc.gochara || {}; const res = Array.isArray(g.results) ? g.results : [];
+    const moon = res.find((x) => x.ta === "சந்திரன்");
+    if (pc.day) nature.push(`${pc.label} ${pc.day.dayName || ""}: ${pc.day.tithi || ""} திதி · ${pc.day.nakshatra || ""} நட்சத்திரம் · சந்திரன் ${pc.day.moonRashi || (moon && moon.rashi) || ""} ராசியில்${moon ? ` (${HFM(moon.houseFromMoon)})` : ""}.`);
+    if (pc.tara) nature.push(`தாரை: ${pc.tara.name}.`);
+    const slow = res.filter((x) => ["குரு", "சனி", "ராகு", "கேது"].includes(x.ta)).map((x) => `${x.ta} ${x.rashi} ராசியில் (${HFM(x.houseFromMoon)}) — ${effWord(x.effect)}`);
+    const fast = res.filter((x) => ["சூரியன்", "செவ்வாய்", "புதன்", "சுக்கிரன்"].includes(x.ta)).map((x) => `${x.ta} ${HFM(x.houseFromMoon)} — ${effWord(x.effect)}`);
+    nature.push(...slow, ...fast);
+    // இதனால்
+    if (pc.tara) effect.push(`${pc.tara.name}: ${pc.tara.desc}.`);
+    if (g.isChandrashtama) effect.push("சந்திராஷ்டம நாள் — மன அலைச்சல் வரலாம்; முக்கிய முடிவு, புதிய தொடக்கம் தவிர்க்கவும்.");
+    for (const x of res.filter((x) => x.effect !== "neutral" && x.ta !== "சந்திரன்").slice(0, 6)) { const w = GOCHARA_WORD[x.ta]; if (w) effect.push(`${x.ta} ${HFM(x.houseFromMoon)} — ${x.effect === "good" ? w.good : w.bad}.`); }
+    if (pc.guru && pc.guru.desc) effect.push(`குரு பலன்: ${pc.guru.desc}.`);
+    if (pc.sadeSati && pc.sadeSati.active) effect.push(`${pc.sadeSati.isEzharai ? "ஏழரைச் சனி" : pc.sadeSati.phase} — ${pc.sadeSati.desc}`);
+    if (md) effect.push(dashaEff(md, "தசை"));
+    const mood = g.overallMood === "good" ? "மொத்தத்தில் நல்ல நாள் — திட்டமிட்டதைச் செய்யலாம்." : g.overallMood === "caution" ? "மொத்தத்தில் கவனம் தேவை நாள் — அவசர முடிவு, புதிய தொடக்கம் தவிர்த்து வழக்கமான பணிகள் மட்டும்." : "மொத்தத்தில் நடுநிலை நாள் — வழக்கமான பணிகள் சுமுகம்.";
+    effect.push(mood);
+    const m = pc.muhurtham || {};
+    if (m.abhijit) days.push(`நல்ல நேரம் (அபிஜித்): ${m.abhijit}.`);
+    if (m.rahuKalam) days.push(`தவிர்க்க: ராகு காலம் ${m.rahuKalam}${m.yamagandam ? ` · எமகண்டம் ${m.yamagandam}` : ""}${m.kuligai ? ` · குளிகை ${m.kuligai}` : ""}.`);
+    if (Array.isArray(pc.lucky) && pc.lucky.length) days.push(`அதிர்ஷ்ட எண்கள்: ${pc.lucky.join(", ")}.`);
+    if (pc.dayRemedy) todo.push(`${pc.dayRemedy.lord ? `${pc.dayRemedy.lord} கிழமை — ` : ""}${pc.dayRemedy.remedy || ""}${pc.dayRemedy.donate ? `; தானம்: ${pc.dayRemedy.donate}` : ""}.`);
+  } else if (pc.forecast) {
+    const f = pc.forecast;
+    const span = `${fmtDate(f.start)} – ${fmtDate(f.end)}`;
+    nature.push(`காலம்: ${span}.`);
+    for (const p of (f.planets || []).filter((p) => p.ta !== "சந்திரன்")) {
+      nature.push(p.changed ? `${p.ta} ${p.startRashi} → ${p.endRashi} (${HFM(p.houseFromMoonStart)} → ${p.houseFromMoonEnd}-ஆம் இடம்) — ${p.effectStart === p.effectEnd ? effWord(p.effectStart) : `${effWord(p.effectStart)} → ${effWord(p.effectEnd)}`}` : `${p.ta} ${p.startRashi} ராசியில் (${HFM(p.houseFromMoonStart)}) — ${effWord(p.effectStart)}`);
+    }
+    for (const p of (f.planets || []).filter((p) => p.ta !== "சந்திரன்")) {
+      const w = GOCHARA_WORD[p.ta]; if (!w) continue;
+      if (p.changed && p.effectStart !== p.effectEnd) { const ch = (f.changes || []).find((c) => c.ta === p.ta); effect.push(`${p.ta} ${ch ? `${fmtDate(ch.date)} முதல் ` : ""}${p.endRashi} ராசிக்கு — அதன் பின் ${p.effectEnd === "good" ? w.good : p.effectEnd === "bad" ? w.bad : "நடுநிலை"}; அதுவரை ${p.effectStart === "good" ? w.good : p.effectStart === "bad" ? w.bad : "நடுநிலை"}.`); }
+      else if (p.effectStart !== "neutral") effect.push(`${p.ta} ${HFM(p.houseFromMoonStart)} — ${p.effectStart === "good" ? w.good : w.bad}.`);
+    }
+    if (f.dasha && f.dasha.adChange) effect.push(`${fmtDate(f.dasha.adChange.date || f.dasha.adChange)} முதல் புக்தி மாறுகிறது — அதன் பின் பலன் புதிய திசை எடுக்கும்.`);
+    if (md) effect.push(dashaEff(md, "தசை"));
+    const goodN = (f.goodDays || []).length, careN = (f.cautionDays || []).length;
+    effect.push(goodN >= careN ? `மொத்தத்தில்: ${pc.label} சாதகமான நாட்களே அதிகம் — முக்கிய காரியங்களை நல்ல நாட்களில் வையுங்கள்.` : `மொத்தத்தில்: ${pc.label} கவன நாட்கள் சற்று அதிகம் — அவசரம் வேண்டாம்; நல்ல நாட்களில் மட்டும் புதிய தொடக்கம்.`);
+    const gd = (f.goodDays || []).slice(0, 8).map((d) => `${fmtDate(d.date).replace(/ \d{4}$/, "")} (${d.tara})`);
+    if (gd.length) days.push(`நல்ல நாட்கள்: ${gd.join(", ")}.`);
+    const cd = (f.cautionDays || []).slice(0, 6).map((d) => fmtDate(d.date).replace(/ \d{4}$/, ""));
+    if (cd.length) days.push(`கவன நாட்கள்: ${cd.join(", ")}.`);
+    if (Array.isArray(f.chandrashtama) && f.chandrashtama.length) days.push(`சந்திராஷ்டமம்: ${f.chandrashtama.map((d) => fmtDate(d).replace(/ \d{4}$/, "")).join(", ")} — முக்கிய முடிவு தவிர்க்கவும்.`);
+    todo.push("நல்ல நாட்களில் முக்கியக் காரியம்; கவன நாட்களில் வழக்கமான பணி மட்டும். நாள் வாரியான நல்ல நேரம்: நாட்காட்டி.");
+  } else if (pc.months) {
+    const ms = pc.months;
+    const mname = (m) => `${TA_MONTHS[m.month - 1]} ${m.year}`;
+    nature.push(`காலம்: ${ms.length ? `${mname(ms[0])} – ${mname(ms[ms.length - 1])}` : pc.label}.`);
+    if (pc.varsha) nature.push(`வர்ஷ லக்னம் ${pc.varsha.varshaLagnaName}; முந்தா ${pc.varsha.munthaName} ராசியில் (${pc.varsha.munthaHouse}-ஆம் வீடு, அதிபதி ${pc.varsha.munthaLord}).`);
+    // சனி / குரு — ராசி வாரியாகத் தொடர்ச்சி
+    const runs = (key) => { const r = []; for (const m of ms) { const v = key(m); if (!v) continue; const last = r[r.length - 1]; if (last && last.v === v) last.to = m; else r.push({ v, from: m, to: m }); } return r; };
+    for (const run of runs((m) => m.sani)) nature.push(`சனி ${run.v} ராசியில் (${mname(run.from)}${run.from !== run.to ? ` – ${mname(run.to)}` : ""})${run.from.ezharai ? " — ஏழரைச் சனி" : run.from.sadeSati && run.from.sadeSati.active ? ` — ${run.from.sadeSati.phase}` : ""}`);
+    for (const run of runs((m) => m.guru && m.guru.rashi)) nature.push(`குரு ${run.v} ராசியில் (${mname(run.from)}${run.from !== run.to ? ` – ${mname(run.to)}` : ""}) — ${run.from.guru.mood === "good" ? "சாதகம்" : run.from.guru.mood === "caution" ? "கவனம்" : "நடுநிலை"}`);
+    for (const run of runs((m) => `${m.md} தசை${m.ad ? ` · ${m.ad} புக்தி` : ""}`)) nature.push(`${run.v} (${mname(run.from)}${run.from !== run.to ? ` – ${mname(run.to)}` : ""})`);
+    // இதனால்
+    if (pc.varsha && typeof pc.varsha.munthaHouse === "number") {
+      const mh = pc.varsha.munthaHouse; // தாஜிக நீலகண்டி — முந்தா 1,2,3,9,10,11 சுபம்; 4,6,8,12 கவனம்; 5,7 கலந்த பலன்
+      effect.push([1, 2, 3, 9, 10, 11].includes(mh) ? `முந்தா ${mh}-ஆம் வீட்டில் — ஆண்டின் பொதுப் போக்கு சாதகம்; முயற்சிகள் பலன் தரும்.` : [4, 6, 8, 12].includes(mh) ? `முந்தா ${mh}-ஆம் வீட்டில் — ஆண்டில் பொறுமையும் கவனமும் தேவை; பெரிய மாற்றங்களைத் திட்டமிட்டுச் செய்யவும்.` : `முந்தா ${mh}-ஆம் வீட்டில் — கலந்த பலன்; உறவு / கூட்டு விஷயங்களில் நிதானம்.`);
+    }
+    for (const run of runs((m) => m.guru && m.guru.rashi)) if (run.from.guru.desc) effect.push(`குரு ${run.v} ராசியில் இருக்கும்போது — ${run.from.guru.desc}.`);
+    const saniSeen = new Set();
+    for (const run of runs((m) => m.sani)) { const hs = run.from.saniHouse; if (typeof hs === "number" && !saniSeen.has(hs)) { saniSeen.add(hs); const w = GOCHARA_WORD["சனி"]; effect.push(`சனி ${run.v} ராசியில் (உங்கள் ராசிக்கு ${hs}-ஆம் இடம்) — ${[3, 6, 11].includes(hs) ? w.good : [1, 2, 4, 7, 8, 12].includes(hs) ? w.bad : "நடுநிலை"}.`); } }
+    const ss = ms.find((m) => m.sadeSati && m.sadeSati.active);
+    if (ss) effect.push(`${ss.sadeSati.isEzharai ? "ஏழரைச் சனி" : ss.sadeSati.phase} (${mname(ss)} முதல்) — ${ss.sadeSati.desc}`);
+    const mdRuns = runs((m) => m.md);
+    for (const run of mdRuns.slice(0, 2)) { const e = dashaEff(run.v, "தசை"); if (e) effect.push(e); }
+    const goodM = ms.filter((m) => m.tone === "good").map(mname), careM = ms.filter((m) => m.tone === "caution").map(mname);
+    effect.push(goodM.length >= careM.length ? `மொத்தத்தில்: ${pc.label} சாதகமான மாதங்களே அதிகம்.` : `மொத்தத்தில்: ${pc.label} கவன மாதங்கள் சற்று அதிகம் — திட்டமிட்டு நகர்ந்தால் நன்மை.`);
+    if (goodM.length) days.push(`சாதகமான மாதங்கள்: ${goodM.join(", ")}.`);
+    if (careM.length) days.push(`கவன மாதங்கள்: ${careM.join(", ")}.`);
+    const evs = (pc.events || []).filter((e) => e.kind !== "transit" || ["சனி", "குரு", "ராகு"].includes(e.planet)).slice(0, 6);
+    for (const e of evs) days.push(`${fmtDate(e.date)}: ${e.kind === "transit" ? String(e.text).split(" · ")[0] : e.text}.`);
+    if (pc.note) days.push(pc.note);
+    todo.push("சாதக மாதங்களில் முக்கியத் தொடக்கம்; கவன மாதங்களில் பொறுமை. மாத வாரியான விவரம்: ஜாதகம் → கருவிகள் → ஆண்டுக் காலவரிசை.");
+  }
+  sec("◆ கிரக நிலை", nature);
+  sec("◆ இதனால்", effect);
+  sec(pc.kind === "today" || pc.kind === "tomorrow" ? "◆ நல்ல நேரம் / கவனம்" : pc.months ? "◆ சாதக மாதங்கள் / முக்கிய நாட்கள்" : "◆ நல்ல நாள் / கவனம்", days);
+  sec("◆ என்ன செய்ய", todo);
+  return { category: "general", label: pc.label, answer: kindText(out.join("\n\n")) };
+}
+// ஒரு பிரிவுக் கேள்வியில் காலச் சொல் இருந்தால் ("இந்த மாதம் வேலை கிடைக்குமா?") — அந்தப் பிரிவின் கிரகங்களின் இக்காலக் கோசாரம் ஒரு பகுதி
+function periodSectionFor(pc, cat, lagnaIdx) {
+  const topic = TOPICS[cat] || TOPICS.general;
+  const want = new Set([topic.karaka, ...topic.houses.map((hn) => RASHI_LORD[houseSign(lagnaIdx, hn)])]);
+  const lines = [];
+  if (!pc) return lines;
+  if (pc.gochara && Array.isArray(pc.gochara.results)) {
+    for (const x of pc.gochara.results.filter((x) => want.has(x.ta))) { const w = GOCHARA_WORD[x.ta]; lines.push(`${pc.label} ${x.ta} ${HFM(x.houseFromMoon)} — ${x.effect === "good" ? w.good : x.effect === "bad" ? w.bad : "நடுநிலை"}.`); }
+    if (pc.tara) lines.push(`${pc.label} ${pc.tara.name} — ${pc.tara.desc}.`);
+    if (pc.gochara.isChandrashtama) lines.push("சந்திராஷ்டமம் — இந்நாள் முக்கிய முடிவுக்கு ஏற்றதல்ல.");
+    if (pc.muhurtham && pc.muhurtham.rahuKalam) lines.push(`தவிர்க்க: ராகு காலம் ${pc.muhurtham.rahuKalam}.`);
+  } else if (pc.forecast) {
+    for (const p of (pc.forecast.planets || []).filter((p) => want.has(p.ta))) { const w = GOCHARA_WORD[p.ta]; lines.push(`${pc.label} ${p.ta} ${HFM(p.houseFromMoonStart)}${p.changed ? ` → ${p.houseFromMoonEnd}-ஆம்` : ""} — ${(p.changed ? p.effectEnd : p.effectStart) === "good" ? w.good : (p.changed ? p.effectEnd : p.effectStart) === "bad" ? w.bad : "நடுநிலை"}.`); }
+    const gd = (pc.forecast.goodDays || []).slice(0, 5).map((d) => fmtDate(d.date).replace(/ \d{4}$/, ""));
+    if (gd.length) lines.push(`இப்பிரிவின் முயற்சிக்கு நல்ல நாட்கள்: ${gd.join(", ")}.`);
+  } else if (pc.months) {
+    const goodM = pc.months.filter((m) => m.tone === "good").map((m) => TA_MONTHS[m.month - 1]);
+    if (goodM.length) lines.push(`${pc.label} சாதகமான மாதங்கள்: ${goodM.join(", ")}.`);
+  }
+  return lines.slice(0, 5);
+}
+
 export function buildAskAnswer(h, dashaData, question, extras = {}) {
   // index.js ஏற்கனவே follow-up-ஐ கணக்கில் கொண்டு category-ஐ தீர்மானித்துள்ளது
   const cat = extras.category || classify(question);
@@ -354,6 +524,13 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   const { md, ad } = currentLords(dashaData);
   const et = extras.eventTiming;
   const isCaution = cat === "health";
+
+  // ── "இப்போது ஏன் எல்லாம் கஷ்டம்?" — நடப்புக் காலம் முழுவதும் (subtopics.js computeNowHard) ──
+  if (extras.nowHard && cat === "general" && !extras.fullReading) return nowHardAnswer({ nh: extras.nowHard, greet });
+  // ── துணைத் தலைப்பு (அரசு வேலை, கடன், வழக்கு …) — கிரக நிலை → இதனால் → எப்போது → என்ன செய்ய ──
+  if (extras.subtopic && extras.subtopic.key && detectIntent(question) !== "cause") return subtopicAnswer({ st: extras.subtopic, greet, dashaData, extras: { ...extras, lagnaIdx }, isCaution });
+  // ── காலக் கேள்வி, பிரிவு இல்லாமல் ("இந்த மாதம் எப்படி?", "நாளை நல்ல நாளா?") ──
+  if (extras.period && cat === "general" && !extras.fullReading) return periodAnswer({ pc: extras.period, h, greet, dashaData, extras });
 
   // ── "ஏன் இதுவரை நடக்கவில்லை?" — முதல் கேள்வியாகவோ தொடர் கேள்வியாகவோ (causeAnswer மேலே) ──
   if (detectIntent(question) === "cause") {
@@ -553,6 +730,8 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
     if (pl.length) sec("◆ உங்கள் இயல்பு & அணுகுமுறை", pl.map((l) => `• ${l}`));
   }
   sec(isCaution ? "◆ கவனம் தேவை காலம்" : "◆ எப்போது", timing);
+  // பிரிவு + காலச் சொல் ("இந்த மாதம் வேலை கிடைக்குமா?", "நாளை பயணம் செய்யலாமா?") — அக்காலத்தின் கோசாரம் இப்பிரிவின் கிரகங்களுக்கு
+  if (extras.period) sec(`◆ ${extras.period.label}`, periodSectionFor(extras.period, cat, lagnaIdx));
 
   // ── கவனிக்க வேண்டியவை — தோஷம்/ஏழரைச் சனி/கால சர்ப்பம்/சந்ததி (ஒரே இடத்தில்) ──
   const caution = [];

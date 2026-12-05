@@ -266,6 +266,7 @@ import { activityFit } from "./muhurta-activities.js";
 import { computeKp } from "./kp.js";
 import { computeJamakkol as jkCompute } from "../../src/jamakkol.js";
 import { computePersonality as calcPersonality, personalityForNeed, pairPersonality } from "../../src/psychology.js";
+import { computeSubtopic, computeNowHard } from "./subtopics.js";
 
 // ஆளுமை & உள்ளம் — உளவியல்/ஆளுமை profile (2026-12-04). engine மதிப்புகளின் map; புதிய ஜோதிட விதி இல்லை.
 // unifiedStrength + jaiminiData தேவை → computeFullReport மறுபயன்பாடு; வெளியீடு deepSoften (கனிவான தொனி).
@@ -508,9 +509,13 @@ const CAT_TO_EVENT = {
 
 // ஆலோசனை chat-க்கான ஆழ்பொருள் bundle — ஒரு முறை முழு report கணக்கிட்டு,
 // topic-க்கான நிகழ்வு windows + தோஷம்/யோகம்/ஏழரைச் சனி சேர்த்துத் தரும்.
-export function computeConsultation(h, birth, category, { full = false } = {}) {
+export function computeConsultation(h, birth, category, { full = false, subtopic = null, period = null, nowHard = false } = {}) {
   useZone(birth);
   const r = computeFullReport(h, birth);
+  // 2026-12-05 (உரிமையாளர்: "பொதுவான பதிலாக இல்லாமல் தனித்துவமான பதில்"): துணைத் தலைப்பு / காலக் கேள்வி / "இப்போது ஏன் கடினம்" —
+  // index.js கேள்வியிலிருந்து கண்டறிந்து (subtopics.js detectSubtopic/detectPeriod/isNowHardQuestion) இங்கே கணக்கு; ask.js வடிவம் (கிரக நிலை → இதனால்).
+  let periodCtx = null;
+  if (period) { try { periodCtx = computePeriodContext(h, r, birth, period); } catch (_) { periodCtx = null; } }
   // முழு வாழ்க்கைப் பலன் கேள்வி (ask.js isFullReadingQuestion) → Mode 2 overview (நிகழ்வு காலத்துடன்; ≈ 260 ms)
   let fullReading = null;
   if (full) {
@@ -536,7 +541,7 @@ export function computeConsultation(h, birth, category, { full = false } = {}) {
     const sat = today.placements.find((p) => p.ta === "சனி");
     if (sat) sadeSati = calcSadeSati(birthMoonRashi, RASHIS.indexOf(sat.rashi));
   } catch (_) { /* skip */ }
-  return {
+  const out = {
     dashaData: r.dashaData, eventTiming, pastActivation, sadeSati, fullReading,
     chevvai: r.chevvaiDosham, kalaSarpa: r.kalaSarpa,
     classicalYogas: r.classicalYogas, mahapurusha: r.mahapurushaYogas,
@@ -561,7 +566,62 @@ export function computeConsultation(h, birth, category, { full = false } = {}) {
       try { const p = computeRemedyPlan(h, r, birth); return { items: p.items || [], doshas: p.doshas || [], noNeed: p.noNeed || [], areas: p.areas || [], headline: p.headline || null }; }
       catch (_) { return null; }
     })(),
+    period: periodCtx,
   };
+  // துணைத் தலைப்பு engine + "இப்போது ஏன் கடினம்" — remedyPlan-க்குப் பின் (அதன் திட்டத்தைப் பயன்படுத்தும்); மண்டலம் மீண்டும் பிறப்பு மண்டலம்
+  useZone(birth);
+  if (subtopic) {
+    try {
+      const luckyToday = subtopic === "lucky" ? computeDailyBundle(h, r.dashaData, birth, isoDate(civilNow())).luckyNums : null;
+      out.subtopic = computeSubtopic(subtopic, h, r, { keyAreas: out.keyAreas, dashaData: r.dashaData, remedyPlan: out.remedyPlan, eventTiming, birth, luckyToday });
+    } catch (_) { out.subtopic = null; }
+  }
+  if (nowHard) {
+    try {
+      const { gochara } = todayContext(h, birth);
+      const timeline = computeYearTimeline(h, birth, null);
+      useZone(birth);
+      out.nowHard = computeNowHard(h, r, { dashaData: r.dashaData, sadeSati, gochara, timeline, remedyPlan: out.remedyPlan });
+    } catch (_) { out.nowHard = null; }
+  }
+  return out;
+}
+
+const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// ── காலக் கேள்வி ("இன்று / நாளை / இந்த வாரம் / இந்த மாதம் / இந்த ஆண்டு …") — அரட்டைக்கான காலச் சூழல் (2026-12-05) ──
+// புதிய கணக்கு இல்லை: தினப்பலன் (computeDailyBundle), வார/மாதக் கோசாரம் (computePeriodForecast), ஆண்டுக் காலவரிசை (computeYearTimeline) +
+// வர்ஷபலன் (முந்தா — தாஜிக) — திரையின் அதே engine-கள்; ask.js "கிரக நிலை → இதனால் → நல்ல நாள்/கவனம்" வடிவில் சொல்லும்.
+export function computePeriodContext(h, r, birth, period) {
+  useZone(birth);
+  const now = civilNow();
+  const kind = period.kind;
+  if (kind === "today" || kind === "tomorrow") {
+    const d = new Date(now); if (kind === "tomorrow") d.setDate(d.getDate() + 1);
+    const b = computeDailyBundle(h, r.dashaData, birth, isoDate(d));
+    useZone(birth);
+    return { kind, label: period.label, dateISO: isoDate(d), day: b.today ? { dayName: b.today.dayName, tithi: b.today.tithi, nakshatra: b.today.nakshatra, moonRashi: b.today.moonRashi } : null,
+      gochara: b.gochara, tara: b.taraBala, sadeSati: b.sadeSati, guru: b.guruPeyarchi, muhurtham: b.muhurtham, lucky: b.luckyNums, dayRemedy: b.remedy && b.remedy.dayInfo ? b.remedy.dayInfo : null, doubleTransit: b.doubleTransit || [] };
+  }
+  if (kind === "week" || kind === "nextWeek" || kind === "month" || kind === "nextMonth") {
+    let start = new Date(now), days;
+    if (kind === "week") days = 7;
+    else if (kind === "nextWeek") { start.setDate(start.getDate() + 7); days = 7; }
+    else if (kind === "month") { const end = new Date(now.getFullYear(), now.getMonth() + 1, 0); days = Math.max(7, end.getDate() - now.getDate() + 1); }
+    else { start = new Date(now.getFullYear(), now.getMonth() + 1, 1); days = new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate(); }
+    const f = computePeriodForecast(h, birth, kind.includes("eek") ? "week" : "month", isoDate(start), days);
+    useZone(birth);
+    return { kind, label: period.label, forecast: f, sani: r.planetTransitAnalysis ? r.planetTransitAnalysis.sani : null, guru: r.planetTransitAnalysis ? r.planetTransitAnalysis.guru : null };
+  }
+  // ஆண்டு — குறிப்பிட்ட ஆண்டு / இந்த ஆண்டு (மீதம் 3 மாதத்துக்குக் குறைவெனில் வரும் 12 மாதம்) / அடுத்த ஆண்டு
+  let startISO, months = 12, note = null;
+  if (kind === "nextYear") { startISO = `${now.getFullYear() + 1}-01-01`; }
+  else if (period.year && period.year !== now.getFullYear()) { startISO = `${period.year}-01-01`; }
+  else { const left = 12 - now.getMonth(); if (left >= 3) { startISO = isoDate(new Date(now.getFullYear(), now.getMonth(), 1)); months = left; } else { startISO = isoDate(new Date(now.getFullYear(), now.getMonth(), 1)); note = "ஆண்டு முடிவுக்கு அருகில் — வரும் 12 மாதம் சொல்லப்பட்டுள்ளது."; } }
+  const tl = computeYearTimeline(h, birth, startISO);
+  useZone(birth);
+  const yr = Number(startISO.slice(0, 4));
+  const varsha = r.varshaphalaData && r.varshaphalaData.year === yr ? r.varshaphalaData : null;
+  return { kind, label: period.label, startISO, months: (tl.months || []).slice(0, months), events: tl.events || [], now: tl.now || null, varsha, note };
 }
 
 // Today's gochara from the natal Moon + Sade Sati — shared context for the integrated report.
@@ -1352,7 +1412,7 @@ export function computeYearTimeline(h, birth, startISO = null) {
     const ss = satPhase(pos["சனி"]), g = calcGuruPeyarchi(birthMoon, pos["குரு"]);
     const da = dashaAt(mid);
     const tone = ss.active && ss.isEzharai ? "caution" : g.mood === "good" && !ss.active ? "good" : "neutral";
-    months.push({ month: ms.getMonth() + 1, year: ms.getFullYear(), startISO: iso(ms), md: da.md, ad: da.ad, sadeSati: ss.active ? ss.phase : null, ezharai: !!ss.isEzharai, guru: { rashi: RASHIS[pos["குரு"]], mood: g.mood }, sani: RASHIS[pos["சனி"]], tone,
+    months.push({ month: ms.getMonth() + 1, year: ms.getFullYear(), startISO: iso(ms), md: da.md, ad: da.ad, sadeSati: ss.active ? ss.phase : null, ezharai: !!ss.isEzharai, guru: { rashi: RASHIS[pos["குரு"]], mood: g.mood }, sani: RASHIS[pos["சனி"]], saniHouse: ((pos["சனி"] - birthMoon + 12) % 12) + 1, tone,
       events: events.filter((e) => e.date.getFullYear() === ms.getFullYear() && e.date.getMonth() === ms.getMonth()).length });
   }
   const nowD = dashaAt(now);

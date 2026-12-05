@@ -261,6 +261,90 @@ for (const period of ["week", "month"]) {
 }
 async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = await import("../worker/src/ask.js"); return buildAskAnswer(hh, d.dashaData, q, { ...d, category: cat, name: "" }).answer; }
 
+// ── 4c. துணைத் தலைப்பு / காலம் / "இப்போது ஏன் கஷ்டம்" engine-கள் (worker/src/subtopics.js, 2026-12-05) — கிரக நிலை → இதனால் → எப்போது → என்ன செய்ய ──
+{
+  const { buildAskAnswer, classifyQuestion, detectIntent } = await import("../worker/src/ask.js");
+  const { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } = await import("../worker/src/subtopics.js");
+  const HARSH = /விபத்து|ஆபத்து|அழிவு|(?<!எதிரிகள் )(?<!எதிரி )தோல்வி|கஷ்டம்|மரண|ஆயுள்|நோய்ப் பெயர்/; // "எதிரிகள் தோல்வி" = kind-tone PROTECT (நல்ல பலன்)
+  const GEMS = /மாணிக்கம்|முத்து|பவளம்|மரகதம்|புஷ்பராகம்|வைரம்|நீலக்கல்|கோமேதகம்|வைடூரியம்/;
+  const JK = /ஜாமம்|ஆருடம்|கவிப்பு|ஜாமக்கோள்/;
+  const orderOk = (a, heads) => { const idx = heads.map((t) => a.indexOf(t)); return idx.every((i) => i >= 0) && idx.every((i, k) => k === 0 || i > idx[k - 1]); };
+  const b2 = { dobISO: "1995-07-14", time24: "05:12", lat: 11.0168, lon: 76.9558, ayanamsaKey: "lahiri", nodeType: "mean", tz: "Asia/Kolkata", tzOffset: 5.5, name: "" };
+  const h2 = c.buildHoroscope(b2, null);
+  const SUB = [
+    ["அரசு வேலை கிடைக்குமா?", "govtjob"], ["வேலையா வியாபாரமா எது நல்லது?", "jobVsBusiness"], ["கடன் எப்போது தீரும்?", "debt"],
+    ["வழக்கு வெற்றி பெறுமா?", "litigation"], ["எதிரிகள் தொல்லை தீருமா?", "litigation"], ["இரண்டாம் திருமணம் உண்டா?", "secondMarriage"],
+    ["விவாகரத்து வருமா?", "stability"], ["வெளிநாட்டில் எந்த நாடு / திசை எனக்கு சரி?", "abroadDirection"], ["இடம் மாறலாமா? வீடு மாற்றலாமா?", "relocation"],
+    ["பங்குச் சந்தை / முதலீடு செய்யலாமா?", "investment"], ["லாட்டரி / திடீர் பணம் வருமா?", "investment"], ["சகோதரர்களுடன் உறவு எப்படி?", "siblings"],
+    ["அப்பா அம்மா ஆரோக்கியம் எப்படி?", "parents"], ["தேர்வில் தேர்ச்சி பெறுவேனா?", "exam"], ["எந்தப் படிப்பு / துறை தேர்வு செய்ய?", "course"],
+    ["வாகனம் வாங்கலாமா?", "vehicle"], ["எனக்கு ஓய்வு / பென்ஷன் வாழ்க்கை எப்படி?", "retirement"], ["புகழ் / அரசியல் வாய்ப்பு உண்டா?", "fame"],
+    ["முன் ஜென்மப் பாவம் என்ன?", "pastLife"], ["இரு நபர்களில் யார் நல்ல வணிகக் கூட்டாளி?", "partnerCompare"], ["வேலை மாற்றம் செய்யலாமா?", "jobChange"],
+    ["இந்த வேலை ஆஃபர் ஏற்கலாமா?", "jobChange"], ["ரத்தினம் அணியலாமா?", "gem"], ["அதிர்ஷ்ட எண் / நிறம் / திசை என்ன?", "lucky"],
+  ];
+  ok("subtopics: 21 engines mapped to categories", Object.keys(SUBTOPIC_CAT).length === 21 && new Set(SUB.map((x) => x[1])).size === 21);
+  for (const [q, key] of SUB) {
+    ok(`subtopic route: "${q}" → ${key}`, detectSubtopic(q) === key);
+    ok(`subtopic ${key}: not a cause question`, detectIntent(q) !== "cause");
+    for (const [hh, bb, tag] of [[h, birth, "A"], [h2, b2, "B"]]) {
+      const cat = SUBTOPIC_CAT[key];
+      const d = c.computeConsultation(hh, bb, cat, { subtopic: key });
+      const st = d.subtopic;
+      ok(`subtopic ${key}/${tag}: shape`, st && st.key === key && st.cat === cat && typeof st.title === "string" && (st.verdict === null || ["good", "mid", "care"].includes(st.verdict)) && st.nature.length >= 1 && st.effect.length >= 1 && (st.verdict === null || st.effect.some((e) => e.startsWith("மொத்தத்தில்"))));
+      // தீர்ப்பு இல்லாத தலைப்புகள் (திசை, பெற்றோர், படிப்பு, முன்வினை, ரத்தினம், அதிர்ஷ்டம், கூட்டாளி) — வேண்டுமென்றே; மற்றவற்றுக்குத் தீர்ப்பு கட்டாயம்
+      ok(`subtopic ${key}/${tag}: verdict policy`, ["abroadDirection", "parents", "course", "pastLife", "gem", "lucky", "partnerCompare"].includes(key) ? st.verdict === null : ["good", "mid", "care"].includes(st.verdict));
+      // ஒரே கிரகம்+வீடு ஒரே வரி (பங்குகள் இணைந்து)
+      const keys = st.nature.map((l) => (l.match(/(சூரியன்|சந்திரன்|செவ்வாய்|புதன்|குரு|சுக்கிரன்|சனி|ராகு|கேது) \d+-ஆம் வீட்டில்/) || [])[0]).filter(Boolean);
+      ok(`subtopic ${key}/${tag}: nature lines unique per planet+house`, new Set(keys).size === keys.length);
+      ok(`subtopic ${key}/${tag}: no "பலம்" chip with அஸ்தங்கம்`, !st.nature.some((l) => /அஸ்தங்கம்/.test(l) && /, பலம்\)/.test(l)));
+      const a = buildAskAnswer(hh, d.dashaData, q, { ...d, category: cat, name: "" }).answer;
+      ok(`subtopic ${key}/${tag}: கிரக நிலை → இதனால் → எப்போது order`, orderOk(a, ["◆ கிரக நிலை", "◆ இதனால்", "◆ எப்போது"]) && !a.includes("◆ மொத்த நிலை") && !a.includes("◆ முக்கிய காரணிகள்"));
+      ok(`subtopic ${key}/${tag}: clean text`, !LATIN.test(a) && !HARSH.test(a) && !/undefined|NaN|null/.test(a) && !/[≤≥%]|\(\d+\/\d+\)/.test(a));
+      if (key === "gem") ok(`subtopic gem/${tag}: no gem names, points to பரிகாரம்`, !GEMS.test(a) && a.includes("பரிகாரம்"));
+      if (key === "lucky") ok(`subtopic lucky/${tag}: numbers + colour + direction, no gem`, /அதிர்ஷ்ட எண்கள்: \d/.test(a) && /நிறம்:/.test(a) && /திசை:/.test(a) && !GEMS.test(a));
+      if (key === "investment") ok(`subtopic investment/${tag}: indicator note, no buy/sell advice`, a.includes("ஜாதகக் குறியீடு மட்டும்") && !/வாங்குங்கள்|விற்கவும்/.test(a));
+      if (key === "abroadDirection") ok(`subtopic abroadDirection/${tag}: classical direction, no jamakkol`, /கிழக்கு|மேற்கு|வடக்கு|தெற்கு/.test(a) && !JK.test(a));
+      if (key === "vehicle" || key === "parents") ok(`subtopic ${key}/${tag}: no accident / illness prediction`, !/விபத்த|நோய்/.test(a));
+      if (key === "partnerCompare") ok(`subtopic partnerCompare/${tag}: points to ஜாதக ஒப்பீடு`, a.includes("ஜாதக ஒப்பீடு"));
+      if (key === "retirement") ok(`subtopic retirement/${tag}: 58–75 dasha lines`, /வயது \d\d–\d\d/.test(a));
+    }
+  }
+  // "ஏன்" + துணைத் தலைப்பு → காரணக் கிளை (துணைத் தலைப்பு அல்ல)
+  ok("subtopic + cause → cause branch", detectSubtopic("கடன் ஏன் தீரவில்லை?") === "debt" && detectIntent("கடன் ஏன் தீரவில்லை?") === "cause");
+  { const d = c.computeConsultation(h, birth, "wealth", { subtopic: "debt" }); const a = buildAskAnswer(h, d.dashaData, "கடன் ஏன் தீரவில்லை?", { ...d, category: "wealth", name: "" }).answer; ok("subtopic debt + ஏன் → இதுவரை ஏன்", a.includes("இதுவரை ஏன்") && !a.includes("◆ கிரக நிலை")); }
+  // பொதுக் கேள்விகள் துணைத் தலைப்பாகக் கருதப்படுவதில்லை
+  for (const q of ["திருமணம் எப்போது?", "வேலை முன்னேற்றம் எப்போது?", "உடல்நலம் எப்படி?", "என் முழு வாழ்க்கைப் பலன் என்ன?"]) ok(`no subtopic: "${q}"`, detectSubtopic(q) === null);
+  // ── காலக் கேள்வி ──
+  const PER = [["இன்று எனக்கு எப்படி?", "today"], ["நாளை எனக்கு நல்ல நாளா?", "tomorrow"], ["இந்த வாரம் எப்படி?", "week"], ["அடுத்த வாரம் எப்படி?", "nextWeek"],
+    ["இந்த மாதம் எனக்கு எப்படி இருக்கும்?", "month"], ["அடுத்த மாதம் எப்படி?", "nextMonth"], ["இந்த ஆண்டு எப்படி இருக்கும்?", "year"], ["அடுத்த ஆண்டு எப்படி?", "nextYear"], ["2027 எப்படி இருக்கும்?", "year"]];
+  for (const [q, kind] of PER) {
+    const pd = detectPeriod(q);
+    ok(`period route: "${q}" → ${kind}`, pd && pd.kind === kind && (kind !== "year" || !/2027/.test(q) || pd.year === 2027));
+    ok(`period "${q}": general category, no subtopic`, classifyQuestion(q, "") === "general" && detectSubtopic(q) === null && !isNowHardQuestion(q));
+    const d = c.computeConsultation(h, birth, "general", { period: pd });
+    const pc = d.period;
+    ok(`period ${kind}: context shape`, pc && pc.kind === kind && typeof pc.label === "string" && (pc.day ? !!pc.gochara : pc.forecast ? Array.isArray(pc.forecast.planets) && pc.forecast.planets.length === 9 : Array.isArray(pc.months) && pc.months.length >= 3 && pc.months.every((mm) => mm.sani && mm.guru && typeof mm.saniHouse === "number")));
+    const a = buildAskAnswer(h, d.dashaData, q, { ...d, category: "general", name: "" }).answer;
+    ok(`period ${kind}: sections in order`, orderOk(a, ["◆ கிரக நிலை", "◆ இதனால்", "◆ என்ன செய்ய"]) && (pc.day ? a.includes("◆ நல்ல நேரம் / கவனம்") : pc.forecast ? a.includes("◆ நல்ல நாள் / கவனம்") : a.includes("◆ சாதக மாதங்கள் / முக்கிய நாட்கள்")));
+    ok(`period ${kind}: clean text`, !LATIN.test(a) && !HARSH.test(a) && !/undefined|NaN|null|→ கவனம் → கவனம்|சாதகம் → சாதகம்/.test(a) && a.includes("மொத்தத்தில்"));
+    if (pc.months) ok(`period ${kind}: bhukti events keep both names`, !/: (சூரியன்|சந்திரன்|செவ்வாய்|புதன்|குரு|சுக்கிரன்|சனி|ராகு|கேது) தசை\.$/m.test(a));
+    if (pc.day) ok(`period ${kind}: date is ${kind === "today" ? "today" : "tomorrow"}`, (() => { const t = new Date(); if (kind === "tomorrow") t.setDate(t.getDate() + 1); return pc.dateISO === `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; })());
+  }
+  // பிரிவு + காலம்: "இந்த மாதம் வேலை கிடைக்குமா?" → career பதில் + "◆ இந்த மாதம்" பகுதி
+  { const q = "இந்த மாதம் வேலை கிடைக்குமா?"; const pd = detectPeriod(q); const cat = classifyQuestion(q, ""); ok("category+period: career", cat === "career" && pd && pd.kind === "month");
+    const d = c.computeConsultation(h, birth, cat, { period: pd }); const a = buildAskAnswer(h, d.dashaData, q, { ...d, category: cat, name: "" }).answer;
+    ok("category+period: normal career answer + ◆ இந்த மாதம் section", a.includes("◆ மொத்த நிலை") && a.includes("◆ இந்த மாதம்") && orderOk(a, ["◆ எப்போது", "◆ இந்த மாதம்"]) && !LATIN.test(a)); }
+  // ── "இப்போது ஏன் எல்லாம் கஷ்டம்?" ──
+  for (const q of ["இப்போது ஏன் எல்லாம் கஷ்டமாக இருக்கிறது?", "எதுவும் ஏன் சரியாக நடக்கவில்லை?", "why is everything so hard now?"]) ok(`nowHard route: "${q}"`, isNowHardQuestion(q) && detectSubtopic(q) === null && classifyQuestion(q, "") === "general");
+  for (const q of ["திருமணம் ஏன் ஆகவில்லை?", "இந்த மாதம் எப்படி?", "கடன் ஏன் தீரவில்லை?"]) ok(`nowHard not: "${q}"`, !isNowHardQuestion(q));
+  for (const [hh, bb, tag] of [[h, birth, "A"], [h2, b2, "B"]]) {
+    const d = c.computeConsultation(hh, bb, "general", { nowHard: true });
+    const nh = d.nowHard;
+    ok(`nowHard/${tag}: shape`, nh && nh.nature.length >= 3 && nh.effect.length >= 2 && nh.when.length >= 1 && typeof nh.verdict === "string");
+    const a = buildAskAnswer(hh, d.dashaData, "இப்போது ஏன் எல்லாம் கஷ்டமாக இருக்கிறது?", { ...d, category: "general", name: "" }).answer;
+    ok(`nowHard/${tag}: sections`, orderOk(a, ["◆ கிரக நிலை", "◆ இதனால்", "◆ எப்போது மாறும்", "◆ என்ன செய்ய"]) && !LATIN.test(a) && !HARSH.test(a) && /புக்தி .* வரை/.test(a));
+  }
+}
+
 // ── 4b. முழு வாழ்க்கைப் பலன் கேள்வி (ask.js isFullReadingQuestion → Mode 2 overview → ஒரே பதில்) ──
 {
   const { buildAskAnswer, isFullReadingQuestion } = await import("../worker/src/ask.js");

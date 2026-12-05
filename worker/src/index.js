@@ -25,6 +25,7 @@ import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./pus
 import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaReminders, waWebhookVerify, waSignatureOk, waWebhookHandle } from "./wa-daily.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
+import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
 import { signLicense, licensed, licenseEnabled } from "./license.js";
 import { chartKey, pairKey, yearlyKey, LICENSED, CAT_PRODUCT } from "../../src/products.js";
@@ -212,15 +213,22 @@ async function answerQuestion(env, birth, question, lastTopic, mode, personaRaw 
   const dashaData = computeDasha(h, birth);
   // "முழு வாழ்க்கைப் பலன்" கேள்வி (தலைப்புச் சொல் இல்லாமல்) → எந்த உதவியாளரிடம் கேட்டாலும் பொதுப் பிரிவு + Mode 2 overview
   const full = isFullReadingQuestion(question);
-  const category = full ? "general" : classifyQuestion(question, lastTopic || (persona !== "general" ? persona : ""));
+  // 2026-12-05 — துணைத் தலைப்பு (அரசு வேலை, கடன், வழக்கு …), காலக் கேள்வி (இன்று/இந்த மாதம்/இந்த ஆண்டு), "இப்போது ஏன் கஷ்டம்" (subtopics.js)
+  const rawCat = classifyQuestion(question, "");
+  const subtopic = full ? null : detectSubtopic(question);
+  const nowHard = !full && !subtopic && rawCat === "general" && isNowHardQuestion(question);
+  const period = full ? null : detectPeriod(question);
+  const periodOnly = !!period && !subtopic && !nowHard && rawCat === "general";
+  if (period && period.year) await ephGridYears(env, [period.year - 1, period.year, period.year + 1]).catch(() => {}); // அந்த ஆண்டின் கோசாரம் Swiss grid-இல்
+  const category = full ? "general" : subtopic ? (SUBTOPIC_CAT[subtopic] || "general") : periodOnly ? "general" : classifyQuestion(question, lastTopic || (persona !== "general" ? persona : ""));
   const label = full ? "முழு வாழ்க்கைப் பலன்" : topicLabel(category);
-  // ஆழ்ந்த கணிப்புகள் (பலன்கள் பக்கத்தின் அதே தீர்ப்பு, நிகழ்வுக் காலம், தோஷம், யோகம், ஏழரைச் சனி) — பதிலின் அடிப்படை.
+  // ஆழ்ந்த கணிப்புகள் (பலன்கள் பக்கத்தின் அதே தீர்ப்பு, நிகழ்வுக் காலம், தோஷம், யோகம், ஏழரைச் சனி, பரிகாரத் திட்டம்) — ஒரே அழைப்பில்.
   // கணக்கு தவறினால் அடிப்படை அடுக்குடன் (வீடு, அதிபதி, காரகன், தசை) பதில் தொடரும்.
   let deep = {};
-  try { deep = computeConsultation(h, birth, category, { full }) || {}; } catch (_) { deep = {}; }
+  try { deep = computeConsultation(h, birth, category, { full, subtopic, period, nowHard }) || {}; } catch (_) { deep = {}; }
   // கேள்வியில் தனித் தலைப்புச் சொல் இல்லை ("எப்போது?", "பரிகாரம் என்ன?") = முந்தைய தலைப்பின் தொடர் கேள்வி → குவிந்த பதில்.
   // (2026-12-02) பொதுப் பிரிவிலும் (சுயம்) "எப்போது? / பரிகாரம்?" தொடர் கேள்வி குவிந்த பதில் பெறும் — முந்தைய தலைப்பு/உதவியாளர் இருந்தால்
-  const followUp = !full && classifyQuestion(question, "") === "general" && (category !== "general" || !!lastTopic);
+  const followUp = !full && !subtopic && !periodOnly && !nowHard && rawCat === "general" && (category !== "general" || !!lastTopic);
   const engineFindings = buildAskAnswer(h, deep.dashaData || dashaData, question, { ...deep, category, name: birth.name, followUp }).answer;
   let answer = engineFindings, ai = false;
   if (mode !== "engine") {
