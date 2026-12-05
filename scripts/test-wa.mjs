@@ -31,13 +31,13 @@ ok(normalizePhone("098765 43210") === "919876543210", "leading 0 stripped");
 ok(normalizePhone("+91 98765-43210") === "919876543210", "with country code");
 ok(normalizePhone("12345") === null && normalizePhone("1234567890") === null && normalizePhone("") === null, "invalid rejected");
 ok(maskPhone("919876543210") === "91******3210", "masked");
-ok(PRICES[WA_KIND] === 4900, "price in products.js");
+ok(PRICES[WA_KIND] === 3000, "price in products.js");
 
 // ── நிலை / சந்தா ──
 ok((await waStatus({}, "u1")).enabled === false, "disabled without secrets");
 const e = env(); const now = Date.UTC(2026, 11, 3, 1, 0, 0); // 2026-12-03 06:30 IST
 const st0 = await waStatus(e, "u1", now);
-ok(st0.enabled && st0.pay === false && st0.price === 49 && st0.days === SUB_DAYS && st0.sub === null, "status: enabled, trial, no sub");
+ok(st0.enabled && st0.pay === false && st0.price === 30 && st0.days === SUB_DAYS && st0.sub === null, "status: enabled, trial, no sub");
 ok((await waSubscribe(e, "u1", { phone: "12" }, now)).error === "bad phone", "subscribe: bad phone");
 const s1 = await waSubscribe(e, "u1", { phone: "9876543210", format: "pdf", lang: "ta", geo: { lat: 13.0827, lon: 80.2707 }, nakIdx: 3, moonRashiIdx: 1, name: "கண்ணன்" }, now);
 ok(s1.ok && s1.sub.active && s1.sub.format === "pdf" && s1.sub.phone === "91******3210", "subscribe ok");
@@ -71,6 +71,7 @@ ok(/உங்கள் தினப்பலன்: https:\/\/www\.sathyaastro\.
 const txtPdf = dailyMessageText({ ...rec, format: "pdf" }, p);
 ok(/PDF: https:\/\/www\.sathyaastro\.com\/\?open=daily&pdf=1/.test(txtPdf), "pdf format → pdf link");
 ok(/கண்ணன்/.test(txt) && /தாரா|சந்திராஷ்டம/.test(txt), "personal line (name + tara)");
+ok(/உங்கள் ராசி \(.+\) —/.test(txt), "rasi palan line (moon-sign gochara mood)");
 ok(!/undefined|NaN|null|\(.*\)$/m.test(txt.replace(/\(.*வரை\)/g, "")), "no undefined/NaN");
 const params = dailyTemplateParams(r1, p);
 ok(Array.isArray(params) && params.length === 8, "template: 8 params");
