@@ -1247,12 +1247,13 @@ export default function AstrologyApp() {
       const iso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
       const h = generateHoroscope(iso, "06:00", g.lat, g.lon, true, "lahiri", g.off);
       const muh = calcMuhurtham(now, g.lat, g.lon, g.off);
+      const dpv = dayPanchang(now, g.lat, g.lon, g.off); // நாளின் திதி/நட்சத்திரம் = உதய காலம் (தினப்பலன்/நாட்காட்டியுடன் ஒன்றே — விதி ஆ); சந்திர ராசி/சந்திராஷ்டமம் 06:00 நிலை
       return {
         weekday: ["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"][now.getDay()],
         greg: now.toLocaleDateString("ta-IN",{day:"numeric",month:"long",year:"numeric"}),
         tamil: tamilCivilDate(now),
-        tithi: h.tithi, waxing: (h.paksham || "").includes("சுக்ல"), nakshatra: h.nakshatra,
-        dp: dayPanchang(now, g.lat, g.lon, g.off),
+        tithi: dpv ? dpv.tithi : h.tithi, waxing: dpv ? dpv.waxing : (h.paksham || "").includes("சுக்ல"), nakshatra: dpv ? dpv.nakshatra : h.nakshatra,
+        dp: dpv,
         place: { name: g.name, source: g.source, away: g.away },
         rahuKalam: (muh.rahuKalam || "").replace(" — ", "–"), sunrise: muh.sunrise, sunset: muh.sunset,
         // தினசரித் தேவைகள் (பொதுப் பஞ்சாங்கம்): யோகம், கரணம், தவிர்க்க வேண்டிய நேரங்கள், கௌரி நல்ல நேரம், சூலம், சந்திராஷ்டமம்
@@ -2979,7 +2980,7 @@ export default function AstrologyApp() {
       const pan = pdfSec("பிறப்புப் பஞ்சாங்கம்", `<table class="info-tbl"><tr><td>கிழமை</td><td>: ${wk || "—"}</td></tr><tr><td>திதி</td><td>: ${escapeHtml(h.tithi || "—")}${h.paksham ? ` (${escapeHtml(h.paksham)})` : ""}</td></tr><tr><td>நட்சத்திரம்</td><td>: ${escapeHtml(h.nakshatra)} ${h.nakshatraPada || 1}ஆம் பாதம்</td></tr><tr><td>யோகம்</td><td>: ${escapeHtml(h.yogam || "—")}</td></tr><tr><td>கரணம்</td><td>: ${escapeHtml(h.karanam || "—")}</td></tr><tr><td>லக்னம்</td><td>: ${escapeHtml(h.lagnaName)} ${escapeHtml(h.lagnaDMS || "")}</td></tr><tr><td>ராசி</td><td>: ${escapeHtml(h.moonRashi)}</td></tr></table>`);
       const charts = pdfSec("ராசி · நவாம்சம்", `<div class="charts"><div>${chartSVGString(h.placements, h.lagna, "ராசி", false)}</div><div>${navamsaData ? chartSVGString(navamsaData, navLagnaIdx(), "நவாம்சம்", true) : ""}</div></div>`);
       const planets = pdfSec("கிரக நிலைகள்", `<table class="pt"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>நட்சத்திரம் · பாதம்</th><th>பாவம்</th><th>நிலை</th></tr></thead><tbody>${h.placements.map((p, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${p.ta}</td><td>${p.rashi}</td><td>${escapeHtml(p.dms || "")}</td><td>${escapeHtml(p.nakshatraTa || "")} ${p.pada || ""}</td><td>${p.house || ""}</td><td>${p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" ? "வக்ரம்" : p.isCombust ? "அஸ்தங்கம்" : "நேர்"}</td></tr>`).join("")}</tbody></table>`);
-      const settings = pdfSec("கணக்கு அமைப்பு", `<table class="info-tbl"><tr><td>அயனாம்சம்</td><td>: ${escapeHtml((AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name)}</td></tr><tr><td>ராகு / கேது</td><td>: சராசரி (மத்திம) ராகு</td></tr><tr><td>பாவ முறை</td><td>: முழு ராசி பாவம்</td></tr><tr><td>கிரக நிலை</td><td>: ${apiSource === "swiss" ? "சுவிஸ் எபிமெரிஸ்" : "செயலியின் கணக்கு"}</td></tr><tr><td>நேர மண்டலம்</td><td>: ${escapeHtml(formData.pobTz || "இந்திய நேரம்")}</td></tr></table>`);
+      const settings = pdfSec("கணக்கு அமைப்பு", `<table class="info-tbl"><tr><td>அயனாம்சம்</td><td>: ${escapeHtml((AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name)}</td></tr><tr><td>ராகு / கேது</td><td>: சராசரி (மத்திம) ராகு</td></tr><tr><td>பாவ முறை</td><td>: முழு ராசி பாவம்</td></tr><tr><td>கிரக நிலை</td><td>: ${apiSource === "api" ? "சுவிஸ் எபிமெரிஸ்" : "செயலியின் கணக்கு"}</td></tr><tr><td>நேர மண்டலம்</td><td>: ${escapeHtml(formData.pobTz || "இந்திய நேரம்")}</td></tr></table>`);
       openPdfWindow(pdfShell("ஜாதகக் குறிப்பு", formData.name, [pan, charts, planets, pdfDasha(), settings].join(""), "full", pdfInfo(h), "கட்டம் · கிரக நிலை · தசை · ஜோதிட நிபுணர் · SATHYA ASTRO"), "PDF");
     };
     // அறிக்கைகள் அட்டை (சுருக்கம் tab): ஒவ்வொரு அறிக்கையும் — உரிமம் இருந்தால் PDF, இல்லையேல் விலை/வாங்கு
