@@ -567,7 +567,9 @@ function plainFactor(text) {
 }
 // பாவ அதிபதியின் நிலை → ஜோதிடர் நடையில் நேரடி வாக்கியம் (எந்தக் கிரகம்/எந்த வீடு என்ற குறியீடு இல்லை)
 function plainLord(verdict) {
-  const v = String(verdict || "");
+  // lordVerdict = "<அதிபதியின் நிலை> • ஒருங்கிணைந்த பலம்: N/100 (நிலை)" — தீர்ப்பு முதல் பகுதியிலிருந்து மட்டும்
+  // (முன்பு "அதிபதி நல்ல நிலையில் • … (பலவீனம்)" சிவப்பாகக் காட்டப்பட்டது)
+  const v = String(verdict || "").split(" • ")[0];
   if (/துஸ்தான/.test(v)) return { text: "இந்த வீட்டின் பலன் சற்று குறையலாம் — கூடுதல் கவனம்", tone: "bad" };
   if (/பலவீன/.test(v)) return { text: "இந்த வீட்டின் பலன் சற்று பலவீனம்", tone: "bad" };
   if (/பலமாக|நல்ல நிலையில்/.test(v)) return { text: "இந்த வீட்டின் பலன் நல்ல நிலையில்", tone: "good" };
@@ -3332,7 +3334,7 @@ export default function AstrologyApp() {
 
                     {/* சிறப்புக் குறிப்பு (எ.கா. செவ்வாய் தோஷம்) — நடுநிலை நிறத்தில் */}
                     {area.specialNote && (
-                      <div style={{fontSize: 12.5,color:area.specialNote.includes("⚠")?"#d32f2f":"#3b4a66",background:area.specialNote.includes("⚠")?"#fdecea":"#fffcf7",padding:"10px 12px",borderRadius:12,lineHeight:1.65}}>
+                      <div style={{fontSize: 12.5,color:"#3b4a66",background:"#fffcf7",padding:"10px 12px",borderRadius:12,lineHeight:1.65}}>
                         {stripEmoji(area.specialNote)}
                       </div>
                     )}
@@ -5959,6 +5961,7 @@ export default function AstrologyApp() {
               {dashaSystem==="parachara" && altDashas && typeof altDashas==="object" && altDashas.parachara && (
                 <div style={{fontSize:12.5,color:"#3b4a66",lineHeight:1.6,marginBottom:8}}>
                   {t("dasha.pc.seed")}: {altDashas.parachara.seed.ta} — {tRashi(altDashas.parachara.seed.rashi)} ({tPlanet(altDashas.parachara.seed.lord)}) · {t("dasha.pc.direction")}: {altDashas.parachara.direction}
+                  {altDashas.parachara.ended && <div data-pc-ended style={{color:"#7d6a3f",marginTop:4}}>{t("dasha.pc.ended",{date:fmtDateTa(altDashas.parachara.ended)})}</div>}
                 </div>
               )}
               {dashaSystem==="kalachakra" && altDashas && typeof altDashas==="object" && altDashas.kalachakra && (

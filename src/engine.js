@@ -3352,7 +3352,7 @@ function detectChevvaiDosham(placements, lagnaIdx) {
     fromLagna, fromMoon, fromVenus,
     marsRashi: mars.rashi,
     marsHouseFromLagna, marsHouseFromMoon, marsHouseFromVenus,
-    severityText: severity >= 3 ? "முழு தோஷம்" : severity === 2 ? "பகுதி தோஷம்" : "லேசான தோஷம்",
+    severityText: !present ? "" : severity >= 3 ? "முழு தோஷம்" : severity === 2 ? "பகுதி தோஷம்" : "லேசான தோஷம்", // தோஷம் இல்லாதபோது அளவுச் சொல் இல்லை
     remedy: "செவ்வாய் தோஷ நிவர்த்தி: செவ்வாய்க்கிழமை விரதம், சுப்பிரமணியர் வழிபாடு, கந்த சஷ்டி கவசம் பாராயணம்"
   };
 }

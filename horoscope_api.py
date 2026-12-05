@@ -1,7 +1,7 @@
 """
 ═══════════════════════════════════════════════════════════════════
 ஜோதிட நிபுணர் — Backend Horoscope API
-Swiss Ephemeris (NASA JPL DE431) — 100% Accurate
+Swiss Ephemeris (JPL-based data files in ephe/; Moshier fallback)
 ═══════════════════════════════════════════════════════════════════
 Usage:
   python horoscope_api.py                    → starts on port 8080
@@ -99,6 +99,14 @@ AYANAMSA_MODES = {
 }
 NODE_TYPES = {"mean": swe.MEAN_NODE, "true": swe.TRUE_NODE}
 
+# Swiss Ephemeris data files (JPL-based, 1800-2399): ephe/sepl_18.se1 (Sun..Pluto) and
+# ephe/semo_18.se1 (Moon) next to this script. With them Swiss runs at full precision;
+# without them it silently falls back to the built-in Moshier approximation (Moon up to
+# ~3 arcsec off, which shifts every dasha date by up to half a day). The response field
+# "ephemeris_files" says which one actually produced the positions.
+EPHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ephe")
+EPHE_PATH = EPHE_DIR if all(os.path.isfile(os.path.join(EPHE_DIR, f)) for f in ("sepl_18.se1", "semo_18.se1")) else None
+
 
 def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, ayanamsa="lahiri", node="mean", second=0):
     """Compute full Vedic horoscope using Swiss Ephemeris."""
@@ -107,7 +115,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
     # Capture the keys now: `ayanamsa` is rebound to the numeric value further down.
     ayanamsa_key = ayanamsa if ayanamsa in AYANAMSA_MODES else "lahiri"
     node_type = node if node in NODE_TYPES else "mean"
-    swe.set_ephe_path(None)
+    swe.set_ephe_path(EPHE_PATH)
     swe.set_sid_mode(sid_mode)   # process-global in Swiss; the server handles one request at a time
 
     # Convert local time to UTC
@@ -144,7 +152,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
         "success": True,
         "engine": "Swiss Ephemeris (NASA JPL DE431)",
         "swiss_version": swe.version,          # library version actually used (audit record)
-        "ephemeris_files": "moshier",          # set_ephe_path(None): built-in Moshier, no SE data files
+        "ephemeris_files": "moshier",          # overwritten below from the flags Swiss returns
         "ayanamsa": round(ayanamsa, 4),
         "mc": round(mc_sidereal, 4), "armc": round(armc, 4), "obliquity": round(obliquity, 6),
         "ayanamsa_type": ayanamsa_label,
@@ -171,12 +179,14 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
     }
 
     # ── Planets ──
+    eph_flags = []
     for en, ta, symbol, pid in PLANETS:
         # FLG_SIDEREAL: Swiss returns the sidereal longitude in one consistent frame
         # (mean-equinox tropical minus mean ayanamsa) — nutation-free, as a star-fixed
         # zodiac must be. The earlier "apparent (true-equinox) longitude minus
         # get_ayanamsa_ut (mean)" left nutation (±17") in every position.
         pos, ret = swe.calc_ut(jd, pid, swe.FLG_SWIEPH | swe.FLG_SPEED | swe.FLG_SIDEREAL)
+        eph_flags.append(ret)
         speed = pos[3] if len(pos) > 3 else 0
         is_retro = speed < 0
         sid_long = pos[0] % 360
@@ -191,6 +201,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
             # Frontend-parser (parseBackendResponse) compatibility fields:
             "ta": ta, "fullLong": round(sid_long, 2), "fullLongExact": round(sid_long, 6), "dms": _dms(sid_long),
             "speed": round(speed, 5),
+            "latitude": round(pos[1], 6),      # ecliptic latitude (deg) — the Worker parser reads it as placement.lat
             "longitude": round(sid_long, 2),
             "rashi": rashi,
             "rashi_ta": RASHIS_TA[rashi],
@@ -203,6 +214,9 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
             "house": house,
             "is_retrograde": is_retro
         })
+
+    # Which ephemeris Swiss really used: FLG_SWIEPH in every returned flag = the data files.
+    result["ephemeris_files"] = "swieph" if eph_flags and all(f & swe.FLG_SWIEPH for f in eph_flags) else "moshier"
 
     # ── Rahu & Ketu ──
     rahu_pos = swe.calc_ut(jd, node_body, swe.FLG_SWIEPH | swe.FLG_SPEED | swe.FLG_SIDEREAL)[0]
@@ -223,6 +237,7 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
             "name_en": name_en, "name_ta": name_ta, "symbol": symbol,
             "ta": name_ta, "fullLong": round(sid_long, 2), "fullLongExact": round(sid_long, 6), "dms": _dms(sid_long),
             "speed": round(node_speed, 5),
+            "latitude": 0.0,                   # the nodes lie on the ecliptic by definition
             "longitude": round(sid_long, 2),
             "rashi": rashi,
             "rashi_ta": RASHIS_TA[rashi],

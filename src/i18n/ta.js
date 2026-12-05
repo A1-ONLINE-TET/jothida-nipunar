@@ -956,6 +956,7 @@ export default {
   "dasha.paracharaTitle": "பராசர சர தசை (ராசி தசை)",
   "dasha.pc.seed": "தொடக்கம்",
   "dasha.pc.direction": "திசை",
+  "dasha.pc.ended": "இந்த முறையின் பன்னிரண்டு தசைகளும் {date} அன்று நிறைவடைந்தன",
   "dasha.sys.narayana": "நாராயணம்",
   "dasha.narayanaTitle": "நாராயண தசை (ராசி தசை)",
   "dasha.antarTitle": "அந்தர தசைகள்",

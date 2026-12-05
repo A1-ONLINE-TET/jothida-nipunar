@@ -183,6 +183,24 @@ function synthBackend(h, { exactNodes = true, oldTithi = false } = {}) {
   ok("porutham: total = Σ scores = verdict score", sumOk);
   ok("porutham: each person's current dasha = their own dasha tree", dashaOk);
   ok("porutham: each person's chevvai dosham = their own report", cvOk);
+  // 2026-12-05: பொருத்தம் Swiss நிலைகளைப் பயன்படுத்துகிறது (opts.swiss) — ஒவ்வொருவரின் ஜாதகப் பக்கத்தின் அதே ஜாதகம்.
+  // வேறொரு நாளின் நிலைகளை "backend" பதிலாகக் கொடுத்தால் பொருத்தம் அவற்றையே பின்பற்ற வேண்டும்; null எனில் in-Worker engine.
+  let swUsed = true, swTable = true, swFallback = true, swN = 0;
+  for (let i = 0; i < Math.min(6, A.length, B.length); i++) { swN++; const br = { ...A[i], gender: "பெண்", name: "அ" }, gr = { ...B[i], gender: "ஆண்", name: "ஆ" };
+    const shift = (x) => { const d = new Date(x.dobISO + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 3); return { ...x, dobISO: d.toISOString().slice(0, 10) }; };
+    const jb = synthBackend(c.buildHoroscope(shift(br), null)), jg = synthBackend(c.buildHoroscope(shift(gr), null));
+    const hb = c.buildHoroscope(br, jb), hg = c.buildHoroscope(gr, jg);
+    const P = c.computePorutham(br, gr, "lahiri", { brideTime: true, groomTime: true, swiss: { bride: jb, groom: jg } });
+    if (P.bride.nakshatra !== hb.nakshatra || P.groom.nakshatra !== hg.nakshatra || P.bride.moonRashi !== hb.moonRashi || P.groom.lagna !== hg.lagna) swUsed = false;
+    const t10 = m.calculate10Porutham(m.NAKSHATRAS.indexOf(hb.nakshatra), m.NAKSHATRAS.indexOf(hg.nakshatra), m.RASHIS.indexOf(hb.moonRashi), m.RASHIS.indexOf(hg.moonRashi));
+    if (t10.totalScore !== P.totalScore) swUsed = false;
+    for (const [who, hh] of [["bride", hb], ["groom", hg]]) for (const row of P.full[who].planets || []) { const pl = hh.placements.find((x) => x.ta === row.ta || x.ta === row.name); if (!pl || (row.rashi && row.rashi !== pl.rashi)) swTable = false; }
+    const P0 = c.computePorutham(br, gr, "lahiri", { brideTime: true, groomTime: true, swiss: { bride: null, groom: null } }), h0 = c.buildHoroscope(br, null);
+    if (P0.bride.nakshatra !== h0.nakshatra || P0.bride.lagna !== h0.lagna) swFallback = false;
+  }
+  ok(`porutham: Swiss positions used for both charts (${swN} pairs)`, swUsed);
+  ok("porutham: planet table = the same Swiss chart", swTable);
+  ok("porutham: no backend → in-Worker chart", swFallback);
 }
 
 // ── 6. தனி ஆடிட் (2026-12-04) கண்டவை: சனி கட்டம், ராசி பலன் பஞ்சாங்கம், ஆண்டு அறிக்கை மாதம், நேர மண்டலம் ───────────

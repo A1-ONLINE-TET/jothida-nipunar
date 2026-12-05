@@ -938,6 +938,7 @@ export default {
   "dasha.paracharaTitle": "पराशर चर दशा (राशि दशा)",
   "dasha.pc.seed": "आरंभ",
   "dasha.pc.direction": "दिशा",
+  "dasha.pc.ended": "इस पद्धति की बारहों दशाएँ {date} को पूरी हो चुकी हैं",
   "dasha.sys.narayana": "नारायण",
   "dasha.narayanaTitle": "नारायण दशा (राशि दशा)",
   "dasha.antarTitle": "अंतर्दशाएँ",

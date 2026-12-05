@@ -938,6 +938,7 @@ export default {
   "dasha.paracharaTitle": "Parasara chara dasa (rasi dasa)",
   "dasha.pc.seed": "Seed",
   "dasha.pc.direction": "Direction",
+  "dasha.pc.ended": "All twelve periods of this system were completed on {date}",
   "dasha.sys.narayana": "Narayana",
   "dasha.narayanaTitle": "Narayana dasa (rasi dasa)",
   "dasha.antarTitle": "Antardasas",

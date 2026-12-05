@@ -729,8 +729,11 @@ export function computePorutham(bride, groom, ayanamsaKey, opts = {}) {
   const mk = (x, gender) => ({ ...x, lat: geoOk(x) ? x.lat : 13.0827, lon: geoOk(x) ? x.lon : 80.2707, tzOffset: Number.isFinite(x.tzOffset) ? x.tzOffset : 5.5,
     ayanamsaKey, nodeType: "mean", gender: x.gender || gender, name: x.name || "" });
   const b1 = mk(bride, "பெண்"), b2 = mk(groom, "ஆண்");
-  const h1 = buildHoroscope(b1, null);
-  const h2 = buildHoroscope(b2, null);
+  // 2026-12-05: இருவரின் ஜாதகமும் அவரவர் சொந்த ஜாதகப் பக்கத்தின் அதே கணக்கில் (Swiss — opts.swiss = { bride, groom });
+  // backend கிடைக்காவிட்டால் in-Worker engine (மற்ற எல்லா route போலவே).
+  const sw = opts.swiss || {};
+  const h1 = buildHoroscope(b1, sw.bride || null);
+  const h2 = buildHoroscope(b2, sw.groom || null);
   const nak1 = NAKSHATRAS.indexOf(h1.nakshatra), nak2 = NAKSHATRAS.indexOf(h2.nakshatra);
   const rashi1 = RASHIS.indexOf(h1.moonRashi), rashi2 = RASHIS.indexOf(h2.moonRashi);
   let dashaCompat = null;
@@ -1123,7 +1126,10 @@ export function computeAltDashas(h, birth) {
   let parachara = null;
   try {
     const pc = calcParasaraCharaDasha(h.placements, h.lagna, birthDate);
-    parachara = { system: pc.system, seed: pc.seed, direction: pc.direction,
+    // மூலக் கட்டுரை 12 தசைகளை மட்டும் வரையறுக்கிறது (இரண்டாம் சுழற்சிக்கு விதி இல்லை) — அவை முடிந்திருந்தால்
+    // ஊகித்த நடப்புத் தசை காட்டாமல் `ended` (கடைசித் தசையின் முடிவு நாள்) மட்டும்.
+    const pcLast = pc.dashas[pc.dashas.length - 1];
+    parachara = { system: pc.system, seed: pc.seed, direction: pc.direction, ended: pcLast && civilNow() >= pcLast.endDate ? pcLast.endDate : null,
       dashas: pc.dashas.map((d) => ({ name: d.rashi, planet: d.lord, rashiIdx: d.rashiIdx, years: d.years, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent, antardashas: [] })) };
   } catch (_) { parachara = null; }
   // நாராயண தசை (Rath) — ராசி தசை; அந்தர தசைகளுடன்
@@ -1131,7 +1137,8 @@ export function computeAltDashas(h, birth) {
   try {
     const nd = calculateNarayanaDasha(h.placements, h.lagna, birthDate);
     narayana = { system: nd.system, start: nd.start, direction: nd.direction,
-      dashas: nd.dashas.map((d) => ({ name: d.name, planet: d.planet, rashiIdx: d.rashiIdx, years: d.years, cycle: d.cycle, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent,
+      // 0 ஆண்டு வரிசைகள் (நீச அதிபதி 1−1, இரண்டாம் சுழற்சி 12−12) காலமே இல்லாதவை — பட்டியலில் காட்டுவதில்லை
+      dashas: nd.dashas.filter((d) => d.years > 0).map((d) => ({ name: d.name, planet: d.planet, rashiIdx: d.rashiIdx, years: d.years, cycle: d.cycle, startDate: d.startDate, endDate: d.endDate, isCurrent: !!d.isCurrent,
         antardashas: d.antardashas.map((x) => ({ name: x.name, rashiIdx: x.rashiIdx, startDate: x.startDate, endDate: x.endDate, isCurrent: !!x.isCurrent })) })) };
   } catch (_) { narayana = null; }
   // அஷ்டோத்தரி பொருந்துமா (BPHS 47.1–2): ராகு லக்னாதிபதியிலிருந்து கேந்திரம்/திரிகோணத்தில், லக்னத்தில் அல்ல — 2026-12-01 audit

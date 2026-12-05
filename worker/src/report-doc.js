@@ -96,6 +96,15 @@ function tidy(s) {
  * @param h buildHoroscope வெளியீடு  @param birth normalizeBirth வெளியீடு (name, dob, tob, pob, gender)
  * @param opts { now?: Date }  (சோதனைக்கு நிலையான "இன்று")
  */
+// "கொடுத்த விவரம்" நேரம்: பயனர் தட்டச்சு செய்த 12-மணி வடிவம்; இல்லையேல் time24-இலிருந்து அதே வடிவம்
+// (முன்பு 24-மணி நேரத்துடன் காலை/மாலை சேர்ந்து "14:30 மாலை" என வந்தது).
+function tob12(birth) {
+  if (birth.tob) return { tob: birth.tob, ampm: birth.ampm || (Number(String(birth.time24).split(":")[0]) >= 12 ? "PM" : "AM") };
+  const [h, mi] = String(birth.time24 || "06:00").split(":").map(Number);
+  const hh = Number.isFinite(h) ? h : 6, mm = Number.isFinite(mi) ? mi : 0;
+  return { tob: `${hh % 12 || 12}:${String(mm).padStart(2, "0")}`, ampm: hh >= 12 ? "PM" : "AM" };
+}
+
 export function buildFullReportDoc(h, birth, opts = {}) {
   const R = computeFullReport(h, birth);
   let IG = null; try { IG = computeIntegrated(h, birth, null); } catch (_) { IG = null; }
@@ -510,7 +519,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
     generated: fmtD(now),
     meta: { lagna: h.lagnaName, moonRashi: h.moonRashi, nakshatra: h.nakshatra, pada: h.nakshatraPada || 1, dob: fmtDMY(birth.dobISO), time: to24(birth.time24), pob: birth.pob || "", ayanamsaKey: R.chartMeta?.ayanamsaKey || "lahiri",
       // பயனர் கொடுத்த விவரம் அப்படியே (PDF "கொடுத்த விவரம்" பெட்டி) — இல்லாத புலம் கணக்கிலிருந்து
-      given: { name, dob: birth.dob || fmtDMY(birth.dobISO), tob: birth.tob || to24(birth.time24), ampm: birth.ampm || (Number(String(birth.time24).split(":")[0]) >= 12 ? "PM" : "AM"), pob: birth.pob || "", gender: birth.gender || "" } },
+      given: { name, dob: birth.dob || fmtDMY(birth.dobISO), ...tob12(birth), pob: birth.pob || "", gender: birth.gender || "" } },
     chapters,
   };
 }

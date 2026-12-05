@@ -113,6 +113,8 @@ function normalizeBirth(b) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dobISO)) throw new Error("bad dobISO");
   const [y, m, d] = dobISO.split("-").map(Number);
   if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) throw new Error("dob out of range");
+  // உண்மையான நாள்காட்டித் தேதி மட்டும் (30 பிப்ரவரி, 31 ஏப்ரல் போன்றவை முன்பு அடுத்த மாதத்துக்கு நழுவின)
+  { const real = new Date(Date.UTC(y, m - 1, d)); if (real.getUTCMonth() !== m - 1 || real.getUTCDate() !== d) throw new Error("dob out of range"); }
   // "HH:MM" or "HH:MM:SS" — seconds are optional and carried through to Swiss and the engine
   const time24 = /^\d{1,2}:\d{2}(:\d{2})?$/.test(b.time24 || "") ? b.time24 : "06:00";
   const [th, tm, ts] = time24.split(":").map(Number);
@@ -536,7 +538,11 @@ export default {
         const bride = norm(body?.bride || {});
         const groom = norm(body?.groom || {});
         const ayanamsaKey = AYANAMSAS.has(body?.ayanamsaKey) ? body.ayanamsaKey : "lahiri";
-        const P = computePorutham(bride, groom, ayanamsaKey, { brideTime: !!body?.bride?.timeGiven, groomTime: !!body?.groom?.timeGiven });
+        // 2026-12-05: பொருத்தமும் Swiss நிலைகளில் — ஒவ்வொருவரின் ஜாதகப் பக்கத்தின் அதே நட்சத்திரம்/பாதம்/லக்னம்.
+        // இடம் இல்லாதவருக்கு computePorutham போலவே சென்னை. backend இல்லையேல் null → in-Worker engine.
+        const forSwiss = (b) => ({ ...b, lat: Number.isFinite(b.lat) ? b.lat : 13.0827, lon: Number.isFinite(b.lon) ? b.lon : 80.2707, ayanamsaKey, nodeType: "mean" });
+        const [swBride, swGroom] = await Promise.all([fetchSwiss(env, forSwiss(bride)), fetchSwiss(env, forSwiss(groom))]);
+        const P = computePorutham(bride, groom, ayanamsaKey, { brideTime: !!body?.bride?.timeGiven, groomTime: !!body?.groom?.timeGiven, swiss: { bride: swBride, groom: swGroom } });
         // 2026-12-02: இலவசம் = மதிப்பெண் + 10 பொருத்தம் பொருந்துமா; உரிமம் (porutham/super) = ஒவ்வொன்றின் விளக்கம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம்
         if (!(await licensed(env, body?.lic, "porutham", pairKey(bride, groom)))) {
           // இலவசம்: மதிப்பெண் + பொருந்துமா + ஒரே வரித் தீர்ப்பு; உரிமம்: விளக்கம், தோஷம், இருவரின் திருமண வீடு, காலம், ஒப்பீடு, PDF
