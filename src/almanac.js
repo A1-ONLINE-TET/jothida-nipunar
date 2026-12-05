@@ -14,6 +14,8 @@
 export {
   // ephemeris + panchangam for a date (calendar, home strip)
   generateHoroscope, calcMuhurtham, calcInauspiciousTimes, calcTamilDate,
+  // Swiss-anchored correction grid for those public instants (numbers from /api/eph-grid; src/eph-grid-client.js)
+  setEphemerisGrid,
   // live planetary-hour clock
   calcCurrentHorai,
   // trivial display lookups + place search (public data)

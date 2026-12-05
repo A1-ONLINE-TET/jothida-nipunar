@@ -51,7 +51,7 @@ async function callAI(env, prompt, maxTokens = 1000) {
 }
 import { searchPlacesOSM } from "../../src/engine.js";
 import * as engine from "../../src/engine.js";
-import { ephGridYears, yearsAround, yearsForBirth } from "./ephgrid.js";
+import { ephGridYears, yearsAround, yearsForBirth, ephGridWindow } from "./ephgrid.js";
 
 // Generic engine RPC allow-list: every EXPORTED function is callable by
 // name via /api/engine. This lets the thin client invoke any on-demand
@@ -563,6 +563,18 @@ export default {
           return json(env, origin, { result: { ...P, locked: true, results: (P.results || []).map((r) => ({ ...r, desc: "" })), dashaCompat: null, papaSamyam: null, chevvai: null, guna36: P.guna36 ? { ...P.guna36, kootas: P.guna36.kootas.map((k) => ({ ...k, desc: "" })) } : null, full: P.full ? { verdict: P.full.verdict, notes: P.full.notes } : null } });
         }
         return json(env, origin, { result: P });
+      }
+
+      // ── /api/eph-grid {from, days} — Swiss grid window for the browser's public panchangam (home card); numbers only, no logic ──
+      if (url.pathname === "/api/eph-grid") {
+        const from = /^\d{4}-\d{2}-\d{2}$/.test(body?.from || "") ? body.from : null;
+        const days = Math.max(7, Math.min(99, Math.round(Number(body?.days) || 93)));
+        if (!from) return json(env, origin, { error: "bad from" }, 400);
+        const y = Number(from.slice(0, 4));
+        if (y < 1950 || y > 2099) return json(env, origin, { error: "bad from" }, 400);
+        let grid = null;
+        try { grid = await ephGridWindow(env, from, days); } catch (_) { grid = null; }
+        return json(env, origin, { grid });
       }
 
       // ── /api/rasi-palan — 12 ராசி பலன் (பிறப்பு விவரம் தேவையில்லை) ──

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import AstrologyApp from './App.jsx'
 import { installDomTranslator, useDomTranslator } from './prose.js'
 import { captureInstallPrompt } from './install.js'
+import { loadEphGrid, refreshEphGrid } from './eph-grid-client.js'
 
 // ── Access gate (temporary login) ──────────────────────────────────
 // Enabled only when VITE_REQUIRE_ACCESS === "true". The entered code is
@@ -108,6 +109,9 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 }
 
+// முகப்பு/நாட்காட்டியின் சாதனப் பஞ்சாங்கம் சேவையகத்தின் Swiss grid-இல் (eph-grid-client.js): சேமித்த window உடனே; புதியது பின்னணியில்.
+loadEphGrid();
+setTimeout(() => { refreshEphGrid().catch(() => {}); }, 4000);
 installDomTranslator(document.getElementById('root'));
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

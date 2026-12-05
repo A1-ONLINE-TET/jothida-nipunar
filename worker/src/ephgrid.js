@@ -17,7 +17,7 @@
 // Off when EPHEMERIS_MODE !== "swiss" or EPH_GRID === "off"; any failure → no grid (silent;
 // the chart/panchangam still comes out, exactly as before).
 // ═══════════════════════════════════════════════════════════════════
-import { setEphemerisGrid, buildEphemerisSegment, jdUtOf, civilNow } from "../../src/engine.js";
+import { setEphemerisGrid, buildEphemerisSegment, ephGridSlice, jdUtOf, civilNow } from "../../src/engine.js";
 
 const STEP = 0.25;              // days (6 h)
 const MAX_YEARS = 14;           // memory cap (≈95 KB per year)
@@ -102,6 +102,20 @@ export function yearsForBirth(birth, { natal = false, aheadDays = 400 } = {}) {
   const ys = yearsAround(null, -31, aheadDays);
   if (natal && birth && /^\d{4}-/.test(birth.dobISO || "")) ys.push(Number(birth.dobISO.slice(0, 4)));
   return ys;
+}
+
+// Window of the grid for the browser (public /api/eph-grid): deltas from 00:00 UT of `fromISO` for `days` days.
+// The home panchangam card (client almanac, Meeus) installs it with setEphemerisGrid → same minute as the server.
+// Returns null when the grid is off or the window is not fully covered (client then stays Meeus).
+export async function ephGridWindow(env, fromISO, days) {
+  if (!ephEnabled(env) || !/^\d{4}-\d{2}-\d{2}$/.test(fromISO || "")) return null;
+  const [fy, fm, fd] = fromISO.split("-").map(Number);
+  const chk = new Date(fy, fm - 1, fd);
+  if (fy < 1950 || fy > 2099 || chk.getMonth() !== fm - 1 || chk.getDate() !== fd) return null; // real calendar date only
+  const n = Math.max(2, Math.min(400, Math.round(Number(days) || 93) * 4 + 1));
+  const jd0 = jdUtOf(fromISO, "00:00", 0);
+  await ephGridYears(env, yearsAround(fromISO, -1, Math.ceil(n / 4) + 1));
+  return ephGridSlice(jd0, n, STEP);
 }
 
 // Test/diagnostics only.

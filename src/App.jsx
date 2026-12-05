@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy } from "react";
+import { EPH_GRID_EVENT } from "./eph-grid-client.js";
 // PDF தலைப்புப் படம் (61 KB base64) — PDF உருவாக்கும்போது மட்டும் ஏற்றப்படும்.
 // SATHYA ASTRO logo — splash 3-layer composite (background removed, separate
 // layers in public/logo/): zodiac ring + compass counter-rotate behind the
@@ -1228,6 +1229,9 @@ export default function AstrologyApp() {
   const [homeQuestion, setHomeQuestion] = useState(null);
   // முகப்பு "இன்று" அட்டை — நாட்காட்டிப் பக்கத்தின் அதே கணக்கு (06:00 பஞ்சாங்கம், சுயவிவர இடம் / சென்னை),
   // தினமும் ஒருமுறை. பொதுப் பஞ்சாங்கம் மட்டும் (almanac).
+  // Swiss grid சாதனத்துக்கு வந்ததும் (src/eph-grid-client.js) முகப்பு அட்டை அதே கணத்தில் மறுகணக்கு — சேவையகத்தின் நிமிடமே இங்கும்
+  const [ephTick, setEphTick] = useState(0);
+  useEffect(() => { const on = () => setEphTick((n) => n + 1); window.addEventListener(EPH_GRID_EVENT, on); return () => window.removeEventListener(EPH_GRID_EVENT, on); }, []);
   const homeToday = useMemo(() => {
     try {
       const now = new Date();
@@ -1254,7 +1258,7 @@ export default function AstrologyApp() {
       };
     } catch(e) { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [new Date().toDateString(), formData.pob, formData.pobLat, formData.pobLon]);
+  }, [new Date().toDateString(), formData.pob, formData.pobLat, formData.pobLon, ephTick]);
   // முகப்பு: இன்றைய விசேஷமும் வரும் ஒரு வாரத்தின் விரத/பண்டிகை நாட்களும். ஆண்டுப் பட்டியல் (பண்டிகைகள் பக்கத்தின் அதே
   // சேவையகக் கணக்கு) ஒரு முறை பெற்றுச் சாதனத்தில் சேமிக்கப்படும்; இணையம் இல்லையெனில் சேமித்ததே — இல்லாவிட்டால் இப்பகுதி வராது.
   const [homeSpecials, setHomeSpecials] = useState(() => {

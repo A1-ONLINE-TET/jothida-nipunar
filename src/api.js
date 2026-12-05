@@ -210,6 +210,11 @@ export async function apiRasiPalan(rashiIdx, targetDateISO = null, geo = null, a
   const { result } = await post("/api/rasi-palan", { rashiIdx, targetDateISO, lat: geo?.lat, lon: geo?.lon, ayanamsaKey });
   return reviveDates(result);
 }
+// Swiss grid window for the browser's own panchangam (home card) — { jd0, step, n, d } or null (src/eph-grid-client.js).
+export async function apiEphGrid(fromISO, days = 93) {
+  const { grid } = await post("/api/eph-grid", { from: fromISO, days });
+  return grid || null;
+}
 // மாத சுப நாட்கள் (+ ஜென்ம நட்சத்திரம்/ராசி இருந்தால் தாரா பலம், சந்திராஷ்டமம்).
 export async function apiMuhurtaMonth(year, month, geo = null, birthNakIdx = null, birthMoonRashi = null) {
   const { result } = await post("/api/muhurta-month", { year, month, lat: geo?.lat, lon: geo?.lon, tz: geo?.tz || undefined, birthNakIdx, birthMoonRashi });

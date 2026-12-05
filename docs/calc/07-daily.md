@@ -10,7 +10,7 @@
 4. **நேரம்:** `calcMuhurtham` (ராகு/எம/குளிகை `RAHU_KALAM_SEG…`, நல்ல நேரம் = கௌரி பகுதிகள் − தவிர்க்க நேரம் → முரண் இல்லை), `calcTyajyaKalam` (உதய நட்சத்திரம் + அடுத்தது, bisect நிமிடம், நாளுக்குள்), `brahmaMuhurtham` (உதயம் −96..−48 நிமி), `moonRiseSet` (compute.js: சந்திர தீர்க்காம்சம்+அட்சம் → அடிவானம், vratham 0.95° விதி), ஹோரை `calcCurrentHorai`.
 5. **அதிர்ஷ்டம்/நியமம்:** `calcDailyLuckyNumbers` (`RASHI_LUCKY`), `getPersonalizedRemedy` (`RASHI_REMEDIES`, `DAY_REMEDIES`, `TITHI_GUIDANCE`).
 6. திதி/நட்சத்திரம் = **உதய காலம்** (முகப்பு/நாட்காட்டியுடன் ஒன்றே — client `dayPanchang()` panchang-lite.js அதே விதி); முடிவில் `deepSoften`.
-7. **கிரக நிலைகள் (2026-12-05):** இந்த நாளின் எல்லாக் கணங்களும் (கோசாரம், திதி/தியாஜ்யம் எல்லை, சந்திரோதயம்) Swiss grid-இல் — index.js `/api/daily` `ephGridYears(target ±45 நாள்)`; விவரம் `01-horoscope.md` "முழுமையாக Swiss". client அட்டை (panchang-lite) மட்டும் Meeus.
+7. **கிரக நிலைகள் (2026-12-05):** இந்த நாளின் எல்லாக் கணங்களும் (கோசாரம், திதி/தியாஜ்யம் எல்லை, சந்திரோதயம்) Swiss grid-இல் — index.js `/api/daily` `ephGridYears(target ±45 நாள்)`; விவரம் `01-horoscope.md` "முழுமையாக Swiss". client அட்டையும் (panchang-lite/almanac) `src/eph-grid-client.js` வழியே அதே grid-இல் (offline எனில் Meeus).
 7. index.js `/api/daily`: `withText` (AI தினப்பலன் உரை) = கட்டணம் `verifyPaid(…, "daily")`; இல்லையேல் 402 → engine பகுதிகள் மட்டும்.
 
 ## வெளியீடு

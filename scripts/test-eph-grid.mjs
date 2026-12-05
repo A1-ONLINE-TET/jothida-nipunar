@@ -110,6 +110,28 @@ check(m.buildEphemerisSegment({ ...F.segments[0], n: 1 }) === null, "n<2 rejecte
 m.setEphemerisGrid({ segments: [] }); check(m.getEphemerisGrid() === null, "empty grid → null");
 m.setEphemerisGrid(undefined); check(m.getEphemerisGrid() === null, "undefined → null");
 
+// 8) Window slice for the browser (ephGridSlice → setEphemerisGrid as the only segment == full grid at those instants)
+{
+  m.setEphemerisGrid({ segments: segs });
+  const jd0 = segs[1].jd0 + 40, n = 93 * 4 + 1;
+  const w = m.ephGridSlice(jd0, n);
+  check(w && w.n === n && w.d.length === n * 8 && w.step === 0.25 && w.jd0 === jd0, "slice shape");
+  check(m.ephGridSlice(segs[1].jd0 + (segs[1].n - 1) * 0.25 - 1, 20) === null, "slice past the grid end → null");
+  check(m.ephGridSlice(jd0, 1) === null && m.ephGridSlice(NaN, 5) === null, "slice bad args → null");
+  const full = F.inside.filter((r) => r.jdUt >= jd0 && r.jdUt <= jd0 + (n - 1) * 0.25).slice(0, 60);
+  const ref = full.map((r) => longsAt(r.jdUt).L);
+  // JSON round trip, as the client receives it
+  const wire = JSON.parse(JSON.stringify(w));
+  m.setEphemerisGrid({ segments: [{ jd0: wire.jd0, step: wire.step, n: wire.n, d: Float64Array.from(wire.d) }] });
+  full.forEach((r, i) => {
+    const { h, L } = longsAt(r.jdUt);
+    check(h.ephCorrected === true, `slice-only: corrected @${r.jdUt}`);
+    KEYS.forEach((k, j) => check(diff(L[j], ref[i][j]) < 2e-5 && diff(L[j], r[k]) <= TOL, `slice-only ${k} @${r.jdUt} matches full grid/Swiss`));
+  });
+  check(longsAt(jd0 - 5).h.ephCorrected === false, "slice-only: outside window → Meeus");
+  m.setEphemerisGrid({ segments: segs });
+}
+
 const fmt = (k) => `${k}=${(worst[k] || 0).toFixed(5)}`;
 console.log(`eph-grid: ${pass} passed, ${fail} failed · Swiss ${F.swissVersion} (${F.ephemerisFiles}) · segments ${segs.map((s) => s.n).join("+")} pts`);
 console.log(`  raw Meeus error (max°): ${KEYS.map((k) => fmt("raw:" + k)).join(" ")}`);

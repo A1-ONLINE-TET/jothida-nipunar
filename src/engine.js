@@ -308,6 +308,19 @@ function jdToCivilUtc(jd) {
   const p2 = (n) => String(n).padStart(2, "0");
   return { dob: `${year}-${p2(month)}-${p2(day)}`, tob: `${p2(hh)}:${p2(mm)}:${ss.toFixed(4).padStart(7, "0")}` };
 }
+// Exact grid points jdStart, jdStart+step, … (n points) of the installed grid as a stand-alone segment
+// ({ jd0, step, n, d: number[] }), or null if any point is outside it. The Worker sends such a window to the
+// browser (public endpoint /api/eph-grid) so the home panchangam card runs on the same Swiss-anchored numbers.
+function ephGridSlice(jdStart, n, step = 0.25) {
+  if (!_ephGrid || !Number.isInteger(n) || n < 2 || !Number.isFinite(jdStart)) return null;
+  const d = new Array(n * EPH_BODIES);
+  for (let k = 0; k < n; k++) {
+    const g = ephGridDelta(jdStart + k * step);
+    if (!g) return null;
+    for (let i = 0; i < EPH_BODIES; i++) d[k * EPH_BODIES + i] = Math.round(g[i] * 1e5) / 1e5;
+  }
+  return { jd0: jdStart, step, n, d };
+}
 // raw = backend /api/positions JSON: { jd0, step, n, bodies: { sun, moon, mars, mercury, jupiter, venus, saturn, rahu: [n] } }
 // → segment with per-point (Swiss − Meeus) deltas. The Meeus side is this engine with the grid OFF (lightweight, Lahiri, UTC).
 function buildEphemerisSegment(raw) {
@@ -6257,7 +6270,7 @@ function getRemedies(placements, grahaBala, unified) {
 // ── exports ─────────────────────────────────────────────────────────
 export {
   setEngineTimezone, getEngineTimezone, civilNow, deltaTSeconds, precessionFromJ2000, NODE_TYPE,
-  setEphemerisGrid, getEphemerisGrid, ephGridDelta, buildEphemerisSegment, jdToCivilUtc,
+  setEphemerisGrid, getEphemerisGrid, ephGridDelta, buildEphemerisSegment, ephGridSlice, jdToCivilUtc,
   NAKSHATRAS,
   RASHIS,
   RASHI_EN,
