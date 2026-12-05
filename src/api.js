@@ -90,8 +90,10 @@ export async function apiPredict(birth, pay) {
 }
 
 // Daily / specific-date bundle (இலவசம்) + விருப்பமாக AI உரை (withText:true + கட்டணச் சான்று `pay`).
-export async function apiDaily(birth, targetDateISO = null, withText = true, pay = null) {
-  const { daily, text } = await post("/api/daily", { ...birth, ...(pay || {}), targetDateISO, withText, lang: getLang() });
+// now (விருப்பம்) = தற்போது வசிக்கும் ஊர் { lat, lon, tz } — "இன்று" பகுதி (உதயம், ராகு காலம், நல்ல நேரம், திதி) அந்த ஊருக்கு; ஜாதகம்/தசை பிறந்த இடத்திலிருந்தே.
+export async function apiDaily(birth, targetDateISO = null, withText = true, pay = null, now = null) {
+  const nowPlace = now && now.lat != null && now.lon != null ? { nowLat: now.lat, nowLon: now.lon, nowTz: now.tz || undefined } : {};
+  const { daily, text } = await post("/api/daily", { ...birth, ...(pay || {}), ...nowPlace, targetDateISO, withText, lang: getLang() });
   return { daily: reviveDates(daily), text };
 }
 
@@ -269,8 +271,8 @@ export async function apiJamakkol(params) {
 
 // Generic on-demand engine call (prashna, etc. — args must be JSON-safe,
 // no Date objects).
-export async function apiEngine(fn, args = []) {
-  const { result } = await post("/api/engine", { fn, args });
+export async function apiEngine(fn, args = [], tz = "") {
+  const { result } = await post("/api/engine", { fn, args, ...(tz ? { tz } : {}) }); // tz = தற்போது வசிக்கும் ஊரின் மண்டலம் (பிரச்னம்)
   return reviveDates(result);
 }
 

@@ -141,6 +141,28 @@ export async function loadLicensesCloud() {
   } catch (_) { return null; }
 }
 
+// "தற்போது வசிக்கும் ஊர்" அமைப்பு ({ name, lat, lon, tz }) — அதே users/{uid} ஆவணத்தில் `nowPlace` (சாதனம் மாறினாலும் தொடர; null = அமைக்கவில்லை)
+export async function saveNowPlaceCloud(place) {
+  if (!db) return false;
+  const uid = await waitUid();
+  if (!uid) return false;
+  try {
+    const nowPlace = place ? { name: String(place.name || "").slice(0, 80), lat: Number(place.lat), lon: Number(place.lon), tz: String(place.tz || "").slice(0, 64) } : null;
+    await setDoc(doc(db, "users", uid), { owner: uid, nowPlace, updatedAt: new Date().toISOString() }, { merge: true });
+    return true;
+  } catch (_) { return false; }
+}
+// சேமித்த ஊர், இல்லையெனில் null; மேகத்தை அடைய முடியாவிட்டால் undefined.
+export async function loadNowPlaceCloud() {
+  if (!db) return undefined;
+  const uid = await waitUid();
+  if (!uid) return undefined;
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    return snap.exists() && snap.data().nowPlace ? snap.data().nowPlace : null;
+  } catch (_) { return undefined; }
+}
+
 // Returns the saved list, [] when the user has none, or null when the cloud
 // could not be reached (callers must not treat that as "empty").
 export async function loadProfilesCloud() {

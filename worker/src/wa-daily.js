@@ -19,7 +19,8 @@
 //     (`/?open=daily&pdf=1`) → செயலி தினப்பலன் திறந்து PDF-ஐத் தானாகத் திறக்கும். சேவையக PDF இணைப்பு (Render backend) = அடுத்த படி.
 //   • உரை: தமிழ் மட்டும் (URL + "Sathya Astro" தவிர); emoji இல்லை; எண்/நேரம் engine-இலிருந்து மட்டும்.
 // ═══════════════════════════════════════════════════════════════════
-import { generateHoroscope, calcMuhurtham, calcTaraBala, civilNow, NAKSHATRAS, RASHIS } from "../../src/engine.js";
+import { generateHoroscope, calcMuhurtham, calcTaraBala, civilNow, setEngineTimezone, NAKSHATRAS, RASHIS } from "../../src/engine.js";
+import { placeClock, storedGeo } from "./place.js";
 import { gowriForDay, VARA_SOOLAM } from "../../src/components/tools-data.js";
 import { tamilDatesForMonth, computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
@@ -67,13 +68,11 @@ export async function waStatus(env, uid, nowMs = Date.now()) {
 }
 
 function recFromBody(body, existing, nowMs) {
-  const lat = Number(body.geo && body.geo.lat), lon = Number(body.geo && body.geo.lon);
-  const geoOk = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
   return {
     ...(existing || {}),
     format: body.format === "pdf" ? "pdf" : "text",
     lang: ["ta", "en", "hi"].includes(body.lang) ? body.lang : (existing && existing.lang) || "ta",
-    geo: geoOk ? { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : (existing && existing.geo) || { lat: 13.08, lon: 80.27 },
+    geo: storedGeo(body.geo) || (existing && existing.geo) || { lat: 13.08, lon: 80.27 }, // தற்போது வசிக்கும் ஊர் (+ மண்டலம் `tz`) / பிறந்த ஊர்
     nakIdx: Number.isInteger(body.nakIdx) && body.nakIdx >= 0 && body.nakIdx < 27 ? body.nakIdx : (existing ? existing.nakIdx : null),
     moonRashiIdx: Number.isInteger(body.moonRashiIdx) && body.moonRashiIdx >= 0 && body.moonRashiIdx < 12 ? body.moonRashiIdx : (existing ? existing.moonRashiIdx : null),
     name: clamp(body.name, 40) || (existing && existing.name) || "",
@@ -81,7 +80,7 @@ function recFromBody(body, existing, nowMs) {
   };
 }
 
-// body: { phone, format, lang, geo:{lat,lon}, nakIdx, moonRashiIdx, name, razorpay_order_id/payment_id/signature }
+// body: { phone, format, lang, geo:{lat,lon,tz?}, nakIdx, moonRashiIdx, name, razorpay_order_id/payment_id/signature }
 export async function waSubscribe(env, uid, body, nowMs = Date.now()) {
   if (!waEnabled(env)) return { ok: false, error: "disabled" };
   const phone = normalizePhone(body && body.phone);
@@ -111,6 +110,7 @@ export async function waUpdate(env, uid, body, nowMs = Date.now()) {
     if (phone !== existing.phone) { await env.RL.delete(PKEY(existing.phone)); await env.RL.put(PKEY(phone), uid); rec.phone = phone; rec.stopped = false; }
   }
   if (body && body.resume) rec.stopped = false;
+  if (body && body.geo) { const g = storedGeo(body.geo); if (g) rec.geo = g; } // தற்போது வசிக்கும் ஊர் மாறியது
   rec.updatedAt = nowMs;
   await env.RL.put(KEY(uid), JSON.stringify(rec));
   return { ok: true, sub: view(rec, nowMs) };
@@ -208,14 +208,14 @@ export function personalLine(rec, p) {
   const parts = [];
   const todayNak = NAKSHATRAS.indexOf(p.nakshatra);
   if (rec.nakIdx != null && todayNak >= 0) { const tb = calcTaraBala(rec.nakIdx, todayNak); if (tb && tb.name) parts.push(`தாரா பலம் ${tb.name} — ${tb.mood === "bad" ? "கவனம்" : tb.mood === "good" ? "நல்லது" : "நடுநிலை"}`); }
-  if (rec.moonRashiIdx != null && RASHIS[rec.moonRashiIdx] === p.chandrashtama) parts.push("இன்று உங்களுக்குச் சந்திராஷ்டமம் — புதிய முயற்சி தவிர்க்கவும்");
+  if (rec.moonRashiIdx != null && RASHIS[rec.moonRashiIdx] === p.chandrashtama) parts.push((p.tomorrow ? "நாளை" : "இன்று") + " உங்களுக்குச் சந்திராஷ்டமம் — புதிய முயற்சி தவிர்க்கவும்");
   return parts.join(" · ");
 }
 
 // முழு உரைச் செய்தி (24 மணி நேரக் காலத்துக்குள் / சோதனை)
 export function dailyMessageText(rec, p) {
   const L = [];
-  L.push(`இன்றைய பஞ்சாங்கம் — ${p.dateLine}, ${p.weekday}`);
+  L.push(`${p.tomorrow ? "நாளைய" : "இன்றைய"} பஞ்சாங்கம் — ${p.dateLine}, ${p.weekday}`);
   if (p.tamilDate) L.push(`தமிழ்த் தேதி: ${p.tamilDate}`);
   L.push(`திதி: ${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`);
   L.push(`நட்சத்திரம்: ${p.nakshatra}${p.nakUntil ? ` — ${p.nakUntil}` : ""}`);
@@ -225,7 +225,7 @@ export function dailyMessageText(rec, p) {
   if (p.abhijit) L.push(`அபிஜித்: ${p.abhijit}`);
   L.push(`தவிர்க்க — ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`);
   L.push(`சூலம்: ${p.soolam}${p.chandrashtama ? ` · சந்திராஷ்டம ராசி: ${p.chandrashtama}` : ""}`);
-  if (p.specials.length) L.push(`இன்று: ${p.specials.join(", ")}`);
+  if (p.specials.length) L.push(`${p.tomorrow ? "நாளை" : "இன்று"}: ${p.specials.join(", ")}`);
   const pl = personalLine(rec, p);
   if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
   L.push(rec.format === "pdf" ? `PDF: ${SITE}/?open=daily&pdf=1` : `உங்கள் தினப்பலன்: ${SITE}/?open=daily`);
@@ -276,13 +276,18 @@ async function sendWelcome(env, rec) {
 }
 
 // ── cron 06:00 IST — எல்லாச் சந்தாதாரருக்கும் ──
-// IST wall-clock Date for a UTC ms instant (civilNow()-இன் அதே வடிவம்; cron-இன் nowMs-இலிருந்து நாள் — சோதனையிலும் ஒரே நாள்)
-const civilOf = (ms) => { const n = new Date(ms); return new Date(n.getTime() + (330 + n.getTimezoneOffset()) * 60000); };
 export async function sendWaDaily(env, nowMs = Date.now()) {
   if (!waEnabled(env)) return { sent: 0, skipped: "disabled" };
-  const now = civilOf(nowMs);
   const panchangCache = new Map();
-  const panchangOf = (geo) => { const k = `${geo.lat},${geo.lon}`; if (!panchangCache.has(k)) panchangCache.set(k, dayPanchangFor(geo.lat, geo.lon, now)); return panchangCache.get(k); };
+  // இடம் + கடிகாரம் ஒரே மண்டலம் (place.js): சந்தாவின் இடம் அதன் மண்டலத்தில்; மேற்கு மண்டலங்களில் (அனுப்பும் நேரம் அங்கே முந்தைய மாலை) மறுநாள்
+  const panchangOf = (geo) => {
+    const pc = placeClock(geo, nowMs), k = `${pc.lat},${pc.lon},${pc.tzOffset}`;
+    if (!panchangCache.has(k)) {
+      setEngineTimezone(pc.tzOffset);
+      try { panchangCache.set(k, { ...dayPanchangFor(pc.lat, pc.lon, pc.day), tomorrow: pc.tomorrow }); } finally { setEngineTimezone(5.5); }
+    }
+    return panchangCache.get(k);
+  };
   const tpl = env.WA_TEMPLATE_DAILY || "daily_panchangam";
   let cursor, sent = 0, failed = 0, expired = 0, stopped = 0;
   do {

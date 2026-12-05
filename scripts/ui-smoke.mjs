@@ -8,6 +8,8 @@ for (const spec of ["playwright", "/opt/node-tools/node_modules/playwright/index
 }
 if (!chromium) { console.log("  ✗ Playwright இல்லை — npm i --no-save playwright && npx playwright install chromium"); process.exit(1); }
 const c = await import("../worker/src/compute.js");
+const place = await import("../worker/src/place.js"); // தற்போது வசிக்கும் ஊர் — index.js-இன் அதே இடம்/மண்டல விதி
+const nowPlaceOf = (body) => { if (typeof body.nowLat !== "number" || typeof body.nowLon !== "number") return null; let when = null; if (body.targetDateISO) { const [y, m, d] = body.targetDateISO.split("-").map(Number); when = { y, m, d }; } return place.placeWithZone(body.nowLat, body.nowLon, body.nowTz, when); };
 const PORT = 4179;
 const mkBirth = (b) => ({ dobISO: b.dobISO, time24: b.time24 || "06:00", lat: Number(b.lat), lon: Number(b.lon), ayanamsaKey: b.ayanamsaKey || "lahiri", nodeType: "mean", tz: "Asia/Kolkata", tzOffset: 5.5, name: b.name || "", gender: b.gender || null, dob: b.dob || "", tob: b.tob || "", ampm: b.ampm || "", pob: b.pob || "" });
 const handle = async (path, body) => {
@@ -25,10 +27,12 @@ const handle = async (path, body) => {
     case "/api/year-timeline": return { result: c.computeYearTimeline(h(), birth, body.startISO || null) };
     case "/api/nak-bhava": return { result: c.computeNakBhava(h(), birth) };
     case "/api/jamakkol": return { result: c.computeJamakkol({ date: "2026-12-03", time: "10:15", lat: 13.08, lon: 80.27, tz: 5.5, arudam: Number(body.arudam) || 0, topic: body.topic || "general", question: body.question || "" }) };
-    case "/api/daily": { const hh = h(); const dd = c.computeDasha(hh, birth); return { daily: c.computeDailyBundle(hh, dd, birth, body.targetDateISO || null), text: "" }; }
+    case "/api/daily": { const hh = h(); const dd = c.computeDasha(hh, birth); return { daily: c.computeDailyBundle(hh, dd, birth, body.targetDateISO || null, nowPlaceOf(body)), text: "" }; }
     case "/api/remedy-plan": { const hh = h(); const rm = await import("../worker/src/remedy.js"); return { result: rm.computeRemedyPlan(hh, c.computeFullReport(hh, birth), birth) }; }
     case "/api/ask": case "/api/ask-ai": case "/api/ask-deep": { const hh = h(); const ask = await import("../worker/src/ask.js"); const cat = ask.classifyQuestion(body.question || "", body.lastTopic || ""); const d = c.computeConsultation(hh, birth, cat); const r = ask.buildAskAnswer(hh, d.dashaData, body.question || "", { ...d, category: cat, name: birth.name }); return { category: r.category, label: r.label, answer: r.answer, ai: false }; }
-    case "/api/engine": { const eng = await import("../src/engine.js"); return { result: eng[body.fn](...(body.args || [])) }; } // பிரச்னம் (calcPrashnaChart) — முகப்பு ஓடு நடை (2026-12-04)
+    case "/api/muhurta-month": { const z = place.okZone(body.tz) ? body.tz : ""; const offOn = (d) => (z ? place.zoneOffsetHours(z, body.year, body.month + 1, d, 6, 0) : 5.5); const fits = place.placeFits(body.lat, body.lon, offOn(15));
+      return { result: c.computeMonthMuhurta(body.year, body.month, fits ? body.lat : 13.0827, fits ? body.lon : 80.2707, body.birthNakIdx ?? null, body.birthMoonRashi ?? null, fits && z ? offOn : null) }; }
+    case "/api/engine": { const eng = await import("../src/engine.js"); const a = body.args || []; const p = place.okZone(body.tz) ? place.placeWithZone(a[0], a[1], body.tz) : null; if (p) { a[0] = p.lat; a[1] = p.lon; } eng.setEngineTimezone(p ? p.tzOffset : 5.5); const result = eng[body.fn](...a); eng.setEngineTimezone(5.5); return { result }; } // பிரச்னம் (calcPrashnaChart) — முகப்பு ஓடு நடை (2026-12-04)
     case "/api/festivals": case "/api/vratham": return { result: [] };
     case "/api/porutham": { const g = (o) => ({ ...o, lat: Number.isFinite(Number(o.lat)) ? Number(o.lat) : NaN, lon: Number.isFinite(Number(o.lon)) ? Number(o.lon) : NaN, tzOffset: 5.5 }); return { result: c.computePorutham(g(body.bride || {}), g(body.groom || {}), body.ayanamsaKey || "lahiri", { brideTime: !!(body.bride && body.bride.timeGiven), groomTime: !!(body.groom && body.groom.timeGiven) }) }; }
     case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
@@ -49,6 +53,9 @@ try {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text().slice(0, 200)); });
   await page.route(/^https:\/\/[^/]*(googleapis|gstatic|firebaseapp|firebaseio|google\.com|openstreetmap|nominatim)/, (r) => r.abort());
+  // ஊர்த் தேடல் (OSM) — சோதனையில் ஒரே ஒரு போலி முடிவு (சிங்கப்பூர்); வெளிச் சேவை அழைக்கப்படுவதில்லை
+  await page.route(/nominatim\.openstreetmap\.org\/search/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify([{ display_name: "Singapore", name: "Singapore", lat: "1.3521", lon: "103.8198", address: { city: "Singapore", country: "Singapore", country_code: "sg" } }]) }));
   await page.route("**/api/**", async (route) => {
     const req = route.request(); const u = new URL(req.url()); let body = {}; try { body = JSON.parse(req.postData() || "{}"); } catch (_) {}
     try { const out = await handle(u.pathname, body); await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(out) }); }
@@ -89,7 +96,38 @@ try {
   await page.locator("[data-wa-card] [data-wa-subscribe]").waitFor({ timeout: 30000 }).catch(() => {}); // நிலை அழைப்பு Firebase token காத்திருப்பால் தாமதிக்கலாம்
   ok(await page.locator("[data-wa-card] [data-wa-subscribe]").count() === 1, "account: WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா அட்டை + சந்தா பொத்தான்");
   ok(await page.locator("[data-wa-card] [data-wa-phone]").count() === 1 && await page.locator("[data-wa-card] [data-wa-fmt]").count() === 2, "account: WhatsApp எண் புலம் + 2 வடிவப் பொத்தான்");
-  await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
+  // தற்போது வசிக்கும் ஊர் (2026-12-05): கணக்கு → ஊர்த் தேடல் → தேர்வு → முகப்பு அட்டை, தினப்பலன், நாட்காட்டி நாள் விவரம், ஜாமக்கோள் — அந்த ஊரின்
+  // உதயம், ராகு காலம், திதி முடியும் நேரம் (எதிர்பார்ப்பு = அதே பொதுப் பஞ்சாங்கக் கணக்கு, சிங்கப்பூர் +8); பின் நீக்கம் → பிறந்த ஊருக்கே.
+  {
+    const eng = await import("../src/engine.js"); const { dayPanchang } = await import("../src/components/panchang-lite.js");
+    const SG = { lat: 1.3521, lon: 103.8198, tz: "Asia/Singapore" };
+    const expectFor = (d0) => { const mu = eng.calcMuhurtham(d0, SG.lat, SG.lon, 8), dp = dayPanchang(d0, SG.lat, SG.lon, 8); const [a, b] = mu.rahuKalam.split(" — "); return { sunrise: mu.sunrise, rahu: `${a}-${b}`, tithiEnd: (/\d\d:\d\d/.exec(dp.tithiUntil) || [""])[0] }; };
+    const norm = (t) => String(t || "").replace(/\s*[–—-]\s*/g, "-");
+    const shows = async (sel, e, label) => { const t = norm(await page.locator(sel).first().textContent()); ok(t.includes(e.sunrise) && t.includes(e.rahu) && t.includes(e.tithiEnd), `${label}: Singapore sunrise ${e.sunrise}, rahu ${e.rahu}, tithi until ${e.tithiEnd || "—"}`); };
+    ok((await page.locator("[data-now-place-card]").count()) === 1 && (await page.locator("[data-now-place-unset]").count()) === 1, "account: தற்போது வசிக்கும் ஊர் அட்டை (அமைக்கவில்லை)");
+    await page.locator("[data-now-place-input]").fill("Singapore"); await page.locator("[data-now-place-result]").first().waitFor({ timeout: 15000 });
+    await page.locator("[data-now-place-result]").first().click(); await page.locator("[data-now-place-name]").waitFor({ timeout: 5000 });
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("jn_now_place") || "null"));
+    ok(/Singapore/.test((await page.locator("[data-now-place-name]").textContent()) || "") && saved && saved.tz === "Asia/Singapore" && Math.abs(saved.lat - 1.3521) < 1e-3 && Math.abs(saved.lon - 103.8198) < 1e-3, "account: ஊர் சேமிக்கப்பட்டது (jn_now_place: சிங்கப்பூர் + அதன் மண்டலம்)");
+    const sgDay = () => { const n = place.placeClock(SG).now; return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+    const eToday = expectFor(sgDay());
+    await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
+    ok(/Singapore/.test((await page.locator("[data-home-place]").textContent()) || ""), "home: அட்டையில் ஊர்ப் பெயர்");
+    if ((await page.locator("[data-home-today] .sa-more-box").count()) === 0) await page.locator("[data-home-today-head]").click();
+    await page.locator("[data-home-today] .sa-more-box").waitFor({ timeout: 5000 }); await shows("[data-home-today]", eToday, "home card");
+    await page.locator("[data-home-today-head]").click(); // மீண்டும் மடக்கு (பின்வரும் நடை இயல்பு நிலையை எதிர்பார்க்கிறது)
+    await nav().nth(1).click(); await settled(); await page.locator("[data-daily-card=panchang] button").first().click(); await page.waitForTimeout(300);
+    await shows("body", eToday, "daily"); ok(/Singapore/.test((await page.textContent("body")) || ""), "daily: நேரங்கள் எந்த ஊருக்கு என்ற வரி"); await bad("daily (now place)");
+    await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
+    await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").click(); await settled();
+    { const n = new Date(); await shows("body", expectFor(new Date(n.getFullYear(), n.getMonth(), n.getDate())), "calendar day detail"); } await bad("calendar (now place)");
+    await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 }); await page.locator("[data-home-today-head]").click();
+    // நீக்கம் → பிறந்த ஊருக்கே (முகப்பு அட்டையில் ஊர்ப் பெயர் இல்லை)
+    await nav().nth(4).click(); await settled(); await page.locator("[data-now-place-clear]").click();
+    ok((await page.locator("[data-now-place-unset]").count()) === 1 && (await page.evaluate(() => localStorage.getItem("jn_now_place"))) === null, "account: ஊர் நீக்கம் → அமைக்கவில்லை");
+    await nav().nth(0).click(); await page.locator(".home-v3").waitFor({ timeout: 30000 });
+    ok((await page.locator("[data-home-place]").count()) === 0, "home: நீக்கிய பின் ஊர்ப் பெயர் இல்லை (பிறந்த ஊர்)");
+  }
   // ராசி & நட்சத்திரம் கண்டறி (2026-12-03) — பொதுக் கருவி, சாதனத்திலேயே கணக்கு
   // ஜாமக்கோள் — முகப்பு ஓடு → தனித் திரை (2026-12-04): ஆருடம் தேர்வு → தீர்ப்பு → பின் → முகப்பு
   await page.locator("[data-home-service=jamakkol]").click(); await page.locator("[data-jk-card]").waitFor({ timeout: 15000 });

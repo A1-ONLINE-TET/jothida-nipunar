@@ -8,7 +8,8 @@
 // ═══════════════════════════════════════════════════════════════════
 // நூலகம் cron பாதையில் மட்டும் (dynamic import) — சோதனைகள் worker/node_modules இல்லாமலும் push.js-ஐ இறக்கலாம்; wrangler bundle-இல் சேரும்
 const loadPush = () => import("@block65/webcrypto-web-push");
-import { getTodayTranist, calcMuhurtham, calcTaraBala, civilNow, generateHoroscope, NAKSHATRAS, RASHIS } from "../../src/engine.js";
+import { getTodayTranist, calcMuhurtham, calcTaraBala, civilNow, generateHoroscope, setEngineTimezone, NAKSHATRAS, RASHIS } from "../../src/engine.js";
+import { placeClock, storedGeo } from "./place.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 
@@ -26,18 +27,17 @@ export async function pushStatus(env, uid) {
   return { enabled: true, publicKey: env.VAPID_PUBLIC_KEY, prefs: rec ? rec.prefs : null };
 }
 
-// body: { subscription: {endpoint, keys:{p256dh, auth}}, prefs: {morning, evening}, lang, geo: {lat, lon}, nakIdx, moonRashiIdx, name }
+// body: { subscription: {endpoint, keys:{p256dh, auth}}, prefs: {morning, evening}, lang, geo: {lat, lon, tz?}, nakIdx, moonRashiIdx, name }
 export async function pushSubscribe(env, uid, body) {
   if (!pushEnabled(env)) return { ok: false, error: "disabled" };
   const sub = body && body.subscription;
   if (!sub || typeof sub.endpoint !== "string" || !/^https:\/\//.test(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return { ok: false, error: "bad subscription" };
   const prefs = { morning: !!(body.prefs && body.prefs.morning), evening: !!(body.prefs && body.prefs.evening) };
   if (!prefs.morning && !prefs.evening) { await env.RL.delete(KEY(uid)); return { ok: true, prefs }; }
-  const lat = Number(body.geo && body.geo.lat), lon = Number(body.geo && body.geo.lon);
   const rec = {
     sub: { endpoint: clamp(sub.endpoint, 600), expirationTime: null, keys: { p256dh: clamp(sub.keys.p256dh, 200), auth: clamp(sub.keys.auth, 100) } },
     prefs, lang: ["ta", "en", "hi"].includes(body.lang) ? body.lang : "ta",
-    geo: Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : { lat: 13.08, lon: 80.27 },
+    geo: storedGeo(body.geo) || { lat: 13.08, lon: 80.27 }, // தற்போது வசிக்கும் ஊர் இருந்தால் அது (+ அதன் மண்டலம் `tz`); இல்லையேல் பிறந்த ஊர்
     nakIdx: Number.isInteger(body.nakIdx) && body.nakIdx >= 0 && body.nakIdx < 27 ? body.nakIdx : null,
     moonRashiIdx: Number.isInteger(body.moonRashiIdx) && body.moonRashiIdx >= 0 && body.moonRashiIdx < 12 ? body.moonRashiIdx : null,
     name: clamp(body.name, 40), updatedAt: Date.now(),
@@ -78,21 +78,26 @@ export function tithiChangeTime(dateObj, lat, lon) {
   } catch (_) { return null; }
 }
 
-export function morningMessage(rec, now = civilNow()) {
-  const { lat, lon } = rec.geo || { lat: 13.08, lon: 80.27 };
-  const today = getTodayTranist(lat, lon, null, "lahiri");
-  const mh = calcMuhurtham(today.dateObj, lat, lon);
-  const tc = tithiChangeTime(today.dateObj, lat, lon);
-  // 2026-12-04 (இணைப்பு ஆடிட்): திதி/நட்சத்திரம் = உதய காலம் (முகப்பு, தினப்பலன், "… வரை" நேரத்தின் அதே அடிப்படை) — முன்பு அனுப்பும் கணத்தின் (06:00) மதிப்பு
-  try { const d0 = today.dateObj; const hs = generateHoroscope(`${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`, mh.sunrise, lat, lon, true, "lahiri"); if (hs && hs.tithi) { today.tithi = hs.tithi; today.nakshatra = hs.nakshatra; } } catch (_) { /* இப்போதைய மதிப்பு */ }
-  const parts = [`${today.tithi}${tc ? ` (${tc.nextDay ? "மறுநாள் " : ""}${tc.time} வரை, பின் ${tc.next})` : ""} · ${today.nakshatra}`];
-  if (mh.abhijit) parts.push(`நல்ல நேரம் ${mh.abhijit}`);
-  parts.push(`ராகு காலம் ${mh.rahuKalam}`);
-  let personal = "";
-  const todayNak = NAKSHATRAS.indexOf(today.nakshatra);
-  if (rec.nakIdx != null && todayNak >= 0) { const tb = calcTaraBala(rec.nakIdx, todayNak); if (tb && tb.mood === "bad") personal = ` · ${tb.name} — கவனம்`; else if (tb && tb.mood === "good") personal = ` · ${tb.name} — நல்லது`; }
-  if (rec.moonRashiIdx != null) { const mr = RASHIS.indexOf(today.moonRashi); if (mr >= 0 && ((mr - rec.moonRashiIdx + 12) % 12) + 1 === 8) personal += " · உங்களுக்குச் சந்திராஷ்டமம்"; }
-  return { title: `இன்றைய பஞ்சாங்கம் — ${dateLine(today.dateObj)}`, body: parts.join(" · ") + personal, url: "/?open=daily", tag: "jn-morning" };
+// இடம் + கடிகாரம் ஒரே மண்டலம் (2026-12-05): சந்தாவின் இடம் (தற்போது வசிக்கும் ஊர் / பிறந்த ஊர்) அதன் மண்டலத்தில் — place.js `placeClock`
+export function morningMessage(rec, nowMs = Date.now()) {
+  const pc = placeClock(rec.geo, nowMs);
+  const { lat, lon } = pc;
+  setEngineTimezone(pc.tzOffset);
+  try {
+    const today = getTodayTranist(lat, lon, pc.tomorrow ? pc.day : null, "lahiri");
+    const mh = calcMuhurtham(today.dateObj, lat, lon);
+    const tc = tithiChangeTime(today.dateObj, lat, lon);
+    // 2026-12-04 (இணைப்பு ஆடிட்): திதி/நட்சத்திரம் = உதய காலம் (முகப்பு, தினப்பலன், "… வரை" நேரத்தின் அதே அடிப்படை) — முன்பு அனுப்பும் கணத்தின் (06:00) மதிப்பு
+    try { const d0 = today.dateObj; const hs = generateHoroscope(`${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`, mh.sunrise, lat, lon, true, "lahiri"); if (hs && hs.tithi) { today.tithi = hs.tithi; today.nakshatra = hs.nakshatra; } } catch (_) { /* இப்போதைய மதிப்பு */ }
+    const parts = [`${today.tithi}${tc ? ` (${tc.nextDay ? "மறுநாள் " : ""}${tc.time} வரை, பின் ${tc.next})` : ""} · ${today.nakshatra}`];
+    if (mh.abhijit) parts.push(`நல்ல நேரம் ${mh.abhijit}`);
+    parts.push(`ராகு காலம் ${mh.rahuKalam}`);
+    let personal = "";
+    const todayNak = NAKSHATRAS.indexOf(today.nakshatra);
+    if (rec.nakIdx != null && todayNak >= 0) { const tb = calcTaraBala(rec.nakIdx, todayNak); if (tb && tb.mood === "bad") personal = ` · ${tb.name} — கவனம்`; else if (tb && tb.mood === "good") personal = ` · ${tb.name} — நல்லது`; }
+    if (rec.moonRashiIdx != null) { const mr = RASHIS.indexOf(today.moonRashi); if (mr >= 0 && ((mr - rec.moonRashiIdx + 12) % 12) + 1 === 8) personal += " · உங்களுக்குச் சந்திராஷ்டமம்"; }
+    return { title: `${pc.tomorrow ? "நாளைய" : "இன்றைய"} பஞ்சாங்கம் — ${dateLine(today.dateObj)}`, body: parts.join(" · ") + personal, url: "/?open=daily", tag: "jn-morning" };
+  } finally { setEngineTimezone(5.5); }
 }
 
 // நாளைய விரதம் / பண்டிகை — இல்லையெனில் null

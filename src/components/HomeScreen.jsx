@@ -74,7 +74,9 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
   const toggleMore = () => setMore((v) => { const n = !v; try { localStorage.setItem("jn_home_more", n ? "1" : "0"); } catch {} return n; });
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
 
-  const status = nowStatus(today, now, { t, tGowri });
+  // தற்போது வசிக்கும் ஊர் அமைத்திருந்தால் (today.clockOff) "இப்போது" = அந்த ஊரின் கடிகாரம் — அட்டையின் நேரங்களின் அதே மண்டலம்
+  const placeNow = today && Number.isFinite(today.clockOff) ? new Date(now.getTime() + (today.clockOff * 60 + now.getTimezoneOffset()) * 60000) : now;
+  const status = nowStatus(today, placeNow, { t, tGowri });
   const paksha = today && today.tithi !== "பௌர்ணமி" && today.tithi !== "அமாவாசை" ? tPhase(today.waxing ? "வளர்பிறை" : "தேய்பிறை") : "";
   const weekdayTxt = today ? (lang === "ta" ? kizhamai(today.weekday) : tWeekday(today.weekday)) : "";
   const dateLine = today ? `${weekdayTxt}, ${today.greg}${today.tamil ? ` · ${tMonth(today.tamil.month)} ${today.tamil.day}` : ""}` : "";
@@ -134,7 +136,7 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
               <span className="sa-p-cal"><CalendarDays size={22} strokeWidth={2.2} /></span>
               <div className="sa-p-title">
                 <h2>{t("home.today.title")}</h2>
-                <p>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}</p>
+                <p>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}{today.place ? <> · <span data-home-place data-no-tx style={{ whiteSpace: "nowrap" }}>{today.place.split(",")[0].trim()}</span></> : null}</p>
               </div>
               <button className="sa-share" data-home-share aria-label={t("common.share")} onClick={share}><Share2 size={18} strokeWidth={2.2} /></button>
             </div>
@@ -174,6 +176,8 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
                   today.yamagandam ? [t("pan.yama"), spaced(today.yamagandam), "bad"] : null,
                   today.kuligai ? [t("pan.kuligai"), spaced(today.kuligai), "bad"] : null,
                   today.abhijit ? [t("daily.abhijit"), spaced(today.abhijit), "good"] : null,
+                  today.dp ? [t("pan.tithi"), `${tTithi(today.dp.tithi)} — ${today.dp.tithiUntil}`] : null,
+                  today.dp ? [t("pan.nakshatra"), `${tNak(today.dp.nakshatra)} — ${today.dp.nakUntil}`] : null,
                   [t("pan.yogam"), tYogam(today.yogam)], [t("pan.karanam"), tKaranam(today.karanam)],
                   [t("daily.moonRashiLabel"), tRashi(today.moonRashi)],
                   [t("pan.sunriseSunset"), `${today.sunrise} – ${today.sunset}`],

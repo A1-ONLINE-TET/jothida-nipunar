@@ -47,6 +47,8 @@ Browser (thin client, src/)  ──Firebase idToken──▶  Cloudflare Worker 
 | `src/components/names-data.js` | குழந்தைப் பெயர்ப் பட்டியல்: ஒலிவாரி ஆண்/பெண், ஒவ்வொன்றிலும் மூன்று நடை (`n` நவீனம், `c` நடுத்தரம், `t` பாரம்பரியம்); `SOUND_FAMILIES` = ஒரே தமிழ் எழுத்தைப் பகிரும் ஒலிகள் (திரை இணைத்துக் காட்டும்; ஒரு பெயர் குடும்பத்தில் ஒரு முறை மட்டும்). பொதுத் தரவு | ⚠ மாற்றினால் `node scripts/test-names.mjs` |
 | `src/components/tools-data.js` | பொது அட்டவணைகள்: கௌரி பஞ்சாங்கம், வார சூலம், நட்சத்திர பாத எழுத்துக்கள், எண் கணிதம் | ⚠ ஆதாரத்துடன் சரிபார்த்தவை — மாற்றும்போது மீண்டும் சரிபார் |
 | `src/almanac.js` | client public panchangam re-exports | அரிதாக |
+| `src/now-place.js` | **"தற்போது வசிக்கும் ஊர்"** (2026-12-05): சாதனச் சேமிப்பு `jn_now_place` = `{name, lat, lon, tz}`, மண்டல offset/கடிகாரம் (`zoneOffsetAt/On`, `zoneClock`), `zoneForPlace`, `placeFits` — பொதுத் தரவு மட்டும் | "இன்று" இடம் மாற்றும்போது |
+| `worker/src/place.js` | **இடம் + கடிகாரம் ஒரே மண்டலம்** (சேவையகம்): `zoneOffsetHours`, `placeWithZone` (பொருந்தாவிட்டால் சென்னை + IST + குறிப்பு), `placeClock` / `storedGeo` (அறிவிப்பு, WhatsApp) | "இன்று" endpoint சேர்க்கும்போது |
 | `src/api.js` | server bridge | endpoint சேர்க்கும்போது |
 | `worker/src/report-text.js` | **முழு அறிக்கையின் விளக்க உரைகள்** (2026-12-02): 12 லக்ன/சந்திர ராசி இயல்பு, 27 நட்சத்திரம், 7 கிழமை, 16 திதி, 27 யோகம், 11 கரணம், 12 வீடு, 9 கிரகம், **144 பாவாதிபதி × வீடு** (பராசர அத். 24), 7 நிலை (ஆட்சி/உச்சம்…), 9 தசை நாதன் + 12 வீடு + புக்தி உறவு — ஜோதிடர் சொல்வது போன்ற தமிழ்; கணக்கு இல்லை | ⚠ உரை மாற்றினால் `node scripts/test-report.mjs` (Latin இல்லை, kind-tone விதிகள் உரையை மாற்றக் கூடாது — "சவால்/விபத்து/பலவீனம்/தோல்வி" சொற்களைச் சேர்க்காதே) |
 | `worker/src/report-doc.js` | **முழு ஜாதக அறிக்கை ஆவணம்** `buildFullReportDoc(h, birth, {now})` → `{title, name, meta, chapters[]}` (16 அதிகாரம் — 2026-12-04 முதல் `psych` ஆளுமை அதிகாரம் லக்னத்துக்குப் பின்; section = `{title, blocks:[{type: paras|list|table|boxes|chart}]}`) — engine மதிப்புகள் + report-text உரைகள்; AI இல்லை; `/api/report/full` | ⚠ மாற்றினால் `test-report.mjs`; புதிய அதிகாரம் = chapters-இல் ஒரு push |
@@ -598,7 +600,7 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
   (உ) உப நட்சத்திராதிபதி, வர்க்க ராசி = துல்லிய பாகையிலிருந்து; (ஊ) திதிப் பெயர் எழுத்து வடிவம் = engine பட்டியல் (த்விதியை, ஷஷ்டி, த்வாதசி, சதுர்தசி, பௌர்ணமி/அமாவாசை தனித்தனி).
 - **(எ) சனியின் கட்டம் ஒரே பட்டியல்:** சந்திரனிலிருந்து 12/1/2 = ஏழரைச் சனி (விரய/ஜென்ம/பாத), 8 = அஷ்டமச் சனி, 4 = அர்த்தாஷ்டமச் சனி, 7 = கண்டகச் சனி — `calcSadeSati` (`active`, `isEzharai`) = `calcPlanetTransitAnalysis` (`isSadeSati/isAshtama/isArdhashtama/isKandaka`); "ஏழரைச் சனி" என்ற பெயர்/லேபிள் 12/1/2-க்கு மட்டும், மற்றவை அவற்றின் பெயரில் (புதிய திரையில் `isEzharai` பார்த்து);
   (ஏ) கோசார நிறம் (சனி/ராகு/கேது) = 3, 6, 11 சுபம் — எந்தப் புதிய இடத்திலும் வேறு பட்டியல் வேண்டாம்; (ஐ) தாரைப் பெயர்கள் = `TARA_TYPES`; (ஒ) "ஒரு மாதம்" என்று நாட்காட்டி மாதப் பெயரில் காட்டினால் `computePeriodForecast(..., days)` = அந்த மாதத்தின் நாட்கள்;
-  (ஓ) சேவையகத்தில் `new Date()` வேண்டாம் — `civilNow()`; `computeRemedyPlan`/`computeMonthMuhurta` engine மண்டலத்தை IST ஆக்கும் → அவற்றுக்குப் பின் "இப்போது" தேவைப்பட்டால் `useZone(birth)` மீண்டும்; (ஔ) இடம் + கடிகாரம் ஒரே மண்டலம் (`/api/muhurta-month` `tz`; பொருந்தாவிட்டால் சென்னை).
+  (ஓ) சேவையகத்தில் `new Date()` வேண்டாம் — `civilNow()`; `computeRemedyPlan`/`computeMonthMuhurta` engine மண்டலத்தை IST ஆக்கும் → அவற்றுக்குப் பின் "இப்போது" தேவைப்பட்டால் `useZone(birth)` மீண்டும்; (ஔ) இடம் + கடிகாரம் ஒரே மண்டலம் (`worker/src/place.js` `placeWithZone` — `/api/muhurta-month` `tz`, `/api/daily` `nowTz`, ஜாமக்கோள், பிரச்னம், அறிவிப்பு/WhatsApp; பொருந்தாவிட்டால் சென்னை + குறிப்பு).
 - **தனி ஏஜென்ட் ஆடிட் (இரண்டாம் சுற்று):** 10 கண்டுபிடிப்பு #19–28 அதே ஆவணத்தில்; சோதனை பகுதி 6.
 - **Swiss பாதைச் சோதனை:** `test-audit-links.mjs` பகுதி 1 backend JSON-ஐப் போலி செய்து (`synthBackend`) in-Worker பாதையுடன் ஒப்பிடுகிறது — `parseBackendResponse` அல்லது `horoscope_api.py` மாற்றினால் இதை ஓட்டு. `jothida-api/app.py` 2026-12-05 ஒத்திசைக்கப்பட்டது (இந்த session-இல் repo இணைக்கப்பட்டது; commit `e745882`, `7ca92ed`).
 
@@ -611,7 +613,11 @@ Pages + Worker இரண்டையும் மீண்டும் build+dep
 - **பொருத்தம் = Swiss** (`computePorutham(..., { swiss })`); **ஷட்பலம்:** திக் பலம் = பலமற்ற புள்ளியிலிருந்து வில் ÷ 3 (MC/லக்னம் பாகை), சேஷ்டா பலம் = சேஷ்டா கேந்திரம் ÷ 3
   (B.V. Raman "Graha and Bhava Balas" — archive.org; உதாரணக் கணக்கு golden) — `docs/calc/03-strength.md`. வேக-ஏணி/முழு-ராசி முறைக்குத் திரும்பாதே.
 - **ஆதாரம் இல்லாதது ஊகிக்கப்படவில்லை:** பராசர சர தசை இரண்டாம் சுழற்சி (கட்டுரையில் இல்லை) → `parachara.ended` ஒரு வரி.
-- செய்யாதது (தனி வேலை): "தற்போது வசிக்கும் ஊர்" — `docs/calc/audit-2026-12-04-links.md` திறந்தவை.
+- **"தற்போது வசிக்கும் ஊர்" (2026-12-05 — செய்யப்பட்டது):** கணக்குப் பக்கத்தில் விருப்ப அமைப்பு (`AccountExtras.jsx` `data-now-place-card`; ஊர்ப் பெயர்த் தேடல் மட்டும் — **இருப்பிட அனுமதி கேட்காதே**;
+  சாதனம் `jn_now_place` + கணக்கின் மேகப் பிரதி `nowPlace`). **விதி (மீறாதே):** "இன்று/இப்போது" கணக்கு எதுவும் `resolveBirthGeo`-ஐ நேரடியாகப் பயன்படுத்தக் கூடாது — `nowGeo()` / `nowGeo("birth")` + `nowClock()` (App.jsx);
+  ஜாதகக் கணக்கு எதுவும் `nowGeo`-ஐப் பயன்படுத்தக் கூடாது (பிறந்த இடம் மட்டும்). சாதனக் கணக்கில் மண்டலத்தை எப்போதும் கொடு (`calcMuhurtham(…, off)`, `dayPanchang(…, off)`, `generateHoroscope(…, off)`, `calcCurrentHorai(…, off)`).
+  சேவையகம்: `/api/daily` `nowLat/nowLon/nowTz` → `computeDailyBundle(…, nowPlace)` ("இன்று" பகுதி மட்டும் நகரும்; தசை/தாரா/சந்திராஷ்டம அடிப்படை பிறப்பிலிருந்து), `/api/engine` `tz` (பிரச்னம்), அறிவிப்பு/WhatsApp `geo.tz` → `placeClock`.
+  அமைக்காதவருக்கு எல்லாம் முன்பு போலவே. முகப்பு அட்டையின் திதி/நட்சத்திரம்/யோகம்/கரணம் இப்போது உதய காலம் + "மேலும்" பெட்டியில் முடியும் நேரம். ஆவணம் `docs/calc/07-daily.md`, `11-muhurta-calendar.md`; சோதனை `test-audit-links.mjs` பகுதி 7, `ui-smoke.mjs`.
 
 ## ⚠️ Gotchas
 - Worker JSON-ல் Date → ISO string ஆகும்; `api.js`-ன் `reviveDates()` client-ல்

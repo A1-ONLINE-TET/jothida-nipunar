@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle, MapPin } from "lucide-react";
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import { payStatus, payFor, isTwa } from "../pay.js";
@@ -39,7 +39,9 @@ const LINK_ERR_KEY = {
   failed: "acct.err.failed",
 };
 
-export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {}, pushExtra = null }) {
+// nowPlace / onNowPlace / searchPlaces / zoneFor — "தற்போது வசிக்கும் ஊர்" (2026-12-05): ஊர்ப் பெயர்த் தேடல் மட்டும் (இருப்பிட அனுமதி கேட்பதில்லை);
+// தேர்ந்ததும் சேமிப்பு (App.jsx `pickNowPlace` → சாதனம் `jn_now_place` + கணக்கின் மேகப் பிரதி). zoneFor(முடிவு) → மண்டலப் பெயர் ("" = கண்டறிய முடியவில்லை).
+export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {}, pushExtra = null, nowPlace = null, onNowPlace = null, searchPlaces = null, zoneFor = null }) {
   const { lang, t, setLang } = useLang();
   // கைபேசி அறிவிப்புகள் (2026-12-02): சேவையகம் enabled எனில் மட்டும் toggle-கள்; prefs சேவையகத்தில்
   const [push, setPush] = useState({ loaded: false, enabled: false, publicKey: "", prefs: null });
@@ -111,6 +113,38 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
     } catch (_) { setWaMsg({ kind: "bad", text: t("acct.wa.fail") }); }
     finally { setBusy(""); }
   };
+  // ── தற்போது வசிக்கும் ஊர் ──
+  const [npEdit, setNpEdit] = useState(false);
+  const [npText, setNpText] = useState("");
+  const [npResults, setNpResults] = useState(null); // null = தேடவில்லை; [] = கிடைக்கவில்லை
+  const [npSearching, setNpSearching] = useState(false);
+  const [npMsg, setNpMsg] = useState(null);
+  const npTimer = useRef(null), npSeq = useRef(0), npResync = useRef(false);
+  useEffect(() => () => { if (npTimer.current) clearTimeout(npTimer.current); }, []);
+  const npType = (val) => {
+    setNpText(val); setNpMsg(null); setNpResults(null);
+    if (npTimer.current) clearTimeout(npTimer.current);
+    if (val.trim().length < 3 || !searchPlaces) { setNpSearching(false); return; }
+    setNpSearching(true);
+    const seq = ++npSeq.current;
+    npTimer.current = setTimeout(async () => { let r = []; try { r = (await searchPlaces(val)) || []; } catch (_) { r = []; } if (seq === npSeq.current) { setNpResults(r.slice(0, 6)); setNpSearching(false); } }, 500);
+  };
+  const npPick = (r) => {
+    const tz = zoneFor ? zoneFor(r) : "";
+    const saved = tz && onNowPlace ? onNowPlace({ name: r.shortLabel || r.displayName || npText, lat: r.lat, lon: r.lon, tz }) : null;
+    if (!saved) { setNpMsg({ kind: "bad", text: t("acct.now.badZone") }); return; }
+    npResync.current = true;
+    setNpEdit(false); setNpText(""); setNpResults(null); setNpMsg({ kind: "good", text: t("acct.now.saved") });
+  };
+  const npClear = () => { if (onNowPlace) onNowPlace(null); npResync.current = true; setNpEdit(false); setNpText(""); setNpResults(null); setNpMsg({ kind: "", text: t("acct.now.cleared") }); };
+  // ஊர் மாறியதும் இயக்கத்திலுள்ள அறிவிப்பு / WhatsApp சந்தாவின் இடமும் மாற வேண்டும் (அனுமதி ஏற்கனவே உள்ளபோது மட்டும்; அமைதியாக)
+  const geoKey = pushExtra && pushExtra.geo ? `${pushExtra.geo.lat},${pushExtra.geo.lon},${pushExtra.geo.tz || ""}` : "";
+  useEffect(() => {
+    if (!npResync.current || !pushExtra || !pushExtra.geo) return;
+    npResync.current = false;
+    try { if (push.enabled && push.prefs && pushSupported() && Notification.permission === "granted") enablePush(push.prefs, { lang, ...pushExtra }, push.publicKey).catch(() => {}); } catch (_) { /* ignore */ }
+    if (wa.enabled && wa.sub && wa.sub.active) apiWaUpdate({ geo: pushExtra.geo }).catch(() => {});
+  }, [geoKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [info, setInfo] = useState(accountInfo);
   const [canLink, setCanLink] = useState(false);
   const [busy, setBusy] = useState("");
@@ -172,6 +206,40 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
           </button>
         ))}
       </div>
+
+      {onNowPlace && (
+        <div data-now-place-card style={{ ...card, marginTop: 14, padding: 16 }}>
+          <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><MapPin size={17} /> {t("acct.now.title")}</div>
+          <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#3b4a66" }}>{t("acct.now.sub")}</div>
+          {nowPlace && !npEdit ? (
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+              <b data-now-place-name data-no-tx style={{ flex: "1 1 160px", minWidth: 0, fontSize: 14.5, color: "#1b3a6b", overflowWrap: "anywhere" }}>{nowPlace.name}</b>
+              <button type="button" data-now-place-change onClick={() => { setNpEdit(true); setNpMsg(null); }} style={{ ...pill(false), minHeight: 38, padding: "0 14px" }}>{t("acct.now.change")}</button>
+              <button type="button" data-now-place-clear onClick={npClear} style={{ ...pill(false), minHeight: 38, padding: "0 14px", color: "#d32f2f", borderColor: "#f8d2cf" }}>{t("acct.now.clear")}</button>
+            </div>
+          ) : (
+            <div style={{ marginTop: 12 }}>
+              {!nowPlace && <div data-now-place-unset style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6, marginBottom: 8 }}>{t("acct.now.unset")}</div>}
+              <input data-now-place-input type="text" autoComplete="off" value={npText} placeholder={t("acct.now.placeholder")} aria-label={t("acct.now.title")} onChange={(e) => npType(e.target.value)}
+                style={{ width: "100%", minHeight: 44, padding: "0 12px", borderRadius: 10, border: "1px solid #e8dccd", fontFamily: "inherit", fontSize: 15, color: "#1f2d4d", background: "#fff", boxSizing: "border-box" }} />
+              {npSearching && <div style={{ fontSize: 12.5, color: "#3b4a66", marginTop: 6 }}>{t("common.searching")}</div>}
+              {npResults && npResults.length === 0 && !npSearching && <div style={{ fontSize: 12.5, color: "#5a6478", marginTop: 6 }}>{t("acct.now.none")}</div>}
+              {npResults && npResults.length > 0 && (
+                <div data-no-tx style={{ marginTop: 6, border: "1px solid #efe4d6", borderRadius: 12, overflow: "hidden", background: "#fff" }}>
+                  {npResults.map((r, i) => (
+                    <button key={i} type="button" data-now-place-result onClick={() => npPick(r)} style={{ ...rowBtn, display: "block", minHeight: 48, padding: "8px 12px", borderTop: i ? "1px solid #f6efe6" : "none" }}>
+                      <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "#1b3a6b", overflowWrap: "anywhere" }}>{r.shortLabel}</span>
+                      <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#5a6478", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.displayName}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {nowPlace && <button type="button" onClick={() => { setNpEdit(false); setNpText(""); setNpResults(null); setNpMsg(null); }} style={{ ...pill(false), minHeight: 38, padding: "0 14px", marginTop: 10 }}>{t("acct.cancel")}</button>}
+            </div>
+          )}
+          {npMsg && <div data-now-place-msg style={note(npMsg.kind)}>{npMsg.text}</div>}
+        </div>
+      )}
 
       {(canLink || info.linked) && (
         <div data-sync-card style={{ ...card, marginTop: 14, padding: 16 }}>

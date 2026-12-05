@@ -278,5 +278,69 @@ function synthBackend(h, { exactNodes = true, oldTithi = false } = {}) {
     ok("full report: current dasha/bhukti sentence = dasha tree at civil now", nOk); }
 }
 
+// ── 7. தற்போது வசிக்கும் ஊர் (2026-12-05): "இன்று" பகுதி அந்த ஊருக்கு, ஜாதகப் பகுதி பிறந்த இடத்திலிருந்தே ─────────────
+// தினப்பலன் (சிங்கப்பூர்) = அதே ஊரின் மாத நாட்காட்டி = சாதனத்தில் கணக்கிடும் முகப்பு/நாட்காட்டி மதிப்புகள் (calcMuhurtham, dayPanchang).
+{
+  const place = await import("../worker/src/place.js");
+  const { dayPanchang } = await import("../src/components/panchang-lite.js");
+  const push = await import("../worker/src/push.js");
+  // இடம் + கடிகாரம் ஒரே மண்டலம்
+  const SG = place.placeWithZone(1.3521, 103.8198, "Asia/Singapore", { y: 2026, m: 12, d: 10 });
+  ok("now place: Singapore → its own zone (+8), no note", SG.lat === 1.3521 && SG.lon === 103.8198 && SG.tzOffset === 8 && SG.note === null);
+  { const x = place.placeWithZone(1.3521, 103.8198, "America/New_York"); ok("now place: place ≠ zone → Chennai + IST + note", x.lat === 13.0827 && x.tzOffset === 5.5 && !!x.note); }
+  { const x = place.placeWithZone(9.9252, 78.1198, ""); ok("now place: Indian place without a zone name → IST", x.lat === 9.9252 && x.tzOffset === 5.5 && !x.note); }
+  { const x = place.placeWithZone(51.5074, -0.1278, ""); ok("now place: foreign place without a zone name → Chennai + note", x.lat === 13.0827 && !!x.note); }
+  { const x = place.placeWithZone(51.5074, -0.1278, "Europe/London", { y: 2026, m: 7, d: 1 }), y = place.placeWithZone(51.5074, -0.1278, "Europe/London", { y: 2026, m: 12, d: 1 });
+    ok("now place: daylight saving follows the date (London +1 July, 0 December)", x.tzOffset === 1 && y.tzOffset === 0); }
+  { const x = place.placeWithZone(69.65, 18.96, "Europe/Oslo"); ok("now place: beyond ±66° → Chennai + note", x.lat === 13.0827 && !!x.note); }
+
+  const NY = { dobISO: "1985-06-15", time24: "10:30", lat: 40.7128, lon: -74.006, ayanamsaKey: "lahiri", nodeType: "mean", tz: "America/New_York", tzOffset: -4, name: "", gender: "male" };
+  let calOk = true, clientOk = true, natalOk = true, movedOk = true, zoneOk = true, n = 0;
+  for (const b of [...randomBirths(5, 1205), NY]) {
+    const h = c.buildHoroscope(b, null), dd = c.computeDasha(h, b);
+    const nakIdx = m.NAKSHATRAS.indexOf(h.nakshatra), moonIdx = m.RASHIS.indexOf(h.moonRashi);
+    const cal = c.computeMonthMuhurta(2026, 11, SG.lat, SG.lon, nakIdx, moonIdx, () => 8);
+    for (const d of [3, 10, 17, 24, 31]) {
+      const iso = `2026-12-${pad(d)}`, day = cal[d - 1]; n++;
+      const D = c.computeDailyBundle(h, dd, b, iso, SG);
+      if (m.getEngineTimezone() !== b.tzOffset) zoneOk = false; // பின்வரும் "இப்போது" பிறப்பு மண்டலத்தில்
+      const D0 = c.computeDailyBundle(h, dd, b, iso);
+      // (அ) தினப்பலன் = மாத நாட்காட்டி (அதே ஊர், அதே நாள்)
+      if (D.today.tithi !== day.tithiName || D.today.nakshatra !== day.nakshatra || D.today.yogam !== day.yogam || JSON.stringify(D.muhurtham.brahma) !== JSON.stringify(day.brahma)
+        || D.muhurtham.moonrise !== day.moonrise || D.muhurtham.moonset !== day.moonset || (D.taraBala && D.taraBala.name) !== (day.tara && day.tara.name) || !!D.gochara.isChandrashtama !== !!day.chandrashtama) calOk = false;
+      // (ஆ) தினப்பலன் = சாதனத்தில் கணக்கிடும் முகப்பு அட்டை / நாட்காட்டி நாள் விவரம் (உதயம், ராகு காலம், உதய காலத் திதி + முடியும் நேரம் ஒரே அடிப்படை)
+      const dt = new Date(2026, 11, d), mu = m.calcMuhurtham(dt, SG.lat, SG.lon, SG.tzOffset), dp = dayPanchang(dt, SG.lat, SG.lon, SG.tzOffset);
+      if (D.muhurtham.sunrise !== mu.sunrise || D.muhurtham.sunset !== mu.sunset || D.muhurtham.rahuKalam !== mu.rahuKalam || D.muhurtham.yamagandam !== mu.yamagandam || !dp || dp.tithi !== D.today.tithi || dp.nakshatra !== D.today.nakshatra) clientOk = false;
+      if (!D.place || D.place.lat !== SG.lat || D.place.lon !== SG.lon || D.place.off !== 8 || D.place.note !== null || D0.place !== undefined) clientOk = false;
+      // (இ) ஜாதகப் பகுதி மாறவில்லை: நடப்பு தசை/புக்தி/அந்தரம், ஜென்ம நட்சத்திரத்திலிருந்து தாரை, சந்திர ராசியிலிருந்து கோசார வீடுகள்
+      if (JSON.stringify(D.currentDasha) !== JSON.stringify(D0.currentDasha)) natalOk = false;
+      const todayNak = m.NAKSHATRAS.indexOf(D.today.nakshatra); if (D.taraBala && D.taraBala.name !== m.calcTaraBala(nakIdx, todayNak).name) natalOk = false;
+      for (const g of D.gochara.results) { const ri = m.RASHIS.indexOf(g.rashi); if (ri >= 0 && g.houseFromMoon != null && Number(g.houseFromMoon) !== ((ri - moonIdx + 12) % 12) + 1) natalOk = false; }
+      // (ஈ) "இன்று" பகுதி நகர்ந்தது: உதயம் பிறந்த இடத்தின் மதிப்பு அல்ல
+      if (D.muhurtham.sunrise === D0.muhurtham.sunrise && D.muhurtham.rahuKalam === D0.muhurtham.rahuKalam) movedOk = false;
+    }
+  }
+  ok(`now place: daily (Singapore) = month calendar there — tithi, nakshatra, yogam, brahma, moonrise/set, tara, chandrashtama (${n} days)`, calOk);
+  ok("now place: daily = on-device home card / calendar day (sunrise, sunset, rahu kalam, sunrise tithi)", clientOk);
+  ok("now place: natal parts unchanged (current dasha tree, tara from birth star, houses from birth moon)", natalOk);
+  ok("now place: today part moved off the birth place (sunrise / rahu kalam differ)", movedOk);
+  ok("now place: engine zone back to the birth zone after the bundle", zoneOk);
+  // "இன்று" எந்த நாள் = அந்த ஊரின் கடிகாரம்
+  { const b = randomBirths(1, 77)[0], h = c.buildHoroscope(b, null), dd = c.computeDasha(h, b);
+    const before = place.placeClock({ lat: 1.35, lon: 103.82, tz: "Asia/Singapore" }).now, D = c.computeDailyBundle(h, dd, b, null, place.placeWithZone(1.3521, 103.8198, "Asia/Singapore")), after = place.placeClock({ lat: 1.35, lon: 103.82, tz: "Asia/Singapore" }).now;
+    const got = new Date(D.today.dateObj).getDate();
+    ok("now place: which day is today = that city's clock", got === before.getDate() || got === after.getDate()); }
+  // அறிவிப்பு / WhatsApp சந்தாவின் இடம்: மண்டலத்துடன் சேமிப்பு; செய்தியின் நேரங்கள் அந்த ஊரின் கடிகாரத்தில்
+  { const g = place.storedGeo({ lat: 1.3521, lon: 103.8198, tz: "Asia/Singapore" }); ok("now place: subscription geo keeps the zone name", g.lat === 1.35 && g.lon === 103.82 && g.tz === "Asia/Singapore" && !("tz" in place.storedGeo({ lat: 13.08, lon: 80.27 })));
+    const at = Date.UTC(2026, 11, 10, 0, 30); // 06:00 IST cron
+    const pcS = place.placeClock(g, at), pcN = place.placeClock({ lat: 40.71, lon: -74, tz: "America/New_York" }, at), pcOld = place.placeClock({ lat: 40.71, lon: -74 }, at);
+    ok("now place: cron clock — Singapore 08:30 same day; New York previous evening → next day; old foreign record without zone → Chennai",
+      pcS.now.getHours() === 8 && pcS.now.getMinutes() === 30 && !pcS.tomorrow && pcN.tomorrow && pcN.day.getDate() === 10 && pcOld.lat === 13.0827 && pcOld.tzOffset === 5.5);
+    const mS = push.morningMessage({ geo: g, nakIdx: 5, moonRashiIdx: 3 }), mC = push.morningMessage({ geo: { lat: 13.08, lon: 80.27 }, nakIdx: 5, moonRashiIdx: 3 });
+    const rahu = (x) => (/ராகு காலம் (\d\d:\d\d — \d\d:\d\d)/.exec(x.body) || [])[1];
+    const sgNow = place.placeClock(g).now; m.setEngineTimezone(8); const muS = m.calcMuhurtham(new Date(sgNow.getFullYear(), sgNow.getMonth(), sgNow.getDate()), g.lat, g.lon, 8); m.setEngineTimezone(5.5);
+    ok("now place: morning notification rahu kalam = that city's own value (not Chennai's)", !!rahu(mS) && rahu(mS) === muS.rahuKalam && rahu(mS) !== rahu(mC) && m.getEngineTimezone() === 5.5); }
+}
+
 if (fail === 0) console.log(`✓ ALL ${pass} LINKAGE CHECKS PASSED`);
 else { console.error(`${fail} FAILED, ${pass} passed`); process.exit(1); }

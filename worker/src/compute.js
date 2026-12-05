@@ -68,11 +68,18 @@ export function computeDasha(h, birth) {
 }
 
 // Daily / specific-date bundle — mirrors the client's openDailyScreen assembly.
-export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
+// nowPlace (விருப்பம்; "தற்போது வசிக்கும் ஊர்" 2026-12-05) = { lat, lon, tzOffset, note } — "இன்று" பகுதி (எந்த நாள், உதயம், ராகு காலம்,
+// நல்ல நேரம், திதி/நட்சத்திரம், கோசாரக் கணம்) அந்த ஊரின் இடம் + மண்டலத்தில். பிறப்பு சார்ந்தவை (ஜாதகம் h, தசை மரம், ஜென்ம நட்சத்திரம்/ராசி —
+// தாரா, சந்திராஷ்டமம், ஏழரைச் சனியின் அடிப்படை) பிறந்த இடத்திலிருந்தே. இல்லையெனில் முன்பு போலப் பிறந்த இடம் + அதன் மண்டலம்.
+export function computeDailyBundle(h, dashaData, birth, targetDateISO, nowPlace = null) {
   useZone(birth);
-  const { lat, lon, ayanamsaKey } = birth;
+  const { ayanamsaKey } = birth;
   const targetDate = targetDateISO ? new Date(targetDateISO + "T06:00:00") : null;
-  const refDate = targetDate || civilNow();
+  const refDate = targetDate || civilNow(); // தசை/புக்தித் தேடல் = தசை மரத்தின் அதே (பிறப்பு) மண்டலக் கடிகாரம்
+  const np = nowPlace && Number.isFinite(nowPlace.lat) && Number.isFinite(nowPlace.lon) && Number.isFinite(nowPlace.tzOffset) ? nowPlace : null;
+  const lat = np ? np.lat : birth.lat, lon = np ? np.lon : birth.lon;
+  const tzD = np ? np.tzOffset : (Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5);
+  if (np) setEngineTimezone(tzD); // இடம் + கடிகாரம் ஒரே மண்டலம்
   const today = getTodayTranist(lat, lon, targetDate, ayanamsaKey);
 
   const bmRaw = RASHIS.indexOf(h.moonRashi);
@@ -82,7 +89,7 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
   // 2026-12-01 audit: நாளின் திதி/நட்சத்திரம்/யோகம்/கரணம் = உதய காலத்தில் (பஞ்சாங்க மரபு; முகப்பு/நாட்காட்டி `dayPanchang`-உடன் ஒத்திசைவு).
   // கோசாரம் (today.placements) மட்டும் இப்போதைய நேரத்தில்.
   const sunriseP = (() => { try {
-    const sr = calcSunriseSunset(today.dateObj, lat, lon, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5).sunrise;
+    const sr = calcSunriseSunset(today.dateObj, lat, lon, tzD).sunrise;
     const d = today.dateObj; const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     const hs = generateHoroscope(iso, `${String(sr.h).padStart(2,"0")}:${String(sr.m).padStart(2,"0")}`, lat, lon, true, ayanamsaKey);
     return { tithi: hs.tithi, paksham: hs.paksham, nakshatra: hs.nakshatra, yogam: hs.yogam, karanam: hs.karanam };
@@ -129,15 +136,16 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
     }
   } catch (_) { /* optional */ }
   // தியாஜ்ய காலம் — இன்றைய நட்சத்திரத்தின் (உதயத்திலிருந்து) + இன்று தொடங்கும் அடுத்த நட்சத்திரத்தின் தவிர்க்கும் காலம், இன்றைய நாளுக்குள் வருபவை மட்டும்
-  try { muhurtham.tyajya = tyajyaWindowsForDay(today.dateObj, lat, lon, ayanamsaKey, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5); } catch (_) { muhurtham.tyajya = []; }
+  try { muhurtham.tyajya = tyajyaWindowsForDay(today.dateObj, lat, lon, ayanamsaKey, tzD); } catch (_) { muhurtham.tyajya = []; }
   // பிரம்ம முகூர்த்தம் + சந்திரோதயம்/அஸ்தமனம் (2026-12-02; போட்டி ஒப்பீட்டு இடைவெளி 5)
   try {
-    const tzD = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
     muhurtham.brahma = brahmaMuhurtham(calcSunriseSunset(today.dateObj, lat, lon, tzD).sunrise);
     Object.assign(muhurtham, moonRiseSet(today.dateObj, lat, lon, ayanamsaKey, tzD));
   } catch (_) { /* optional */ }
 
-  return { today, gochara, remedy, muhurtham, sadeSati, guruPeyarchi, taraBala, currentDasha, luckyNums, doubleTransit };
+  useZone(birth); // பின்வரும் "இப்போது" (AI உரையின் தசை வரி முதலியன) பிறப்பு மண்டலத்தில்
+  return { today, gochara, remedy, muhurtham, sadeSati, guruPeyarchi, taraBala, currentDasha, luckyNums, doubleTransit,
+    ...(np ? { place: { lat, lon, off: tzD, note: np.note || null } } : {}) };
 }
 
 // ── பிரம்ம முகூர்த்தம் (2026-12-02): உதயத்துக்கு 2 முகூர்த்தம் (96 நிமி) முன் தொடங்கி 1 முகூர்த்தம் (48 நிமி) — பொது மரபு (முகூர்த்தம் = 48 நிமி) ──

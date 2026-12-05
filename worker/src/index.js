@@ -50,6 +50,7 @@ async function callAI(env, prompt, maxTokens = 1000) {
   throw new Error("No AI API key set");
 }
 import { searchPlacesOSM } from "../../src/engine.js";
+import { zoneOffsetHours, placeWithZone, okZone } from "./place.js";
 import * as engine from "../../src/engine.js";
 
 // Generic engine RPC allow-list: every EXPORTED function is callable by
@@ -92,19 +93,13 @@ function json(env, origin, body, status = 200) {
 const AYANAMSAS = new Set(["lahiri", "kp", "raman", "fagan_bradley", "yukteshwar"]); // = engine AYANAMSA_SYSTEMS + backend AYANAMSA_MODES
 const NODE_TYPES = new Set(["mean", "true"]);
 function clampStr(s, n) { return typeof s === "string" ? s.slice(0, n) : ""; }
-// Offset (hours east of UTC) of an IANA zone for a LOCAL wall-clock time. The runtime's
-// time-zone database supplies daylight saving and historical changes — including India's
-// +6:30 war time (Sep 1942 – Oct 1945) and Madras time before 1906.
-function zoneOffsetHours(zone, y, m, d, hh, mm) {
-  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const offAt = (utcMs) => {
-    const p = {}; for (const x of fmt.formatToParts(new Date(utcMs))) p[x.type] = x.value;
-    return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - utcMs) / 3600000;
-  };
-  const local = Date.UTC(y, m - 1, d, hh, mm);
-  let off = offAt(local - 5.5 * 3600000);
-  off = offAt(local - off * 3600000);
-  return Math.round(off * 3600) / 3600;
+// IANA மண்டல offset + "இடம் + கடிகாரம் ஒரே மண்டலம்" விதி — worker/src/place.js (index, push, wa-daily பொது)
+// "தற்போது வசிக்கும் ஊர்" (2026-12-05): body.nowLat/nowLon/nowTz → "இன்று" பகுதிக்கான இடம் + அதன் மண்டலம்; இல்லையேல் null (பிறந்த இடம்).
+function nowPlaceOf(body, targetDateISO) {
+  if (typeof body?.nowLat !== "number" || typeof body?.nowLon !== "number") return null;
+  let when = null;
+  if (targetDateISO) { const [y, m, d] = targetDateISO.split("-").map(Number); when = { y, m, d }; }
+  return placeWithZone(body.nowLat, body.nowLon, body.nowTz, when);
 }
 
 function normalizeBirth(b) {
@@ -350,7 +345,8 @@ export default {
         const swiss = await fetchSwiss(env, birth);
         const h = buildHoroscope(birth, swiss);
         const dashaData = computeDasha(h, birth);
-        const daily = computeDailyBundle(h, dashaData, birth, targetDateISO);
+        // "இன்று" பகுதி = தற்போது வசிக்கும் ஊர் (கொடுத்திருந்தால்); ஜாதகம்/தசை = பிறந்த இடம்
+        const daily = computeDailyBundle(h, dashaData, birth, targetDateISO, nowPlaceOf(body, targetDateISO));
         let text = "";
         // AI உரை = கட்டணம் (kind "daily", 2026-12-02); கட்டணம் சரியில்லை எனில் 402 — கணக்கு மட்டும் கேட்கும் அழைப்பு (withText:false) இலவசம்
         if (withText && !(await verifyPaid(env, body, "daily"))) return json(env, origin, { error: "payment required" }, 402);
@@ -719,8 +715,14 @@ export default {
         const args = Array.isArray(body?.args) ? body.args : [];
         if (!ENGINE_FNS.has(fn)) return json(env, origin, { error: "unknown fn" }, 400);
         if (args.length > 12) return json(env, origin, { error: "too many args" }, 400);
-        engine.setEngineTimezone(5.5); // பொது engine அழைப்புகள் (பிரச்னம் முதலியன) எப்போதும் IST
+        // பொது engine அழைப்புகள் இயல்பில் IST. பிரச்னம்: தற்போது வசிக்கும் ஊரின் மண்டலம் (`tz`) வந்தால் அந்த இடம் + அதன் கடிகாரம்
+        // (பொருந்தாவிட்டால் சென்னை + IST + குறிப்பு).
+        let tzE = 5.5, placeNote = null;
+        if (fn === "calcPrashnaChart" && okZone(body?.tz)) { const p = placeWithZone(args[0], args[1], body.tz); args[0] = p.lat; args[1] = p.lon; tzE = p.tzOffset; placeNote = p.note; }
+        engine.setEngineTimezone(tzE);
         const result = await engine[fn](...args);
+        engine.setEngineTimezone(5.5);
+        if (placeNote && result && typeof result === "object") result.note = placeNote;
         return json(env, origin, { result });
       }
 
