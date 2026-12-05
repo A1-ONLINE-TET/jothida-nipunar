@@ -267,7 +267,7 @@ export function buildHoroscope(birth, swissJson) {
 // it is never rendered as prose in the app (CLAUDE.md: no method explanations on screen);
 // it exists so support/debugging and the cross-check harness can see exactly which engine,
 // settings and time scale produced a chart. Additive — clients ignore unknown fields.
-export function buildCalcRecord(birth, swissJson, h) {
+export function buildCalcRecord(birth, swissJson, h, eph = null) {
   const tzOffset = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
   const jdUt = jdUtOf(birth.dobISO, birth.time24, tzOffset);
   const key = birth.ayanamsaKey || "lahiri";
@@ -285,12 +285,15 @@ export function buildCalcRecord(birth, swissJson, h) {
       ...(swiss && typeof swissJson.ayanamsa === "number" ? { swissDeg: swissJson.ayanamsa } : {}),
     },
     node: swiss ? (swissJson.node_type || "mean") : NODE_TYPE,
+    // 2026-12-05: transit/panchang instants (gochara, muhurta, tithi end times…) = Meeus corrected onto the Swiss
+    // 6-hour grid of these calendar years (worker/src/ephgrid.js; residual ≈2e-5°); "local" = plain Meeus.
+    transits: { source: eph && eph.on ? "swiss-grid" : "local", years: eph && Array.isArray(eph.years) ? eph.years : [] },
     houseSystem: "whole-sign",
     ascendant: "placidus-asc-point",
     time: { dobISO: birth.dobISO, time24: birth.time24, zone: birth.tz || "Asia/Kolkata", utcOffsetHours: tzOffset, jdUt: r6(jdUt) },
     place: { lat: birth.lat, lon: birth.lon },
     lagnaDeg: h && typeof h.lagnaFullLong === "number" ? h.lagnaFullLong : null,
-    verification: ["scripts/test-swiss-cross.mjs", "scripts/test-ephemeris.mjs"],
+    verification: ["scripts/test-swiss-cross.mjs", "scripts/test-ephemeris.mjs", "scripts/test-eph-grid.mjs"],
   });
 }
 

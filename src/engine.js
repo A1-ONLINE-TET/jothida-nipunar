@@ -263,6 +263,68 @@ const STATIONARY_FRACTION = 0.1;
 // ═══════════════════════════════════════════════════════════════════
 let _tz = 5.5;
 function setEngineTimezone(tz) { _tz = (typeof tz === "number" && Number.isFinite(tz) && tz >= -12 && tz <= 14) ? tz : 5.5; }
+
+// ── Swiss-anchored ephemeris correction grid (2026-12-05) ──
+// The birth chart itself comes from the Swiss backend; every OTHER instant the engine evaluates
+// (today's gochara, tithi/nakshatra end times, muhurta days, festival/vratham rules, transit
+// tables, ingress dates, jamakkol/prashna) used to be pure Meeus (Moon ≤0.012°, Mars ≤0.05°).
+// The Worker now fetches Swiss sidereal longitudes on a regular JD grid (backend /api/positions,
+// 6 h step, one calendar year per segment), turns them into (Swiss − Meeus) deltas per body with
+// buildEphemerisSegment(), and installs them here. generateHoroscope adds the linearly
+// interpolated delta to each of its own longitudes, so any instant inside a segment sits on the
+// Swiss value (residual ≈1e-4°, verified in scripts/test-eph-grid.mjs); instants outside stay
+// Meeus. Lahiri deltas serve every ayanamsa (each is Lahiri + a constant in both engine & Swiss).
+// Module-level like _tz: the Worker sets it right before each synchronous computation.
+const EPH_BODIES = 8; // PLANETS[0..7]: சூரியன், சந்திரன், செவ்வாய், புதன், குரு, சுக்கிரன், சனி, ராகு (கேது = ராகு + 180)
+let _ephGrid = null;  // { segments: [{ jd0, step, n, d: Float64Array(n*8) }] } — segments sorted by jd0
+function setEphemerisGrid(grid) {
+  _ephGrid = grid && Array.isArray(grid.segments) && grid.segments.length ? { segments: grid.segments.slice().sort((a, b) => a.jd0 - b.jd0) } : null;
+}
+function getEphemerisGrid() { return _ephGrid; }
+const wrap180 = (d) => { d = ((d + 180) % 360 + 360) % 360 - 180; return d === -180 ? 180 : d; };
+// Interpolated (Swiss − Meeus) deltas (deg, 8 bodies) at jdUt, or null when no segment covers it.
+function ephGridDelta(jdUt) {
+  if (!_ephGrid) return null;
+  for (const s of _ephGrid.segments) {
+    const end = s.jd0 + (s.n - 1) * s.step;
+    if (jdUt < s.jd0 || jdUt > end) continue;
+    const x = (jdUt - s.jd0) / s.step;
+    let k = Math.floor(x); if (k >= s.n - 1) k = s.n - 2;
+    const f = x - k, a = k * EPH_BODIES, b = (k + 1) * EPH_BODIES;
+    const out = new Float64Array(EPH_BODIES);
+    for (let i = 0; i < EPH_BODIES; i++) out[i] = s.d[a + i] + (s.d[b + i] - s.d[a + i]) * f;
+    return out;
+  }
+  return null;
+}
+// JD(UT) → civil UTC date/time strings generateHoroscope accepts (Meeus ch. 7; fractional seconds kept).
+function jdToCivilUtc(jd) {
+  const z = Math.floor(jd + 0.5), fr = jd + 0.5 - z;
+  let a = z;
+  if (z >= 2299161) { const al = Math.floor((z - 1867216.25) / 36524.25); a = z + 1 + al - Math.floor(al / 4); }
+  const b = a + 1524, c = Math.floor((b - 122.1) / 365.25), d = Math.floor(365.25 * c), e = Math.floor((b - d) / 30.6001);
+  const day = b - d - Math.floor(30.6001 * e), month = e < 14 ? e - 1 : e - 13, year = month > 2 ? c - 4716 : c - 4715;
+  const secs = fr * 86400, hh = Math.floor(secs / 3600), mm = Math.floor((secs - hh * 3600) / 60), ss = secs - hh * 3600 - mm * 60;
+  const p2 = (n) => String(n).padStart(2, "0");
+  return { dob: `${year}-${p2(month)}-${p2(day)}`, tob: `${p2(hh)}:${p2(mm)}:${ss.toFixed(4).padStart(7, "0")}` };
+}
+// raw = backend /api/positions JSON: { jd0, step, n, bodies: { sun, moon, mars, mercury, jupiter, venus, saturn, rahu: [n] } }
+// → segment with per-point (Swiss − Meeus) deltas. The Meeus side is this engine with the grid OFF (lightweight, Lahiri, UTC).
+function buildEphemerisSegment(raw) {
+  const keys = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu"];
+  const n = raw && Number.isInteger(raw.n) ? raw.n : 0;
+  if (n < 2 || !Number.isFinite(raw.jd0) || !(raw.step > 0) || !raw.bodies || keys.some((k) => !Array.isArray(raw.bodies[k]) || raw.bodies[k].length !== n)) return null;
+  const saved = _ephGrid; _ephGrid = null;
+  const d = new Float64Array(n * EPH_BODIES);
+  try {
+    for (let k = 0; k < n; k++) {
+      const { dob, tob } = jdToCivilUtc(raw.jd0 + k * raw.step);
+      const h = generateHoroscope(dob, tob, 13.0827, 80.2707, true, "lahiri", 0);
+      for (let i = 0; i < EPH_BODIES; i++) d[k * EPH_BODIES + i] = wrap180(raw.bodies[keys[i]][k] - h.placements[i].fullLongExact);
+    }
+  } finally { _ephGrid = saved; }
+  return { jd0: raw.jd0, step: raw.step, n, d };
+}
 function getEngineTimezone() { return _tz; }
 function civilNow() { const n = new Date(); return new Date(n.getTime() + (_tz * 60 + n.getTimezoneOffset()) * 60000); }
 
@@ -296,6 +358,9 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   // Ephemeris argument is Dynamical Time (TT = UT + ΔT); sidereal time below stays on UT (JD).
   // ΔT is 24–75 s over 1900–2050 — ignoring it moved the Moon by up to 0.011°.
   const T = (JD + deltaTSeconds(year + (month - 0.5) / 12) / 86400 - 2451545.0) / 36525; // Centuries from J2000 (TT)
+  // Swiss-anchored deltas for this instant (null = no grid / outside it → pure Meeus). See setEphemerisGrid.
+  const _gd = _ephGrid ? ephGridDelta(JD) : null;
+  const gc = (i) => (_gd ? _gd[i] : 0);
 
   const rad = Math.PI / 180, deg = 180 / Math.PI;
   const norm = (a) => ((a % 360) + 360) % 360;
@@ -323,7 +388,7 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     return { lon: norm(L0 + C - 0.00569 + sunCorrection(Tx)), M };
   };
   const { lon: sunLongTropical, M: M_sun } = sunTropicalAt(T);
-  const sunLong = norm(sunLongTropical - ayanamsa);
+  const sunLong = norm(sunLongTropical - ayanamsa + gc(0));
   const sunRashi = Math.floor(sunLong / 30);
   const sunDeg = Math.floor(sunLong % 30);
 
@@ -362,7 +427,7 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     return { lon: norm(Lm + moonSum / 1e6), lat: latSum / 1e6, Dm, Mm, Fm, Om };
   };
   const { lon: moonLongTropical, lat: moonLatDeg, Dm, Mm, Fm, Om } = moonAt(T);
-  const moonLong = norm(moonLongTropical - ayanamsa);
+  const moonLong = norm(moonLongTropical - ayanamsa + gc(1));
   const moonRashi = Math.floor(moonLong / 30);
   const moonDeg = Math.floor(moonLong % 30);
   const nakshatraIndex = Math.floor(moonLong / (360 / 27)) % 27;
@@ -403,13 +468,13 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   // (≈0.7° for a 1950 birth, ≈0.37° for 2026 transits).
   // Light-time + annual aberration ("planetary aberration"): the planet is seen where the
   // Earth–planet vector pointed one light-time ago (0.0057755 day per AU), up to 0.02° for Mercury.
-  const geoPlanetLong = (planetKey) => norm(norm(geocentricPlanetLongJ2000(planetKey, T) + precessionFromJ2000(T)) - ayanamsa);
+  const geoPlanetLong = (planetKey, gi) => norm(norm(geocentricPlanetLongJ2000(planetKey, T) + precessionFromJ2000(T)) - ayanamsa + gc(gi));
 
-  const marsLong    = geoPlanetLong("Mars");
-  const mercuryLong = geoPlanetLong("Mercury");
-  const jupiterLong = geoPlanetLong("Jupiter");
-  const venusLong   = geoPlanetLong("Venus");
-  const saturnLong  = geoPlanetLong("Saturn");
+  const marsLong    = geoPlanetLong("Mars", 2);
+  const mercuryLong = geoPlanetLong("Mercury", 3);
+  const jupiterLong = geoPlanetLong("Jupiter", 4);
+  const venusLong   = geoPlanetLong("Venus", 5);
+  const saturnLong  = geoPlanetLong("Saturn", 6);
 
   // Rahu — True (osculating) Node = mean node + periodic terms.
   // The first five terms are Meeus' true-node series (Astronomical Algorithms ch. 47);
@@ -425,7 +490,7 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   // Indian panchangams (Thirukkanitha, the Indian Astronomical Ephemeris) tabulate the MEAN
   // node, and the published Rahu–Ketu peyarchi dates follow it; the true node can differ by
   // up to 1.8° (≈ 10 days of peyarchi date). NODE_TYPE selects which one the chart uses.
-  const rahuLong = norm(rahuMeanLong + (NODE_TYPE === "true" ? trueNodeCorr : 0) - ayanamsa);
+  const rahuLong = norm(rahuMeanLong + (NODE_TYPE === "true" ? trueNodeCorr : 0) - ayanamsa + gc(7));
   const ketuLong = norm(rahuLong + 180);
 
   const allPlanetLongs = [sunLong, moonLong, marsLong, mercuryLong, jupiterLong, venusLong, saturnLong, rahuLong, ketuLong];
@@ -470,16 +535,20 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
   {
     const T2 = T + 1 / 36525;
     const ayanamsa2 = _ayanFn(T2); // same ayanamsa system as the natal chart
-    const geoNext = (planetKey) => norm(norm(geocentricPlanetLongJ2000(planetKey, T2) + precessionFromJ2000(T2)) - ayanamsa2);
+    // Same Swiss-anchored correction a day later (held constant past a segment end), so the daily
+    // motion is a difference of two corrected longitudes — never corrected minus uncorrected.
+    const _gd2 = _gd ? (ephGridDelta(JD + 1) || _gd) : null;
+    const gc2 = (i) => (_gd2 ? _gd2[i] : 0);
+    const geoNext = (planetKey, gi) => norm(norm(geocentricPlanetLongJ2000(planetKey, T2) + precessionFromJ2000(T2)) - ayanamsa2 + gc2(gi));
     const nextDayLongs = {
-      "சூரியன்":   norm(sunTropicalAt(T2).lon - ayanamsa2),
-      "சந்திரன்":  norm(moonAt(T2).lon - ayanamsa2),
-      "செவ்வாய்":  geoNext("Mars"),
-      "புதன்":     geoNext("Mercury"),
-      "குரு":      geoNext("Jupiter"),
-      "சுக்கிரன்": geoNext("Venus"),
-      "சனி":       geoNext("Saturn"),
-      "ராகு":      norm(moonAt(T2).Om - ayanamsa2), // mean node rate (−0.053°/day); the true-node rate is not tabulated
+      "சூரியன்":   norm(sunTropicalAt(T2).lon - ayanamsa2 + gc2(0)),
+      "சந்திரன்":  norm(moonAt(T2).lon - ayanamsa2 + gc2(1)),
+      "செவ்வாய்":  geoNext("Mars", 2),
+      "புதன்":     geoNext("Mercury", 3),
+      "குரு":      geoNext("Jupiter", 4),
+      "சுக்கிரன்": geoNext("Venus", 5),
+      "சனி":       geoNext("Saturn", 6),
+      "ராகு":      norm(moonAt(T2).Om - ayanamsa2 + gc2(7)), // mean node rate (−0.053°/day); the true-node rate is not tabulated
     };
     const exact = {}; // unrounded sidereal longitudes at birth (fullLong is rounded to 0.01°)
     allPlanetLongs.forEach((lng, i) => { exact[PLANETS[i].ta] = lng; });
@@ -564,7 +633,8 @@ function generateHoroscope(dob, tob, lat=13.0827, lon=80.2707, lightweight=false
     // Special Lagnas (TIER 2)
     horaLagna, ghatiLagna, arudhaLagna, upapadaLagna,
     charaKarakas,
-    apiSource: "Local Engine (Jean Meeus Algorithms)"
+    apiSource: "Local Engine (Jean Meeus Algorithms)",
+    ephCorrected: !!_gd, // true = longitudes sit on the Swiss grid (setEphemerisGrid); false = pure Meeus
   };
 }
 
@@ -6187,6 +6257,7 @@ function getRemedies(placements, grahaBala, unified) {
 // ── exports ─────────────────────────────────────────────────────────
 export {
   setEngineTimezone, getEngineTimezone, civilNow, deltaTSeconds, precessionFromJ2000, NODE_TYPE,
+  setEphemerisGrid, getEphemerisGrid, ephGridDelta, buildEphemerisSegment, jdToCivilUtc,
   NAKSHATRAS,
   RASHIS,
   RASHI_EN,

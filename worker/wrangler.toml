@@ -50,6 +50,9 @@ ACCESS_GATE = "off"
 # Which ephemeris to use by default: "meeus" (in-Worker JS, fully self-contained)
 # or "swiss" (proxy the high-precision Python backend, requires SWISS_BACKEND_URL).
 EPHEMERIS_MODE = "swiss"
+# Swiss grid for transit/panchang instants (worker/src/ephgrid.js; backend /api/positions). On by default in
+# swiss mode; set EPH_GRID = "off" to make every non-birth instant pure in-Worker Meeus again.
+# EPH_GRID = "off"
 
 # AI provider: "claude" (default) or "gemini".
 # Set the matching secret: wrangler secret put ANTHROPIC_API_KEY  (Claude)

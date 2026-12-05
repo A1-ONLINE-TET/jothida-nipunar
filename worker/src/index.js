@@ -51,6 +51,7 @@ async function callAI(env, prompt, maxTokens = 1000) {
 }
 import { searchPlacesOSM } from "../../src/engine.js";
 import * as engine from "../../src/engine.js";
+import { ephGridYears, yearsAround, yearsForBirth } from "./ephgrid.js";
 
 // Generic engine RPC allow-list: every EXPORTED function is callable by
 // name via /api/engine. This lets the thin client invoke any on-demand
@@ -143,6 +144,10 @@ function normalizeBirth(b) {
 async function fetchSwiss(env, birth) {
   // All five ayanamsa systems go through Swiss (the backend maps them to SIDM_* modes);
   // the lahiri-only gate is gone since engine and backend definitions are cross-checked.
+  // 2026-12-05: every birth route also puts today's window (−31 … +400 days) on the Swiss grid, so the
+  // gochara / dasha-transit / muhurta instants the report evaluates sit on Swiss too (worker/src/ephgrid.js).
+  // Routes that look at other dates (daily target, transit month, yearly report) add those years themselves.
+  await ephGridYears(env, yearsForBirth(birth)).catch(() => {});
   if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL) return null;
   try {
     const [h, mn, sc] = birth.time24.split(":").map(Number);
@@ -318,10 +323,11 @@ export default {
       if (url.pathname === "/api/compute") {
         const birth = normalizeBirth(body);
         const swiss = await fetchSwiss(env, birth);
+        const eph = await ephGridYears(env, yearsForBirth(birth)).catch(() => ({ on: false, years: [] })); // cached by fetchSwiss; here for the calc record
         const h = buildHoroscope(birth, swiss);
         const report = computeFullReport(h, birth);
         // `calc` = developer-facing calculation-audit record (engine, settings, time scale); not UI text.
-        return json(env, origin, { source: swiss ? "swiss" : "local", report, calc: buildCalcRecord(birth, swiss, h) });
+        return json(env, origin, { source: swiss ? "swiss" : "local", report, calc: buildCalcRecord(birth, swiss, h, eph) });
       }
 
       // ── /api/predict — birth-chart AI reading (prompt built server-side) ──
@@ -348,6 +354,7 @@ export default {
         const targetDateISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.targetDateISO || "") ? body.targetDateISO : null;
         const withText = body?.withText !== false;
         const swiss = await fetchSwiss(env, birth);
+        if (targetDateISO) await ephGridYears(env, yearsAround(targetDateISO, -45, 45)).catch(() => {});
         const h = buildHoroscope(birth, swiss);
         const dashaData = computeDasha(h, birth);
         const daily = computeDailyBundle(h, dashaData, birth, targetDateISO);
@@ -409,7 +416,9 @@ export default {
         if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const period = body?.period === "month" ? "month" : "week";
         const startISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.startISO || "") ? body.startISO : null;
-        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        const swiss = await fetchSwiss(env, birth);
+        if (startISO) await ephGridYears(env, yearsAround(startISO, -2, 40)).catch(() => {});
+        const h = buildHoroscope(birth, swiss);
         return json(env, origin, { result: computePeriodForecast(h, birth, period, startISO) });
       }
 
@@ -426,7 +435,9 @@ export default {
         if (await needFull(birth)) return json(env, origin, LOCKED, 402);
         const year = Number(body?.year), month = Number(body?.month);
         if (!Number.isInteger(year) || year < 1900 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) return json(env, origin, { error: "bad year/month" }, 400);
-        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        const swiss = await fetchSwiss(env, birth);
+        await ephGridYears(env, yearsAround(`${year}-${String(month).padStart(2, "0")}-15`, -45, 45)).catch(() => {});
+        const h = buildHoroscope(birth, swiss);
         return json(env, origin, { result: computeTransitTable(h, birth, year, month) });
       }
 
@@ -446,6 +457,7 @@ export default {
         const events = raw.map((e) => ({ type: clampStr(e?.type, 20), dateISO: clampStr(e?.dateISO, 10) })).filter((e) => /^\d{4}(-\d{2}-\d{2})?$/.test(e.dateISO)); // "YYYY" = ஆண்டு மட்டும் (2026-12-03)
         if (!events.length) return json(env, origin, { error: "no events" }, 400);
         const rangeMin = Math.max(10, Math.min(180, Math.round(Number(body?.rangeMin) || 60)));
+        await ephGridYears(env, yearsForBirth(birth, { natal: true })).catch(() => {}); // candidate charts around the birth time on Swiss
         return json(env, origin, { result: computeRectification(birth, events, rangeMin) });
       }
 
@@ -475,6 +487,7 @@ export default {
         let lat = Number(body?.lat), lon = Number(body?.lon), placeNote = null;
         const geoOk = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 66 && Math.abs(lon) <= 180 && Math.abs(lon / 15 - tzOffset) <= 3;
         if (!geoOk) { if (Number.isFinite(lat) && Number.isFinite(lon)) placeNote = "கொடுத்த இடம் இப்போதைய நேர மண்டலத்துடன் பொருந்தாததால் சென்னைக்குக் கணக்கிடப்பட்டது"; lat = 13.0827; lon = 80.2707; tzOffset = 5.5; }
+        await ephGridYears(env, yearsAround(/^\d{4}-\d{2}-\d{2}$/.test(body?.date || "") ? body.date : null, -2, 2)).catch(() => {});
         engine.setEngineTimezone(tzOffset);
         const now = engine.civilNow();
         const p2 = (n) => String(n).padStart(2, "0");
@@ -493,6 +506,7 @@ export default {
       if (url.pathname === "/api/time-sensitivity") {
         const birth = normalizeBirth(body);
         if (await needFull(birth)) return json(env, origin, LOCKED, 402);
+        await ephGridYears(env, yearsForBirth(birth, { natal: true })).catch(() => {}); // ±180 min scan around the birth on Swiss
         return json(env, origin, { result: computeTimeSensitivity(birth) });
       }
 
@@ -559,6 +573,7 @@ export default {
         const lat = body?.lat, lon = body?.lon;
         const okGeo = typeof lat === "number" && typeof lon === "number" && Number.isFinite(lat) && lat >= -90 && lat <= 90 && Number.isFinite(lon) && lon >= -180 && lon <= 180;
         const ayanamsaKey = AYANAMSAS.has(body?.ayanamsaKey) ? body.ayanamsaKey : "lahiri";
+        await ephGridYears(env, yearsAround(targetDateISO, -3, 3)).catch(() => {});
         return json(env, origin, { result: computeRasiPalan(rashiIdx, targetDateISO, okGeo ? lat : 13.0827, okGeo ? lon : 80.2707, ayanamsaKey) });
       }
 
@@ -570,6 +585,7 @@ export default {
         const lat = body?.lat, lon = body?.lon;
         const okGeo = typeof lat === "number" && typeof lon === "number" && Number.isFinite(lat) && lat >= -90 && lat <= 90 && Number.isFinite(lon) && lon >= -180 && lon <= 180;
         const ayanamsaKey = AYANAMSAS.has(body?.ayanamsaKey) ? body.ayanamsaKey : "lahiri";
+        await ephGridYears(env, yearsAround(null, -2, period === "year" ? 370 : 40)).catch(() => {});
         return json(env, origin, { result: computeRasiPeriod(rashiIdx, period, okGeo ? lat : 13.0827, okGeo ? lon : 80.2707, ayanamsaKey) });
       }
 
@@ -577,6 +593,7 @@ export default {
       if (url.pathname === "/api/festivals") {
         const year = body?.year;
         if (typeof year !== "number" || !Number.isInteger(year) || year < 1950 || year > 2100) return json(env, origin, { error: "bad year" }, 400);
+        await ephGridYears(env, [year - 1, year, year + 1]).catch(() => {}); // rules bisect across the year edges (Margazhi/Thai)
         return json(env, origin, { result: computeFestivals(year) });
       }
 
@@ -593,6 +610,7 @@ export default {
       if (url.pathname === "/api/vratham") {
         const year = body?.year;
         if (typeof year !== "number" || !Number.isInteger(year) || year < 1950 || year > 2100) return json(env, origin, { error: "bad year" }, 400);
+        await ephGridYears(env, [year - 1, year, year + 1]).catch(() => {});
         return json(env, origin, { result: computeVratham(year) });
       }
 
@@ -616,6 +634,7 @@ export default {
         const zone = typeof body?.tz === "string" && body.tz.length <= 64 ? body.tz : "";
         const offOn = (d) => { if (!zone) return 5.5; try { const o = zoneOffsetHours(zone, year, month + 1, d, 6, 0); return Number.isFinite(o) && o >= -12 && o <= 14 ? o : 5.5; } catch { return 5.5; } };
         const geoFits = okGeo && Math.abs(lat) <= 66 && Math.abs(lon / 15 - offOn(15)) <= 3;
+        await ephGridYears(env, yearsAround(`${year}-${String(month + 1).padStart(2, "0")}-15`, -45, 45)).catch(() => {});
         return json(env, origin, { result: computeMonthMuhurta(year, month, geoFits ? lat : 13.0827, geoFits ? lon : 80.2707, birthNakIdx, birthMoonRashi, geoFits && zone ? offOn : null) });
       }
 
@@ -644,7 +663,9 @@ export default {
         const year = Number(body?.year);
         if (!Number.isInteger(year) || year < 1950 || year > 2100) return json(env, origin, { error: "bad year" }, 400);
         if (!(await licensed(env, body?.lic, "yearly", yearlyKey(birth, year)))) return json(env, origin, LOCKED, 402);
-        const h = buildHoroscope(birth, await fetchSwiss(env, birth));
+        const swiss = await fetchSwiss(env, birth);
+        await ephGridYears(env, yearsAround(`${year}-01-01`, -31, 400)).catch(() => {});
+        const h = buildHoroscope(birth, swiss);
         return json(env, origin, { result: computeYearlyReport(h, birth, year) });
       }
 
@@ -719,6 +740,7 @@ export default {
         const args = Array.isArray(body?.args) ? body.args : [];
         if (!ENGINE_FNS.has(fn)) return json(env, origin, { error: "unknown fn" }, 400);
         if (args.length > 12) return json(env, origin, { error: "too many args" }, 400);
+        await ephGridYears(env, yearsAround(null, -2, 2)).catch(() => {}); // பிரச்னம் (இப்போதைய கட்டம்) Swiss grid-இல்
         engine.setEngineTimezone(5.5); // பொது engine அழைப்புகள் (பிரச்னம் முதலியன) எப்போதும் IST
         const result = await engine[fn](...args);
         return json(env, origin, { result });
@@ -738,8 +760,10 @@ export default {
   async scheduled(event, env, ctx) {
     // அறிவிப்பு cron-கள் (wrangler.toml): "30 0 * * *" = 06:00 IST காலைப் பஞ்சாங்கம்; "30 12 * * *" = 18:00 IST நாளைய விரதம்/பண்டிகை
     // + WhatsApp தினசரிப் பஞ்சாங்கம் (06:00) · சந்தா முடிவு நினைவூட்டல் (18:00) — worker/src/wa-daily.js
-    if (event.cron === "30 0 * * *") { ctx.waitUntil(sendScheduled(env, "morning", ctx).catch(() => {})); ctx.waitUntil(sendWaDaily(env).catch(() => {})); return; }
-    if (event.cron === "30 12 * * *") { ctx.waitUntil(sendScheduled(env, "evening", ctx).catch(() => {})); ctx.waitUntil(sendWaReminders(env).catch(() => {})); return; }
+    // அறிவிப்பு/WhatsApp பஞ்சாங்கமும் Swiss grid-இல் (இன்று ±2 நாள்; worker/src/ephgrid.js) — கிடைக்காவிட்டால் engine அப்படியே
+    const grid = ephGridYears(env, yearsAround(null, -2, 2)).catch(() => {});
+    if (event.cron === "30 0 * * *") { ctx.waitUntil(grid.then(() => sendScheduled(env, "morning", ctx)).catch(() => {})); ctx.waitUntil(grid.then(() => sendWaDaily(env)).catch(() => {})); return; }
+    if (event.cron === "30 12 * * *") { ctx.waitUntil(grid.then(() => sendScheduled(env, "evening", ctx)).catch(() => {})); ctx.waitUntil(grid.then(() => sendWaReminders(env)).catch(() => {})); return; }
     if (env.EPHEMERIS_MODE !== "swiss" || !env.SWISS_BACKEND_URL) return;
     const url = env.SWISS_BACKEND_URL.replace(/\/$/, "") + "/";
     ctx.waitUntil(fetch(url, { method: "GET" }).catch(() => {}));

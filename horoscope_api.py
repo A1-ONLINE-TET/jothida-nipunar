@@ -308,6 +308,46 @@ def compute_horoscope(year, month, day, hour, minute, lat, lon, tz_offset=5.5, a
     return result
 
 
+GRID_BODIES = [
+    ("sun", swe.SUN), ("moon", swe.MOON), ("mars", swe.MARS), ("mercury", swe.MERCURY),
+    ("jupiter", swe.JUPITER), ("venus", swe.VENUS), ("saturn", swe.SATURN),
+]
+GRID_MAX_POINTS = 1600          # one calendar year at 6 h = 1461 points
+GRID_JD_MIN, GRID_JD_MAX = 2415020.0, 2488070.0   # 1900-01-01 .. 2100-01-01 (UT)
+
+
+def positions_grid(jd0, step, n, node="mean"):
+    """Sidereal (Lahiri) longitudes of Sun..Saturn and Rahu at n instants jd0, jd0+step, …
+    (JD UT). Used by the Worker as the anchor for its Swiss-corrected transit/panchang
+    computations: the Worker interpolates (Swiss − its own Meeus) per body between these
+    points, so every transit instant it evaluates sits on the Swiss values. Lahiri only —
+    every other ayanamsa the app offers is Lahiri plus a constant, so the correction is
+    the same. Rounded to 1e-5 deg (0.04 arcsec)."""
+    swe.set_ephe_path(EPHE_PATH)
+    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    node_body = NODE_TYPES.get(node, swe.MEAN_NODE)
+    flags = swe.FLG_SWIEPH | swe.FLG_SIDEREAL
+    out = {key: [] for key, _ in GRID_BODIES}
+    out["rahu"] = []
+    eph_flags = []
+    for k in range(n):
+        jd = jd0 + k * step
+        for key, pid in GRID_BODIES:
+            pos, ret = swe.calc_ut(jd, pid, flags)
+            eph_flags.append(ret)
+            out[key].append(round(pos[0] % 360.0, 5))
+        pos, _ret = swe.calc_ut(jd, node_body, flags)
+        out["rahu"].append(round(pos[0] % 360.0, 5))
+    used = "swieph" if eph_flags and all(f & swe.FLG_SWIEPH for f in eph_flags) else "moshier"
+    return {
+        "success": True,
+        "swiss_version": swe.version, "ephemeris_files": used,
+        "ayanamsa_key": "lahiri", "node_type": node if node in NODE_TYPES else "mean",
+        "jd0": jd0, "step": step, "n": n,
+        "bodies": out,
+    }
+
+
 class HoroscopeHandler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         # Render's health probe sends HEAD; without this the base class answered 501.
@@ -362,13 +402,35 @@ class HoroscopeHandler(BaseHTTPRequestHandler):
             except Exception:
                 # Never leak internal error details to the caller.
                 self._send_json(500, {"success": False, "error": "internal error"})
+        elif parsed.path == "/api/positions":
+            # Batch of sidereal longitudes on a regular JD grid (see positions_grid).
+            if not _token_ok(self):
+                self._send_json(401, {"success": False, "error": "unauthorized"})
+                return
+            params = parse_qs(parsed.query)
+            try:
+                jd0 = float(params.get("start", ["nan"])[0])
+                step = float(params.get("step", ["0.25"])[0])
+                n = int(params.get("n", [0])[0])
+                node = params.get("node", ["mean"])[0]
+                if node not in NODE_TYPES: raise ValueError("unknown node type")
+                if not (GRID_JD_MIN <= jd0 <= GRID_JD_MAX): raise ValueError("start out of range")
+                if not (0.01 <= step <= 2.0): raise ValueError("step out of range")
+                if not (1 <= n <= GRID_MAX_POINTS): raise ValueError("n out of range")
+                if jd0 + (n - 1) * step > GRID_JD_MAX + 2: raise ValueError("end out of range")
+                self._send_json(200, positions_grid(jd0, step, n, node), compact=True)
+            except ValueError as e:
+                self._send_json(400, {"success": False, "error": str(e)})
+            except Exception:
+                self._send_json(500, {"success": False, "error": "internal error"})
         else:
             self._send_json(404, {"success": False, "error": "not found"})
 
-    def _send_json(self, code, data):
+    def _send_json(self, code, data, compact=False):
         # No CORS headers on purpose: this service is called server-to-server
         # by the Cloudflare Worker only. Browsers must never reach it directly.
-        response = json.dumps(data, ensure_ascii=False, indent=2)
+        # compact: the positions grid (≈12k numbers) — no indentation/spaces.
+        response = json.dumps(data, ensure_ascii=False, indent=None if compact else 2, separators=(",", ":") if compact else None)
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("X-Content-Type-Options", "nosniff")
