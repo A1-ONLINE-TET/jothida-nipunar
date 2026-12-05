@@ -39,20 +39,21 @@ export function tamilCivilDate(date) {
 // ═══════════════════════════════════════════════════════════════════
 const hm = (min) => { const t = ((Math.round(min) % 1440) + 1440) % 1440; return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 
-export function dayPanchang(date, lat = LAT, lon = LON) {
+// tz = அந்த இடத்தின் மண்டல நேரம் (மணி); இயல்பு இந்திய நேரம். இடம் + கடிகாரம் ஒரே மண்டலமாக இருக்க வேண்டும் (now-place.js).
+export function dayPanchang(date, lat = LAT, lon = LON, tz = 5.5) {
   try {
     const cache = new Map();
     const at = (min) => { // min = நள்ளிரவிலிருந்து நிமிடங்கள் (1440-ஐத் தாண்டினால் மறுநாள்)
       const k = Math.round(min);
       if (cache.has(k)) return cache.get(k);
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + Math.floor(k / 1440));
-      const h = generateHoroscope(isoOf(d), hm(k), lat, lon, true, "lahiri", 5.5);
+      const h = generateHoroscope(isoOf(d), hm(k), lat, lon, true, "lahiri", tz);
       const sun = h.placements[0], moon = h.placements[1];
       const el = (((moon.fullLong - sun.fullLong) % 360) + 360) % 360;
       const r = { t: Math.floor(el / 12), n: moon.nakIdx, tithi: h.tithi, nak: h.nakshatra, waxing: Math.floor(el / 12) < 15 };
       cache.set(k, r); return r;
     };
-    const [sh, sm] = calcMuhurtham(date, lat, lon, 5.5).sunrise.split(":").map(Number);
+    const [sh, sm] = calcMuhurtham(date, lat, lon, tz).sunrise.split(":").map(Number);
     const start = sh * 60 + sm;
     const s0 = at(start);
     const endOf = (key) => {
