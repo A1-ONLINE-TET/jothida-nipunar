@@ -20,10 +20,13 @@ async function hmacKey(env) {
 
 export const licenseEnabled = (env) => !!(env.LICENSE_SECRET || env.RAZORPAY_KEY_SECRET);
 
-export async function signLicense(env, { product, key, paymentId }) {
+export async function signLicense(env, { product, key, paymentId, exp }) {
   const k = await hmacKey(env);
   if (!k || !LICENSED.includes(product) || !key) return null;
-  const payload = b64u(enc.encode(JSON.stringify({ p: product, k: String(key).slice(0, 120), id: String(paymentId || "").slice(0, 64), t: Date.now() })));
+  if (product === "annual" && !(Number(exp) > Date.now())) return null;
+  const o = { p: product, k: String(key).slice(0, 120), id: String(paymentId || "").slice(0, 64), t: Date.now() };
+  if (product === "annual") o.x = Math.round(Number(exp));
+  const payload = b64u(enc.encode(JSON.stringify(o)));
   const sig = await crypto.subtle.sign("HMAC", k, enc.encode(payload));
   return `${payload}.${b64u(sig)}`;
 }
@@ -40,18 +43,29 @@ export async function parseLicense(env, token) {
     if (!ok) return null;
     const o = JSON.parse(new TextDecoder().decode(unb64u(payload)));
     if (!LICENSED.includes(o.p) || typeof o.k !== "string") return null;
-    return { product: o.p, key: o.k, paymentId: o.id || "", iat: o.t || 0 };
+    return { product: o.p, key: o.k, paymentId: o.id || "", iat: o.t || 0, exp: Number(o.x) || 0 };
   } catch (_) { return null; }
 }
 
 // body.lic (ஒன்று அல்லது பட்டியல்) இந்தத் தேவையை உள்ளடக்குகிறதா.
 // சோதனைக் காலம்: Razorpay keys இல்லாதபோது (கட்டணம் இயக்கத்தில் இல்லை) எல்லாம் திறந்தே — client-உம் அதே விதி (`pay.enabled` false → பூட்டு இல்லை).
-export async function licensed(env, lic, want, wantKey) {
+// ஆண்டு உறுப்பினர் token: key = வாங்கிய கணக்கின் uid, காலம் முடியவில்லை — வேறு கணக்கில் பயன்படாது.
+export async function licensed(env, lic, want, wantKey, uid = "", now = Date.now()) {
   if (!payEnabled(env)) return true;
   const list = Array.isArray(lic) ? lic.slice(0, 20) : lic ? [lic] : [];
   for (const t of list) {
     const L = await parseLicense(env, t);
-    if (L && covers(L.product, L.key, want, wantKey)) return true;
+    if (!L) continue;
+    if (L.product === "annual") { if (uid && L.key === uid && L.exp > now) return true; continue; }
+    if (covers(L.product, L.key, want, wantKey)) return true;
   }
   return false;
+}
+// இந்தக் கணக்கின் உறுப்பினர் முடிவு (ms; இல்லையேல் 0) — புதுப்பிக்கும்போது அதிலிருந்து +365 நாள்; WhatsApp சந்தாவும் அதுவரை
+export async function memberExp(env, lic, uid, now = Date.now()) {
+  if (!uid) return 0;
+  const list = Array.isArray(lic) ? lic.slice(0, 20) : lic ? [lic] : [];
+  let m = 0;
+  for (const t of list) { const L = await parseLicense(env, t); if (L && L.product === "annual" && L.key === uid && L.exp > now) m = Math.max(m, L.exp); }
+  return m;
 }

@@ -12,7 +12,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // விலை (பைசா) — Clickastro தமிழ் (2026-12-02, GST உட்பட): முழு ₹1,416 · திருமணம் ₹613 · தொழில்/செல்வம் ₹1,768 · கல்வி ₹1,060 · பொருத்தம் ₹470 · ஆண்டு ₹1,178 · எல்லாம் ₹1,770; Prokerala பொருத்தம் ₹99.
 // நமது = அவர்களின் ~1/5 (உரிமையாளர்: "சற்று குறைவாக, ஆனால் தரத்தைக் குறைத்து மதிப்பிடாமல்"); மாற்ற = இங்கே மட்டும் (client/worker இரண்டும் இதையே படிக்கும்).
-export const PRICES = { chat: 4900, predict: 4900, daily: 1200, full: 24900, marriage: 12900, career: 12900, wealth: 12900, health: 12900, education: 12900, porutham: 9900, yearly: 14900, super: 39900, wa_month: 3000 }; // wa_month = WhatsApp தினசரிப் பஞ்சாங்கம் 30 நாள் = ₹30 (2026-12-05 அறிமுக விலை; நாளொன்றுக்கு ₹1; worker/src/wa-daily.js)
+export const PRICES = { chat: 4900, predict: 4900, daily: 1200, full: 24900, marriage: 12900, career: 12900, wealth: 12900, health: 12900, education: 12900, porutham: 9900, yearly: 14900, super: 39900, wa_month: 3000, annual: 39900 }; // wa_month = WhatsApp தினசரிப் பஞ்சாங்கம் 30 நாள் = ₹30 (2026-12-05 அறிமுக விலை; நாளொன்றுக்கு ₹1; worker/src/wa-daily.js)
 // ── மனித ஜோதிடர் பாலம் (2026-12-05) — பணப்பை நிரப்புதல் (Razorpay, இணையதளத்தில் மட்டும்) + நிமிடக் கட்டண அரட்டை/குரல் ──
 // பணப்பை நிரப்பும் தொகைகள் (ரூபாய்) → PRICES-இல் `wallet_<n>` (பைசா) — /api/order, verifyPaid அதே வழி.
 export const WALLET_PACKS = [50, 100, 200, 500, 1000];
@@ -37,8 +37,11 @@ export const BRIDGE = {
 // இருவருக்கும் `bonus` பணப்பை வரவு. bonus × 2 < minPay — தனக்குத்தானே பரிந்துரைத்தால் லாபம் இல்லை. ஒருவருக்கு அதிகபட்சம் maxRewards பரிசு.
 export const REFERRAL = { bonus: 2000, minPay: 9900, maxRewards: 50, site: "https://www.sathyaastro.com" };
 export const walletPayable = (kind) => !!PRICES[kind] && !/^wallet_/.test(kind);
+// ── ஆண்டு உறுப்பினர் (2026-12-05) — ₹399 / 365 நாள்: உறுப்பினர் கணக்கில் (uid) எந்த ஜாதகத்துக்கும் எல்லா அறிக்கைகளும் ஆழ்பகுதிகளும் (full/5 பிரிவு/ஆண்டுப் பலன்/பொருத்தம்)
+// + WhatsApp தினசரிப் பஞ்சாங்கம் உறுப்பினர் காலம் முழுவதும். AI பதில்கள் சேராது (ஒவ்வொன்றுக்கும் செலவு). உரிமம் = token {p:"annual", k: uid, x: முடிவு ms}.
+export const MEMBER = { product: "annual", days: 365 };
 export const AREA_PRODUCTS = ["marriage", "career", "wealth", "health", "education"];
-export const LICENSED = ["full", ...AREA_PRODUCTS, "porutham", "yearly", "super"]; // உரிமம் தரும் பொருள்கள் (AI-க்கு உரிமம் இல்லை)
+export const LICENSED = ["full", ...AREA_PRODUCTS, "porutham", "yearly", "super", "annual"]; // உரிமம் தரும் பொருள்கள் (AI-க்கு உரிமம் இல்லை)
 export const AI_KINDS = ["chat", "predict", "daily"];
 export const priceOfRs = (k) => (PRICES[k] || 0) / 100;
 
@@ -58,6 +61,7 @@ export const CAT_PRODUCT = { marriage: "marriage", career: "career", finance: "w
 // ஒரு உரிமம் (product, key) கோரும் தேவையை (want, wantKey) உள்ளடக்குகிறதா
 export function covers(product, key, want, wantKey) {
   if (!product || !key || !want || !wantKey) return false;
+  if (product === "annual") return want !== "annual"; // உறுப்பினர் (uid/காலம் சரிபார்ப்பு அழைப்பவரிடம் — hasLicense / worker licensed)
   if (want === "porutham") {
     if (product === "porutham") return key === wantKey;
     if (product === "super") return wantKey.split("+").includes(key); // ஜோடியில் ஒருவரின் super
@@ -74,7 +78,10 @@ export function covers(product, key, want, wantKey) {
   if (product === "full" && AREA_PRODUCTS.includes(want)) return true;
   return false;
 }
-export const hasLicense = (licenses, want, wantKey) => Array.isArray(licenses) && licenses.some((l) => l && covers(l.product, l.key, want, wantKey));
+export const licenseLive = (l, now = Date.now()) => !!l && (l.product !== "annual" || Number(l.exp) > now);
+export const hasLicense = (licenses, want, wantKey) => Array.isArray(licenses) && licenses.some((l) => licenseLive(l) && covers(l.product, l.key, want, wantKey));
+// உறுப்பினர் முடிவு நாள் (ms) — செயலில் இல்லையேல் 0
+export const memberUntil = (licenses, now = Date.now()) => (Array.isArray(licenses) ? licenses : []).reduce((m, l) => (l && l.product === "annual" && Number(l.exp) > now ? Math.max(m, Number(l.exp)) : m), 0);
 
 // ஆண்டுப் பலன் உரிமத்தின் key = ஜாதகக் குறி + ஆண்டு
 export const yearlyKey = (b, year) => `${chartKey(b)}#${year}`;

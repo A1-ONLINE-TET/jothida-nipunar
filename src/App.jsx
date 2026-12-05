@@ -31,7 +31,7 @@ import { shareCardOrText } from "./share-card.js";
 import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane, Lock } from "lucide-react";
 import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport } from "./api.js";
 import { payStatus, payFor } from "./pay.js";
-import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED } from "./products.js";
+import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED, memberUntil } from "./products.js";
 import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
 import { claimReferral } from "./referral.js";
 import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa, pdfArtUrl, rasiIcons, poruthamCoverHtml, poruthamCss, poruthamEndBorder } from "./report-render.js";
@@ -1025,7 +1025,7 @@ export default function AstrologyApp() {
     try {
       const proof = await payFor(kind, { name: formData.name, description: tt(`shop.${kind}.t`) });
       const r = await apiLicenseIssue(kind, key, proof);
-      addLicense({ product: r.product, key: r.key, token: r.token, paymentId: r.paymentId || proof.razorpay_payment_id || "" });
+      addLicense({ product: r.product, key: r.key, token: r.token, paymentId: r.paymentId || proof.razorpay_payment_id || "", exp: r.exp || 0 });
       if (after) after();
     } catch (e) { if (String(e?.message) !== "cancelled") alert(tt("pay.failed")); }
     finally { setBuying(""); }
@@ -2797,7 +2797,21 @@ export default function AstrologyApp() {
           <h2 style={{fontSize:22,fontWeight:700,margin:"0 0 6px",color:"#1b3a6b"}}>{t("prem.title")}</h2>
           <p style={{fontSize:13,color:"#5a6478",margin:0}}>{t("prem.sub")}</p>
         </div>
-        {[["prem.reports", LICENSED], ["prem.ai", ["chat","predict","daily"]]].map(([hd, keys]) => (
+        {/* ஆண்டு உறுப்பினர் (2026-12-05) — எல்லா ஜாதகங்களுக்கும் எல்லா அறிக்கைகளும் + WhatsApp தினசரிப் பஞ்சாங்கம், 365 நாள் */}
+        {payOn && (() => { const until = memberUntil(getLicenses()); return (
+          <div data-member style={{...card,marginBottom:14,padding:"14px 16px",border:"1.5px solid #f6c99c",background:"linear-gradient(180deg,#fff7ef,#ffffff)"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
+              <span style={{fontSize:16,fontWeight:800,color:"#1e2a3b"}}>{t("shop.annual.t")}</span>
+              <span style={{fontSize:18,fontWeight:800,color:"#d9610e",fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}}>₹{priceOf("annual")}<small style={{fontSize:12,fontWeight:600,color:"#5a6478"}}> / {t("prem.member.year")}</small></span>
+            </div>
+            <ul style={{margin:"8px 0 0",paddingLeft:18,fontSize:13,color:"#3b4a66",lineHeight:1.75}}>
+              {["prem.member.p1","prem.member.p2","prem.member.p3","prem.member.p4"].map((k)=><li key={k}>{t(k)}</li>)}
+            </ul>
+            {until ? <div data-member-until style={{fontSize:13.5,fontWeight:700,color:"#1e7d32",marginTop:10}}>{t("prem.member.until", { d: new Date(until).toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) })}</div> : null}
+            <button type="button" data-member-buy disabled={!!buying} onClick={() => buyLicense("annual", "me")} style={{...btnGold,marginTop:12,minHeight:44}}>{buying === "annual" ? t("common.loading") : until ? t("prem.member.renew") : t("prem.member.buy")}</button>
+            <div style={{fontSize:12,color:"#5a6478",lineHeight:1.6,marginTop:8}}>{t("prem.member.note")}</div>
+          </div>); })()}
+        {[["prem.reports", LICENSED.filter((k) => k !== "annual")], ["prem.ai", ["chat","predict","daily"]]].map(([hd, keys]) => (
           <div key={hd} style={{...card,marginBottom:14,padding:"10px 16px 4px"}}>
             <div style={{fontSize:13,fontWeight:800,color:"#1b3a6b",marginBottom:4}}>{t(hd)}</div>
             {keys.map((k, i)=>(
@@ -2814,7 +2828,7 @@ export default function AstrologyApp() {
         {getLicenses().length > 0 && (
           <div data-owned style={{...card,marginBottom:14,padding:"12px 16px"}}>
             <div style={{fontSize:13,fontWeight:800,color:"#1b3a6b",marginBottom:6}}>{t("acct.owned")}</div>
-            {getLicenses().map((l, i) => <div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.6}}>{t(`shop.${l.product}.t`)} <span style={{color:"#6b7a94",fontSize:12}}>· {l.at ? new Date(l.at).toLocaleDateString("ta-IN") : ""}</span></div>)}
+            {getLicenses().map((l, i) => <div key={i} style={{fontSize:13,color:"#1f2d4d",lineHeight:1.6}}>{t(`shop.${l.product}.t`)} <span style={{color:"#6b7a94",fontSize:12}}>· {l.product === "annual" && l.exp ? t("prem.member.until", { d: new Date(l.exp).toLocaleDateString("ta-IN", { day: "numeric", month: "long", year: "numeric" }) }) : l.at ? new Date(l.at).toLocaleDateString("ta-IN") : ""}</span></div>)}
           </div>
         )}
         <div style={{fontSize:13,color:"#1f2d4d",background:"#e6f5e8",border:"1px solid #cfead3",borderRadius:14,padding:"12px 14px",lineHeight:1.7}}>{t("pay.note")}</div>
@@ -3046,6 +3060,11 @@ export default function AstrologyApp() {
                    : <button type="button" data-report-buy={r.k} disabled={!!buying} onClick={() => buyLicense(r.k, r.key, r.k === "full" || r.k === "super" || AREA_PRODUCTS.includes(r.k) ? reloadIntegrated : null)} style={{...btnGold,width:"auto",minHeight:38,padding:"6px 14px",fontSize:13,whiteSpace:"nowrap",flexShrink:0,fontVariantNumeric:"tabular-nums"}}>₹{priceOf(r.k)}</button>}
             </div>
           ))}
+          {payLocks && !memberUntil(getLicenses()) && rows.some((r) => !r.ok) && (
+            <button type="button" data-member-link onClick={()=>goTo(SCREEN.PREMIUM)} style={{display:"flex",alignItems:"center",gap:8,width:"100%",minHeight:44,padding:"8px 0",background:"none",border:"none",borderTop:"1px solid #f6efe6",cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+              <span style={{flex:1,fontSize:13,fontWeight:700,color:"#c44f0e"}}>{t("prem.member.link", { p: `₹${priceOf("annual")}` })}</span><ChevronRight size={17} color="#c44f0e"/>
+            </button>
+          )}
         </div>
       );
     };

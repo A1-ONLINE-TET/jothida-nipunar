@@ -46,13 +46,14 @@ const handle = async (path, body) => {
     case "/api/engine": { const eng = await import("../src/engine.js"); return { result: eng[body.fn](...(body.args || [])) }; } // பிரச்னம் (calcPrashnaChart) — முகப்பு ஓடு நடை (2026-12-04)
     case "/api/festivals": case "/api/vratham": return { result: [] };
     case "/api/porutham": { const g = (o) => ({ ...o, lat: Number.isFinite(Number(o.lat)) ? Number(o.lat) : NaN, lon: Number.isFinite(Number(o.lon)) ? Number(o.lon) : NaN, tzOffset: 5.5 }); return { result: c.computePorutham(g(body.bride || {}), g(body.groom || {}), body.ayanamsaKey || "lahiri", { brideTime: !!(body.bride && body.bride.timeGiven), groomTime: !!(body.groom && body.groom.timeGiven) }) }; }
-    case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
+    case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399, annual: 399, wa_month: 30 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
     case "/api/report/full": { const rd = await import("../worker/src/report-doc.js"); return { doc: rd.buildFullReportDoc(h(), birth) }; }
     case "/api/license/issue": { // பணப்பையிலிருந்து வாங்கல் (2026-12-05) — உண்மை chargeFor + hub
       const ch = await chargeFor(bEnv, bUser, body, body.kind, bDeps); if (!ch) throw Object.assign(new Error("payment"), { status: 402 });
-      return { token: await signLicense({ LICENSE_SECRET: "smoke" }, { product: body.kind, key: body.key, paymentId: ch.id }), product: body.kind, key: body.key, paymentId: ch.id, via: ch.via }; }
+      const annual = body.kind === "annual", key = annual ? bUser.sub : body.key, exp = annual ? Date.now() + 365 * 86400000 : 0;
+      return { token: await signLicense({ LICENSE_SECRET: "smoke" }, { product: body.kind, key, paymentId: ch.id, exp }), product: body.kind, key, paymentId: ch.id, via: ch.via, ...(annual ? { exp } : {}) }; }
     case "/api/bridge": { bPending++; let r; try { r = await handleBridge(bEnv, bUser, body, bDeps); } finally { bPending--; } if (r.status !== 200) throw Object.assign(new Error(r.json.error || "bridge"), { status: r.status }); return r.json; }
     default: return { result: null };
   }
@@ -64,6 +65,7 @@ try {
   await waitServer();
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const shot = async (name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: false }).catch(() => {}); }; // காட்சிச் சரிபார்ப்புக்கு (விருப்பம்)
   const errors = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text().slice(0, 200)); });
@@ -153,11 +155,12 @@ try {
   await page.locator("[data-ref-card] [data-ref-code]").waitFor({ timeout: 40000 }).catch(() => {});
   ok(/^[A-Z2-9]{6}$/.test(((await page.locator("[data-ref-code]").textContent().catch(() => "")) || "").trim()), "account: referral card with code");
   ok(/₹/.test((await page.locator("[data-ref-wallet]").textContent().catch(() => "")) || ""), "account: wallet balance row"); await bad("referral card");
+  await page.locator("[data-ref-card]").scrollIntoViewIfNeeded().catch(() => {}); await shot("referral-card");
   // பணப்பையிலிருந்து அறிக்கை வாங்கல்: ஆண்டுப் பலன் ₹149 → தேர்வுப் பெட்டி → பணப்பை → உரிமம்
   { const before = bhub.bal("smokeUser");
     await nav().nth(2).click(); await page.locator("[data-tab=summary]").click(); await page.locator("[data-report-buy=yearly]").waitFor({ timeout: 30000 });
     await page.locator("[data-report-buy=yearly]").click(); await page.locator("[data-pay-choose] [data-pay-wallet]").waitFor({ timeout: 40000 });
-    ok(/₹149/.test((await page.locator("[data-pay-wallet]").textContent()) || ""), "wallet pay: chooser shows price + balance");
+    ok(/₹149/.test((await page.locator("[data-pay-wallet]").textContent()) || ""), "wallet pay: chooser shows price + balance"); await shot("pay-chooser");
     await page.locator("[data-pay-wallet]").click();
     for (let i = 0; i < 80 && (await page.locator("[data-report-buy=yearly]").count()) > 0; i++) await page.waitForTimeout(500);
     ok((await page.locator("[data-report-buy=yearly]").count()) === 0 && bhub.bal("smokeUser") === before - 14900, "wallet pay: yearly unlocked, ₹149 debited from wallet");
@@ -215,6 +218,17 @@ try {
   // இன்றைய பஞ்சாங்க அட்டை இயல்பில் மடங்கியது (2026-12-02) — முதலில் விரித்து, பின் நாட்காட்டிப் பொத்தான்
   await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").waitFor({ timeout: 5000 });
   await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");
+  // ஆண்டு உறுப்பினர் (2026-12-05): கணக்கு › கட்டணம் → உறுப்பினர் அட்டை → பணப்பையிலிருந்து → எல்லா அறிக்கைகளும் திறப்பு
+  { await bhub.rpc("_credit", { uid: "smokeUser", internal: true }, { amount: 50000, pid: "smoke_pay3", kind: "wallet_500" });
+    const before = bhub.bal("smokeUser");
+    await nav().nth(4).click(); await settled(); await page.locator("[data-premium-link]").click(); await page.locator("[data-member] [data-member-buy]").waitFor({ timeout: 20000 });
+    ok(/399/.test((await page.locator("[data-member]").textContent()) || "") && (await page.locator("[data-pay-price=annual]").count()) === 0, "member: card with price (not repeated in report list)");
+    await page.locator("[data-member-buy]").click(); await page.locator("[data-pay-choose] [data-pay-wallet]").waitFor({ timeout: 40000 }); await page.locator("[data-pay-wallet]").click();
+    await page.locator("[data-member-until]").waitFor({ timeout: 40000 }).catch(() => {});
+    ok((await page.locator("[data-member-until]").count()) === 1 && bhub.bal("smokeUser") === before - 39900, "member: bought from wallet, shows until-date");
+    await bad("member"); await page.locator("[data-member]").scrollIntoViewIfNeeded().catch(() => {}); await shot("member-card");
+    await nav().nth(2).click(); await page.locator("[data-tab=summary]").click(); await page.locator("[data-reports]").waitFor({ timeout: 30000 }); await page.waitForTimeout(500);
+    ok((await page.locator("[data-report-buy]").count()) === 0 && (await page.locator("[data-member-link]").count()) === 0, "member: every report unlocked"); }
   // நண்பர் பரிந்துரை இணைப்பு (?ref=) → புதிய பயனர் பதிவு; URL-இலிருந்து param நீக்கம்
   { const code = bhub.one("SELECT code FROM refcode WHERE uid='smokeUser'")?.code;
     await page.waitForTimeout(9000); for (let i = 0; i < 60 && bPending > 0; i++) await page.waitForTimeout(500);

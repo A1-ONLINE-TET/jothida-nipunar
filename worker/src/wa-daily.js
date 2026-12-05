@@ -83,14 +83,16 @@ function recFromBody(body, existing, nowMs) {
 }
 
 // body: { phone, format, lang, geo:{lat,lon}, nakIdx, moonRashiIdx, name, razorpay_order_id/payment_id/signature }
-export async function waSubscribe(env, uid, body, nowMs = Date.now(), charge = null) {
+// memberUntil (ms) = ஆண்டு உறுப்பினர் முடிவு — அதுவரை சந்தா (கட்டணம் இல்லை; index.js சரிபார்க்கும்)
+export async function waSubscribe(env, uid, body, nowMs = Date.now(), charge = null, memberUntil = 0) {
   if (!waEnabled(env)) return { ok: false, error: "disabled" };
   const phone = normalizePhone(body && body.phone);
   if (!phone) return { ok: false, error: "bad phone" };
   if (payEnabled(env) && !(await (charge ? charge(WA_KIND) : verifyPaid(env, body, WA_KIND)))) return { ok: false, error: "payment" };
   const existing = await getRec(env, uid);
   const base = existing && Number(existing.paidUntil) > nowMs ? Number(existing.paidUntil) : nowMs;
-  const rec = { ...recFromBody(body, existing, nowMs), phone, paidUntil: base + SUB_DAYS * DAY, stopped: false, reminded: "" };
+  const until = memberUntil > nowMs ? Math.max(memberUntil, existing && Number(existing.paidUntil) > nowMs ? Number(existing.paidUntil) : 0) : base + SUB_DAYS * DAY;
+  const rec = { ...recFromBody(body, existing, nowMs), phone, paidUntil: until, stopped: false, reminded: "" };
   if (existing && existing.phone && existing.phone !== phone) await env.RL.delete(PKEY(existing.phone));
   await env.RL.put(KEY(uid), JSON.stringify(rec));
   await env.RL.put(PKEY(phone), uid);

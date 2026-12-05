@@ -30,8 +30,8 @@ import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NE
 import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
 const PAYDEPS = { payEnabled, verifyPaid };
-import { signLicense, licensed, licenseEnabled } from "./license.js";
-import { chartKey, pairKey, yearlyKey, LICENSED, CAT_PRODUCT } from "../../src/products.js";
+import { signLicense, licensed, licenseEnabled, memberExp } from "./license.js";
+import { chartKey, pairKey, yearlyKey, LICENSED, CAT_PRODUCT, MEMBER } from "../../src/products.js";
 import { buildGeminiAstrologerPrompt, isPersona } from "./gemini.js";
 import { callClaude } from "./claude.js";
 import { callGemini } from "./gemini.js";
@@ -411,7 +411,7 @@ export default {
 
       // ── /api/event-timing — life-event timing windows for a topic ──
       // ── கட்டணப் பகுதிகள் (2026-12-02): `lic` (உரிமத் token/பட்டியல்) இல்லாமல் 402 — முழு ஜாதக அறிக்கை (full/super) உரிமம் தேவை ──
-      const needFull = async (birth) => !(await licensed(env, body?.lic, "full", chartKey(birth)));
+      const needFull = async (birth) => !(await licensed(env, body?.lic, "full", chartKey(birth), user.sub));
       const LOCKED = { error: "license required", locked: true };
       if (url.pathname === "/api/event-timing") {
         const birth = normalizeBirth(body);
@@ -537,11 +537,11 @@ export default {
         // 2026-12-02: வாழ்க்கைப் பிரிவின் ஆழ்விவரம் (ஆதரவு/எதிர் காரணிகள், எல்லாக் காலங்கள், தசை தொடர்பு, கோசாரம், இணைப்புகள்) = உரிமம் (full / அந்தப் பிரிவின் அறிக்கை);
         // இலவசம் = தீர்ப்பு, தொனி, அடுத்த காலம், முழு வாழ்க்கைச் சுருக்கம், 6 கருவி அட்டைகள், பரிகாரம், தோஷம்.
         const ck = chartKey(birth);
-        const fullOk = await licensed(env, body?.lic, "full", ck);
+        const fullOk = await licensed(env, body?.lic, "full", ck, user.sub);
         const strip = async (b) => {
           if (!b || b.kind !== "life") return b;
           const prod = CAT_PRODUCT[b.key];
-          if (fullOk || (prod && (await licensed(env, body?.lic, prod, ck)))) return b;
+          if (fullOk || (prod && (await licensed(env, body?.lic, prod, ck, user.sub)))) return b;
           return { ...b, locked: true, supporting: [], challenging: [], conflicts: [], transit: [], nakshatraLinks: null, related: [],
             houses: null, karakas: null, timing: b.timing ? { ...b.timing, windows: [] } : b.timing,
             dasha: b.dasha ? { ...b.dasha, mdRelation: null, adRelation: null } : b.dasha };
@@ -576,7 +576,7 @@ export default {
         const [swBride, swGroom] = await Promise.all([fetchSwiss(env, forSwiss(bride)), fetchSwiss(env, forSwiss(groom))]);
         const P = computePorutham(bride, groom, ayanamsaKey, { brideTime: !!body?.bride?.timeGiven, groomTime: !!body?.groom?.timeGiven, swiss: { bride: swBride, groom: swGroom } });
         // 2026-12-02: இலவசம் = மதிப்பெண் + 10 பொருத்தம் பொருந்துமா; உரிமம் (porutham/super) = ஒவ்வொன்றின் விளக்கம், தசா-பொருத்தம், பாப சாம்யம், செவ்வாய் தோஷம்
-        if (!(await licensed(env, body?.lic, "porutham", pairKey(bride, groom)))) {
+        if (!(await licensed(env, body?.lic, "porutham", pairKey(bride, groom), user.sub))) {
           // இலவசம்: மதிப்பெண் + பொருந்துமா + ஒரே வரித் தீர்ப்பு; உரிமம்: விளக்கம், தோஷம், இருவரின் திருமண வீடு, காலம், ஒப்பீடு, PDF
           return json(env, origin, { result: { ...P, locked: true, results: (P.results || []).map((r) => ({ ...r, desc: "" })), dashaCompat: null, papaSamyam: null, chevvai: null, guna36: P.guna36 ? { ...P.guna36, kootas: P.guna36.kootas.map((k) => ({ ...k, desc: "" })) } : null, full: P.full ? { verdict: P.full.verdict, notes: P.full.notes } : null } });
         }
@@ -675,7 +675,7 @@ export default {
 
       // ── /api/wa/* — WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா (2026-12-03; KV `RL` + WA_TOKEN/WA_PHONE_ID தேவை; இல்லையெனில் enabled:false) ──
       if (url.pathname === "/api/wa/status") return json(env, origin, await waStatus(env, user.sub));
-      if (url.pathname === "/api/wa/subscribe") { const r = await waSubscribe(env, user.sub, body || {}, Date.now(), (k) => chargeFor(env, user, body || {}, k, PAYDEPS)); return json(env, origin, r, r.ok ? 200 : r.error === "payment" ? 402 : 400); }
+      if (url.pathname === "/api/wa/subscribe") { const mExp = await memberExp(env, body?.lic, user.sub); const r = await waSubscribe(env, user.sub, body || {}, Date.now(), mExp ? async () => true : (k) => chargeFor(env, user, body || {}, k, PAYDEPS), mExp); // ஆண்டு உறுப்பினர் → கட்டணம் இல்லை, உறுப்பினர் முடிவு வரை return json(env, origin, r, r.ok ? 200 : r.error === "payment" ? 402 : 400); }
       if (url.pathname === "/api/wa/update") { const r = await waUpdate(env, user.sub, body || {}); return json(env, origin, r, r.ok ? 200 : 400); }
       if (url.pathname === "/api/wa/unsubscribe") return json(env, origin, await waUnsubscribe(env, user.sub));
 
@@ -692,7 +692,7 @@ export default {
         const birth = normalizeBirth(body);
         const year = Number(body?.year);
         if (!Number.isInteger(year) || year < 1950 || year > 2100) return json(env, origin, { error: "bad year" }, 400);
-        if (!(await licensed(env, body?.lic, "yearly", yearlyKey(birth, year)))) return json(env, origin, LOCKED, 402);
+        if (!(await licensed(env, body?.lic, "yearly", yearlyKey(birth, year), user.sub))) return json(env, origin, LOCKED, 402);
         const swiss = await fetchSwiss(env, birth);
         await ephGridYears(env, yearsAround(`${year}-01-01`, -31, 400)).catch(() => {});
         const h = buildHoroscope(birth, swiss);
@@ -751,13 +751,17 @@ export default {
 
       // ── /api/license/issue {kind, key, razorpay_*} — அறிக்கை/ஆழ்பகுதி உரிமம் (2026-12-02): கட்டணச் சரிபார்ப்புக்குப் பின் கையொப்பமிட்ட token ──
       if (url.pathname === "/api/license/issue") {
-        const kind = clampStr(body?.kind, 12), key = clampStr(body?.key, 120);
+        const kind = clampStr(body?.kind, 12);
+        // ஆண்டு உறுப்பினர்: key = இந்தக் கணக்கு (client தருவதை நம்பாமல்); நடப்பு உறுப்பினர் இருந்தால் அதன் முடிவிலிருந்து +365 நாள்
+        const isMember = kind === MEMBER.product;
+        const key = isMember ? user.sub : clampStr(body?.key, 120);
         if (!LICENSED.includes(kind) || !key) return json(env, origin, { error: "bad kind/key" }, 400);
+        const exp = isMember ? Math.max(Date.now(), await memberExp(env, body?.lic, user.sub)) + MEMBER.days * 86400000 : 0;
         const charge = await chargeFor(env, user, body, kind, PAYDEPS);
         if (!charge) return json(env, origin, { error: "payment verification failed" }, 402);
-        const token = await signLicense(env, { product: kind, key, paymentId: charge.id });
+        const token = await signLicense(env, { product: kind, key, paymentId: charge.id, exp });
         if (!token) { await undoCharge(env, user, charge); return json(env, origin, { error: "license unavailable" }, 503); }
-        return json(env, origin, { token, product: kind, key, paymentId: charge.id, via: charge.via });
+        return json(env, origin, { token, product: kind, key, paymentId: charge.id, via: charge.via, ...(isMember ? { exp } : {}) });
       }
 
       // ── /api/ask-premium — AI விரிவான பதில், கட்டணச் சரிபார்ப்புக்குப் பின் மட்டும் (kind "chat") ──

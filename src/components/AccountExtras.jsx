@@ -3,6 +3,8 @@ import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import { payStatus, payFor, isTwa } from "../pay.js";
+import { memberUntil } from "../products.js";
+import { getLicenses } from "../license.js";
 import { apiWaStatus, apiWaSubscribe, apiWaUpdate, apiWaUnsubscribe, apiPushUnsubscribe, apiBridge } from "../api.js";
 import {
   accountInfo, googleLinkAvailable, linkGoogle, signOutToAnonymous, deleteAccountData, onUser,
@@ -176,7 +178,7 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
     setBusy("wa"); setWaMsg(null);
     try {
       let proof = {};
-      if (wa.pay) {
+      if (wa.pay && !memberUntil(getLicenses())) { // ஆண்டு உறுப்பினர் → கட்டணம் இல்லை (சேவையகம் token-ஐச் சரிபார்க்கும்)
         const ps = await payStatus();
         if (!ps.enabled) { setWaMsg({ kind: "", text: t("acct.wa.webOnly") }); return; }
         proof = await payFor("wa_month", { name: (pushExtra && pushExtra.name) || "", description: t("acct.wa.payDesc") });
