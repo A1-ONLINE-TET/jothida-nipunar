@@ -132,3 +132,18 @@ export async function sendScheduled(env, kind, ctx) {
   } while (cursor);
   return { sent, removed, failed };
 }
+
+// ── ஒரு பயனருக்கு மட்டும் (2026-12-05 — மனித ஜோதிடர் பாலம்: ஜோதிடருக்குப் புதிய அரட்டைக் கோரிக்கை) ──
+// அந்தப் பயனர் கணக்குப் பக்கத்தில் அறிவிப்பை இயக்கியிருந்தால் மட்டும்; தோல்வி அமைதியாக (best-effort).
+export async function sendPushTo(env, uid, msg) {
+  try {
+    if (!pushEnabled(env) || !uid) return false;
+    const raw = await env.RL.get(KEY(uid)); if (!raw) return false;
+    const rec = JSON.parse(raw); if (!rec || !rec.sub) return false;
+    const vapid = { subject: env.VAPID_SUBJECT || "https://www.sathyaastro.com", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
+    const { buildPushPayload } = await loadPush();
+    const payload = await buildPushPayload({ data: msg, options: { ttl: 120, urgency: "high", topic: msg.tag || "jn-bridge" } }, rec.sub, vapid);
+    const res = await fetch(rec.sub.endpoint, payload);
+    return res.ok;
+  } catch (_) { return false; }
+}

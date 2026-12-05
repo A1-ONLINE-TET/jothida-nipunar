@@ -80,6 +80,17 @@ VAPID_SUBJECT = "https://www.sathyaastro.com"
 binding = "RL"
 id = "19e7a0ee635f447ca755fbbee2beeb07"
 
+# ── மனித ஜோதிடர் பாலம் (worker/src/bridge.js, 2026-12-05) — ஒரே Durable Object (SQLite; இலவசத் திட்டத்திலும்) ──
+# பணப்பை, அமர்வு, நிமிடக் கட்டணம், அரட்டை WebSocket. நிர்வாகி: secret BRIDGE_ADMINS (மின்னஞ்சல்/uid, காற்புள்ளியால்).
+# குரல் TURN (விருப்பம்): secrets TURN_KEY_ID + TURN_KEY_TOKEN (Cloudflare Realtime → TURN). migration tag-ஐ மாற்றாதே.
+[[durable_objects.bindings]]
+name = "BRIDGE"
+class_name = "BridgeHub"
+
+[[migrations]]
+tag = "v1-bridge"
+new_sqlite_classes = ["BridgeHub"]
+
 # ── Keep-warm cron ───────────────────────────────────────────────────
 # Pings the Swiss-Ephemeris backend every 10 minutes so the free-tier
 # host never spins down. Without this, a cold start (~50s) can make the

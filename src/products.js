@@ -13,6 +13,25 @@
 // விலை (பைசா) — Clickastro தமிழ் (2026-12-02, GST உட்பட): முழு ₹1,416 · திருமணம் ₹613 · தொழில்/செல்வம் ₹1,768 · கல்வி ₹1,060 · பொருத்தம் ₹470 · ஆண்டு ₹1,178 · எல்லாம் ₹1,770; Prokerala பொருத்தம் ₹99.
 // நமது = அவர்களின் ~1/5 (உரிமையாளர்: "சற்று குறைவாக, ஆனால் தரத்தைக் குறைத்து மதிப்பிடாமல்"); மாற்ற = இங்கே மட்டும் (client/worker இரண்டும் இதையே படிக்கும்).
 export const PRICES = { chat: 4900, predict: 4900, daily: 1200, full: 24900, marriage: 12900, career: 12900, wealth: 12900, health: 12900, education: 12900, porutham: 9900, yearly: 14900, super: 39900, wa_month: 3000 }; // wa_month = WhatsApp தினசரிப் பஞ்சாங்கம் 30 நாள் = ₹30 (2026-12-05 அறிமுக விலை; நாளொன்றுக்கு ₹1; worker/src/wa-daily.js)
+// ── மனித ஜோதிடர் பாலம் (2026-12-05) — பணப்பை நிரப்புதல் (Razorpay, இணையதளத்தில் மட்டும்) + நிமிடக் கட்டண அரட்டை/குரல் ──
+// பணப்பை நிரப்பும் தொகைகள் (ரூபாய்) → PRICES-இல் `wallet_<n>` (பைசா) — /api/order, verifyPaid அதே வழி.
+export const WALLET_PACKS = [50, 100, 200, 500, 1000];
+for (const n of WALLET_PACKS) PRICES[`wallet_${n}`] = n * 100;
+// எல்லாத் தொகையும் பைசா. விலை/கமிஷன் மாற்ற = இங்கே மட்டும் (client + worker + Durable Object ஒரே அட்டவணை).
+export const BRIDGE = {
+  commissionBp: 3000,        // தளக் கமிஷன் 30% (ஜோதிடருக்கு 70%) — basis points
+  rateMin: 500,              // ஜோதிடர் வைக்கக்கூடிய நிமிடக் கட்டணம்: ₹5 …
+  rateMax: 10000,            // … ₹100
+  rateDefault: 1500,         // இயல்பு ₹15/நிமிடம்
+  minMinutes: 5,             // தொடங்கப் பணப்பையில் குறைந்தது 5 நிமிடக் கட்டணம்
+  acceptSec: 90,             // ஜோதிடர் ஏற்க வேண்டிய நேரம் (இல்லையேல் கோரிக்கை காலாவதி — கட்டணம் இல்லை)
+  idleSec: 150,              // அமர்வில் ஒருவர் இணைப்பில் இல்லாமல் 2½ நிமிடம் → அமர்வு முடிவு (கட்டணம் நிற்கும்)
+  minPayout: 50000,          // ஜோதிடர் பணம் எடுக்கக் குறைந்தது ₹500
+  msgDays: 30,               // அரட்டைச் செய்திகள் 30 நாள் மட்டும் (புகார் தீர்வுக்கு) — பின் நீக்கம்
+  maxReqPerHour: 10,         // ஒரு பயனர் மணிக்கு அதிகபட்சக் கோரிக்கைகள் (ஜோதிடர்களைத் தொல்லை செய்யாமல்)
+  skills: ["marriage", "career", "health", "education", "wealth", "children", "porutham", "prashna", "muhurtham", "numerology", "remedy", "general"],
+  langs: ["ta", "en", "hi", "te", "ml", "kn"],
+};
 export const AREA_PRODUCTS = ["marriage", "career", "wealth", "health", "education"];
 export const LICENSED = ["full", ...AREA_PRODUCTS, "porutham", "yearly", "super"]; // உரிமம் தரும் பொருள்கள் (AI-க்கு உரிமம் இல்லை)
 export const AI_KINDS = ["chat", "predict", "daily"];

@@ -24,6 +24,8 @@ import { buildFullReportDoc } from "./report-doc.js";
 import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
 import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaReminders, waWebhookVerify, waSignatureOk, waWebhookHandle } from "./wa-daily.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
+import { BridgeHub, handleBridge, bridgeSocket, iceServers } from "./bridge.js";
+export { BridgeHub }; // Durable Object class — wrangler.toml [[durable_objects.bindings]] BRIDGE
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NEED_CAT } from "./ask.js";
 import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
@@ -296,6 +298,9 @@ export default {
         await waWebhookHandle(env, payload).catch(() => {});
         return new Response("ok", { status: 200 });
       }
+
+      // ── /api/bridge/ws?ticket= — மனித ஜோதிடர் அரட்டை WebSocket (Firebase token இல்லை; /api/bridge "ticket" தரும் ஒருமுறை ticket) ──
+      if (url.pathname === "/api/bridge/ws") return bridgeSocket(env, request);
 
       // ── auth (all API routes require a valid Firebase user) ──
       let user;
@@ -734,6 +739,13 @@ export default {
         } catch (_) {
           return json(env, origin, { error: "payment not available" }, 503);
         }
+      }
+
+      // ── /api/bridge {action, …} — மனித ஜோதிடர் பாலம் (worker/src/bridge.js; பணப்பை நிரப்புதல் = Razorpay சரிபார்ப்புக்குப் பின்) ──
+      if (url.pathname === "/api/bridge") {
+        if (body && body.action === "ice") return json(env, origin, await iceServers(env));
+        const r = await handleBridge(env, user, body || {}, { payEnabled, verifyPaid });
+        return json(env, origin, r.json, r.status);
       }
 
       // ── /api/license/issue {kind, key, razorpay_*} — அறிக்கை/ஆழ்பகுதி உரிமம் (2026-12-02): கட்டணச் சரிபார்ப்புக்குப் பின் கையொப்பமிட்ட token ──
