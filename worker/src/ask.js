@@ -194,6 +194,14 @@ function timingLines(et, isCaution) {
   const f = fmtW(first);
   if (isCaution) out.push(`${f.running ? "கவனம் தேவைப்படும் காலம்" : "அடுத்த கவனக் காலம்"}: ${f.span} (${f.lord}) — உணவு, ஓய்வு, மருத்துவப் பரிசோதனையில் கவனம்.`);
   else out.push(`${f.running ? "நடப்புக் காலமே சாதகமானது" : "அடுத்த சாதக காலம்"}: ${f.span} (${f.lord}).`);
+  // 2026-12-05 (உரிமையாளர்: "எப்போது" பதிலில் நுண்ணிய காலம்): engine-இன் பிரத்யந்தர நுண்-காலம் — பலன்கள் அட்டை/PDF காட்டும்
+  // அதே தேர்வு (integrate.js `timing.sub` = subWindows[0], காலவரிசையில் முதலாவது). முடிந்து போனதெனில் அடுத்தது; எதுவும் இல்லையேல் வரி இல்லை.
+  const sub = (Array.isArray(first.subWindows) ? first.subWindows : []).find((x) => new Date(x.end) > now);
+  if (sub) {
+    const sRun = new Date(sub.start) <= now;
+    const sSpan = sRun ? `இப்போதிருந்து ${fmtDate(sub.end)} வரை` : `${fmtDate(sub.start)} – ${fmtDate(sub.end)}`;
+    out.push(isCaution ? `அதில் கூடுதல் கவனம்: ${sSpan} (${sub.name} பிரத்யந்தரம்).` : `அதில் சிறப்பாக: ${sSpan} (${sub.name} பிரத்யந்தரம்).`);
+  }
   if (best !== first) { const b = fmtW(best); out.push(isCaution ? `அதிக கவனம்: ${b.span} (${b.lord}).` : `மிகச் சாதகமான காலம்: ${b.span} (${b.lord}).`); }
   else { const nx = byTime.find((w) => w !== first && new Date(w.start) >= new Date(first.start)); if (nx) { const n = fmtW(nx); out.push(`அதன் பின்: ${n.span} (${n.lord}).`); } }
   return out;

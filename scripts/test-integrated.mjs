@@ -155,6 +155,19 @@ for (const period of ["week", "month"]) {
   ok("chat: ◆ உங்கள் இயல்பு & அணுகுமுறை section present, before ◆ எப்போது", ans.includes("◆ உங்கள் இயல்பு & அணுகுமுறை") && ans.indexOf("◆ உங்கள் இயல்பு & அணுகுமுறை") < ans.indexOf("◆ எப்போது"));
   ok("chat: இயல்பு lines Tamil-only", !LATIN.test(ans.split("◆ உங்கள் இயல்பு & அணுகுமுறை")[1].split("◆")[0]));
   const fu = buildAskAnswer(h, career.dashaData, "எப்போது?", { ...career, category: "career", name: "", followUp: true }).answer;
+  // 2026-12-05: நுண்ணிய காலம் — முதல் சாதக காலத்தின் பிரத்யந்தரம் (பலன்கள் அட்டையின் `timing.sub`-உடன் ஒன்றே), தேதியுடன்
+  {
+    const et = career.eventTiming;
+    const now = new Date();
+    const fut = (et?.windows || []).filter((w) => new Date(w.end) > now);
+    const top3 = fut.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3).sort((a, b) => new Date(a.start) - new Date(b.start));
+    const first = top3.find((w) => w.confidence !== "குறைவு") || top3[0];
+    const sub = first && (first.subWindows || []).find((x) => new Date(x.end) > now);
+    const line = ans.split("\n").find((l) => l.startsWith("அதில் சிறப்பாக:"));
+    ok("chat: pratyantar micro-window line present iff engine has one", !!line === !!sub);
+    if (sub) ok("chat: micro-window names the pratyantar lord with day-level dates", line.includes(`${sub.name} பிரத்யந்தரம்`) && /\d{1,2} \S+ \d{4}/.test(line));
+    ok("chat: micro-window line sits right after the first window line", !line || ans.indexOf(line) > ans.indexOf("சாதக") );
+  }
   ok("chat: follow-up omits இயல்பு section", !fu.includes("◆ உங்கள் இயல்பு & அணுகுமுறை"));
   const noIg = buildAskAnswer(h, career.dashaData, "எனக்கு வேலை முன்னேற்றம் எப்போது?", { ...career, integrated: null, category: "career", name: "" }).answer;
   ok("chat: section omitted when no integrated block", !noIg.includes("◆ மேலும் சாதகம் / கவனம்"));
