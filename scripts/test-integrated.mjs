@@ -343,7 +343,7 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
     ok(`period ${kind}: sections in order`, orderOk(a, ["◆ கிரக நிலை", "◆ இதனால்", "◆ என்ன செய்ய"]) && (pc.day ? a.includes("◆ நல்ல நேரம் / கவனம்") : pc.forecast ? a.includes("◆ நல்ல நாள் / கவனம்") : a.includes("◆ சாதக மாதங்கள் / முக்கிய நாட்கள்")));
     ok(`period ${kind}: clean text`, !LATIN.test(a) && !HARSH.test(a) && !/undefined|NaN|null|→ கவனம் → கவனம்|சாதகம் → சாதகம்/.test(a) && a.includes("மொத்தத்தில்"));
     if (pc.months) ok(`period ${kind}: bhukti events keep both names`, !/: (சூரியன்|சந்திரன்|செவ்வாய்|புதன்|குரு|சுக்கிரன்|சனி|ராகு|கேது) தசை\.$/m.test(a));
-    if (pc.day) ok(`period ${kind}: date is ${kind === "today" ? "today" : "tomorrow"}`, (() => { const t = new Date(); if (kind === "tomorrow") t.setDate(t.getDate() + 1); return pc.dateISO === `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; })());
+    if (pc.day) ok(`period ${kind}: date is ${kind === "today" ? "today" : "tomorrow"}`, (() => { const t = new Date(Date.now() + 5.5 * 3600e3); if (kind === "tomorrow") t.setUTCDate(t.getUTCDate() + 1); return pc.dateISO === `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`; })() /* IST நாள் (சேவையகம் civilNow) — container UTC நள்ளிரவு–05:30 IST இடையே வேறுபடும் */);
   }
   // பிரிவு + காலம்: "இந்த மாதம் வேலை கிடைக்குமா?" → career பதில் + "◆ இந்த மாதம்" பகுதி
   { const q = "இந்த மாதம் வேலை கிடைக்குமா?"; const pd = detectPeriod(q); const cat = classifyQuestion(q, ""); ok("category+period: career", cat === "career" && pd && pd.kind === "month");

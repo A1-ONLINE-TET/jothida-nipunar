@@ -94,7 +94,12 @@ ok(res.sent === 2 && res.expired === 1 && res.stopped === 1 && res.failed === 1,
 ok(sent.some((s) => s.body.type === "template" && s.body.template.name === "daily_panchangam" && s.body.template.language.code === "ta"), "closed window → template daily_panchangam (ta)");
 ok(sent.some((s) => s.body.type === "text" && s.body.to === "919876543210"), "open window → plain text");
 ok(JSON.parse(await ec.RL.get("wa:e")).stopped === true, "131026 → marked stopped");
-ok(JSON.parse(await ec.RL.get("wa:a")).lastSent === p.iso, "lastSent recorded");
+{ // KV எழுத்துச் சிக்கனம்: வெற்றியில் பதிவு மீண்டும் எழுதப்படாது; தோல்வியில் (failCount/stopped மாற்றம்) மட்டும் எழுதும்
+  let writes = 0; const realPut = ec.RL.put.bind(ec.RL); ec.RL.put = async (...a) => { writes++; return realPut(...a); };
+  await sendWaDaily(ec, now + 86400e3 * 0); ec.RL.put = realPut;
+  ok(writes === 0, "success → no KV write (only state changes are written): " + writes);
+  ok(JSON.parse(await ec.RL.get("wa:a")).failCount === undefined, "successful subscriber record unchanged");
+}
 ok((await sendWaDaily({ RL: kv() }, now)).skipped === "disabled", "cron no-op without secrets");
 
 // ── நினைவூட்டல் ──

@@ -356,9 +356,11 @@ export async function sendWaDaily(env, nowMs = Date.now()) {
       let r;
       if (windowOpen(rec, nowMs)) r = await sendText(env, rec.phone, dailyMessageText(rec, p));
       else { r = await sendTemplate(env, rec.phone, tpl, dailyTemplateParams(rec, p)); if (!r.ok && r.code === 132001) r = await sendText(env, rec.phone, dailyMessageText(rec, p)); } // 132001 = template இல்லை → உரை முயற்சி
+      const before = `${rec.failCount || 0}|${!!rec.stopped}`;
       if (r.ok) { sent++; rec.lastSent = p.iso; rec.failCount = 0; }
       else { failed++; rec.failCount = (rec.failCount || 0) + 1; if (r.code === 131026 || r.code === 131030) rec.stopped = true; } // எண் WhatsApp-இல் இல்லை / அனுமதி பட்டியலில் இல்லை
-      await env.RL.put(k.name, JSON.stringify(rec));
+      // KV எழுத்து நிலை மாறினால் மட்டும் (இலவசத் திட்டம் = நாளுக்கு 1,000 எழுத்து; ஒவ்வொரு சந்தாதாரருக்கும் தினமும் எழுதினால் வரம்பு தீரும்)
+      if (`${rec.failCount || 0}|${!!rec.stopped}` !== before) await env.RL.put(k.name, JSON.stringify(rec));
     }
   } while (cursor);
   return { sent, failed, expired, stopped };
