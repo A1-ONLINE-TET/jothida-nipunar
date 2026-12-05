@@ -466,6 +466,20 @@ export class BridgeHub {
         return { messages: this.history(s.id, 500), session: this.sessView(s, s.user === uid ? "user" : s.astro === uid ? "astro" : "admin") };
       }
 
+      // ── "என் தரவை நீக்கு" (கணக்குப் பக்கம்) — அரட்டைச் செய்திகள், பகிர்ந்த பிறப்பு விவரம், மதிப்புரைப் பெயர், தடைப் பட்டியல் நீக்கம்;
+      //    நடப்பு அமர்வு முடிக்கப்படும். பணப்பை/பேரேடு/கட்டண எண் = நிதிப் பதிவு (சட்டப்படி வைக்கப்படும்); ஜோதிடர் எனில் சுயவிவரம் நீக்கம் (வருவாய்க் கணக்கு மட்டும்)
+      case "forget": {
+        for (const r of this.q("SELECT id FROM sess WHERE (user=? OR astro=?) AND status IN ('requested','active')", uid, uid)) this.endSession(r.id, "cancelled");
+        this.tx(() => {
+          this.run("DELETE FROM msg WHERE sid IN (SELECT id FROM sess WHERE user=? OR astro=?)", uid, uid);
+          this.run("UPDATE sess SET shared=NULL, uname='', review='' WHERE user=?", uid);
+          this.run("DELETE FROM block WHERE user=?", uid);
+          this.run("DELETE FROM ticket WHERE uid=?", uid);
+          this.run("UPDATE astro SET status='deleted', online=0, bio='', payout_info='', email='', note='பயனர் தரவை நீக்கினார்', updated=? WHERE uid=?", t, uid);
+        });
+        return { ok: true, balance: this.bal(uid) };
+      }
+
       // ── ஜோதிடர் ──
       case "apply": {
         if (id.provider !== "google.com" || !id.verified || !id.email) fail("google required", 403);

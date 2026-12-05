@@ -120,11 +120,11 @@ AI ஜோதிட உதவியாளர்
 | Privacy policy | `https://www.sathyaastro.com/privacy.html` |
 | Ads | **No** — விளம்பரம் இல்லை |
 | App access | அணுகல் குறியீடு நீக்கப்பட்டிருந்தால்: *All functionality is available without special access* |
-| Content rating (IARC) | வகை: *Utility / Reference*. வன்முறை, பாலியல், சூதாட்டம், போதை, பயனர்களிடையே தொடர்பு — அனைத்துக்கும் **No** |
+| Content rating (IARC) | வகை: *Utility / Reference*. வன்முறை, பாலியல், சூதாட்டம், போதை — **No**. **பயனர்களிடையே தொடர்பு: Yes** (2026-12-05 முதல் — மனித ஜோதிடருடன் செயலிக்குள் அரட்டை/குரல்; எண்/இணைப்பு தானாக மறைப்பு, புகார் + தடை வசதி, நிர்வாக ஒப்புதல் பெற்ற ஜோதிடர்கள் மட்டும்) |
 | Target audience | **18 and over** மட்டும் (குழந்தைகளுக்கான app அல்ல) |
 | News app | No |
 | Health apps | எந்த உடல்நல வசதியும் இல்லை (*My app does not have any health features*) |
-| Financial features | None |
+| Financial features | பணப்பை (wallet) — இணையதளத்தில் மட்டும் நிரப்பல் (Razorpay); Android app-இல் நிரப்புதல் இல்லை (`isTwa`). ஜோதிடர் ஆலோசனை = மனிதர்-மனிதர் நேரடிச் சேவை. Play Console-இல் "Other" எனக் குறித்து விளக்கவும் |
 | Government app | No |
 | Data safety | பகுதி 5 |
 | Account deletion URL | `https://www.sathyaastro.com/delete-data.html` |
@@ -146,8 +146,12 @@ AI ஜோதிட உதவியாளர்
 | Personal info → **User IDs** | Yes | No | Required | App functionality, Account management |
 | Personal info → **Other info** (பிறந்த தேதி, நேரம், ஊர், பாலினம்) | Yes | No | Required | App functionality |
 | Messages → **Other in-app messages** (AI உதவியாளரிடம் கேட்கும் கேள்விகள், கருத்து/புகார்) | Yes | No | Optional | App functionality |
+| Messages → **Other in-app messages** (மனித ஜோதிடருடன் அரட்டை — 30 நாள் பின் நீக்கம்) | Yes | No (பயனர் தானே மற்றொரு பயனருக்கு அனுப்புவது — Play வரையறையில் "sharing" விலக்கு) | Optional | App functionality |
+| Audio → **Voice or sound recordings** | **No** — குரல் அழைப்பு நேரடி (WebRTC); பதிவும் சேமிப்பும் இல்லை. ஒலிவாங்கி அனுமதி அழைப்பின்போது மட்டும் | — | — | — |
+| Financial info → **Purchase history** (பணப்பை நிரப்புதல், நிமிடக் கட்டணம், திருப்பம்) | Yes | No | Optional | App functionality |
+| Personal info → **Other info** (ஜோதிடர் மட்டும்: யுபிஐ முகவரி — பணம் செலுத்த) | Yes | No | Optional | App functionality |
 
-- சேகரிக்காதவை: Location, Financial info, Health and fitness, Photos/Videos, Audio, Files, Calendar, Contacts,
+- சேகரிக்காதவை: Location, Health and fitness, Photos/Videos, Audio recordings, Files, Calendar, Contacts,
   App activity, Web browsing, App info and performance (crash/diagnostics SDK இல்லை), Device or other IDs.
 - "Shared = No" என்பதன் அடிப்படை: Firebase, Cloudflare, AI வழங்குநர் (Gemini/Claude), OpenStreetMap, WhatsApp அறிவிப்புச் சேவை
   (CallMeBot — கருத்து/புகார் உரை மட்டும்) ஆகியவை நம் சார்பாகத்

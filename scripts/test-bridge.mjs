@@ -192,6 +192,18 @@ ok(hub.history(sid).length === 0, "messages deleted after retention period");
 const up = await rpc("astroUpdate", AG, { ...prof, name: "புதிய பெயர்" });
 ok(up.reapproval && hub.astro("astro1").status === "pending" && hub.astro("astro1").online === 0, "rename → pending again, offline");
 
+// ── 16b. "என் தரவை நீக்கு" ──
+{ const fsid = (await rpc("start", U2, { astro: "astro1" }).catch(() => null)); // astro1 இப்போது pending — தொடங்க முடியாது; நேரடி அமர்வுப் பதிவில் சோதி
+  st.db.prepare("INSERT INTO sess(id, user, astro, status, mode, rate, comm, created, expires, shared, uname) VALUES('f1','user2','astro1','ended','chat',1000,3000,1,1,'{\"dob\":\"01.01.1990\"}','அ')").run();
+  st.db.prepare("INSERT INTO msg(sid, role, text, at) VALUES('f1','user','ரகசியம்',1)").run();
+  const balBefore = hub.bal("user2");
+  const fr = await rpc("forget", U2);
+  ok(fr.ok && st.db.prepare("SELECT COUNT(*) c FROM msg WHERE sid='f1'").get().c === 0, "forget: chat messages deleted");
+  ok(st.db.prepare("SELECT shared, uname FROM sess WHERE id='f1'").get().shared === null, "forget: shared birth details removed");
+  ok(hub.bal("user2") === balBefore && ledgerOk("user2"), "forget: wallet/ledger kept (financial record)");
+  await rpc("forget", AG);
+  ok(hub.astro("astro1").status === "deleted" && hub.astro("astro1").payout_info === "" && (await rpc("list", U)).astrologers.length === 0, "forget (astrologer): profile removed from listing, payout info cleared"); }
+
 // ── 17. Worker வாயில் ──
 const user = { sub: "u9", email: "o@x.com", email_verified: true, firebase: { sign_in_provider: "anonymous", identities: { "google.com": ["1"] } } };
 ok(identityOf({}, user).provider === "google.com", "linked anonymous→google counts as google");

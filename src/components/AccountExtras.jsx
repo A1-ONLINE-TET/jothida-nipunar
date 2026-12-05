@@ -3,7 +3,7 @@ import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import { payStatus, payFor, isTwa } from "../pay.js";
-import { apiWaStatus, apiWaSubscribe, apiWaUpdate, apiWaUnsubscribe, apiPushUnsubscribe } from "../api.js";
+import { apiWaStatus, apiWaSubscribe, apiWaUpdate, apiWaUnsubscribe, apiPushUnsubscribe, apiBridge } from "../api.js";
 import {
   accountInfo, googleLinkAvailable, linkGoogle, signOutToAnonymous, deleteAccountData, onUser,
 } from "../firebase.js";
@@ -205,7 +205,8 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
     if (busy) return;
     setBusy("del"); setDelMsg(null);
     // கணக்கை நீக்கும் முன் சேவையகச் சந்தாக்களை நீக்கு (KV `wa:`/`wap:`/`push:` சுத்தம் — இன்னும் உள்நுழைந்திருக்கும்போதே)
-    try { await Promise.allSettled([apiWaUnsubscribe(), apiPushUnsubscribe()]); } catch (_) { /* best-effort */ }
+    // + மனித ஜோதிடர் பாலம்: அரட்டைச் செய்திகள்/பகிர்ந்த பிறப்பு விவரம்/ஜோதிடர் சுயவிவரம் நீக்கம் (நிதிப் பதிவுகள் சட்டப்படி மட்டும் வைக்கப்படும்)
+    try { await Promise.allSettled([apiWaUnsubscribe(), apiPushUnsubscribe(), apiBridge("forget")]); } catch (_) { /* best-effort */ }
     const r = await deleteAccountData();
     setBusy("");
     if (!r.ok) { setDelMsg({ kind: "bad", text: t("acct.delFail") }); return; }
