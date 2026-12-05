@@ -675,7 +675,7 @@ export default {
 
       // ── /api/wa/* — WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா (2026-12-03; KV `RL` + WA_TOKEN/WA_PHONE_ID தேவை; இல்லையெனில் enabled:false) ──
       if (url.pathname === "/api/wa/status") return json(env, origin, await waStatus(env, user.sub));
-      if (url.pathname === "/api/wa/subscribe") { const mExp = await memberExp(env, body?.lic, user.sub); const r = await waSubscribe(env, user.sub, body || {}, Date.now(), mExp ? async () => true : (k) => chargeFor(env, user, body || {}, k, PAYDEPS), mExp); // ஆண்டு உறுப்பினர் → கட்டணம் இல்லை, உறுப்பினர் முடிவு வரை return json(env, origin, r, r.ok ? 200 : r.error === "payment" ? 402 : 400); }
+      if (url.pathname === "/api/wa/subscribe") { const mExp = await memberExp(env, body?.lic, user.sub); const r = await waSubscribe(env, user.sub, body || {}, Date.now(), mExp ? async () => true : (k) => chargeFor(env, user, body || {}, k, PAYDEPS), mExp); /* ஆண்டு உறுப்பினர் → கட்டணம் இல்லை, உறுப்பினர் முடிவு வரை */ return json(env, origin, r, r.ok ? 200 : r.error === "payment" ? 402 : 400); }
       if (url.pathname === "/api/wa/update") { const r = await waUpdate(env, user.sub, body || {}); return json(env, origin, r, r.ok ? 200 : 400); }
       if (url.pathname === "/api/wa/unsubscribe") return json(env, origin, await waUnsubscribe(env, user.sub));
 
