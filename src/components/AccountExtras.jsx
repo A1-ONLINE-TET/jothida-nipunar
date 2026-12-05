@@ -103,7 +103,7 @@ function ReferralCard({ card, cardTitle, t, onOpenBridge }) {
       const st = await apiBridge("status").catch(() => null);
       if (!st || !st.enabled || !st.pay) return;
       const r = await apiBridge("refInfo").catch(() => null);
-      if (alive && r && r.code) setInfo(r);
+      if (alive && r && r.code) { setInfo(r); try { localStorage.setItem("jn_ref_link", r.link); } catch (_) { /* ignore */ } } // பகிர்வுகளில் இணைப்பு (share-card withSiteLink)
     })();
     return () => { alive = false; };
   }, []);

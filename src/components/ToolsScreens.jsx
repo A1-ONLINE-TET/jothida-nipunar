@@ -77,6 +77,16 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
     `அதிர்ஷ்ட எண்கள்: ${(data.luckyNums || []).join(", ")}`,
     "— ஜோதிட நிபுணர்",
   ].filter(Boolean).join("\n") : "";
+  // WhatsApp status அளவுப் படம் (2026-12-05) — அதே தகவல்
+  const shareCard = () => ({ format: "status", title: `${data.rashi} ராசி பலன்`, subtitle: `${dayWord} · ${data.date.dateStr}`,
+    headline: mood.t + (g.isChandrashtama ? " — சந்திராஷ்டமம்" : ""), headlineTone: g.overallMood === "good" ? "good" : g.overallMood === "caution" ? "bad" : "",
+    rows: [
+      good.length ? { label: "சாதகமான கோள்கள்", value: good.join(", "), tone: "good" } : null,
+      bad.length ? { label: "கவனம்", value: bad.join(", "), tone: "bad" } : null,
+      data.guruPeyarchi ? { label: "குரு", value: data.guruPeyarchi.desc } : null,
+      data.remedy?.dayInfo?.remedy ? { label: "இன்றைய வழிபாடு", value: data.remedy.dayInfo.remedy } : null,
+      (data.luckyNums || []).length ? { label: "அதிர்ஷ்ட எண்கள்", value: data.luckyNums.join(", ") } : null,
+    ].filter(Boolean) });
 
   return (
     <div style={page}>
@@ -203,7 +213,7 @@ export function RasiPalanScreen({ rashis, defaultRashi = null, fetchPalan, fetch
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-            <button data-share onClick={() => onShare(`${data.rashi} ராசி பலன்`, shareText())} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #f6c99c", background: "#ffffff", color: "#f07a1f", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+            <button data-share onClick={() => onShare(`${data.rashi} ராசி பலன்`, shareText(), shareCard())} style={{ padding: "12px 0", borderRadius: 14, border: "1.5px solid #f6c99c", background: "#ffffff", color: "#f07a1f", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
               <Share2 size={16} /> {t("common.share")}
             </button>
             <button data-personal onClick={() => onNav("daily")} style={{ padding: "12px 0", borderRadius: 14, border: "1px solid #f07a1f", background: "#f07a1f", color: "#ffffff", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
@@ -263,7 +273,12 @@ function PeriodPalan({ p, onNav, onShare }) {
     p.bestDays.length ? `சிறந்த நாட்கள்: ${p.bestDays.slice(0, 8).map(dShort).join(", ")}` : "",
     p.chandrashtama.length ? `சந்திராஷ்டமம்: ${p.chandrashtama.map(dShort).join(", ")}` : "",
     "— ஜோதிட நிபுணர்",
-  ].filter(Boolean).join("\n"));
+  ].filter(Boolean).join("\n"), { format: "status", title: `${p.rashi} ராசி — ${isWeek ? "வார" : "மாத"} பலன்`, subtitle: `${dShort(p.from)} – ${dShort(p.to)}`,
+    headline: `நல்ல நாட்கள் ${p.counts.good || 0} · கவனம் ${p.counts.caution || 0}`, headlineTone: (p.counts.good || 0) >= (p.counts.caution || 0) ? "good" : "",
+    rows: [
+      p.bestDays.length ? { label: "சிறந்த நாட்கள்", value: p.bestDays.slice(0, 8).map(dShort).join(", "), tone: "good" } : null,
+      p.chandrashtama.length ? { label: "சந்திராஷ்டமம்", value: p.chandrashtama.map(dShort).join(", "), tone: "bad" } : null,
+    ].filter(Boolean) });
   return (<>
     <div data-period={p.period} style={card}>
       <div style={secTitle}>{t(isWeek ? "rasi.weekTitle" : "rasi.monthTitle", { rashi: tRashi(p.rashi) })}</div>

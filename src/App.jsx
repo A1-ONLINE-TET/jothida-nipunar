@@ -27,7 +27,7 @@ const FestivalsScreen = toolScreen("FestivalsScreen");
 const NavagrahaScreen = toolScreen("NavagrahaScreen");
 const RashiFinderScreen = toolScreen("RashiFinderScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
-import { shareCardOrText } from "./share-card.js";
+import { shareCardOrText, withSiteLink } from "./share-card.js";
 import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane, Lock } from "lucide-react";
 import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport, apiNamingReport, apiMuhurthamReport } from "./api.js";
 import { payStatus, payFor } from "./pay.js";
@@ -584,7 +584,9 @@ function plainLord(verdict) {
 }
 // PDF-களின் பொதுப் பாணி (முழு ஜாதகம் + பொருத்தம்) — செயலியின் காவித் தோற்றம்
 // பகிர் — கைபேசியில் system share sheet; இல்லையேல் WhatsApp
-const shareOut = (title, text) => {
+const shareOut = (title, text, card = null) => {
+  if (card) { shareCardOrText(card, text); return; } // படம் (WhatsApp status அளவு) + உரை; இல்லையேல் உரை
+  text = withSiteLink(text);
   try {
     if (navigator.share) { navigator.share({ title, text }).catch(() => {}); return; }
   } catch (_) { /* fall through */ }
@@ -2525,7 +2527,7 @@ export default function AstrologyApp() {
             nowPlace={nowGeo()} guessZone={guessBirthZone}
             pushExtra={(() => { const g = nowGeo(); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "", phone: formData.phone || "" }; })()}
             onWiped={() => {
-              try { ["jn_profiles_v2", "jn_backtests_v1", "jn_chart_style"].forEach((k) => localStorage.removeItem(k)); } catch (_) { /* ignore */ }
+              try { ["jn_profiles_v2", "jn_backtests_v1", "jn_chart_style", "jn_ref_link", "jn_readings"].forEach((k) => localStorage.removeItem(k)); } catch (_) { /* ignore */ }
               cloudUidRef.current = null;
               profilesRef.current = []; setProfiles([]); setBacktests([]); persistBacktests([]); setFormData(blank); setHoroscope(null);
               goTo(SCREEN.HOME);
@@ -3610,8 +3612,18 @@ export default function AstrologyApp() {
                 `லக்னம்: ${horoscope.lagnaName} · ராசி: ${horoscope.moonRashi} · நட்சத்திரம்: ${horoscope.nakshatra}`,
                 ...(keyAreas ? ["marriage","career","health","children","wealth","education","property","business","foreign","spirituality"].filter(k=>keyAreas[k] && AREA_STYLE[k]).map(k=>`${AREA_STYLE[k].short}: ${stripEmoji(keyAreas[k].verdict)}`) : []),
                 bhavaPhalam?.dashaContext ? `நடப்பு தசை: ${bhavaPhalam.dashaContext.mahaLord}${bhavaPhalam.dashaContext.antarLord ? " / " + bhavaPhalam.dashaContext.antarLord + " புக்தி" : ""}` : "",
-                "— Sathya Astro · www.sathyaastro.com",
-              ].filter(Boolean).join("\n"))} style={{...btnOutline,display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize: 13.5,padding:"13px 0"}}>
+                "— Sathya Astro",
+              ].filter(Boolean).join("\n"), (() => {
+                // WhatsApp status அளவுப் படம் (2026-12-05): லக்னம்/ராசி/நட்சத்திரம் + நடப்பு தசை + சாதகமான பிரிவுகள் (≤5; கவனப் பிரிவுகள் படத்தில் இல்லை)
+                const goodAreas = keyAreas ? AREA_ORDER.filter(k=>keyAreas[k] && AREA_STYLE[k] && calmTone(keyAreas[k].verdictColor)==="#1e7d32").slice(0,5) : [];
+                const dc = bhavaPhalam?.dashaContext;
+                return { format: "status", title: "ஜாதகச் சுருக்கம்", subtitle: formData.name || "",
+                  headline: `லக்னம் ${horoscope.lagnaName} · ${horoscope.moonRashi} ராசி · ${horoscope.nakshatra}`,
+                  rows: [
+                    dc ? { label: "நடப்பு தசை", value: `${dc.mahaLord}${dc.antarLord ? " · " + dc.antarLord + " புக்தி" : ""}` } : null,
+                    ...goodAreas.map(k=>({ label: AREA_STYLE[k].short, value: stripEmoji(keyAreas[k].verdict), tone: "good" })),
+                  ].filter(Boolean) };
+              })())} style={{...btnOutline,display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize: 13.5,padding:"13px 0"}}>
                 <Share2 size={17}/> {t("common.share")}
               </button>
             </div>
@@ -6324,7 +6336,7 @@ export default function AstrologyApp() {
                   `${poruthLabel(poruthResult)} (பத்துப் பொருத்தம் ${poruthResult.totalScore}/${poruthResult.maxScore})`,
                   `பொருந்துபவை: ${poruthResult.results.filter(r=>r.ok).map(r=>r.name).join(", ") || "—"}`,
                   `பொருந்தாதவை: ${poruthResult.results.filter(r=>!r.ok).map(r=>r.name).join(", ") || "—"}`,
-                  "— Sathya Astro · www.sathyaastro.com",
+                  "— Sathya Astro",
                 ].join("\n"))} style={{marginTop:12,background:"#ffffff",border:"1px solid #efe4d6",borderRadius:999,padding:"8px 18px",color:"#f07a1f",fontSize: 13,fontWeight:600,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6}}>
                   <Share2 size={15}/> பகிர்
                 </button>
@@ -6602,7 +6614,7 @@ export default function AstrologyApp() {
                 muhurtham ? { label: t("daily.abhijit"), value: muhurtham.abhijit, tone: "good" } : null,
                 muhurtham ? { label: t("pan.rahu"), value: `${muhurtham.rahuKalam} · ${t("pan.yama")} ${muhurtham.yamagandam}`, tone: "bad" } : null,
               ].filter(Boolean);
-              const text = [`${formData.name} — ${dateLine}`, moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
+              const text = [`${formData.name} — ${dateLine}`, moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro"].join("\n");
               shareCardOrText({ title: t("daily.titleToday"), subtitle: `${formData.name} · ${dateLine}`, headline: moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), headlineTone: gochara.overallMood==="good" ? "good" : gochara.overallMood==="caution" ? "bad" : "", rows }, text);
             }} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#3b4a66",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
             <button data-daily-pdf onClick={downloadDailyPDF} style={{position:"absolute",top:8,right:48,width:40,height:40,background:"none",border:"none",color:"#3b4a66",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label="PDF"><FileText size={18}/></button>
