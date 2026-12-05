@@ -87,6 +87,9 @@ function classify(q) {
   }
   return first || "general";
 }
+// ஆலோசனைத் தேவை ஓடு (needs.js key) → பிரிவு. ஓடு தட்டியபோது client `need` அனுப்பும்; சேவையகம் சொல்-கண்டறிதலைத் தவிர்த்து இந்தப் பிரிவையே பயன்படுத்தும்
+// (2026-12-05: "பெற்றோர்/வாகனம்/சுயதொழில்" போன்ற சொற்கள் தேவைக் கேள்வியிலேயே இருந்து குடும்பம்→பெற்றோர், சொத்து→வாகனம், வணிகம்→வேலையா வியாபாரமா என்று சுருங்கிவிட்டது — அதன் திருத்தம்)
+export const NEED_CAT = { marriage: "marriage", career: "career", health: "health", wealth: "wealth", education: "education", children: "children", family: "family", property: "property", business: "business", foreign: "travel", self: "general", spirituality: "spirituality", yogas: "yogas", doshas: "doshas" };
 const VALID_TOPICS = new Set(["marriage", "career", "wealth", "health", "education", "children", "travel", "property", "business", "family", "spirituality", "yogas", "doshas"]);
 // follow-up கேள்வியின் நோக்கம் — எப்போது / பரிகாரம் / ஏன் / எப்படி
 export function detectIntent(q) {
@@ -371,6 +374,8 @@ function subtopicAnswer({ st, greet, dashaData, extras, isCaution }) {
   }
   sec("◆ எப்போது", when);
   const todo = [...(st.todo || [])];
+  // காலச் சொல்லும் இருந்தால் ("இந்த மாதம் கடன் தீருமா?") — அப்பிரிவின் கிரகங்களின் அக்காலக் கோசாரம்
+  if (extras.period) sec(`◆ ${extras.period.label}`, periodSectionFor(extras.period, st.cat, extras.lagnaIdx));
   if (!["lucky", "gem", "partnerCompare", "abroadDirection", "course", "pastLife"].includes(st.key)) {
     const topic = TOPICS[st.cat] || TOPICS.general;
     const pr = planRemedyLines(st.cat, topic, extras, extras.lagnaIdx, 2);

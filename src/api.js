@@ -97,8 +97,9 @@ export async function apiDaily(birth, targetDateISO = null, withText = true, pay
 }
 
 // ஆலோசனை அரட்டை — engine கணக்கிட்ட பதில் (LLM இல்லை; எல்லா மொழிக்கும் — en/hi-இல் DOM மொழிபெயர்ப்பி).
-export async function apiAsk(birth, question, lastTopic = "", persona = "") {
-  const { category, label, answer, ai } = await post("/api/ask", { ...birth, question, lastTopic, persona, lang: getLang() });
+// need = ஆலோசனைத் தேவை ஓடு key (தானாக அனுப்பும் தேவைக் கேள்விக்கு மட்டும்) — சேவையகம் அந்தப் பிரிவையே பயன்படுத்தும்
+export async function apiAsk(birth, question, lastTopic = "", persona = "", need = "") {
+  const { category, label, answer, ai } = await post("/api/ask", { ...birth, question, lastTopic, persona, need, lang: getLang() });
   return { category, label, answer, ai };
 }
 

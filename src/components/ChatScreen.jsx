@@ -114,7 +114,7 @@ export default function ChatScreen({ ask, askAI, askPremium, onBack, onReport, p
     try {
       let res = null;
       if (askAI) { try { res = await askAI(question, lastTopicRef.current); } catch (_) { res = null; } }
-      if (!res || !asText(res.answer, "")) res = await ask(question, lastTopicRef.current);
+      if (!res || !asText(res.answer, "")) res = await ask(question, lastTopicRef.current, { need: hidden }); // hidden = தேவை ஓட்டின் தானியங்கிக் கேள்வி → சேவையகத்துக்கு need key
       const { answer, category, ai } = res;
       if (category) lastTopicRef.current = category; // "general"-உம் சேர்த்து — சுயப் பிரிவின் தொடர் கேள்விக்கு
       setMessages((m) => [...m, { role: "astro", q: question, mode: ai ? "ai" : "engine", text: asText(answer, t("chat.noAnswer")), done: false, repeat }]);

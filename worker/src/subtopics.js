@@ -24,7 +24,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { HOUSE_SPEECH, PLANET_SPEECH, DIGNITY_SPEECH, LORD_IN_HOUSE, DASHA_SPEECH, DASHA_HOUSE_SPEECH } from "./report-text.js";
-import { RASHI_LUCKY } from "../../src/engine.js";
+import { RASHI_LUCKY, civilNow } from "../../src/engine.js";
 
 const RASHIS = ["மேஷம்","ரிஷபம்","மிதுனம்","கடகம்","சிம்மம்","கன்னி","துலாம்","விருச்சிகம்","தனுசு","மகரம்","கும்பம்","மீனம்"];
 const RASHI_LORD = ["செவ்வாய்","சுக்கிரன்","புதன்","சந்திரன்","சூரியன்","புதன்","சுக்கிரன்","செவ்வாய்","குரு","சனி","சனி","குரு"];
@@ -76,7 +76,8 @@ export function chartCtx(h, r = {}) {
   const dignityEffect = (ta) => { const st = status(ta); return st && DIGNITY_SPEECH[st] ? `${ta} ${DIGNITY_SPEECH[st]}.` : ""; };
   const planetEffect = (ta) => { const s = PLANET_SPEECH[ta]; if (!s) return ""; return weak(ta) ? `${ta} பலம் குறைவு — ${s.weak}` : `${ta} நிலை நன்று — ${s.good}`; };
   const occLine = (n, label) => { const occ = occupants(n); return occ.length ? `${label || `${ORD(n)} வீட்டில்`} ${occ.map((p) => p.ta).join(", ")}` : `${ORD(n)} வீடு காலி`; };
-  const dasha = (dd) => { const now = Date.now(); const md = (dd && dd.dashas || []).find((d) => now >= new Date(d.startDate) && now < new Date(d.endDate)); const ad = md ? (md.antardashas || []).find((a) => now >= new Date(a.startDate) && now < new Date(a.endDate)) : null; return { md: md ? md.name : null, ad: ad ? ad.name : null, mdEnd: md ? md.endDate : null, adEnd: ad ? ad.endDate : null }; };
+  // ask.js/engine-இன் அதே கடிகாரம் (மண்டலம் சார்ந்தது)
+  const dasha = (dd) => { const now = civilNow().getTime(); const md = (dd && dd.dashas || []).find((d) => now >= new Date(d.startDate) && now < new Date(d.endDate)); const ad = md ? (md.antardashas || []).find((a) => now >= new Date(a.startDate) && now < new Date(a.endDate)) : null; return { md: md ? md.name : null, ad: ad ? ad.name : null, mdEnd: md ? md.endDate : null, adEnd: ad ? ad.endDate : null }; };
   return { lagna, P, find, houseOf, rashiOfHouse, lordOfHouse, occupants, aspectsHouse, aspectors, status, strength, functional, sav, navRashi, d10Rashi, conj, related, good, weak, line, lordLine, lordEffect, dignityEffect, planetEffect, occLine, dasha };
 }
 
@@ -616,7 +617,7 @@ const ENGINES = {
     if (l10 && (c.good(l10.ta) || c.strength(l10.ta) === "strong")) { go++; effect.push("10-ஆம் அதிபதி பலம் — எங்கு சென்றாலும் திறமை அங்கீகரிக்கப்படும்."); } else if (l10 && c.weak(l10.ta)) { stay++; effect.push("10-ஆம் அதிபதி பலம் குறைவு — மாற்றத்தில் தொடக்கத் தடுமாற்றம் வரலாம்; எழுத்துப்பூர்வ வாய்ப்புக்குப் பின்னே முடிவு."); }
     if (rahu && c.houseOf(rahu) === 10) effect.push("ராகு 10-ஆம் வீட்டில் — அடிக்கடி மாற்றம் இயல்பு; ஒவ்வொரு மாற்றமும் மேல்நோக்கியதாக இருக்கப் பார்க்கவும்.");
     const et = extras.eventTiming;
-    const nowWin = et && Array.isArray(et.windows) ? et.windows.find((w) => new Date(w.start) <= Date.now() && new Date(w.end) > Date.now()) : null;
+    const nowWin = et && Array.isArray(et.windows) ? et.windows.find((w) => new Date(w.start) <= civilNow() && new Date(w.end) > civilNow()) : null;
     if (nowWin) { go++; effect.push("தொழில் நிகழ்வுக் காலக்கணிப்பில் இப்போது சாதகக் காலம் — மாற்றம் / புதிய வாய்ப்பு கைகூடும்."); }
     const verdict = go > stay ? V.good : stay > go ? V.care : V.mid;
     effect.push(go > stay ? "மொத்தத்தில்: இப்போது மாற்றம் / புதிய வாய்ப்பு ஏற்றுக்கொள்ளச் சாதகம்." : stay > go ? "மொத்தத்தில்: இப்போது அவசரப்பட வேண்டாம் — அடுத்த சாதகக் காலம் வரை இருக்கும் இடத்தில் பலத்தைச் சேர்க்கவும்; மிகச் சிறந்த வாய்ப்பு எனில் மட்டும் மாறவும்." : "மொத்தத்தில்: சமநிலை — சம்பளம் / பொறுப்பு தெளிவாக உயர்ந்தால் மாறலாம்; இல்லையேல் காத்திருக்கலாம்.");

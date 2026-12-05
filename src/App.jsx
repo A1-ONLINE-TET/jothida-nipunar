@@ -1972,7 +1972,7 @@ export default function AstrologyApp() {
     // காட்சிக்கு மட்டும்: பதிலில் உள்ள emoji-களை நீக்கு (engine வெளியீடு மாறாது).
     const clean = (r) => (r && typeof r.answer === "string" ? { ...r, answer: stripEmoji(r.answer).replace(/[ \t]+\n/g, "\n").trim() } : r);
     const persona = personaFor(chatPersona);
-    const askAstrologer = async (question, lastTopic = "") => clean(await apiAsk(chatBirth(), question, lastTopic, persona.key));
+    const askAstrologer = async (question, lastTopic = "", opts = {}) => clean(await apiAsk(chatBirth(), question, lastTopic, persona.key, opts.need ? chatNeed || "" : ""));
     // AI விரிவான பதில் = கட்டணம் (Razorpay → Worker சரிபார்ப்பு → AI). கட்டணம் இயக்கத்தில் இல்லையெனில் பொத்தானே வராது; இயல்புப் பதில் எப்போதும் engine (இலவசம்).
     const askPremiumAstrologer = payOn ? async (question, lastTopic = "") => {
       const proof = await payFor("chat", { name: formData.name, description: t("pay.kind.chat") });
@@ -2922,7 +2922,7 @@ export default function AstrologyApp() {
       if (!ig) { try { ig = await apiIntegrated(birth, null); if (ig && Array.isArray(ig.categories)) setIntegratedData(ig); else ig = null; } catch (_) { ig = null; } }
       const b = ig ? ig.categories.find((x) => x.key === (AREA_TO_CAT[areaKey] || areaKey)) : null;
       const n = NEED_BY_KEY[areaKey]; let narrative = "";
-      if (n && n.q) { try { const r = await apiAsk(birth, n.q, "", n.persona || ""); narrative = stripEmoji(String(r.answer || "")); } catch (_) { narrative = ""; } }
+      if (n && n.q) { try { const r = await apiAsk(birth, n.q, "", n.persona || "", n.key); narrative = stripEmoji(String(r.answer || "")); } catch (_) { narrative = ""; } }
       const ka = keyAreas ? keyAreas[areaKey] : null;
       const st = AREA_STYLE[areaKey] || {};
       const fx = (f) => (typeof f === "string" ? f : (f && (f.text || f.desc)) || "");

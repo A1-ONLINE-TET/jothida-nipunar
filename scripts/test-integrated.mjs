@@ -308,6 +308,22 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
       if (key === "retirement") ok(`subtopic retirement/${tag}: 58–75 dasha lines`, /வயது \d\d–\d\d/.test(a));
     }
   }
+  // ஆலோசனைத் தேவை ஓடுகள் (needs.js `q`): client `need` key அனுப்பும் → சேவையகம் NEED_CAT பிரிவு, சொல்-கண்டறிதல் இல்லை.
+  // (2026-12-05 பிழை: குடும்பம்/சொத்து/வணிகம் q-இல் "பெற்றோர்/வாகனம்/சுயதொழில் செய்யலாமா" இருந்து துணைத் தலைப்பாகச் சுருங்கியது)
+  {
+    const { NEED_CAT } = await import("../worker/src/ask.js");
+    const NEED_Q = { marriage: "என் திருமண வாழ்க்கை எப்படி இருக்கும், திருமணம் எப்போது?", career: "என் தொழில், வேலை எப்படி இருக்கும், முன்னேற்றம் எப்போது?", health: "என் ஆரோக்கியம் எப்படி இருக்கும், எதில் கவனம் தேவை?", wealth: "என் பணம், செல்வ நிலை எப்படி இருக்கும், செல்வம் எப்போது?", education: "என் கல்வி, படிப்பு எப்படி இருக்கும்?", children: "எனக்குக் குழந்தை பாக்கியம் எப்படி, எப்போது?", family: "என் குடும்ப வாழ்க்கை, பெற்றோர் உறவு எப்படி இருக்கும்?", property: "எனக்குச் சொத்து, வீடு, வாகனம் எப்போது அமையும்?", business: "நான் வணிகம், சுயதொழில் செய்யலாமா, எப்படி இருக்கும்?", foreign: "எனக்கு வெளிநாட்டு வாய்ப்பு உண்டா, எப்போது?", self: "என் சுய வாழ்க்கை, குணம், ஆளுமை எப்படி?", spirituality: "என் ஆன்மீக நாட்டம், தர்ம வழி எப்படி?", yogas: "என் ஜாதகத்தில் என்ன யோகம் உள்ளது?", doshas: "என் ஜாதகத்தில் தோஷம் உள்ளதா?" };
+    ok("NEED_CAT covers the 14 life needs", Object.keys(NEED_Q).every((k) => NEED_CAT[k]) && Object.keys(NEED_CAT).length === 14);
+    for (const [key, q] of Object.entries(NEED_Q)) {
+      const cat = NEED_CAT[key];
+      ok(`need ${key}: NEED_CAT category agrees with keyword class (or is the intended alias)`, cat === classifyQuestion(q, "") || (key === "foreign" && cat === "travel") || (key === "self" && cat === "general"));
+      // index.js: need கொடுத்தால் subtopic/period/nowHard இல்லை → வழக்கமான பிரிவுப் பதில் (◆ மொத்த நிலை); எந்த q-இல் துணைத் தலைப்புச் சொல் இருந்தாலும்
+      const d = c.computeConsultation(h, birth, cat);
+      const a = buildAskAnswer(h, d.dashaData, q, { ...d, category: cat, name: "" }).answer;
+      ok(`need ${key}: full area answer (not a sub-topic)`, !a.includes("◆ கிரக நிலை") && (["yogas", "doshas"].includes(cat) ? a.includes("◆") : a.includes("◆ மொத்த நிலை")) && !LATIN.test(a));
+    }
+    ok("need q words would otherwise hit a sub-topic (documented reason for the need key)", ["family", "property", "business"].every((k) => detectSubtopic(NEED_Q[k]) !== null));
+  }
   // "ஏன்" + துணைத் தலைப்பு → காரணக் கிளை (துணைத் தலைப்பு அல்ல)
   ok("subtopic + cause → cause branch", detectSubtopic("கடன் ஏன் தீரவில்லை?") === "debt" && detectIntent("கடன் ஏன் தீரவில்லை?") === "cause");
   { const d = c.computeConsultation(h, birth, "wealth", { subtopic: "debt" }); const a = buildAskAnswer(h, d.dashaData, "கடன் ஏன் தீரவில்லை?", { ...d, category: "wealth", name: "" }).answer; ok("subtopic debt + ஏன் → இதுவரை ஏன்", a.includes("இதுவரை ஏன்") && !a.includes("◆ கிரக நிலை")); }

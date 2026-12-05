@@ -24,7 +24,7 @@ import { buildFullReportDoc } from "./report-doc.js";
 import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
 import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaReminders, waWebhookVerify, waSignatureOk, waWebhookHandle } from "./wa-daily.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
-import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion } from "./ask.js";
+import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NEED_CAT } from "./ask.js";
 import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
 import { signLicense, licensed, licenseEnabled } from "./license.js";
@@ -202,8 +202,9 @@ async function safeAI(env, prompt, maxTokens, lang = "ta") {
 // ஆலோசனைக் கேள்விக்கான பதில் — பாதுகாப்பு விதிகளுடன். mode: "engine" | "ai" | "deep".
 // persona = client-இன் உதவியாளர் key (ask.js தலைப்புகளில் ஒன்று) — சரிபார்த்த பின் மட்டும் பயன்படும்:
 // தெளிவான தலைப்பு இல்லாத கேள்விக்கு அதன் துறை; AI நடையில் அதன் பேச்சுத் தொனி.
-async function answerQuestion(env, birth, question, lastTopic, mode, personaRaw = "", lang = "ta") {
+async function answerQuestion(env, birth, question, lastTopic, mode, personaRaw = "", lang = "ta", needRaw = "") {
   const persona = isPersona(personaRaw) ? personaRaw : "general";
+  const need = Object.prototype.hasOwnProperty.call(NEED_CAT, needRaw) ? needRaw : ""; // ஆலோசனை ஓடு (தேவைப் பலன்) — பிரிவு நிலையானது, சொல்-கண்டறிதல் இல்லை
   lang = okLang(lang);
   const screened = screenQuestion(question, lang);
   if (screened) return { category: "general", label: "", answer: screened.answer, ai: false, safety: screened.kind };
@@ -212,15 +213,15 @@ async function answerQuestion(env, birth, question, lastTopic, mode, personaRaw 
   h._name = birth.name;
   const dashaData = computeDasha(h, birth);
   // "முழு வாழ்க்கைப் பலன்" கேள்வி (தலைப்புச் சொல் இல்லாமல்) → எந்த உதவியாளரிடம் கேட்டாலும் பொதுப் பிரிவு + Mode 2 overview
-  const full = isFullReadingQuestion(question);
+  const full = !need && isFullReadingQuestion(question);
   // 2026-12-05 — துணைத் தலைப்பு (அரசு வேலை, கடன், வழக்கு …), காலக் கேள்வி (இன்று/இந்த மாதம்/இந்த ஆண்டு), "இப்போது ஏன் கஷ்டம்" (subtopics.js)
   const rawCat = classifyQuestion(question, "");
-  const subtopic = full ? null : detectSubtopic(question);
+  const subtopic = full || need ? null : detectSubtopic(question);
   const nowHard = !full && !subtopic && rawCat === "general" && isNowHardQuestion(question);
-  const period = full ? null : detectPeriod(question);
+  const period = full || need ? null : detectPeriod(question);
   const periodOnly = !!period && !subtopic && !nowHard && rawCat === "general";
   if (period && period.year) await ephGridYears(env, [period.year - 1, period.year, period.year + 1]).catch(() => {}); // அந்த ஆண்டின் கோசாரம் Swiss grid-இல்
-  const category = full ? "general" : subtopic ? (SUBTOPIC_CAT[subtopic] || "general") : periodOnly ? "general" : classifyQuestion(question, lastTopic || (persona !== "general" ? persona : ""));
+  const category = need ? NEED_CAT[need] : full ? "general" : subtopic ? (SUBTOPIC_CAT[subtopic] || "general") : periodOnly ? "general" : classifyQuestion(question, lastTopic || (persona !== "general" ? persona : ""));
   const label = full ? "முழு வாழ்க்கைப் பலன்" : topicLabel(category);
   // ஆழ்ந்த கணிப்புகள் (பலன்கள் பக்கத்தின் அதே தீர்ப்பு, நிகழ்வுக் காலம், தோஷம், யோகம், ஏழரைச் சனி, பரிகாரத் திட்டம்) — ஒரே அழைப்பில்.
   // கணக்கு தவறினால் அடிப்படை அடுக்குடன் (வீடு, அதிபதி, காரகன், தசை) பதில் தொடரும்.
@@ -228,7 +229,7 @@ async function answerQuestion(env, birth, question, lastTopic, mode, personaRaw 
   try { deep = computeConsultation(h, birth, category, { full, subtopic, period, nowHard }) || {}; } catch (_) { deep = {}; }
   // கேள்வியில் தனித் தலைப்புச் சொல் இல்லை ("எப்போது?", "பரிகாரம் என்ன?") = முந்தைய தலைப்பின் தொடர் கேள்வி → குவிந்த பதில்.
   // (2026-12-02) பொதுப் பிரிவிலும் (சுயம்) "எப்போது? / பரிகாரம்?" தொடர் கேள்வி குவிந்த பதில் பெறும் — முந்தைய தலைப்பு/உதவியாளர் இருந்தால்
-  const followUp = !full && !subtopic && !periodOnly && !nowHard && rawCat === "general" && (category !== "general" || !!lastTopic);
+  const followUp = !need && !full && !subtopic && !periodOnly && !nowHard && rawCat === "general" && (category !== "general" || !!lastTopic);
   const engineFindings = buildAskAnswer(h, deep.dashaData || dashaData, question, { ...deep, category, name: birth.name, followUp }).answer;
   let answer = engineFindings, ai = false;
   if (mode !== "engine") {
@@ -715,7 +716,7 @@ export default {
         const birth = normalizeBirth(body);
         const question = clampStr(body?.question, 300);
         const lastTopic = clampStr(body?.lastTopic, 40);
-        const out = await answerQuestion(env, birth, question, lastTopic, "engine", clampStr(body?.persona, 20), okLang(body?.lang));
+        const out = await answerQuestion(env, birth, question, lastTopic, "engine", clampStr(body?.persona, 20), okLang(body?.lang), clampStr(body?.need, 20));
         return json(env, origin, out);
       }
 
@@ -751,7 +752,7 @@ export default {
         const birth = normalizeBirth(body);
         const question = clampStr(body?.question, 300);
         const lastTopic = clampStr(body?.lastTopic, 40);
-        const out = await answerQuestion(env, birth, question, lastTopic, "deep", clampStr(body?.persona, 20), okLang(body?.lang));
+        const out = await answerQuestion(env, birth, question, lastTopic, "deep", clampStr(body?.persona, 20), okLang(body?.lang), clampStr(body?.need, 20));
         return json(env, origin, out);
       }
 
