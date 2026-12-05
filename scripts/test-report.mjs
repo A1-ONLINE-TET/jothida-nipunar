@@ -53,6 +53,12 @@ for (const b of CHARTS) {
   ok(doc.chapters.every((c) => c.sections.length && c.sections.every((s) => s.blocks.length)), "ஒவ்வொரு பகுதியிலும் உள்ளடக்கம் (காலி இல்லை)");
   ok(doc.chapters.find((c) => c.key === "houses").sections.length === 12 && doc.chapters.find((c) => c.key === "planets").sections.length === 9, "12 வீடு · 9 கிரகம் பகுதிகள்");
   ok(doc.chapters.find((c) => c.key === "life").sections.length === 12, "12 வாழ்க்கைப் பிரிவுகள்");
+  {
+    const vch = doc.chapters.find((c) => c.key === "vargas");
+    const psec = vch.sections.find((se) => /எதைச் சொல்கிறது/.test(se.title || ""));
+    const ptab = psec && psec.blocks.find((bl) => bl.type === "table");
+    ok(!!ptab && ptab.rows.length >= 12 && ptab.rows.every((r) => r[1] && !/[A-Za-z]/.test(r[1])), "வர்க்க நோக்க அட்டவணை (≥12 வரிசை, தமிழ்)");
+  }
   const words = S.join(" ").split(/\s+/).length;
   ok(words > 6000, `உரை அளவு ${words} சொற்கள் (> 6000)`);
   const latin = S.filter((s) => /[A-Za-z]/.test(s));
