@@ -216,15 +216,20 @@ Play-இன் *AI-Generated Content* கொள்கை கோருபவை, 
 6. **Template** (Meta → WhatsApp Manager → Message templates → Create): பெயர் `daily_panchangam`, வகை Utility, மொழி **Tamil (ta)**,
    body (8 மாறிகள்; ஒவ்வொன்றும் ஒரு வரி — சேவையகம் `dailyTemplateParams` இந்த வரிசையிலே அனுப்பும்):
 
+   (WhatsApp-இல் வண்ண எழுத்து இல்லை; *தடிமன்* (asterisk) மட்டுமே — தலைப்புகளைத் தடிமனாக்கி வெற்று வரியால் பிரிவுகளைத் தனிக்காட்டலாம்:)
+
    ```
-   இன்றைய பஞ்சாங்கம் — {{1}}
-   திதி: {{2}}
-   நட்சத்திரம்: {{3}}
+   *இன்றைய பஞ்சாங்கம்* — {{1}}
+
+   *திதி* {{2}}
+   *நட்சத்திரம்* {{3}}
    {{4}}
-   நல்ல நேரம்: {{5}}
-   தவிர்க்க: {{6}}
-   இன்று: {{7}}
-   உங்களுக்கு: {{8}}
+
+   *நல்ல நேரம்* {{5}}
+   *தவிர்க்க* {{6}}
+   *இன்று* {{7}}
+
+   {{8}}
    ```
    Footer: "நிறுத்த 'நிறுத்து' என்று பதிலனுப்புங்கள் — Sathya Astro". ஒப்புதல் ≈ சில நிமிடம்–24 மணி. (பயனர் 24 மணிக்குள் பதில் அனுப்பியிருந்தால்
    template இல்லாமலே முழு உரை அனுப்பப்படும்; template இல்லை என்று Meta சொன்னால் (132001) உரை முயற்சிக்கப்படும்.)
@@ -236,7 +241,7 @@ Play-இன் *AI-Generated Content* கொள்கை கோருபவை, 
    5 எண்கள் மட்டும் (allow-list); வணிக எண் சரிபார்ப்பு (Business verification) முடிந்த பின் எல்லோருக்கும்.
 
 **கட்டணம்:** Meta Utility template செய்தி ≈ ₹0.12–0.35 / செய்தி (இந்தியா, 2026 விலை — Meta pricing பக்கத்தில் சரிபார்); 30 நாள் ≈ ₹4–11 /
-பயனர் → ₹49 சந்தாவில் லாபம். Play Store app-இல் (TWA) Razorpay தோன்றாது — அங்கே "இணையதளத்தில் வாங்கலாம்" வரி மட்டும்.
+பயனர் → ₹30 அறிமுக சந்தாவில் லாபம் (~₹25/பயனர்/மாதம்). Play Store app-இல் (TWA) Razorpay தோன்றாது — அங்கே "இணையதளத்தில் வாங்கலாம்" வரி மட்டும்.
 
 **Data safety:** Personal info → Phone number (collected, not shared with third parties beyond the messaging provider; purpose: App
 functionality; optional; user can delete) — privacy.html "Meta WhatsApp Business" வரிசையுடன் ஒத்தது.

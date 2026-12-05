@@ -232,23 +232,32 @@ export function personalLine(rec, p) {
 }
 
 // முழு உரைச் செய்தி (24 மணி நேரக் காலத்துக்குள் / சோதனை)
+// WhatsApp உரையில் வண்ண எழுத்து இல்லை; *தடிமன்* (asterisk) மட்டுமே ஆதரிக்கப்படும் →
+// ஒவ்வொரு தலைப்பும் தடிமனாக + வெற்று வரிகளால் பிரிவுகள் தனித்து (நல்ல நேரம் / தவிர்க்க / ராசி பலன்).
 export function dailyMessageText(rec, p) {
+  const b = (s) => `*${s}*`;
   const L = [];
-  L.push(`இன்றைய பஞ்சாங்கம் — ${p.dateLine}, ${p.weekday}`);
-  if (p.tamilDate) L.push(`தமிழ்த் தேதி: ${p.tamilDate}`);
-  L.push(`திதி: ${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`);
-  L.push(`நட்சத்திரம்: ${p.nakshatra}${p.nakUntil ? ` — ${p.nakUntil}` : ""}`);
-  L.push(`யோகம்: ${p.yogam} · கரணம்: ${p.karanam} · சந்திர ராசி: ${p.moonRashi}`);
-  L.push(`உதயம் ${p.sunrise} · அஸ்தமனம் ${p.sunset}`);
-  if (p.good) L.push(`நல்ல நேரம்: ${p.good}`);
-  if (p.abhijit) L.push(`அபிஜித்: ${p.abhijit}`);
-  L.push(`தவிர்க்க — ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`);
-  L.push(`சூலம்: ${p.soolam}${p.chandrashtama ? ` · சந்திராஷ்டம ராசி: ${p.chandrashtama}` : ""}`);
-  if (p.specials.length) L.push(`இன்று: ${p.specials.join(", ")}`);
+  L.push(`${b("இன்றைய பஞ்சாங்கம்")} — ${p.dateLine}, ${p.weekday}`);
+  if (p.tamilDate) L.push(`${b("தமிழ்த் தேதி")} ${p.tamilDate}`);
+  L.push("");
+  L.push(`${b("திதி")} ${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`);
+  L.push(`${b("நட்சத்திரம்")} ${p.nakshatra}${p.nakUntil ? ` — ${p.nakUntil}` : ""}`);
+  L.push(`${b("யோகம்")} ${p.yogam} · ${b("கரணம்")} ${p.karanam}`);
+  L.push(`${b("சந்திர ராசி")} ${p.moonRashi} · ${b("உதயம்")} ${p.sunrise} · ${b("அஸ்தமனம்")} ${p.sunset}`);
+  L.push("");
+  if (p.good) L.push(`${b("நல்ல நேரம்")} ${p.good}`);
+  if (p.abhijit) L.push(`${b("அபிஜித்")} ${p.abhijit}`);
+  L.push(`${b("தவிர்க்க வேண்டிய நேரம்")} — ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`);
+  L.push(`${b("சூலம்")} ${p.soolam}${p.chandrashtama ? ` · ${b("சந்திராஷ்டம ராசி")} ${p.chandrashtama}` : ""}`);
+  if (p.specials.length) L.push(`${b("இன்று")} ${p.specials.join(", ")}`);
   const rp = rasiPalanLine(rec, p);
-  if (rp) L.push(rp);
   const pl = personalLine(rec, p);
-  if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
+  if (rp || pl) {
+    L.push("");
+    if (rp) L.push(rp);
+    if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
+  }
+  L.push("");
   L.push(rec.format === "pdf" ? `PDF: ${SITE}/?open=daily&pdf=1` : `உங்கள் தினப்பலன்: ${SITE}/?open=daily`);
   L.push("— Sathya Astro");
   return L.join("\n");
