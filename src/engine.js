@@ -4770,6 +4770,40 @@ function calcBacktest(topicKey, eventDate, deps) {
       : null };
 }
 
+// ═══ கடந்த-காலத் தசைத் தூண்டல் (2026-12-05 — "ஏன் இதுவரை நடக்கவில்லை?" கேள்விக்கு) ═══
+// calcEventTiming-இன் அதே எடைகளை (buildActivationWeights) இன்றுக்கு முன் yearsBack ஆண்டுகளின் (minAge-க்குப் பின்)
+// புக்திகளில் ஓட்டி: தூண்டல் இருந்த காலங்கள் (score > 0.5) பட்டியல்; இல்லையெனில் "தூண்டல் இல்லை" — புதிய விதி இல்லை.
+// tooYoung = minAge இன்னும் வரவில்லை. கோசாரம் இங்கே இல்லை (தசை மட்டும் போதும் — காரணச் சுருக்கம்).
+function calcPastActivation(topicKey, deps, yearsBack = 12) {
+  const { horoscope, dashaData, functionalNat, dobISO } = deps;
+  const topic = EVENT_TOPICS[topicKey];
+  if (!topic || !horoscope || !dashaData || !Array.isArray(dashaData.dashas)) return null;
+  const weights = buildActivationWeights(topicKey, horoscope.placements, horoscope.lagna, functionalNat).weights;
+  const now = civilNow();
+  const [by, bm, bd] = (dobISO || "2000-01-01").split("-").map(Number);
+  const minAgeDate = new Date(by + (topic.minAge || 0), bm - 1, bd);
+  const from0 = new Date(now.getFullYear() - yearsBack, now.getMonth(), now.getDate());
+  const from = minAgeDate > from0 ? minAgeDate : from0;
+  if (minAgeDate > now) return { from, to: now, years: 0, tooYoung: true, windows: [], strongest: null };
+  const windows = [];
+  dashaData.dashas.forEach((md) => (md.antardashas || []).forEach((ad) => {
+    if (ad.endDate <= from || ad.startDate >= now) return;
+    const mdW = weights[md.name]?.w || 0, adW = weights[ad.name]?.w || 0;
+    let score = mdW + adW * 1.6;
+    const reasons = [];
+    if (mdW > 0) reasons.push(`தசாநாதன் ${md.name}: ${weights[md.name].why.join(", ")}`);
+    if (adW > 0) reasons.push(`புக்திநாதன் ${ad.name}: ${weights[ad.name].why.join(", ")}`);
+    if (mdW > 0 && adW > 0) score += 1;
+    if (score <= 0.5) return;
+    const start = ad.startDate < from ? from : ad.startDate, end = ad.endDate > now ? now : ad.endDate;
+    if (end - start < 30 * 86400000) return;
+    windows.push({ start, end, md: md.name, ad: ad.name, score: Math.round(score * 10) / 10, reasons, ongoing: ad.endDate > now });
+  }));
+  windows.sort((a, b) => a.start - b.start);
+  const strongest = windows.slice().sort((a, b) => b.score - a.score)[0] || null;
+  return { from, to: now, years: Math.max(0, Math.round((now - from) / (365.25 * 86400000))), tooYoung: false, windows, strongest };
+}
+
 function calcEventTiming(topicKey, deps) {
   const { horoscope, dashaData, shadBala, functionalNat, planetCtx, chevvai, navStrength, geo, ayanamsaKey, dobISO, ashtakavarga, avasthas } = deps;
   const topic = EVENT_TOPICS[topicKey];
@@ -6443,6 +6477,7 @@ export {
   planetHitsRashi,
   buildActivationWeights,
   calcEventPromise,
+  calcPastActivation,
   calcBacktest,
   calcEventTiming,
   SEQUENCE_RULES,

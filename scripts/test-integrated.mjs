@@ -188,6 +188,36 @@ for (const period of ["week", "month"]) {
   ok("chat route: property timing topic", c.computeConsultation(h, birth, "property").eventTiming !== null);
 }
 
+// ── 4b. "ஏன் இதுவரை நடக்கவில்லை?" — காரணக் கிளை (2026-12-05): ஜாதகக் காரணங்கள் + கடந்த தசைத் தூண்டல் + எப்போது மாறும் ──
+{
+  const { buildAskAnswer, classifyQuestion } = await import("../worker/src/ask.js");
+  const HARSH = /விபத்து|ஆபத்து|அழிவு|தோல்வி|கஷ்டம்/;
+  const cases = [["எனக்கு திருமணம் ஏன் இன்னும் ஆகவில்லை?", "marriage"], ["குழந்தை ஏன் தாமதம்? காரணம் என்ன?", "children"], ["நல்ல வேலை ஏன் கிடைக்கவில்லை?", "career"], ["சொந்த வீடு ஏன் இன்னும் அமையவில்லை?", "property"]];
+  for (const [q, want] of cases) {
+    const cat = classifyQuestion(q, "");
+    ok(`cause route: "${q}" → ${want}`, cat === want);
+    const d = c.computeConsultation(h, birth, cat);
+    const pa = d.pastActivation;
+    ok(`cause ${want}: pastActivation shape`, pa && Array.isArray(pa.windows) && pa.years >= 0 && pa.years <= 12 && pa.windows.every((w) => w.start instanceof Date && w.end instanceof Date && w.end > w.start && w.score > 0.5 && typeof w.ongoing === "boolean"));
+    ok(`cause ${want}: past windows chronological and ≤ today`, pa.windows.every((w, i) => (i === 0 || w.start >= pa.windows[i - 1].start) && w.start <= new Date()));
+    const a = buildAskAnswer(h, d.dashaData, q, { ...d, category: cat, name: "" }).answer;
+    ok(`cause ${want}: cause sections`, a.includes("இதுவரை ஏன்") && a.includes("◆ ஜாதகக் காரணங்கள்") && a.includes("◆ இதுவரை தசை நிலை") && a.includes("◆ எப்போது மாறும்"));
+    ok(`cause ${want}: no Latin / harsh / formula`, !LATIN.test(a) && !HARSH.test(a) && !/[≤≥%]|\(\d+\/\d+\)|சர்வாஷ்டகவர்க்கம்\s*\d+/.test(a));
+    ok(`cause ${want}: no generic sections`, !a.includes("◆ மொத்த நிலை") && !a.includes("◆ முக்கிய காரணிகள்"));
+    // ஒரே கிரகம்+வீடு காரணம் ஒருமுறை
+    const rs = (a.split("◆ ஜாதகக் காரணங்கள்")[1] || "").split("◆")[0].split("\n").filter((l) => l.startsWith("•"));
+    const keys = rs.map((l) => (l.match(/சூரியன்|சந்திரன்|செவ்வாய்|புதன்|குரு|சுக்கிரன்|சனி|ராகு|கேது/g) || []).sort().join(",") + "|" + (l.match(/\d+/g) || []).sort().join(","));
+    ok(`cause ${want}: reasons deduped (${rs.length})`, rs.length >= 1 && rs.length <= 5 && new Set(keys).size === keys.length);
+    // தொடர் கேள்வியாகவும் அதே கிளை
+    const fu = buildAskAnswer(h, d.dashaData, "ஏன்?", { ...d, category: cat, name: "", followUp: true }).answer;
+    ok(`cause ${want}: follow-up "ஏன்?" → same branch`, fu.includes("இதுவரை ஏன்"));
+  }
+  // ஆரோக்கியம்/யோகம்/தோஷம்/பொது — காரணக் கிளை இல்லை (வழக்கமான பதில்)
+  const dh = c.computeConsultation(h, birth, "health");
+  ok("cause: health keeps the normal answer", !buildAskAnswer(h, dh.dashaData, "உடல்நலம் ஏன் சரியில்லை?", { ...dh, category: "health", name: "" }).answer.includes("இதுவரை ஏன்"));
+  ok("cause: no past scan for family/self (no event topic)", c.computeConsultation(h, birth, "family").pastActivation === null);
+}
+
 // ── 4a2. 18 தேவைகள் (src/components/needs.js): ஒவ்வொரு தேவையின் கேள்வியும் அதன் engine பிரிவுக்கே வகைப்பட வேண்டும் ──
 {
   const { classifyQuestion, isFullReadingQuestion } = await import("../worker/src/ask.js");

@@ -255,7 +255,7 @@ function tyajyaWindowsForDay(dateObj, lat, lon, ayanamsaKey, tz) {
 // Build the base horoscope `h`. If `swissJson` (Python Swiss-Ephemeris
 // response) is supplied, parse it into engine shape; otherwise compute
 // locally with the chosen ayanamsa.
-import { calcPapaSamyam, checkPushkaraMrityu, calcDoubleTransit, getAshtakavargaTransitScore, calcTyajyaKalam } from "../../src/engine.js";
+import { calcPapaSamyam, checkPushkaraMrityu, calcDoubleTransit, getAshtakavargaTransitScore, calcTyajyaKalam, calcPastActivation } from "../../src/engine.js";
 import { jdUtOf, ayanamsaAt, NODE_TYPE, AYANAMSA_SYSTEMS, calcPeriodForecast, rashiIngressAt, calcTimeSensitivityScan, calcBirthTimeRectification, calcHouseCusps, calcBhavaHouses, calcUpagrahas, calcSudarshanaChakra, calcParasaraCharaDasha, calcTransitTable } from "../../src/engine.js";
 import { subLordOf } from "../../src/precision.js";
 import { buildIntegratedReport } from "./integrate.js";
@@ -522,8 +522,12 @@ export function computeConsultation(h, birth, category, { full = false } = {}) {
     } catch (_) { fullReading = null; }
   }
   const evKey = CAT_TO_EVENT[category] || null;
-  let eventTiming = null;
-  if (evKey) { try { eventTiming = calcEventTiming(evKey, reportDeps(r, h, birth)); } catch (_) { /* skip */ } }
+  let eventTiming = null, pastActivation = null;
+  if (evKey) {
+    try { eventTiming = calcEventTiming(evKey, reportDeps(r, h, birth)); } catch (_) { /* skip */ }
+    // "ஏன் இதுவரை இல்லை?" (ask.js cause கிளை): கடந்த 12 ஆண்டு புக்திகளில் தூண்டல் இருந்ததா — அதே எடைகள்
+    try { pastActivation = calcPastActivation(evKey, reportDeps(r, h, birth), 12); } catch (_) { pastActivation = null; }
+  }
   let sadeSati = null;
   try {
     const today = getTodayTranist(birth.lat, birth.lon, null, birth.ayanamsaKey);
@@ -533,7 +537,7 @@ export function computeConsultation(h, birth, category, { full = false } = {}) {
     if (sat) sadeSati = calcSadeSati(birthMoonRashi, RASHIS.indexOf(sat.rashi));
   } catch (_) { /* skip */ }
   return {
-    dashaData: r.dashaData, eventTiming, sadeSati, fullReading,
+    dashaData: r.dashaData, eventTiming, pastActivation, sadeSati, fullReading,
     chevvai: r.chevvaiDosham, kalaSarpa: r.kalaSarpa,
     classicalYogas: r.classicalYogas, mahapurusha: r.mahapurushaYogas,
     // ஆழ் synthesizers — ground to max

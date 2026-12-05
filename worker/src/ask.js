@@ -40,7 +40,7 @@ const KEYWORDS = [
   // குறிப்பானவை முதலில் — "சொத்து" செல்வத்துக்கு முன், "வணிகம்" தொழிலுக்கு முன், "தோஷம்/யோகம்" திருமணத்துக்கு முன் (பொருத்தம் → திருமணம் அப்படியே)
   ["doshas",   ["दोष","कालसर्प","काल सर्प","साढ़े साती","साढ़ेसाती","साढ़े-साती","मांगलिक","मंगल दोष","தோஷ","தோசம்","கால சர்ப்ப","காலசர்ப்ப","ஏழரை","ஏழரைச்","அஷ்டம சனி","அஷ்டமச்","சர்ப்ப","நாக தோஷ","dosha","dosham","kalasarpa","kala sarpa","sade sati","sadesati","manglik","ezharai","thosham"]],
   ["yogas",    ["योग","राजयोग","राज योग","யோகங்","யோகம்","யோக ","யோகா","ராஜயோக","ராஜ யோக","தன யோக","பஞ்ச மகாபுருஷ","மகாபுருஷ","yoga","yogam","yogas","rajayoga","raja yoga"]],
-  ["property", ["संपत्ति","सम्पत्ति","घर खरीद","मकान","जमीन","ज़मीन","प्लॉट","वाहन","गाड़ी","சொத்து","சொத்","வீடு வாங்","வீடு கட்ட","வீடு வாங்க","புது வீடு","நிலம்","மனை","வாகன","கார்","பைக்","இடம் வாங்","வீட்டு வசதி","property","house purchase","land","plot","vehicle","car ","bike","flat ","sothu","veedu vaang","nilam","vaaganam","car vaang"]],
+  ["property", ["संपत्ति","सम्पत्ति","घर खरीद","मकान","जमीन","ज़मीन","प्लॉट","वाहन","गाड़ी","சொத்து","சொத்","வீடு வாங்","வீடு கட்ட","வீடு வாங்க","புது வீடு","சொந்த வீடு","வீடு அமை","வீடு கிடை","நிலம்","மனை","வாகன","கார்","பைக்","இடம் வாங்","வீட்டு வசதி","property","house purchase","land","plot","vehicle","car ","bike","flat ","sothu","veedu vaang","nilam","vaaganam","car vaang"]],
   ["business", ["व्यापार","व्यवसाय","बिज़नेस","बिजनेस","दुकान","साझेदारी","स्टार्टअप","வணிக","வியாபார","பிசினஸ","தொழில் தொடங்","சுயதொழில்","சுய தொழில்","கூட்டாண்மை","பார்ட்னர்ஷிப்","கடை","ஸ்டார்ட்","business","startup","self employ","partnership","shop","trade","vyabaram","vyaabaram","thozhil thodang","suyathozhil","kadai"]],
   ["family",   ["परिवार","माता","पिता","माँ","मां","भाई","बहन","रिश्तेदार","குடும்ப","பெற்றோர்","அப்பா","அம்மா","தாய்","தந்தை","சகோதர","அண்ணன்","தம்பி","அக்கா","தங்கை","உறவினர்","family","parents","father","mother","sibling","brother","sister","kudumbam","amma","appa","thaai","thandhai","sagotharar"]],
   ["spirituality", ["आध्यात्म","अध्यात्म","धर्म","मोक्ष","साधना","भक्ति","इष्ट","मंदिर","पूजा","ஆன்மீக","தர்ம","மோட்ச","தியான","தெய்வ","இஷ்ட தெய்வ","பக்தி","ஆலய","கோயில் போ","தீட்சை","ஞான","வழிபாடு எது","spiritual","dharma","moksha","meditation","deity","devotion","ishta","aanmeegam","aanmigam","dharmam","moksham","dhyanam","theivam"]],
@@ -253,6 +253,78 @@ function dashaRelationLines(ig, skipMd = new Set()) {
   return out;
 }
 
+// ── "ஏன் இதுவரை நடக்கவில்லை?" (2026-12-05 — உரிமையாளர்: "அதற்குரிய கணக்கீடுகள் கொடுக்க வேண்டும்") ──
+// புதிய ஜோதிட விதி இல்லை — இருக்கும் கணக்குகளின் தொகுப்பு, காரணக் கேள்வியின் வரிசையில்:
+//   1 ஜாதகக் காரணங்கள் = calcEventPromise-இன் − காரணங்கள் (pReasons) + வாழ்க்கைப் பிரிவின் எதிர்க் காரணிகள் (weight < 0)
+//   2 இதுவரை தசை நிலை = calcPastActivation (கடந்த 12 ஆண்டு புக்திகளில் தூண்டல் இருந்ததா) + நடப்பு தசை
+//   3 தோஷம்/கோசாரம் = செவ்வாய் (திருமணம்), கால சர்ப்பம், ஏழரைச் சனி
+//   4 எப்போது மாறும் = timingLines (அதே அடுத்த சாதகக் காலம்)   5 என்ன செய்ய = planRemedyLines
+// சூத்திரம்/எடை/எண் இல்லை ("விளக்கம் வேண்டாம்" விதி); deepSoften கனிவான தொனி.
+const CAUSE_CATS = new Set(["marriage", "career", "wealth", "education", "children", "travel", "property", "business"]);
+const tidyReason = (t) => String(t || "")
+  .replace(/^[−\-–]\s*/, "")
+  .replace(/சர்வாஷ்டகவர்க்கம்\s*\d+\s*பிந்து/g, "அஷ்டகவர்க்க வலு குறைவு")
+  .replace(/\s*—\s*பலன்\s*\d+%\s*அளவே/g, " — பலன் குறைவு")
+  .replace(/\s*\(\d+\/\d+\)/g, "")
+  .replace(/\s*\([≤≥<>]\s*\d+\)/g, "")
+  .replace(/(\d+)இல்/g, "$1-இல்")
+  .replace(/(\d+)ஐ /g, "$1-ஐ ")
+  .trim();
+// ஒரே கிரகம் + ஒரே வீட்டு எண் = ஒரே காரணம் (வாக்குறுதி வரியும் பிரிவு விதியும் ஒன்றையே சொல்லும்போது ஒருமுறை)
+const PLANET_TA = ["சூரியன்", "சந்திரன்", "செவ்வாய்", "புதன்", "குரு", "சுக்கிரன்", "சனி", "ராகு", "கேது"];
+// ஒரே கிரகம் + அதே வீட்டு எண்களைச் சொல்லும் இரு வரிகள் = ஒரே காரணம் (வாக்குறுதி வரி "அதிபதி புதன் 12-இல்" ⊆ பிரிவு விதி
+// "7-ஆம் அதிபதி புதன் 12-இல் — …"); எண் இல்லாத வரி (அவஸ்தை, சூழல்) தனியே.
+const reasonParts = (t) => ({ pl: new Set(PLANET_TA.filter((p) => t.includes(p))), nums: new Set(t.match(/\d+/g) || []), txt: t.split("—")[0].replace(/[^\p{L}]/gu, "") }); // "— பலன்" பகுதி நீங்கலாக
+const reasonDup = (list, r) => list.some((e) => e.txt === r.txt || (r.pl.size > 0 && r.nums.size > 0 && [...r.pl].every((p) => e.pl.has(p)) && [...r.nums].every((n) => e.nums.has(n))));
+function causeAnswer({ cat, topic, extras, greet, lagnaIdx, dashaData }) {
+  const ka = extras.keyAreas ? extras.keyAreas[cat] : null;
+  const et = extras.eventTiming, past = extras.pastActivation;
+  if (!ka && !et) return null;
+  const out = [`${greet}${topic.label} — இதுவரை ஏன் என்று பார்ப்போம்.`];
+  const sec = (t, items) => { const a = (items || []).filter((x) => x && x.trim()); if (a.length) out.push(`${t}\n${a.join("\n")}`); };
+  // 1 ஜாதகக் காரணங்கள்
+  const seen = []; const reasons = [];
+  const push = (t) => { if (!t) return; const r = reasonParts(t); if (reasonDup(seen, r)) return; seen.push(r); reasons.push(`• ${t}`); };
+  // பிரிவு விதியின் காரணிகள் முதலில் ("<காரணம்> — <பலன்>" வடிவம்), பின் வாக்குறுதியின் − காரணங்கள் (புதியவை மட்டும்)
+  (ka && Array.isArray(ka.factors) ? ka.factors : []).filter((f) => f && typeof f.weight === "number" && f.weight < 0 && f.text).slice(0, 4).forEach((f) => push(tidyReason(stripMarks(f.text))));
+  (et && Array.isArray(et.pReasons) ? et.pReasons : []).filter((r) => /^−/.test(String(r))).slice(0, 4).forEach((r) => push(tidyReason(r)));
+  const hadReasons = reasons.length > 0;
+  if (!hadReasons) reasons.push("• ஜாதகத்தில் பெரிய தடை இல்லை — தசைத் தூண்டல் (காலம்) இன்னும் வரவில்லை என்பதே காரணம்.");
+  sec("◆ ஜாதகக் காரணங்கள்", reasons.slice(0, 5));
+  // 2 இதுவரை தசை நிலை
+  const pl = [];
+  if (past && past.tooYoung) pl.push("இந்தப் பலனுக்கான வயது இன்னும் வரவில்லை — காலம் வரும்.");
+  else if (past && Array.isArray(past.windows)) {
+    const done = past.windows.filter((w) => !w.ongoing); // நடப்புப் புக்தி "இதுவரை" அல்ல — அது கீழே "எப்போது மாறும்"-இல்
+    if (!done.length) pl.push(`கடந்த ${past.years} ஆண்டுகளில் தசை/புக்தி அதிபதிகள் இப்பிரிவின் வீட்டுடன் தொடர்பு கொள்ளவில்லை — அதனால் வாய்ப்பு வரவில்லை.`);
+    else {
+      const top = done.slice().sort((a, b) => b.score - a.score).slice(0, 2).sort((a, b) => new Date(a.start) - new Date(b.start));
+      top.forEach((w) => pl.push(`• ${fmtMonthYear(w.start)} – ${fmtMonthYear(w.end)} (${w.md}/${w.ad}) — வாய்ப்பு இருந்த காலம்; ${hadReasons ? "மேலே உள்ள காரணங்களால் தாமதம்" : "முழுமையாகக் கைகூடவில்லை"}.`));
+    }
+  }
+  const { md } = currentLords(dashaData);
+  if (md) pl.push(dashaNowLine(dashaData));
+  sec("◆ இதுவரை தசை நிலை", pl);
+  // 3 தோஷம் / கோசாரம்
+  const dl = [];
+  if (cat === "marriage" && extras.chevvai && extras.chevvai.present) {
+    dl.push(extras.chevvai.cancelled
+      ? `செவ்வாய் தோஷம் உண்டு, ஆனால் நிவர்த்தி (${extras.chevvai.cancelReason}) — இது தாமதக் காரணம் அல்ல.`
+      : `செவ்வாய் தோஷம் (${extras.chevvai.severityText || "உண்டு"}) — தாமதத்துக்கு ஒரு காரணம்; பரிகாரம் உதவும்.`);
+  }
+  if (extras.kalaSarpa && extras.kalaSarpa.present && ["marriage", "children", "career", "business"].includes(cat)) dl.push(`கால சர்ப்ப அமைப்பு (${extras.kalaSarpa.type}) — காலதாமதம் தரும் அமைப்பு.`);
+  if (extras.sadeSati && extras.sadeSati.active) dl.push(`${extras.sadeSati.isEzharai ? "ஏழரைச் சனி" : extras.sadeSati.phase} நடைபெறுகிறது — இக்காலத்தில் தாமதம் இயல்பு.`);
+  sec("◆ தோஷம் / கோசாரம்", dl);
+  // 4 எப்போது மாறும்
+  const tl = timingLines(et, false);
+  sec("◆ எப்போது மாறும்", tl.length ? tl : (extras.timingAvailable === false ? dashaRelationLines(extras.integrated) : ["அடுத்த 12 ஆண்டுகளில் வலுவான தசைத் தூண்டல் குறைவு — பொறுமையுடன் முயற்சி தேவை."]));
+  // 5 என்ன செய்ய
+  const pr = planRemedyLines(cat, topic, extras, lagnaIdx, 2);
+  sec("◆ என்ன செய்ய", pr.lines);
+  out.push("காரணம் தெரிந்தால் கவலை குறையும் — சாதகக் காலத்தில் முயற்சியை வலுப்படுத்துங்கள்.");
+  return { category: cat, label: topic.label, answer: kindText(out.join("\n\n")) };
+}
+
 export function buildAskAnswer(h, dashaData, question, extras = {}) {
   // index.js ஏற்கனவே follow-up-ஐ கணக்கில் கொண்டு category-ஐ தீர்மானித்துள்ளது
   const cat = extras.category || classify(question);
@@ -274,6 +346,12 @@ export function buildAskAnswer(h, dashaData, question, extras = {}) {
   const { md, ad } = currentLords(dashaData);
   const et = extras.eventTiming;
   const isCaution = cat === "health";
+
+  // ── "ஏன் இதுவரை நடக்கவில்லை?" — முதல் கேள்வியாகவோ தொடர் கேள்வியாகவோ (causeAnswer மேலே) ──
+  if (detectIntent(question) === "cause" && CAUSE_CATS.has(cat)) {
+    const ca = causeAnswer({ cat, topic, extras, greet, lagnaIdx, dashaData });
+    if (ca) return ca;
+  }
 
   // ── follow-up: "எப்போது?/பரிகாரம்?" போன்ற தொடர் கேள்விக்கு — குவிந்த பதில்
   // (முழு reading-ஐ மீண்டும் காட்டாமல், கேட்டதற்கு மட்டும்) ──
