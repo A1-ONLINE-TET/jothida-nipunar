@@ -46,9 +46,11 @@ const handle = async (path, body) => {
     case "/api/engine": { const eng = await import("../src/engine.js"); return { result: eng[body.fn](...(body.args || [])) }; } // பிரச்னம் (calcPrashnaChart) — முகப்பு ஓடு நடை (2026-12-04)
     case "/api/festivals": case "/api/vratham": return { result: [] };
     case "/api/porutham": { const g = (o) => ({ ...o, lat: Number.isFinite(Number(o.lat)) ? Number(o.lat) : NaN, lon: Number.isFinite(Number(o.lon)) ? Number(o.lon) : NaN, tzOffset: 5.5 }); return { result: c.computePorutham(g(body.bride || {}), g(body.groom || {}), body.ayanamsaKey || "lahiri", { brideTime: !!(body.bride && body.bride.timeGiven), groomTime: !!(body.groom && body.groom.timeGiven) }) }; }
-    case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399, annual: 399, wa_month: 30 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
+    case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399, annual: 399, babyname: 49, muhurtham: 79, wa_month: 30 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
+    case "/api/report/naming": { const rx = await import("../worker/src/reports-extra.js"); return { result: rx.computeNamingReport({ nakIdx: body.nakIdx, pada: body.pada, lat: body.lat, lon: body.lon, startISO: body.startISO }) }; }
+    case "/api/report/muhurtham": { const rx = await import("../worker/src/reports-extra.js"); return { result: rx.computeMuhurthamReport({ activity: body.activity, nakIdx: body.nakIdx, moonRashi: body.moonRashi, lat: body.lat, lon: body.lon, startISO: body.startISO }) }; }
     case "/api/report/full": { const rd = await import("../worker/src/report-doc.js"); return { doc: rd.buildFullReportDoc(h(), birth) }; }
     case "/api/license/issue": { // பணப்பையிலிருந்து வாங்கல் (2026-12-05) — உண்மை chargeFor + hub
       const ch = await chargeFor(bEnv, bUser, body, body.kind, bDeps); if (!ch) throw Object.assign(new Error("payment"), { status: 402 });
@@ -218,6 +220,39 @@ try {
   // இன்றைய பஞ்சாங்க அட்டை இயல்பில் மடங்கியது (2026-12-02) — முதலில் விரித்து, பின் நாட்காட்டிப் பொத்தான்
   await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").waitFor({ timeout: 5000 });
   await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");
+  // முகூர்த்த அறிக்கை PDF (2026-12-05): நிகழ்வு சில்லு → அறிக்கை அட்டை → பணப்பையிலிருந்து ₹79 → PDF சாளரம்
+  { const before = bhub.bal("smokeUser");
+    await page.locator("[data-cal-act=marriage]").click(); await page.locator("[data-mu-pdf-card] [data-mu-pdf]").waitFor({ timeout: 20000 });
+    ok(/79/.test((await page.locator("[data-mu-pdf]").textContent()) || ""), "muhurtham pdf: card with price"); await page.locator("[data-mu-pdf-card]").scrollIntoViewIfNeeded().catch(() => {}); await shot("mu-pdf-card");
+    const popP = page.context().waitForEvent("page", { timeout: 60000 }).catch(() => null);
+    await page.locator("[data-mu-pdf]").click(); await page.locator("[data-pay-choose] [data-pay-wallet]").waitFor({ timeout: 40000 }); await page.locator("[data-pay-wallet]").click();
+    const pop = await popP; if (pop) await pop.waitForLoadState("domcontentloaded").catch(() => {});
+    const txt = pop ? ((await pop.textContent("body").catch(() => "")) || "") : "";
+    ok(/முகூர்த்த அறிக்கை/.test(txt) && !/undefined|NaN/.test(txt) && bhub.bal("smokeUser") === before - 7900, "muhurtham pdf: bought from wallet, PDF window opened");
+    if (pop) { if (process.env.SHOTS) await pop.screenshot({ path: `${process.env.SHOTS}/mu-pdf.png`, fullPage: false }).catch(() => {}); await pop.close(); }
+    ok((await page.locator("[data-mu-pdf-error]").count()) === 0, "muhurtham pdf: no error"); await bad("muhurtham pdf");
+    await page.locator("[data-cal-act=naming]").click(); await page.waitForTimeout(300);
+    ok((await page.locator("[data-mu-pdf-card]").count()) === 0, "muhurtham pdf: not shown for naming (own report)");
+    await page.locator("[data-cal-act=all]").click(); }
+  // குழந்தைப் பெயர் அறிக்கை PDF: முகப்பு › பெயர் எழுத்துக்கள் → அறிக்கை அட்டை → பணப்பை ₹49 → PDF (பெயர்கள் + நாட்கள்)
+  { const before = bhub.bal("smokeUser");
+    await page.goto(`http://localhost:${PORT}/`); await page.locator(".home-v3").waitFor({ timeout: 60000 });
+    await page.locator("[data-home-service=names]").click(); await page.locator("[data-names-pdf-card] [data-names-pdf]").waitFor({ timeout: 20000 });
+    await page.waitForFunction(() => /49/.test(document.querySelector("[data-names-pdf]")?.textContent || ""), null, { timeout: 40000 }).catch(() => {}); // கட்டண நிலை ஏற்றம் (page.goto பின்)
+    ok(/49/.test((await page.locator("[data-names-pdf]").textContent()) || ""), "names pdf: card with price"); await page.locator("[data-names-pdf-card]").scrollIntoViewIfNeeded().catch(() => {}); await shot("names-pdf-card");
+    const first = ((await page.locator("[data-name]").first().textContent().catch(() => "")) || "").trim();
+    const popP = page.context().waitForEvent("page", { timeout: 60000 }).catch(() => null);
+    await page.locator("[data-names-pdf]").click(); await page.locator("[data-pay-choose] [data-pay-wallet]").waitFor({ timeout: 40000 }); await page.locator("[data-pay-wallet]").click();
+    const pop = await popP; if (pop) await pop.waitForLoadState("domcontentloaded").catch(() => {});
+    const txt = pop ? ((await pop.textContent("body").catch(() => "")) || "") : "";
+    ok(/குழந்தைப் பெயர் அறிக்கை/.test(txt) && (!first || txt.includes(first)) && !/undefined|NaN/.test(txt) && bhub.bal("smokeUser") === before - 4900, "names pdf: bought from wallet, PDF has the names");
+    if (pop) { if (process.env.SHOTS) await pop.screenshot({ path: `${process.env.SHOTS}/names-pdf.png`, fullPage: false }).catch(() => {}); await pop.close(); }
+    await bad("names pdf");
+    // அதே நட்சத்திரம்/பாதம் மீண்டும் → கட்டணம் இல்லை (உரிமம்)
+    const popQ = page.context().waitForEvent("page", { timeout: 60000 }).catch(() => null);
+    await page.locator("[data-names-pdf]").click(); const pop2 = await popQ; if (pop2) await pop2.close();
+    ok(!!pop2 && bhub.bal("smokeUser") === before - 4900 && (await page.locator("[data-pay-choose]").count()) === 0, "names pdf: second time opens without paying");
+    await page.locator("[data-back]").first().click().catch(() => {}); await page.locator(".home-v3").waitFor({ timeout: 30000 }); }
   // ஆண்டு உறுப்பினர் (2026-12-05): கணக்கு › கட்டணம் → உறுப்பினர் அட்டை → பணப்பையிலிருந்து → எல்லா அறிக்கைகளும் திறப்பு
   { await bhub.rpc("_credit", { uid: "smokeUser", internal: true }, { amount: 50000, pid: "smoke_pay3", kind: "wallet_500" });
     const before = bhub.bal("smokeUser");

@@ -122,6 +122,15 @@ export async function apiYearlyReport(birth, year) {
 }
 
 // முழு ஜாதக அறிக்கை ஆவணம் (2026-12-02; உரிமம் full/super — post() lic அனுப்பும்): { title, name, meta, chapters[] }
+// குழந்தைப் பெயர் சூட்டல் நாட்கள் (உரிமம் babyname) · நிகழ்வு முகூர்த்தம் 6 மாதம் (உரிமம் muhurtham) — geo = {lat, lon}
+export async function apiNamingReport(nakIdx, pada, geo = null, startISO = null) {
+  const { result } = await post("/api/report/naming", { nakIdx, pada, startISO, ...(geo ? { lat: geo.lat, lon: geo.lon } : {}) });
+  return result;
+}
+export async function apiMuhurthamReport(activity, nakIdx, moonRashi, geo = null, startISO = null) {
+  const { result } = await post("/api/report/muhurtham", { activity, nakIdx, moonRashi, startISO, ...(geo ? { lat: geo.lat, lon: geo.lon } : {}) });
+  return result;
+}
 export async function apiFullReport(birth) {
   const { doc } = await post("/api/report/full", { ...birth });
   return doc;

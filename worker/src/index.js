@@ -31,7 +31,8 @@ import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from ".
 import { createOrder, verifyPaid, payEnabled, priceTable } from "./pay.js";
 const PAYDEPS = { payEnabled, verifyPaid };
 import { signLicense, licensed, licenseEnabled, memberExp } from "./license.js";
-import { chartKey, pairKey, yearlyKey, LICENSED, CAT_PRODUCT, MEMBER } from "../../src/products.js";
+import { chartKey, pairKey, yearlyKey, LICENSED, CAT_PRODUCT, MEMBER, namingKey, muhurthamKey } from "../../src/products.js";
+import { computeNamingReport, computeMuhurthamReport, REPORT_ACTIVITIES } from "./reports-extra.js";
 import { buildGeminiAstrologerPrompt, isPersona } from "./gemini.js";
 import { callClaude } from "./claude.js";
 import { callGemini } from "./gemini.js";
@@ -687,6 +688,27 @@ export default {
       }
 
       // ── /api/alt-dashas — யோகினி + அஷ்டோத்தரி தசை ──
+      // ── /api/report/naming · /api/report/muhurtham (2026-12-05) — குழந்தைப் பெயர் சூட்டல் நாட்கள் (₹49) / நிகழ்வு முகூர்த்தம் 6 மாதம் (₹79); client PDF வரையும் ──
+      if (url.pathname === "/api/report/naming" || url.pathname === "/api/report/muhurtham") {
+        const intIn = (v, lo, hi) => (typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi ? v : null);
+        const nakIdx = intIn(body?.nakIdx, 0, 26);
+        const startISO = /^\d{4}-\d{2}-\d{2}$/.test(body?.startISO || "") ? body.startISO : (() => { const n = engine.civilNow(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; })();
+        const lat = typeof body?.lat === "number" ? body.lat : null, lon = typeof body?.lon === "number" ? body.lon : null;
+        if (nakIdx === null) return json(env, origin, { error: "bad nakIdx" }, 400);
+        if (url.pathname === "/api/report/naming") {
+          const pada = intIn(body?.pada, 1, 4);
+          if (pada === null) return json(env, origin, { error: "bad pada" }, 400);
+          if (!(await licensed(env, body?.lic, "babyname", namingKey(nakIdx, pada), user.sub))) return json(env, origin, LOCKED, 402);
+          await ephGridYears(env, yearsAround(startISO, -5, 70)).catch(() => {});
+          return json(env, origin, { result: computeNamingReport({ nakIdx, pada, lat, lon, startISO }) });
+        }
+        const activity = clampStr(body?.activity, 12), moonRashi = intIn(body?.moonRashi, 0, 11);
+        if (!REPORT_ACTIVITIES.includes(activity) || moonRashi === null) return json(env, origin, { error: "bad activity/rashi" }, 400);
+        if (!(await licensed(env, body?.lic, "muhurtham", muhurthamKey(activity, nakIdx, startISO), user.sub))) return json(env, origin, LOCKED, 402);
+        await ephGridYears(env, yearsAround(startISO, -5, 200)).catch(() => {});
+        return json(env, origin, { result: computeMuhurthamReport({ activity, nakIdx, moonRashi, lat, lon, startISO }) });
+      }
+
       // ── /api/report/yearly {year} — ஆண்டுப் பலன் அறிக்கை (கட்டணம்: yearly/super உரிமம், key = ஜாதகக் குறி#ஆண்டு) ──
       if (url.pathname === "/api/report/yearly") {
         const birth = normalizeBirth(body);

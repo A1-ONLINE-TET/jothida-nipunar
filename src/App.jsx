@@ -29,9 +29,9 @@ const RashiFinderScreen = toolScreen("RashiFinderScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
 import { shareCardOrText } from "./share-card.js";
 import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane, Lock } from "lucide-react";
-import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport } from "./api.js";
+import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport, apiNamingReport, apiMuhurthamReport } from "./api.js";
 import { payStatus, payFor } from "./pay.js";
-import { chartKey, pairKey, yearlyKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED, memberUntil } from "./products.js";
+import { chartKey, pairKey, yearlyKey, namingKey, muhurthamKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED, memberUntil } from "./products.js";
 import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
 import { claimReferral } from "./referral.js";
 import { P_SHORT, NAK_SHORT, nakPadaLabelTa, chartSVGString as chartSVGStringBase, PDF_BASE_CSS, renderDocHtml, pdfShellHtml, givenBoxHtml, tobTa, pdfArtUrl, rasiIcons, poruthamCoverHtml, poruthamCss, poruthamEndBorder } from "./report-render.js";
@@ -1364,6 +1364,7 @@ export default function AstrologyApp() {
   const [calMuhurta, setCalMuhurta] = useState({ key: "", days: null });
   const [calOpen, setCalOpen] = useState(() => new Set());
   const [namesPreset, setNamesPreset] = useState(null); // ராசி கண்டறி → பெயர் எழுத்துக்கள் (நட்சத்திரம், பாதம்)
+  const [muPdfBusy, setMuPdfBusy] = useState(""); // முகூர்த்த அறிக்கை PDF: "" | busy | error
   const [calActivity, setCalActivity] = useState(""); // நல்ல நாள் எதற்கு? "" = எல்லாம் | marriage | house | vehicle | travel | business | gold (2026-12-02)
   const [calFestivals, setCalFestivals] = useState({ year: 0, list: [] });
   const [calVratham, setCalVratham] = useState({ year: 0, map: {} });
@@ -2387,9 +2388,21 @@ export default function AstrologyApp() {
   );
   if(screen===SCREEN.NAMES) {
     const cur = chartIsCurrent();
-    if (namesPreset) return <NameLettersScreen key={`p${namesPreset.nak}-${namesPreset.pada}`} nakshatras={NAKSHATRAS} defaultNak={namesPreset.nak} defaultPada={namesPreset.pada} onNav={(k) => { setNamesPreset(null); handleNav(k); }} />;
+    // பெயர் அறிக்கை PDF (உரிமம் babyname, key = நட்சத்திரம்#பாதம்) — பெயர் சூட்டல் நாட்கள் இன்று முதல் 60 நாள், இப்போது வசிக்கும் ஊர்
+    const namesPdf = { label: payLocks ? tt("names.pdfBuy", { price: priceOf("babyname") }) : tt("names.pdfGet"), onRun: async (nak, pada, names) => {
+      const key = namingKey(nak, pada);
+      const run = async () => {
+        const g = nowGeo(); const n = new Date(); const iso = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+        const r = await apiNamingReport(nak, pada, { lat: g.lat, lon: g.lon }, iso);
+        const { namingPdfHtml } = await import("./extra-pdf.js");
+        openPdfWindowG(namingPdfHtml(r, names, location.origin));
+      };
+      if (!unlocked("babyname", key)) { let paid = false; await buyLicense("babyname", key, () => { paid = true; }); if (!paid) return; }
+      await run();
+    } };
+    if (namesPreset) return <NameLettersScreen key={`p${namesPreset.nak}-${namesPreset.pada}`} nakshatras={NAKSHATRAS} defaultNak={namesPreset.nak} defaultPada={namesPreset.pada} pdf={namesPdf} onNav={(k) => { setNamesPreset(null); handleNav(k); }} />;
     return <NameLettersScreen nakshatras={NAKSHATRAS} defaultNak={cur ? Math.max(0, NAKSHATRAS.indexOf(horoscope.nakshatra)) : 0}
-      defaultPada={cur ? (horoscope.nakshatraPada || null) : null} onNav={handleNav} />;
+      defaultPada={cur ? (horoscope.nakshatraPada || null) : null} pdf={namesPdf} onNav={handleNav} />;
   }
 
   if(screen===SCREEN.FESTIVALS) {
@@ -7001,6 +7014,37 @@ export default function AstrologyApp() {
               ))}
             </div>
           </div>
+          {calActivity && calActivity !== "naming" && chartIsCurrent() && (() => {
+            // முகூர்த்த அறிக்கை PDF (2026-12-05; உரிமம் muhurtham, key = நிகழ்வு#நட்சத்திரம்#மாதம்) — இன்று முதல் 6 மாதம், ஜாதகரின் நட்சத்திரம்/சந்திர ராசி
+            const nakIdx = NAKSHATRAS.indexOf(horoscope.nakshatra), rIdx = RASHIS.indexOf(horoscope.moonRashi);
+            if (nakIdx < 0 || rIdx < 0) return null;
+            const n = new Date(); const iso = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+            const key = muhurthamKey(calActivity, nakIdx, iso);
+            const run = async () => {
+              const g = nowGeo();
+              const r = await apiMuhurthamReport(calActivity, nakIdx, rIdx, { lat: g.lat, lon: g.lon }, iso);
+              const { muhurthamPdfHtml } = await import("./extra-pdf.js");
+              openPdfWindowG(muhurthamPdfHtml(r, formData.name, location.origin));
+            };
+            const go = async () => {
+              if (muPdfBusy) return;
+              setMuPdfBusy("busy");
+              try {
+                if (!unlocked("muhurtham", key)) { let paid = false; await buyLicense("muhurtham", key, () => { paid = true; }); if (!paid) { setMuPdfBusy(""); return; } }
+                await run(); setMuPdfBusy("");
+              } catch (_) { setMuPdfBusy("error"); }
+            };
+            return (
+              <div data-mu-pdf-card style={{marginBottom:12,padding:"12px 14px",borderRadius:12,background:"#fff7ec",border:"1px solid #ffd6bc"}}>
+                <div style={{fontSize: 13.5,fontWeight:700,color:"#1e2a3b"}}>{t("cal.muPdfT",{a:t(`cal.act.${calActivity}`)})}</div>
+                <div style={{fontSize: 12.5,color:"#3b4a66",lineHeight:1.6,marginTop:2}}>{t("cal.muPdfD")}</div>
+                <button data-mu-pdf disabled={muPdfBusy==="busy"} onClick={go} style={{...btnGold,width:"100%",marginTop:8,minHeight:42,opacity:muPdfBusy==="busy"?0.7:1}}>
+                  {muPdfBusy==="busy" ? t("common.loading") : payLocks && !unlocked("muhurtham", key) ? t("cal.muPdfBuy",{price:priceOf("muhurtham")}) : t("cal.muPdfGet")}
+                </button>
+                {muPdfBusy==="error" && <div data-mu-pdf-error style={{fontSize:12.5,color:"#c0564f",marginTop:6}}>{t("common.fetchFail")}</div>}
+              </div>
+            );
+          })()}
 
           {/* Month Navigator — ஒட்டும் பட்டை */}
           <div style={{position:"sticky",top:0,zIndex:5,background:"#fdf9f3",margin:"0 -4px 12px",padding:"4px 4px 0"}}>
