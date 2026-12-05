@@ -90,8 +90,9 @@ export async function apiPredict(birth, pay) {
 }
 
 // Daily / specific-date bundle (இலவசம்) + விருப்பமாக AI உரை (withText:true + கட்டணச் சான்று `pay`).
-export async function apiDaily(birth, targetDateISO = null, withText = true, pay = null) {
-  const { daily, text } = await post("/api/daily", { ...birth, ...(pay || {}), targetDateISO, withText, lang: getLang() });
+// now = { lat, lon, tz } — இன்று பயனர் இருக்கும் ஊர் (src/now-place.js todayGeo); சேவையகம் உதயம்/நல்ல நேரம்/கோசாரத்தை அதன்படி (2026-12-05)
+export async function apiDaily(birth, targetDateISO = null, withText = true, pay = null, now = null) {
+  const { daily, text } = await post("/api/daily", { ...birth, ...(pay || {}), targetDateISO, withText, lang: getLang(), ...(now ? { now: { lat: now.lat, lon: now.lon, tz: now.tz || "" } } : {}) });
   return { daily: reviveDates(daily), text };
 }
 

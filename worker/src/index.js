@@ -15,7 +15,7 @@ import {
   computeBacktest, computeEventTiming, computeNakBhava, computePorutham,
   computeRasiPalan, computeMonthMuhurta, computeAltDashas, computeYearlyReport, computeRasiPeriod, navagrahaReference, computeConsultation,
 } from "./compute.js";
-import { computeYearTimeline, computeJamakkol, computePersonalityReport } from "./compute.js";
+import { computeYearTimeline, computeJamakkol, computePersonalityReport, normalizeNowPlace } from "./compute.js";
 import { buildCalcRecord, computePeriodForecast, computeIntegrated, computeTimeSensitivity, computeRelGraph, computeRectification, computeTransitTable, computeCompare } from "./compute.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
@@ -357,7 +357,10 @@ export default {
         if (targetDateISO) await ephGridYears(env, yearsAround(targetDateISO, -45, 45)).catch(() => {});
         const h = buildHoroscope(birth, swiss);
         const dashaData = computeDasha(h, birth);
-        const daily = computeDailyBundle(h, dashaData, birth, targetDateISO);
+        // 2026-12-05: இன்றைய இடம் (பயனர் இப்போது இருக்கும் ஊர் — client todayGeo) → உதயம்/நல்ல நேரம்/ஹோரை/கோசாரம் அதன்படி; பொருந்தாவிட்டால் பிறந்த ஊர்
+        const nowDay = targetDateISO || (() => { const n = engine.civilNow(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; })();
+        const nowPlace = normalizeNowPlace(body?.now, nowDay, (tz, y, m, d) => zoneOffsetHours(tz, y, m, d, 6, 0));
+        const daily = computeDailyBundle(h, dashaData, birth, targetDateISO, nowPlace);
         let text = "";
         // AI உரை = கட்டணம் (kind "daily", 2026-12-02); கட்டணம் சரியில்லை எனில் 402 — கணக்கு மட்டும் கேட்கும் அழைப்பு (withText:false) இலவசம்
         if (withText && !(await verifyPaid(env, body, "daily"))) return json(env, origin, { error: "payment required" }, 402);

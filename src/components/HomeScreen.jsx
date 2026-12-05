@@ -77,7 +77,9 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
   const status = nowStatus(today, now, { t, tGowri });
   const paksha = today && today.tithi !== "பௌர்ணமி" && today.tithi !== "அமாவாசை" ? tPhase(today.waxing ? "வளர்பிறை" : "தேய்பிறை") : "";
   const weekdayTxt = today ? (lang === "ta" ? kizhamai(today.weekday) : tWeekday(today.weekday)) : "";
-  const dateLine = today ? `${weekdayTxt}, ${today.greg}${today.tamil ? ` · ${tMonth(today.tamil.month)} ${today.tamil.day}` : ""}` : "";
+  // ஊர் (2026-12-05): பயனர் தேர்ந்த ஊர் / வெளிநாட்டு மண்டலத்தின் நகரம் எனில் தேதி வரியில் பெயர் — எந்த ஊரின் உதயம் என்று தெரிய (இந்தியாவில் பிறந்த ஊர் = எழுதாமல்)
+  const placeTxt = today && today.place && today.place.name && (today.place.away || today.place.source === "set") ? today.place.name : "";
+  const dateLine = today ? `${weekdayTxt}, ${today.greg}${today.tamil ? ` · ${tMonth(today.tamil.month)} ${today.tamil.day}` : ""}${placeTxt ? ` · ${placeTxt}` : ""}` : "";
   const good = today?.gowri ? goodSpans(today.gowri.day, [today.rahuKalam, today.yamagandam, today.kuligai]) : "";
 
   const share = () => {
@@ -134,7 +136,7 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
               <span className="sa-p-cal"><CalendarDays size={22} strokeWidth={2.2} /></span>
               <div className="sa-p-title">
                 <h2>{t("home.today.title")}</h2>
-                <p>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}</p>
+                <p>{weekdayTxt}, {today.greg}{today.tamil ? <> · <span style={{ whiteSpace: "nowrap" }}>{tMonth(today.tamil.month)} {today.tamil.day}</span></> : null}{placeTxt ? <> · <span data-home-place style={{ whiteSpace: "nowrap" }}>{placeTxt}</span></> : null}</p>
               </div>
               <button className="sa-share" data-home-share aria-label={t("common.share")} onClick={share}><Share2 size={18} strokeWidth={2.2} /></button>
             </div>

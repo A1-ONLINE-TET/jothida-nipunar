@@ -1,7 +1,7 @@
 # 07 · தினப்பலன் (computeDailyBundle)
 
 **வேலை:** ஒரு நாளுக்கு (இயல்பு: இன்று, IST) ஜாதகம் சார்ந்த நிலை: முடிவு, இப்போது ஹோரை, நல்ல/தவிர்க்க நேரம், செய்யவேண்டியவை, இந்தக் காலம் (தசை/ஏழரைச் சனி/தாரா/குரு), பஞ்சாங்கம், அதிர்ஷ்டம், கோசாரம் — 8 அட்டை. Push/WhatsApp செய்திகளும் (push.js, wa-daily.js) இதே கூறுகளை.
-**உள்ளீடு:** `h` (01), `dashaData` (02), `birth`, `targetDateISO` (விருப்பம்).
+**உள்ளீடு:** `h` (01), `dashaData` (02), `birth`, `targetDateISO` (விருப்பம்), `now` (2026-12-05; `/api/daily` body `now:{lat,lon,tz}` → index.js `normalizeNowPlace` → `{lat, lon, tzOffset}` அல்லது null = பிறந்த ஊர்). `now` = பயனர் இன்று இருக்கும் ஊர் (client `src/now-place.js` `todayGeo`): உதயம், நல்ல/தவிர்க்க நேரம், தியாஜ்யம், சந்திரோதயம், "இப்போதைய" கோசாரம் அந்த ஊர்/கடிகாரத்தில் (`setEngineTimezone(now.tzOffset)`); தசை, தாரா பலம், ஏழரைச் சனி, குரு பெயர்ச்சி பிறப்பு விவரத்திலேயே. விதி: |lon/15 − offset| ≤ 3 மணி, |lat| ≤ 66 — இல்லையேல் புறக்கணிப்பு.
 
 ## கணக்கீட்டுச் சங்கிலி (`computeDailyBundle(h, dasha, birth, targetDateISO)`)
 1. நாள் = `targetDateISO` அல்லது `civilNow()`; `calcSunriseSunset` ×3 (இன்று/நேற்று/நாளை — உதய காலத் திதி, தியாஜ்யம் எல்லை).

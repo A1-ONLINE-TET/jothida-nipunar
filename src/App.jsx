@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy } from "react";
 import { EPH_GRID_EVENT } from "./eph-grid-client.js";
+import { todayGeo, offOn, NOW_PLACE_EVENT } from "./now-place.js";
 // PDF தலைப்புப் படம் (61 KB base64) — PDF உருவாக்கும்போது மட்டும் ஏற்றப்படும்.
 // SATHYA ASTRO logo — splash 3-layer composite (background removed, separate
 // layers in public/logo/): zodiac ring + compass counter-rotate behind the
@@ -875,9 +876,9 @@ function buildDailyPdfHtml({ dailyData, formData, horoscope, geo, ayanamsaName }
   const rows = (list) => `<table class="pt"><tbody>${list.filter(Boolean).map(([l, v], i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="width:34%">${esc(l)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`;
   const box = (tone, text) => `<div class="box ${tone}">${esc(text)}</div>`;
   const mood = gochara.overallMood === "good" ? ["good", "இன்று நல்ல நாள்"] : gochara.overallMood === "caution" ? ["care", "கவனமாக இருக்க வேண்டிய நாள்"] : ["neutral", "சாதாரண நாள்"];
-  const dp = (() => { try { return dayPanchang(d, geo.lat, geo.lon); } catch (_) { return null; } })();
+  const dp = (() => { try { return dayPanchang(d, geo.lat, geo.lon, Number.isFinite(geo.off) ? geo.off : 5.5); } catch (_) { return null; } })();
   const tc = (() => { try { return tamilCivilDate(d); } catch (_) { return null; } })();
-  const gowri = muhurtham ? (() => { try { const nx = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return gowriForDay(d.getDay(), muhurtham.sunrise, muhurtham.sunset, calcMuhurtham(nx, geo.lat, geo.lon, 5.5).sunrise); } catch (_) { return null; } })() : null;
+  const gowri = muhurtham ? (() => { try { const nx = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return gowriForDay(d.getDay(), muhurtham.sunrise, muhurtham.sunset, calcMuhurtham(nx, geo.lat, geo.lon, Number.isFinite(geo.off) ? geo.off : 5.5).sunrise); } catch (_) { return null; } })() : null;
   const gowriRows = (list) => `<table class="pt"><thead><tr><th>நேரம்</th><th>பாகம்</th><th>நிலை</th></tr></thead><tbody>${(list || []).map((x, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td>${esc(x.from)} – ${esc(x.to)}</td><td>${esc(x.ta)}</td><td style="color:${x.good ? "#2e7d5b" : "#c0564f"};font-weight:700">${x.good ? "நல்லது" : "தவிர்க்க"}</td></tr>`).join("")}</tbody></table>`;
   const parts = [];
   parts.push(sec("இன்றைய நிலை", box(mood[0], mood[1] + (gochara.isChandrashtama ? " — இன்று சந்திராஷ்டமம்; புதிய காரியங்களைத் தவிர்க்கவும்" : "")) + rows([
@@ -918,6 +919,12 @@ export default function AstrologyApp() {
   const [authMode, setAuthMode] = useState("login");
   const [user, setUser] = useState(null);
   const [formData, setFormData] = useState({ name:"", phone:"", dob:"", tob:"", sec:"", pob:"", ampm:"AM", gender:"", pobLat:null, pobLon:null, pobSource:null, pobTz:"" });
+  // "இன்று" கணக்குகளின் இடம் (2026-12-05, src/now-place.js): பயனர் தேர்ந்த ஊர் › பிறந்த ஊர் (ஒரே மண்டலம்) › மண்டல நகரம் › சென்னை.
+  // முகப்பு அட்டை, தினப்பலன், நாட்காட்டி, ஹோரை, பிரச்னம், ஜாமக்கோள், அறிவிப்பு — எல்லாம் இதன் வழியே; பிறப்பு ஜாதகம் பிறந்த ஊரிலேயே.
+  const nowGeo = () => { const g = resolveBirthGeo(formData); return todayGeo({ lat: g.lat, lon: g.lon, name: formData.pob || "", tz: formData.pobTz || "", has: !!(formData.pob || formData.pobLat != null) }); };
+  const nowFor = () => { const g = nowGeo(); return { lat: g.lat, lon: g.lon, tz: g.tz }; };
+  const [nowTick, setNowTick] = useState(0);
+  useEffect(() => { const on = () => setNowTick((n) => n + 1); window.addEventListener(NOW_PLACE_EVENT, on); return () => window.removeEventListener(NOW_PLACE_EVENT, on); }, []);
   // சேமித்த ஜாதகங்கள் — lazy initializer: localStorage read ஒருமுறை மட்டும்
   const [profiles, setProfiles] = useState(loadProfiles);
   const [chatInitialQ, setChatInitialQ] = useState(""); // ஆலோசனை தலைப்பிலிருந்து chat-க்கு auto கேள்வி
@@ -1234,31 +1241,31 @@ export default function AstrologyApp() {
   useEffect(() => { const on = () => setEphTick((n) => n + 1); window.addEventListener(EPH_GRID_EVENT, on); return () => window.removeEventListener(EPH_GRID_EVENT, on); }, []);
   const homeToday = useMemo(() => {
     try {
-      const now = new Date();
+      // "இன்று" பஞ்சாங்கம் = பயனர் இப்போது இருக்கும் ஊர் + அதன் கடிகாரம் (todayGeo; வெளிநாட்டில் இருப்பவருக்கு அவ்வூரின் உதயம்)
+      const g = nowGeo();
+      const now = g.wall(new Date());
       const iso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-      // "இன்று" பஞ்சாங்கம்: இந்தியப் பிறப்பு → அவ்வூர் உதயம்; வெளிநாட்டுப் பிறப்பு → சென்னை (IST-க்கு பொருந்த; இல்லையேல் நேரம் தவறு)
-      const inIndiaH = !formData.pobTz || formData.pobTz === "Asia/Kolkata";
-      const g = inIndiaH ? resolveBirthGeo(formData) : { lat: 13.0827, lon: 80.2707 };
-      const h = generateHoroscope(iso, "06:00", g.lat, g.lon, true);
-      const muh = calcMuhurtham(now, g.lat, g.lon, 5.5);
+      const h = generateHoroscope(iso, "06:00", g.lat, g.lon, true, "lahiri", g.off);
+      const muh = calcMuhurtham(now, g.lat, g.lon, g.off);
       return {
         weekday: ["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"][now.getDay()],
         greg: now.toLocaleDateString("ta-IN",{day:"numeric",month:"long",year:"numeric"}),
         tamil: tamilCivilDate(now),
         tithi: h.tithi, waxing: (h.paksham || "").includes("சுக்ல"), nakshatra: h.nakshatra,
-        dp: dayPanchang(now, g.lat, g.lon),
+        dp: dayPanchang(now, g.lat, g.lon, g.off),
+        place: { name: g.name, source: g.source, away: g.away },
         rahuKalam: (muh.rahuKalam || "").replace(" — ", "–"), sunrise: muh.sunrise, sunset: muh.sunset,
         // தினசரித் தேவைகள் (பொதுப் பஞ்சாங்கம்): யோகம், கரணம், தவிர்க்க வேண்டிய நேரங்கள், கௌரி நல்ல நேரம், சூலம், சந்திராஷ்டமம்
         yogam: h.yogam, karanam: h.karanam, moonRashi: h.moonRashi,
         yamagandam: (muh.yamagandam || "").replace(" — ", "–"), kuligai: (muh.kuligai || "").replace(" — ", "–"), abhijit: (muh.abhijit || "").replace(" — ", "–"),
-        gowri: gowriForDay(now.getDay(), muh.sunrise, muh.sunset, calcMuhurtham(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), g.lat, g.lon, 5.5).sunrise),
+        gowri: gowriForDay(now.getDay(), muh.sunrise, muh.sunset, calcMuhurtham(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), g.lat, g.lon, g.off).sunrise),
         soolam: VARA_SOOLAM[now.getDay()],
         // இன்றைய சந்திரன் எந்த ராசிக்கு 8ஆம் இடத்தில் உள்ளாரோ அந்த ராசிக்குச் சந்திராஷ்டமம்
         chandrashtama: RASHIS.indexOf(h.moonRashi) >= 0 ? RASHIS[(RASHIS.indexOf(h.moonRashi) + 5) % 12] : "",
       };
     } catch(e) { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [new Date().toDateString(), formData.pob, formData.pobLat, formData.pobLon, ephTick]);
+  }, [new Date().toDateString(), formData.pob, formData.pobLat, formData.pobLon, formData.pobTz, ephTick, nowTick]);
   // முகப்பு: இன்றைய விசேஷமும் வரும் ஒரு வாரத்தின் விரத/பண்டிகை நாட்களும். ஆண்டுப் பட்டியல் (பண்டிகைகள் பக்கத்தின் அதே
   // சேவையகக் கணக்கு) ஒரு முறை பெற்றுச் சாதனத்தில் சேமிக்கப்படும்; இணையம் இல்லையெனில் சேமித்ததே — இல்லாவிட்டால் இப்பகுதி வராது.
   const [homeSpecials, setHomeSpecials] = useState(() => {
@@ -1368,7 +1375,7 @@ export default function AstrologyApp() {
     const cur = !!(horoscope && chartKeyRef.current === birthKey());
     const nakIdx = cur ? NAKSHATRAS.indexOf(horoscope.nakshatra) : -1;
     const rIdx = cur ? RASHIS.indexOf(horoscope.moonRashi) : -1;
-    const geo = { ...resolveBirthGeo(formData), tz: formData.pobTz || "" };
+    const geo = nowFor(); // இன்று இருக்கும் ஊர் (todayGeo) — சேவையகம் மண்டலம் பொருந்தாவிட்டால் சென்னை
     const key = `${calYear}-${calMonth}-${nakIdx}-${rIdx}-${geo.lat}-${geo.lon}-${geo.tz}`;
     if (calMuhurta.key === key) return;
     let alive = true;
@@ -1674,7 +1681,7 @@ export default function AstrologyApp() {
   const pendingDailyPdfRef = useRef(false);
   const downloadDailyPDF = () => {
     if (!dailyData || !horoscope) return;
-    try { openPdfWindowG(buildDailyPdfHtml({ dailyData, formData, horoscope, geo: resolveBirthGeo(formData), ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name })); } catch (_) { /* ignore */ }
+    try { openPdfWindowG(buildDailyPdfHtml({ dailyData, formData, horoscope, geo: nowGeo(), ayanamsaName: (AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name })); } catch (_) { /* ignore */ }
   };
   useEffect(() => {
     if (screen === SCREEN.DAILY && dailyData && pendingDailyPdfRef.current) { pendingDailyPdfRef.current = false; const id = setTimeout(downloadDailyPDF, 400); return () => clearTimeout(id); }
@@ -1697,7 +1704,7 @@ export default function AstrologyApp() {
         const targetISO = targetDate
           ? `${targetDate.getFullYear()}-${String(targetDate.getMonth()+1).padStart(2,'0')}-${String(targetDate.getDate()).padStart(2,'0')}`
           : null;
-        const { daily } = await apiDaily(birth, targetISO, false);
+        const { daily } = await apiDaily(birth, targetISO, false, null, nowFor());
         setDailyData(daily); setDailyPrediction("");
         goTo(SCREEN.DAILY);
       } catch (e) {
@@ -1719,7 +1726,7 @@ export default function AstrologyApp() {
       const birth = buildBirth(chartMeta?.dobISO || parseDDMMYYYY(formData.dob), chartMeta?.finalTime || "06:00", geo);
       const dObj = dailyData.today?.dateObj ? new Date(dailyData.today.dateObj) : null;
       const targetISO = dObj ? `${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}-${String(dObj.getDate()).padStart(2,'0')}` : null;
-      const { text } = await apiDaily(birth, targetISO, true, proof);
+      const { text } = await apiDaily(birth, targetISO, true, proof, nowFor());
       setDailyAiOk(!!text);
       setDailyPrediction(text || t("pay.failed"));
     } catch (e) { setDailyAiOk(false); setDailyPrediction(t("pay.failed")); }
@@ -1840,7 +1847,7 @@ export default function AstrologyApp() {
       const { report, source } = await apiCompute(birth);
       setApiSource(source === "swiss" ? "api" : "local");
       applyReport(report);
-      const { daily } = await apiDaily(birth, null, false);
+      const { daily } = await apiDaily(birth, null, false, null, nowFor());
       setDailyData(daily); setDailyPrediction("");
       goTo(SCREEN.DAILY);
     } catch (e) {
@@ -2173,7 +2180,7 @@ export default function AstrologyApp() {
       <div style={{fontSize:13,color:"#3b4a66",lineHeight:1.6,marginBottom:10}}>
         {t("pr.hint")}
       </div>
-      <button disabled={prashnaData==="loading"} onClick={async ()=>{ const geo=resolveBirthGeo(formData); setPrashnaData("loading"); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon])); }catch(e){ setPrashnaData("error"); } }}
+      <button disabled={prashnaData==="loading"} onClick={async ()=>{ const geo=nowGeo(); setPrashnaData("loading"); try{ setPrashnaData(await apiEngine("calcPrashnaChart",[geo.lat, geo.lon, geo.off])); }catch(e){ setPrashnaData("error"); } }}
         className="jn-shine" style={{...btnGold, marginBottom:12}} data-pr-run>
         {prashnaData==="loading" ? t("common.computing") : t("pr.run")}
       </button>
@@ -2219,7 +2226,7 @@ export default function AstrologyApp() {
     const d = jk.data && jk.data !== "loading" && jk.data !== "error" ? jk.data : null;
     const run = async () => {
       if (jk.arudam === null) return;
-      const geo = resolveBirthGeo(formData);
+      const geo = nowGeo(); // இப்போது இருக்கும் ஊர் (todayGeo) — சாதன மண்டலத்துடன் பொருந்தும்
       setJk((o) => ({ ...o, data: "loading" }));
       let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { tz = ""; }
       try { const r = await apiJamakkol({ lat: geo.lat, lon: geo.lon, tz, arudam: jk.arudam, topic: jk.topic, question: jk.question }); setJk((o) => ({ ...o, data: r })); }
@@ -2326,7 +2333,7 @@ export default function AstrologyApp() {
   if(screen===SCREEN.RASI) {
     // தற்போதைய ஜாதகம் இருந்தால் அதன் ராசியே முன்தேர்வு
     const myRashi = chartIsCurrent() ? RASHIS.indexOf(horoscope.moonRashi) : -1;
-    const geo = formData.dob ? resolveBirthGeo(formData) : null;
+    const geo = (() => { const g = nowGeo(); return g.off === 5.5 ? { lat: g.lat, lon: g.lon } : null; })(); // சேவையகம் IST-இல் கணக்கிடும் — இந்திய நேர ஊர் மட்டும்; இல்லையேல் சென்னை
     return <RasiPalanScreen rashis={RASHIS} defaultRashi={myRashi >= 0 ? myRashi : null}
       fetchPalan={(idx, iso) => apiRasiPalan(idx, iso, geo, ayanamsaKey)}
       fetchPeriod={(idx, period) => apiRasiPeriod(idx, period, geo, ayanamsaKey)} onNav={handleNav} onShare={shareOut} />;
@@ -2463,7 +2470,8 @@ export default function AstrologyApp() {
           )}
 
           <AccountExtras card={card} cardTitle={cardTitle} profileCount={profiles.length}
-            pushExtra={(() => { const g = resolveBirthGeo(formData); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "", phone: formData.phone || "" }; })()}
+            nowPlace={nowGeo()} guessZone={guessBirthZone}
+            pushExtra={(() => { const g = nowGeo(); return { geo: { lat: g.lat, lon: g.lon }, nakIdx: horoscope ? NAKSHATRAS.indexOf(horoscope.nakshatra) : null, moonRashiIdx: horoscope ? RASHIS.indexOf(horoscope.moonRashi) : null, name: formData.name || "", phone: formData.phone || "" }; })()}
             onWiped={() => {
               try { ["jn_profiles_v2", "jn_backtests_v1", "jn_chart_style"].forEach((k) => localStorage.removeItem(k)); } catch (_) { /* ignore */ }
               cloudUidRef.current = null;
@@ -6452,8 +6460,8 @@ export default function AstrologyApp() {
     const { today, gochara, remedy, muhurtham, sadeSati, guruPeyarchi, taraBala, currentDasha } = dailyData;
     const moodColor = gochara.overallMood==="good" ? "#2e9e4a" : gochara.overallMood==="caution" ? "#d32f2f" : "#1b3a6b";
     const moodText = gochara.overallMood==="good" ? (today.isOtherDate?t("daily.moodGoodThat"):t("daily.moodGoodToday")) : gochara.overallMood==="caution" ? t("daily.moodCaution") : t("daily.moodNormal");
-    const dailyGeo = resolveBirthGeo(formData);
-    const currentHorai = calcCurrentHorai(liveClock, dailyGeo.lat, dailyGeo.lon); // live — refreshes every 30s via liveClock state
+    const dailyGeo = nowGeo(); // இன்று இருக்கும் ஊர் (todayGeo) — சேவையகத்தின் தினப்பலனும் இதே இடத்தில்
+    const currentHorai = calcCurrentHorai(dailyGeo.wall(liveClock), dailyGeo.lat, dailyGeo.lon, dailyGeo.off); // live — refreshes every 30s via liveClock state
     const dtoggle = (k) => setOpenAreas(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
     return (
@@ -6752,7 +6760,7 @@ export default function AstrologyApp() {
             {openAreas.has("__d_panch") && (<div style={{marginTop:8}}>
             <table style={{width:"100%",borderCollapse:"collapse"}}>
               <tbody>
-                {(()=>{ const dp = dayPanchang(new Date(today.dateObj), dailyGeo.lat, dailyGeo.lon); return [
+                {(()=>{ const dp = dayPanchang(new Date(today.dateObj), dailyGeo.lat, dailyGeo.lon, dailyGeo.off); return [
                   [t("pan.tithi"), dp ? `${tTithi(dp.tithi)} — ${dp.tithiUntil}${dp.tithiNext ? `; ${t("pan.then",{x:tTithi(dp.tithiNext)})}` : ""}` : `${tTithi(today.tithi)}`],
                   [t("pan.nakshatra"), dp ? `${tNak(dp.nakshatra)} — ${dp.nakUntil}${dp.nakNext ? `; ${t("pan.then",{x:tNak(dp.nakNext)})}` : ""}` : `${tNak(today.nakshatra)}, ${t("birth.pada")} ${today.nakshatraPada||1}`],
                   [t("pan.yogam"),tYogam(today.yogam)],
@@ -6877,11 +6885,10 @@ export default function AstrologyApp() {
       const dt = new Date(calYear, calMonth, d);
       const iso = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const backendDay = calBackendData[d];
-      // பயனர் இடம் இருந்தால் அதன் sunrise/rahu-kalam — இல்லையேல் Chennai
-      const calInIndia = !formData.pobTz || formData.pobTz === "Asia/Kolkata";
-      const calGeo = calInIndia ? resolveBirthGeo(formData) : { lat: 13.0827, lon: 80.2707 };
-      const h = backendDay || generateHoroscope(iso, "06:00", calGeo.lat, calGeo.lon);
-      const muh = calcMuhurtham(dt, calGeo.lat, calGeo.lon, 5.5);
+      // இன்று இருக்கும் ஊர் (todayGeo) — அந்த நாளின் மண்டல நேரத்தில் (பகல் சேமிப்பு உட்பட)
+      const calGeo = nowGeo(); const calOff = offOn(calGeo, dt);
+      const h = backendDay || generateHoroscope(iso, "06:00", calGeo.lat, calGeo.lon, false, "lahiri", calOff);
+      const muh = calcMuhurtham(dt, calGeo.lat, calGeo.lon, calOff);
 
       // Paksham calculation
       const paksham = h.paksham || "";
@@ -6909,8 +6916,8 @@ export default function AstrologyApp() {
     }
 
     const sel = calData[calSelected - 1]; // Selected day data
-    const selGeo = resolveBirthGeo(formData);
-    const selPanchang = sel ? dayPanchang(new Date(calYear, calMonth, sel.d), selGeo.lat, selGeo.lon) : null; // உதய காலத் திதி/நட்சத்திரம் + முடிவு நேரம்
+    const selGeo = nowGeo(); // இன்று இருக்கும் ஊர் (todayGeo)
+    const selPanchang = sel ? (() => { const dd = new Date(calYear, calMonth, sel.d); return dayPanchang(dd, selGeo.lat, selGeo.lon, offOn(selGeo, dd)); })() : null; // உதய காலத் திதி/நட்சத்திரம் + முடிவு நேரம்
     const today = new Date();
     const isCurrentMonth = calMonth === today.getMonth() && calYear === today.getFullYear();
 

@@ -1418,12 +1418,15 @@ function calcVarshaphala(natalHoro, dobISO, lat, lon, targetYear, ayanamsaKey = 
 // (The KP 249-sub-lord system is intentionally NOT used — it is variant-heavy
 // and can't be verified to a single standard.)
 // ═══════════════════════════════════════════════════════════════════
-function calcPrashnaChart(lat, lon) {
+function calcPrashnaChart(lat, lon, tzOffset) {
   const pad = (n) => String(n).padStart(2, '0');
-  const now = civilNow();
+  // tzOffset (2026-12-05): கேட்பவர் இருக்கும் ஊரின் கடிகாரம் (todayGeo) — இல்லையேல் engine மண்டலம் (IST)
+  const tz = typeof tzOffset === "number" && Number.isFinite(tzOffset) && tzOffset >= -12 && tzOffset <= 14 ? tzOffset : _tz;
+  const n0 = new Date();
+  const now = new Date(n0.getTime() + (tz * 60 + n0.getTimezoneOffset()) * 60000);
   const iso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const tob = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  const h = generateHoroscope(iso, tob, lat, lon, false);
+  const h = generateHoroscope(iso, tob, lat, lon, false, "lahiri", tz);
   const lagnaIdx = h.lagna;
   const houseOf = (p) => ((p.rashiIdx - lagnaIdx + 12) % 12) + 1;
   const KENDRA = [1, 4, 7, 10], TRIKONA = [1, 5, 9];

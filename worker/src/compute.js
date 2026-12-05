@@ -67,10 +67,31 @@ export function computeDasha(h, birth) {
   return calculateDasha(moonLong, new Date(dY, dM - 1, dD, Number.isFinite(dH) ? dH : 6, Number.isFinite(dMin) ? dMin : 0, Number.isFinite(dSec) ? dSec : 0));
 }
 
+// /api/daily body.now → { lat, lon, tzOffset } or null. The place the user is at today (src/now-place.js todayGeo):
+// its sunrise and clock drive the day's panchangam, good/avoid times, horai and "right now" transit; the birth
+// place stays for the chart. Rule (இணைப்பு ஆடிட் ஔ): place and clock must be one zone — |lon/15 − offset| ≤ 3 h,
+// |lat| ≤ 66 — otherwise ignored (birth place as before). zoneOff(tz, y, m, d) = the Worker's IANA → hours helper.
+export function normalizeNowPlace(raw, dateISO, zoneOff) {
+  if (!raw || typeof raw !== "object") return null;
+  const lat = Number(raw.lat), lon = Number(raw.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 66 || Math.abs(lon) > 180) return null;
+  const tz = typeof raw.tz === "string" && /^[A-Za-z_]{2,20}\/[A-Za-z_\/+-]{2,30}$/.test(raw.tz) ? raw.tz : "Asia/Kolkata";
+  const [y, m, d] = String(dateISO || "").split("-").map(Number);
+  let off = 5.5;
+  try { off = zoneOff(tz, y, m, d); } catch (_) { off = 5.5; }
+  if (!Number.isFinite(off) || off < -12 || off > 14) off = 5.5;
+  if (Math.abs(lon / 15 - off) > 3) return null;
+  return { lat: Math.round(lat * 1e4) / 1e4, lon: Math.round(lon * 1e4) / 1e4, tzOffset: off, tz };
+}
+
 // Daily / specific-date bundle — mirrors the client's openDailyScreen assembly.
-export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
-  useZone(birth);
-  const { lat, lon, ayanamsaKey } = birth;
+// now = normalizeNowPlace(...) — today's place/clock (2026-12-05); null → birth place + birth zone (as before).
+export function computeDailyBundle(h, dashaData, birth, targetDateISO, now = null) {
+  const place = now && Number.isFinite(now.lat) ? { lat: now.lat, lon: now.lon, tzOffset: Number.isFinite(now.tzOffset) ? now.tzOffset : 5.5 }
+    : { lat: birth.lat, lon: birth.lon, tzOffset: Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5 };
+  setEngineTimezone(place.tzOffset); // "இப்போது" = இந்த இடத்தின் கடிகாரம்
+  const { lat, lon } = place;
+  const { ayanamsaKey } = birth;
   const targetDate = targetDateISO ? new Date(targetDateISO + "T06:00:00") : null;
   const refDate = targetDate || civilNow();
   const today = getTodayTranist(lat, lon, targetDate, ayanamsaKey);
@@ -82,7 +103,7 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
   // 2026-12-01 audit: நாளின் திதி/நட்சத்திரம்/யோகம்/கரணம் = உதய காலத்தில் (பஞ்சாங்க மரபு; முகப்பு/நாட்காட்டி `dayPanchang`-உடன் ஒத்திசைவு).
   // கோசாரம் (today.placements) மட்டும் இப்போதைய நேரத்தில்.
   const sunriseP = (() => { try {
-    const sr = calcSunriseSunset(today.dateObj, lat, lon, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5).sunrise;
+    const sr = calcSunriseSunset(today.dateObj, lat, lon, place.tzOffset).sunrise;
     const d = today.dateObj; const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     const hs = generateHoroscope(iso, `${String(sr.h).padStart(2,"0")}:${String(sr.m).padStart(2,"0")}`, lat, lon, true, ayanamsaKey);
     return { tithi: hs.tithi, paksham: hs.paksham, nakshatra: hs.nakshatra, yogam: hs.yogam, karanam: hs.karanam };
@@ -129,10 +150,10 @@ export function computeDailyBundle(h, dashaData, birth, targetDateISO) {
     }
   } catch (_) { /* optional */ }
   // தியாஜ்ய காலம் — இன்றைய நட்சத்திரத்தின் (உதயத்திலிருந்து) + இன்று தொடங்கும் அடுத்த நட்சத்திரத்தின் தவிர்க்கும் காலம், இன்றைய நாளுக்குள் வருபவை மட்டும்
-  try { muhurtham.tyajya = tyajyaWindowsForDay(today.dateObj, lat, lon, ayanamsaKey, Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5); } catch (_) { muhurtham.tyajya = []; }
+  try { muhurtham.tyajya = tyajyaWindowsForDay(today.dateObj, lat, lon, ayanamsaKey, place.tzOffset); } catch (_) { muhurtham.tyajya = []; }
   // பிரம்ம முகூர்த்தம் + சந்திரோதயம்/அஸ்தமனம் (2026-12-02; போட்டி ஒப்பீட்டு இடைவெளி 5)
   try {
-    const tzD = Number.isFinite(birth.tzOffset) ? birth.tzOffset : 5.5;
+    const tzD = place.tzOffset;
     muhurtham.brahma = brahmaMuhurtham(calcSunriseSunset(today.dateObj, lat, lon, tzD).sunrise);
     Object.assign(muhurtham, moonRiseSet(today.dateObj, lat, lon, ayanamsaKey, tzD));
   } catch (_) { /* optional */ }

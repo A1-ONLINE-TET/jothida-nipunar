@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle } from "lucide-react";
+import { CloudUpload, ShieldCheck, FileText, MessageSquare, Trash2, ChevronRight, LogOut, Languages, Check, Bell, Bookmark, MessageCircle, MapPin } from "lucide-react";
 import { loadReadings, saveReadings } from "./ChatScreen.jsx";
 import { pushSupported, pushStatus, enablePush, disablePush } from "../push.js";
 import { payStatus, payFor, isTwa } from "../pay.js";
@@ -9,6 +9,8 @@ import {
 } from "../firebase.js";
 import { sendReport } from "../report.js";
 import { useLang, LANGS } from "../i18n/index.js";
+import { searchPlacesOSM } from "../almanac.js";
+import { saveNowPlace, clearNowPlace, zoneForNowPlace, zoneOffsetHours, deviceOffsetHours } from "../now-place.js";
 
 // கணக்குப் பக்கத்தின் கீழ்ப் பகுதி: சாதனம் மாறினாலும் ஜாதகங்களைக் காக்கும் Google இணைப்பு,
 // தனியுரிமை / விதிமுறைகள், கருத்து அனுப்புதல், "என் தரவை நீக்கு". (Play Store கோரும் பகுதிகள்.)
@@ -39,7 +41,55 @@ const LINK_ERR_KEY = {
   failed: "acct.err.failed",
 };
 
-export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {}, pushExtra = null }) {
+// இன்றைய பஞ்சாங்கத்தின் ஊர் (2026-12-05; src/now-place.js): இப்போதைய ஊர் + எங்கிருந்து (தேர்வு/பிறப்பு/மண்டலம்/இயல்பு), OSM தேடல், "தானாக".
+// விதி: தேர்ந்த ஊரின் மண்டல நேரம் சாதனக் கடிகாரத்துடன் ஒன்றாக இருக்க வேண்டும் — இல்லையேல் சேமிக்காது (இடம் + கடிகாரம் ஒரே மண்டலம்).
+function NowPlaceCard({ card, cardTitle, nowPlace, guessZone, t, note }) {
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => {
+    const s = q.trim();
+    if (s.length < 3) { setResults([]); return; }
+    let alive = true; setBusy(true);
+    const id = setTimeout(() => { searchPlacesOSM(s).then((r) => { if (alive) { setResults((r || []).slice(0, 6)); setBusy(false); } }).catch(() => { if (alive) { setResults([]); setBusy(false); } }); }, 350);
+    return () => { alive = false; clearTimeout(id); };
+  }, [q]);
+  if (!nowPlace) return null;
+  const pick = (r) => {
+    const tz = zoneForNowPlace(r.countryCode, r.lat, r.lon, guessZone);
+    const off = zoneOffsetHours(tz);
+    if (off == null || Math.abs(off - deviceOffsetHours()) >= 0.01) { setMsg({ kind: "err", text: t("acct.place.mismatch") }); return; }
+    saveNowPlace({ name: r.shortLabel || r.label || "", lat: r.lat, lon: r.lon, tz });
+    setQ(""); setResults([]); setMsg({ kind: "ok", text: t("acct.place.saved") });
+  };
+  return (
+    <div data-now-place-card style={{ ...card, marginBottom: 12 }}>
+      <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><MapPin size={17} /> {t("acct.place.title")}</div>
+      <div data-now-place-current style={{ fontSize: 14, fontWeight: 700, color: "#1e2a3b", lineHeight: 1.6 }}>{t("acct.place.now", { name: nowPlace.name })}</div>
+      <div style={{ fontSize: 12.5, color: "#5a6478", lineHeight: 1.6 }}>{t(`acct.place.src.${nowPlace.source || "default"}`)}</div>
+      {nowPlace.away ? <div style={{ fontSize: 13, color: "#3b4a66", lineHeight: 1.65, marginTop: 8 }}>{t("acct.place.hint")}</div> : null}
+      <input data-now-place-input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("acct.place.search")} aria-label={t("acct.place.search")}
+        style={{ width: "100%", boxSizing: "border-box", marginTop: 10, minHeight: 40, padding: "9px 12px", borderRadius: 10, border: "1px solid #e3d9cc", fontSize: 14, fontFamily: "inherit", background: "#fff" }} />
+      {busy ? <div style={{ fontSize: 12.5, color: "#5a6478", marginTop: 6 }}>…</div> : null}
+      {!busy && q.trim().length >= 3 && results.length === 0 ? <div style={{ fontSize: 12.5, color: "#5a6478", marginTop: 6 }}>{t("acct.place.none")}</div> : null}
+      {results.length > 0 ? (
+        <div style={{ marginTop: 6, border: "1px solid #eee4d8", borderRadius: 10, overflow: "hidden", background: "#fff" }}>
+          {results.map((r, i) => (
+            <button key={i} data-now-place-result onClick={() => pick(r)} style={{ display: "block", width: "100%", textAlign: "left", minHeight: 40, padding: "9px 12px", border: "none", borderBottom: i < results.length - 1 ? "1px solid #f6efe6" : "none", background: "transparent", fontSize: 13.5, fontFamily: "inherit", color: "#1e2a3b", cursor: "pointer" }}>{r.label || r.shortLabel}</button>
+          ))}
+        </div>
+      ) : null}
+      {nowPlace.source === "set" ? (
+        <button data-now-place-auto onClick={() => { clearNowPlace(); setMsg({ kind: "ok", text: t("acct.place.saved") }); }}
+          style={{ marginTop: 10, minHeight: 38, padding: "8px 14px", borderRadius: 999, border: "1px solid #ffd6bc", background: "#fff", color: "#c44f0e", fontWeight: 700, fontSize: 13, fontFamily: "inherit", cursor: "pointer" }}>{t("acct.place.auto")}</button>
+      ) : null}
+      {msg ? <div style={note(msg.kind)}>{msg.text}</div> : null}
+    </div>
+  );
+}
+
+export default function AccountExtras({ card, cardTitle, profileCount = 0, onWiped = () => {}, pushExtra = null, nowPlace = null, guessZone = null }) {
   const { lang, t, setLang } = useLang();
   // கைபேசி அறிவிப்புகள் (2026-12-02): சேவையகம் enabled எனில் மட்டும் toggle-கள்; prefs சேவையகத்தில்
   const [push, setPush] = useState({ loaded: false, enabled: false, publicKey: "", prefs: null });
@@ -195,6 +245,7 @@ export default function AccountExtras({ card, cardTitle, profileCount = 0, onWip
               </div>
             ))}
           </div>
+          <NowPlaceCard card={card} cardTitle={cardTitle} nowPlace={nowPlace} guessZone={guessZone} t={t} note={note} />
           <div data-notif-card style={{ ...card, marginBottom: 12 }}>
         <div style={{ ...cardTitle, display: "flex", alignItems: "center", gap: 8 }}><Bell size={17} /> {t("acct.notif.title")}</div>
         {!push.loaded ? null : !push.enabled ? (

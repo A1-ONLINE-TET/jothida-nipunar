@@ -85,10 +85,12 @@ export function loadNowPlace() {
     return { name: p.name.slice(0, 80), lat: p.lat, lon: p.lon, tz: typeof p.tz === "string" ? p.tz : "" };
   } catch (_) { return null; }
 }
+export const NOW_PLACE_EVENT = "jn-now-place"; // ஊர் மாறியதும் முகப்பு/தினப்பலன் மறுகணக்கு (App.jsx)
+const notify = () => { try { window.dispatchEvent(new CustomEvent(NOW_PLACE_EVENT)); } catch (_) { /* node */ } };
 export function saveNowPlace(p) {
-  try { localStorage.setItem(KEY, JSON.stringify({ name: String(p.name || "").slice(0, 80), lat: +p.lat, lon: +p.lon, tz: p.tz || "" })); return true; } catch (_) { return false; }
+  try { localStorage.setItem(KEY, JSON.stringify({ name: String(p.name || "").slice(0, 80), lat: +p.lat, lon: +p.lon, tz: p.tz || "" })); notify(); return true; } catch (_) { return false; }
 }
-export function clearNowPlace() { try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ } }
+export function clearNowPlace() { try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ } notify(); }
 
 // தேர்ந்த ஊரின் மண்டலம்: நாட்டிலிருந்து தெரிந்தால் அது (guess); இந்தியா → Asia/Kolkata; தெரியாத நாடு → தீர்க்கரேகை
 // சாதனக் கடிகாரத்துடன் பொருந்தினால் சாதன மண்டலம் (இப்போது வசிக்கும் ஊர் ஆதலால் அதுவே பெரும்பாலும் சரி).
