@@ -3,7 +3,11 @@ import ReactDOM from 'react-dom/client'
 import AstrologyApp from './App.jsx'
 import { installDomTranslator, useDomTranslator } from './prose.js'
 import { captureInstallPrompt } from './install.js'
+import { captureReferral } from './referral.js'
 import { loadEphGrid, refreshEphGrid } from './eph-grid-client.js'
+import { applyAppearance } from './appearance.js'
+
+applyAppearance(); // இருண்ட தோற்றம் / எழுத்து அளவு — முதல் வரைதலுக்கு முன்
 
 // ── Access gate (temporary login) ──────────────────────────────────
 // Enabled only when VITE_REQUIRE_ACCESS === "true". The entered code is
@@ -102,6 +106,7 @@ function OfflineNotice() {
   );
 }
 
+captureReferral(); // நண்பர் பரிந்துரை இணைப்பு ?ref= (referral.js)
 captureInstallPrompt(); // PWA நிறுவல் prompt-ஐ React ஏற்றும் முன்பே பிடிக்க (install.js)
 
 // Service worker — app shell-ஐச் சேமித்து இணையம் இல்லாமலும் திறக்க உதவும் (production build மட்டும்).

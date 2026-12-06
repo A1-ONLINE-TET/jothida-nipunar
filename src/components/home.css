@@ -475,3 +475,7 @@
   .sa-act .lbl { font-size: 11.5px; }
   .sa-brief .chip { font-size: 11.5px; }
 }
+
+/* மனித ஜோதிடர் பாலம் (2026-12-05) — AI உதவியாளரிலிருந்து தனித்துத் தெரிய பச்சை விளிம்பு */
+.need-human { border-color: #cfe6da; background: #f6fbf8; }
+.need-human .need-icon { background: #eaf5ef; color: #2e7d5b; }

@@ -18,7 +18,7 @@ import { RASHIS, RASHI_LORD_NAME, NAKSHATRAS, getNakshatraLord, GRAHA_FRIENDSHIP
 import { PLANET_IN_HOUSE } from "../../src/bhava-phalam.js";
 import {
   voc, nm, LAGNA_TRAITS, MOON_TRAITS, NAK_TRAITS, WEEKDAY_TRAITS, TITHI_TRAITS, YOGA_TRAITS, KARANA_TRAITS,
-  HOUSE_SPEECH, PLANET_SPEECH, DIGNITY_SPEECH, LORD_IN_HOUSE, DASHA_SPEECH, DASHA_HOUSE_SPEECH, BHUKTI_RELATION, FRIEND_SPEECH,
+  HOUSE_SPEECH, PLANET_SPEECH, DIGNITY_SPEECH, LORD_IN_HOUSE, DASHA_SPEECH, DASHA_HOUSE_SPEECH, BHUKTI_RELATION, FRIEND_SPEECH, VARGA_PURPOSE,
 } from "./report-text.js";
 
 const TA_MONTHS = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
@@ -464,6 +464,7 @@ export function buildFullReportDoc(h, birth, opts = {}) {
   chapters.push({
     key: "vargas", title: "வர்க்க சக்கரங்கள்",
     sections: [
+      table("ஒவ்வொரு வர்க்கமும் எதைச் சொல்கிறது", ["வர்க்கம்", "எதைச் சொல்கிறது"], vargas.filter(([n]) => VARGA_PURPOSE[n]).map(([n]) => [n, VARGA_PURPOSE[n]])),
       table("கிரகம் × வர்க்கம்", ["கிரகம்", ...vargas.map(([n]) => n)], pl.map((p) => [p.ta, ...vargas.map(([, arr]) => vargaRashi(arr, p.ta))])),
       paras(null, [
         `${V}, ராசி சக்கரம் வாழ்வின் மேற்பரப்பு; வர்க்க சக்கரங்கள் அதன் உள் அடுக்குகள் — நவாம்சம் திருமணமும் ஆத்மபலமும், தசாம்சம் தொழிலும், சப்தாம்சம் குழந்தைகளும், சதுர்த்தாம்சம் சொத்தும், துவாதசாம்சம் பெற்றோரும் சொல்லும்.`,

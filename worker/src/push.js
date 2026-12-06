@@ -3,6 +3,7 @@
 //   • சந்தா சேமிப்பு: KV `RL` (rate-limit-இன் அதே namespace; `push:<uid>` key). KV இல்லையெனில் வசதி "இன்னும் இல்லை" (enabled:false).
 //   • காலை 06:00 IST: இன்றைய பஞ்சாங்கம் (திதி · நட்சத்திரம் · நல்ல நேரம் · ராகு காலம்) + பயனரின் தாரா/சந்திராஷ்டமம்
 //   • மாலை 18:00 IST: நாளைய விரதம்/பண்டிகை இருந்தால் மட்டும்
+//   • சிறப்பு நாள் (2026-12-05, `prefs.special`): பிறந்தநாள் வாழ்த்து · ஜென்ம நட்சத்திர நாள் · திங்கள் வாரப் பலன் — special-days.js
 //   • VAPID: public key (wrangler.toml var) + VAPID_PRIVATE_KEY (secret). பயனரின் பிறப்பு விவரம் முழுவதும் சேமிக்கப்படுவதில்லை —
 //     அறிவிப்புக்குத் தேவையான நட்சத்திர/ராசி எண், இடம் (தோராயம்), மொழி மட்டும்.
 // ═══════════════════════════════════════════════════════════════════
@@ -11,6 +12,7 @@ const loadPush = () => import("@block65/webcrypto-web-push");
 import { getTodayTranist, calcMuhurtham, calcTaraBala, civilNow, generateHoroscope, NAKSHATRAS, RASHIS } from "../../src/engine.js";
 import { computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
+import { specialItems, bdayOf } from "./special-days.js";
 
 const KEY = (uid) => `push:${uid}`;
 const TA_MONTHS = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
@@ -31,8 +33,8 @@ export async function pushSubscribe(env, uid, body) {
   if (!pushEnabled(env)) return { ok: false, error: "disabled" };
   const sub = body && body.subscription;
   if (!sub || typeof sub.endpoint !== "string" || !/^https:\/\//.test(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return { ok: false, error: "bad subscription" };
-  const prefs = { morning: !!(body.prefs && body.prefs.morning), evening: !!(body.prefs && body.prefs.evening) };
-  if (!prefs.morning && !prefs.evening) { await env.RL.delete(KEY(uid)); return { ok: true, prefs }; }
+  const prefs = { morning: !!(body.prefs && body.prefs.morning), evening: !!(body.prefs && body.prefs.evening), special: !!(body.prefs && body.prefs.special) };
+  if (!prefs.morning && !prefs.evening && !prefs.special) { await env.RL.delete(KEY(uid)); return { ok: true, prefs }; }
   const lat = Number(body.geo && body.geo.lat), lon = Number(body.geo && body.geo.lon);
   const rec = {
     sub: { endpoint: clamp(sub.endpoint, 600), expirationTime: null, keys: { p256dh: clamp(sub.keys.p256dh, 200), auth: clamp(sub.keys.auth, 100) } },
@@ -40,7 +42,7 @@ export async function pushSubscribe(env, uid, body) {
     geo: Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : { lat: 13.08, lon: 80.27 },
     nakIdx: Number.isInteger(body.nakIdx) && body.nakIdx >= 0 && body.nakIdx < 27 ? body.nakIdx : null,
     moonRashiIdx: Number.isInteger(body.moonRashiIdx) && body.moonRashiIdx >= 0 && body.moonRashiIdx < 12 ? body.moonRashiIdx : null,
-    name: clamp(body.name, 40), updatedAt: Date.now(),
+    name: clamp(body.name, 40), bday: bdayOf(body.bday), updatedAt: Date.now(), // bday = "MM-DD" மட்டும் (சிறப்பு நாள் அறிவிப்புக்கு; ஆண்டு இல்லை)
   };
   await env.RL.put(KEY(uid), JSON.stringify(rec)); // காலாவதி இல்லை — பயனர் அணைக்கும் வரை
   return { ok: true, prefs };
@@ -120,15 +122,35 @@ export async function sendScheduled(env, kind, ctx) {
     for (const k of page.keys) {
       const raw = await env.RL.get(k.name); if (!raw) continue;
       let rec; try { rec = JSON.parse(raw); } catch (_) { continue; }
-      if (!rec.prefs || !rec.prefs[kind]) continue;
-      const msg = kind === "morning" ? morningMessage(rec) : evening;
-      try {
-        const payload = await buildPushPayload({ data: msg, options: { ttl: 6 * 3600, urgency: "normal", topic: msg.tag } }, rec.sub, vapid);
-        const res = await fetch(rec.sub.endpoint, payload);
-        if (res.status === 404 || res.status === 410) { await env.RL.delete(k.name); removed++; }
-        else if (res.ok) sent++; else failed++;
-      } catch (_) { failed++; }
+      if (!rec.prefs) continue;
+      // காலை: பஞ்சாங்கம் (morning) + சிறப்பு நாள் (special: பிறந்தநாள் / ஜென்ம நட்சத்திரம் / திங்கள் வாரப் பலன்) — தனித்தனி அறிவிப்பு
+      const msgs = kind === "morning"
+        ? [...(rec.prefs.morning ? [morningMessage(rec)] : []), ...(rec.prefs.special ? (() => { try { return specialItems(rec, civilNow()); } catch (_) { return []; } })().map(({ title, body, url, tag }) => ({ title, body, url, tag })) : [])]
+        : rec.prefs.evening ? [evening] : [];
+      for (const msg of msgs) {
+        try {
+          const payload = await buildPushPayload({ data: msg, options: { ttl: 6 * 3600, urgency: "normal", topic: msg.tag } }, rec.sub, vapid);
+          const res = await fetch(rec.sub.endpoint, payload);
+          if (res.status === 404 || res.status === 410) { await env.RL.delete(k.name); removed++; break; }
+          else if (res.ok) sent++; else failed++;
+        } catch (_) { failed++; }
+      }
     }
   } while (cursor);
   return { sent, removed, failed };
+}
+
+// ── ஒரு பயனருக்கு மட்டும் (2026-12-05 — மனித ஜோதிடர் பாலம்: ஜோதிடருக்குப் புதிய அரட்டைக் கோரிக்கை) ──
+// அந்தப் பயனர் கணக்குப் பக்கத்தில் அறிவிப்பை இயக்கியிருந்தால் மட்டும்; தோல்வி அமைதியாக (best-effort).
+export async function sendPushTo(env, uid, msg) {
+  try {
+    if (!pushEnabled(env) || !uid) return false;
+    const raw = await env.RL.get(KEY(uid)); if (!raw) return false;
+    const rec = JSON.parse(raw); if (!rec || !rec.sub) return false;
+    const vapid = { subject: env.VAPID_SUBJECT || "https://www.sathyaastro.com", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
+    const { buildPushPayload } = await loadPush();
+    const payload = await buildPushPayload({ data: msg, options: { ttl: 120, urgency: "high", topic: msg.tag || "jn-bridge" } }, rec.sub, vapid);
+    const res = await fetch(rec.sub.endpoint, payload);
+    return res.ok;
+  } catch (_) { return false; }
 }

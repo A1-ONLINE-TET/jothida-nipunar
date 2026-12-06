@@ -120,11 +120,11 @@ AI ஜோதிட உதவியாளர்
 | Privacy policy | `https://www.sathyaastro.com/privacy.html` |
 | Ads | **No** — விளம்பரம் இல்லை |
 | App access | அணுகல் குறியீடு நீக்கப்பட்டிருந்தால்: *All functionality is available without special access* |
-| Content rating (IARC) | வகை: *Utility / Reference*. வன்முறை, பாலியல், சூதாட்டம், போதை, பயனர்களிடையே தொடர்பு — அனைத்துக்கும் **No** |
+| Content rating (IARC) | வகை: *Utility / Reference*. வன்முறை, பாலியல், சூதாட்டம், போதை — **No**. **பயனர்களிடையே தொடர்பு: Yes** (2026-12-05 முதல் — மனித ஜோதிடருடன் செயலிக்குள் அரட்டை/குரல்; எண்/இணைப்பு தானாக மறைப்பு, புகார் + தடை வசதி, நிர்வாக ஒப்புதல் பெற்ற ஜோதிடர்கள் மட்டும்) |
 | Target audience | **18 and over** மட்டும் (குழந்தைகளுக்கான app அல்ல) |
 | News app | No |
 | Health apps | எந்த உடல்நல வசதியும் இல்லை (*My app does not have any health features*) |
-| Financial features | None |
+| Financial features | பணப்பை (wallet) — இணையதளத்தில் மட்டும் நிரப்பல் (Razorpay); Android app-இல் நிரப்புதல் இல்லை (`isTwa`). ஜோதிடர் ஆலோசனை = மனிதர்-மனிதர் நேரடிச் சேவை. Play Console-இல் "Other" எனக் குறித்து விளக்கவும் |
 | Government app | No |
 | Data safety | பகுதி 5 |
 | Account deletion URL | `https://www.sathyaastro.com/delete-data.html` |
@@ -146,8 +146,12 @@ AI ஜோதிட உதவியாளர்
 | Personal info → **User IDs** | Yes | No | Required | App functionality, Account management |
 | Personal info → **Other info** (பிறந்த தேதி, நேரம், ஊர், பாலினம்) | Yes | No | Required | App functionality |
 | Messages → **Other in-app messages** (AI உதவியாளரிடம் கேட்கும் கேள்விகள், கருத்து/புகார்) | Yes | No | Optional | App functionality |
+| Messages → **Other in-app messages** (மனித ஜோதிடருடன் அரட்டை — 30 நாள் பின் நீக்கம்) | Yes | No (பயனர் தானே மற்றொரு பயனருக்கு அனுப்புவது — Play வரையறையில் "sharing" விலக்கு) | Optional | App functionality |
+| Audio → **Voice or sound recordings** | **No** — குரல் அழைப்பு நேரடி (WebRTC); பதிவும் சேமிப்பும் இல்லை. ஒலிவாங்கி அனுமதி அழைப்பின்போது மட்டும் | — | — | — |
+| Financial info → **Purchase history** (பணப்பை நிரப்புதல், பணப்பையிலிருந்து வாங்கல், நிமிடக் கட்டணம், திருப்பம், நண்பர் பரிந்துரைப் பரிசு — யார் யாரை அழைத்தார்) | Yes | No | Optional | App functionality |
+| Personal info → **Other info** (ஜோதிடர் மட்டும்: யுபிஐ முகவரி — பணம் செலுத்த) | Yes | No | Optional | App functionality |
 
-- சேகரிக்காதவை: Location, Financial info, Health and fitness, Photos/Videos, Audio, Files, Calendar, Contacts,
+- சேகரிக்காதவை: Location, Health and fitness, Photos/Videos, Audio recordings, Files, Calendar, Contacts,
   App activity, Web browsing, App info and performance (crash/diagnostics SDK இல்லை), Device or other IDs.
 - "Shared = No" என்பதன் அடிப்படை: Firebase, Cloudflare, AI வழங்குநர் (Gemini/Claude), OpenStreetMap, WhatsApp அறிவிப்புச் சேவை
   (CallMeBot — கருத்து/புகார் உரை மட்டும்) ஆகியவை நம் சார்பாகத்
@@ -216,15 +220,20 @@ Play-இன் *AI-Generated Content* கொள்கை கோருபவை, 
 6. **Template** (Meta → WhatsApp Manager → Message templates → Create): பெயர் `daily_panchangam`, வகை Utility, மொழி **Tamil (ta)**,
    body (8 மாறிகள்; ஒவ்வொன்றும் ஒரு வரி — சேவையகம் `dailyTemplateParams` இந்த வரிசையிலே அனுப்பும்):
 
+   (WhatsApp-இல் வண்ண எழுத்து இல்லை; *தடிமன்* (asterisk) மட்டுமே — தலைப்புகளைத் தடிமனாக்கி வெற்று வரியால் பிரிவுகளைத் தனிக்காட்டலாம்:)
+
    ```
-   இன்றைய பஞ்சாங்கம் — {{1}}
-   திதி: {{2}}
-   நட்சத்திரம்: {{3}}
+   *இன்றைய பஞ்சாங்கம்* — {{1}}
+
+   *திதி* {{2}}
+   *நட்சத்திரம்* {{3}}
    {{4}}
-   நல்ல நேரம்: {{5}}
-   தவிர்க்க: {{6}}
-   இன்று: {{7}}
-   உங்களுக்கு: {{8}}
+
+   *நல்ல நேரம்* {{5}}
+   *தவிர்க்க* {{6}}
+   *இன்று* {{7}}
+
+   {{8}}
    ```
    Footer: "நிறுத்த 'நிறுத்து' என்று பதிலனுப்புங்கள் — Sathya Astro". ஒப்புதல் ≈ சில நிமிடம்–24 மணி. (பயனர் 24 மணிக்குள் பதில் அனுப்பியிருந்தால்
    template இல்லாமலே முழு உரை அனுப்பப்படும்; template இல்லை என்று Meta சொன்னால் (132001) உரை முயற்சிக்கப்படும்.)
@@ -236,7 +245,7 @@ Play-இன் *AI-Generated Content* கொள்கை கோருபவை, 
    5 எண்கள் மட்டும் (allow-list); வணிக எண் சரிபார்ப்பு (Business verification) முடிந்த பின் எல்லோருக்கும்.
 
 **கட்டணம்:** Meta Utility template செய்தி ≈ ₹0.12–0.35 / செய்தி (இந்தியா, 2026 விலை — Meta pricing பக்கத்தில் சரிபார்); 30 நாள் ≈ ₹4–11 /
-பயனர் → ₹49 சந்தாவில் லாபம். Play Store app-இல் (TWA) Razorpay தோன்றாது — அங்கே "இணையதளத்தில் வாங்கலாம்" வரி மட்டும்.
+பயனர் → ₹30 அறிமுக சந்தாவில் லாபம் (~₹25/பயனர்/மாதம்). Play Store app-இல் (TWA) Razorpay தோன்றாது — அங்கே "இணையதளத்தில் வாங்கலாம்" வரி மட்டும்.
 
 **Data safety:** Personal info → Phone number (collected, not shared with third parties beyond the messaging provider; purpose: App
 functionality; optional; user can delete) — privacy.html "Meta WhatsApp Business" வரிசையுடன் ஒத்தது.
@@ -255,5 +264,5 @@ functionality; optional; user can delete) — privacy.html "Meta WhatsApp Busine
 
 
 ## 8. கைபேசி அறிவிப்புகள் (2026-12-02)
-- Web Push (உலாவியின் push சேவை). பயனர் கணக்குப் பக்கத்தில் இயக்கினால் மட்டும். Data safety: "App activity → other" அல்ல — சேமிப்பது: push சந்தா முகவரி, தோராய இடம் (0.01°), நட்சத்திர/ராசி எண், மொழி, பெயர். அணைத்தால் நீக்கம்.
+- Web Push (உலாவியின் push சேவை). பயனர் கணக்குப் பக்கத்தில் இயக்கினால் மட்டும். Data safety: "App activity → other" அல்ல — சேமிப்பது: push சந்தா முகவரி, தோராய இடம் (0.01°), நட்சத்திர/ராசி எண், பிறந்த மாதம்-தேதி (2026-12-05 — "என் சிறப்பு நாட்கள்": பிறந்தநாள் வாழ்த்து, ஜென்ம நட்சத்திர நாள், திங்கள் வாரப் பலன்; ஆண்டு இல்லை — Data safety-இல் ஏற்கனவே "Other info (பிறந்த தேதி)" உள்ளது), மொழி, பெயர். அணைத்தால் நீக்கம். WhatsApp சந்தாவிலும் அதே மாதம்-தேதி.
 - இயங்க: Cloudflare KV `RL` + Worker secret `VAPID_PRIVATE_KEY` (CLAUDE.md "போட்டி ஒப்பீட்டுத் திட்டம்" (9)).

@@ -8,7 +8,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  # microphone=(self): மனித ஜோதிடர் குரல் அழைப்பு (2026-12-05) — இந்தத் தளம் மட்டும்; பயனர் தொடங்கும்/ஏற்கும் அழைப்பின்போது மட்டும் அனுமதி கேட்கும்
+  Permissions-Policy: geolocation=(), microphone=(self), camera=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
 
 # Files with a content hash in their name never change.

@@ -91,7 +91,7 @@ export default function HomeScreen({ handle = () => {}, today = null, special = 
       good ? { label: t("pan.goodTime"), value: good, tone: "good" } : null,
       { label: t("pan.rahu"), value: `${spaced(today.rahuKalam)}${today.yamagandam ? ` · ${t("pan.yama")} ${spaced(today.yamagandam)}` : ""}`, tone: "bad" },
     ].filter(Boolean);
-    const text = [`${t("home.today.title")} — ${dateLine}`, ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro · www.sathyaastro.com"].join("\n");
+    const text = [`${t("home.today.title")} — ${dateLine}`, ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro"].join("\n");
     shareCardOrText({ title: t("home.today.title"), subtitle: dateLine, rows }, text);
   };
 

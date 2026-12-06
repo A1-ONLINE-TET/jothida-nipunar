@@ -52,6 +52,27 @@ globalThis.fetch = realFetch;
   ok((await L.licensed(env, [tok], "marriage", ck)) === true && (await L.licensed(env, tok, "yearly", P.yearlyKey(b, 2026))) === false, "licensed(): full → marriage ✓, yearly ✗");
   ok((await L.licensed({}, null, "full", ck)) === true, "சோதனைக் காலம் (Razorpay keys இல்லை) → எல்லாம் திறந்தே");
   ok((await L.licensed(env, null, "full", ck)) === false, "கட்டணம் இயக்கத்தில் + உரிமம் இல்லை → பூட்டு");
+  // ── ஆண்டு உறுப்பினர் (2026-12-05) ──
+  const now = Date.now(), DAY = 86400000;
+  ok(P.PRICES.annual === 39900 && P.MEMBER.days === 365, "ஆண்டு உறுப்பினர் ₹399 / 365 நாள்");
+  ok((await L.signLicense(env, { product: "annual", key: "uidA" })) === null, "உறுப்பினர் token-க்கு முடிவு நாள் கட்டாயம்");
+  const mt = await L.signLicense(env, { product: "annual", key: "uidA", exp: now + 365 * DAY });
+  const pm = await L.parseLicense(env, mt);
+  ok(pm && pm.product === "annual" && pm.key === "uidA" && Math.abs(pm.exp - (now + 365 * DAY)) < 5, "உறுப்பினர் token: uid + முடிவு நாள்");
+  const otherCk = P.chartKey({ ...b, dobISO: "1990-02-02" });
+  ok(await L.licensed(env, [mt], "full", otherCk, "uidA") && await L.licensed(env, [mt], "porutham", P.pairKey(b, { ...b, dobISO: "1990-02-02" }), "uidA") && await L.licensed(env, [mt], "yearly", P.yearlyKey(b, 2027), "uidA"), "உறுப்பினர்: எந்த ஜாதகத்துக்கும் full/porutham/yearly");
+  ok(!(await L.licensed(env, [mt], "full", ck, "uidB")) && !(await L.licensed(env, [mt], "full", ck)), "உறுப்பினர் token வேறு கணக்கில் / uid இல்லாமல் பயன்படாது");
+  ok(!(await L.licensed(env, [mt], "full", ck, "uidA", now + 366 * DAY)), "காலம் முடிந்தால் பூட்டு");
+  ok((await L.memberExp(env, [tok, mt], "uidA")) === pm.exp && (await L.memberExp(env, [mt], "uidB")) === 0, "memberExp: இந்தக் கணக்கின் முடிவு மட்டும்");
+  ok(P.hasLicense([{ product: "annual", key: "uidA", exp: now + DAY }], "marriage", ck) && !P.hasLicense([{ product: "annual", key: "uidA", exp: now - DAY }], "marriage", ck), "client hasLicense: செயலில் உள்ள உறுப்பினர் மட்டும்");
+  ok(P.memberUntil([{ product: "annual", exp: now + 5 * DAY }, { product: "annual", exp: now + 9 * DAY }, { product: "full", key: ck }]) === now + 9 * DAY && P.memberUntil([]) === 0, "memberUntil = நீண்ட முடிவு");
+  ok(!P.covers("annual", "uidA", "annual", "uidA"), "உறுப்பினர் தன்னையே உள்ளடக்காது (புதுப்பிப்பு வாங்கலாம்)");
+  { const wa = await import("../worker/src/wa-daily.js");
+    const kv = new Map(); const envW = { RL: { get: async (k) => kv.get(k) || null, put: async (k, v) => kv.set(k, v), delete: async (k) => kv.delete(k) }, WA_TOKEN: "t", WA_PHONE_ID: "p", RAZORPAY_KEY_ID: "a", RAZORPAY_KEY_SECRET: "b" };
+    const rf = globalThis.fetch; globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ messages: [{ id: "m" }] }) });
+    const r = await wa.waSubscribe(envW, "uidA", { phone: "9876543210", format: "text" }, now, async () => true, now + 200 * DAY);
+    globalThis.fetch = rf;
+    ok(r.ok && JSON.parse(kv.get("wa:uidA")).paidUntil === now + 200 * DAY, "உறுப்பினர்: WhatsApp சந்தா உறுப்பினர் முடிவு வரை (கட்டணம் இல்லை)"); }
   // computeYearlyReport அமைப்பு
   const c = await import("../worker/src/compute.js");
   const birth = { ...b, ayanamsaKey: "lahiri", nodeType: "mean", tz: "Asia/Kolkata", tzOffset: 5.5, name: "சோதனை" };

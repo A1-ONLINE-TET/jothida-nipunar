@@ -26,7 +26,7 @@ function persist(list, cloud = true) {
 export function addLicense(l) {
   const cur = getLicenses();
   if (cur.some((x) => x.token === l.token)) return;
-  persist([...cur, { product: l.product, key: l.key, token: l.token, paymentId: l.paymentId || "", at: new Date().toISOString() }]);
+  persist([...cur, { product: l.product, key: l.key, token: l.token, paymentId: l.paymentId || "", ...(l.exp ? { exp: l.exp } : {}), at: new Date().toISOString() }]);
 }
 // கணக்கு தயாரானதும்: மேகப் பிரதியுடன் இணை (இரு பக்கமும் சேர்த்து)
 export async function syncLicensesCloud() {

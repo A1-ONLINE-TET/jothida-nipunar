@@ -122,6 +122,15 @@ export async function apiYearlyReport(birth, year) {
 }
 
 // முழு ஜாதக அறிக்கை ஆவணம் (2026-12-02; உரிமம் full/super — post() lic அனுப்பும்): { title, name, meta, chapters[] }
+// குழந்தைப் பெயர் சூட்டல் நாட்கள் (உரிமம் babyname) · நிகழ்வு முகூர்த்தம் 6 மாதம் (உரிமம் muhurtham) — geo = {lat, lon}
+export async function apiNamingReport(nakIdx, pada, geo = null, startISO = null) {
+  const { result } = await post("/api/report/naming", { nakIdx, pada, startISO, ...(geo ? { lat: geo.lat, lon: geo.lon } : {}) });
+  return result;
+}
+export async function apiMuhurthamReport(activity, nakIdx, moonRashi, geo = null, startISO = null) {
+  const { result } = await post("/api/report/muhurtham", { activity, nakIdx, moonRashi, startISO, ...(geo ? { lat: geo.lat, lon: geo.lon } : {}) });
+  return result;
+}
 export async function apiFullReport(birth) {
   const { doc } = await post("/api/report/full", { ...birth });
   return doc;
@@ -285,4 +294,14 @@ export async function apiEngine(fn, args = []) {
 export async function apiGeocode(q) {
   const { results } = await get("/api/geocode?q=" + encodeURIComponent(q));
   return results || [];
+}
+
+// ── மனித ஜோதிடர் பாலம் (2026-12-05) — worker/src/bridge.js ──
+// action: status | list | profile | wallet | topup | start | accept | decline | end | ticket | rate | report | history | messages |
+//         apply | astroMe | astroUpdate | online | payout | admin | ice. பிழை → Error(message = சேவையகக் குறியீடு, .status)
+export function apiBridge(action, body = {}) { return post("/api/bridge", { ...body, action }); }
+// WebSocket முகவரி — ஒருமுறை ticket (apiBridge("ticket")) மட்டும்; Firebase token URL-இல் செல்லாது
+export function bridgeWsUrl(ticket) {
+  const base = BASE || (typeof location !== "undefined" ? location.origin : "");
+  return base.replace(/^http/, "ws") + "/api/bridge/ws?ticket=" + encodeURIComponent(ticket);
 }

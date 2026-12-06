@@ -343,7 +343,7 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
     ok(`period ${kind}: sections in order`, orderOk(a, ["◆ கிரக நிலை", "◆ இதனால்", "◆ என்ன செய்ய"]) && (pc.day ? a.includes("◆ நல்ல நேரம் / கவனம்") : pc.forecast ? a.includes("◆ நல்ல நாள் / கவனம்") : a.includes("◆ சாதக மாதங்கள் / முக்கிய நாட்கள்")));
     ok(`period ${kind}: clean text`, !LATIN.test(a) && !HARSH.test(a) && !/undefined|NaN|null|→ கவனம் → கவனம்|சாதகம் → சாதகம்/.test(a) && a.includes("மொத்தத்தில்"));
     if (pc.months) ok(`period ${kind}: bhukti events keep both names`, !/: (சூரியன்|சந்திரன்|செவ்வாய்|புதன்|குரு|சுக்கிரன்|சனி|ராகு|கேது) தசை\.$/m.test(a));
-    if (pc.day) ok(`period ${kind}: date is ${kind === "today" ? "today" : "tomorrow"}`, (() => { const t = new Date(); if (kind === "tomorrow") t.setDate(t.getDate() + 1); return pc.dateISO === `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; })());
+    if (pc.day) ok(`period ${kind}: date is ${kind === "today" ? "today" : "tomorrow"}`, (() => { const t = new Date(Date.now() + 5.5 * 3600e3); if (kind === "tomorrow") t.setUTCDate(t.getUTCDate() + 1); return pc.dateISO === `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`; })() /* IST நாள் (சேவையகம் civilNow) — container UTC நள்ளிரவு–05:30 IST இடையே வேறுபடும் */);
   }
   // பிரிவு + காலம்: "இந்த மாதம் வேலை கிடைக்குமா?" → career பதில் + "◆ இந்த மாதம்" பகுதி
   { const q = "இந்த மாதம் வேலை கிடைக்குமா?"; const pd = detectPeriod(q); const cat = classifyQuestion(q, ""); ok("category+period: career", cat === "career" && pd && pd.kind === "month");
@@ -561,6 +561,33 @@ async function buildAskAnswerNeed(hh, d, q, cat) { const { buildAskAnswer } = aw
   ok("push: stored record keeps only coarse geo + indices, no birth details", (() => { const rec = JSON.parse(store.get("push:u1")); return rec.geo.lat === 9.9 && rec.nakIdx === 3 && !("dob" in rec) && !("tob" in rec); })());
   ok("push: bad subscription rejected", (await p.pushSubscribe(env, "u2", { subscription: { endpoint: "http://x" }, prefs: { morning: true } })).ok === false);
   ok("push: both prefs off removes the record", (await p.pushSubscribe(env, "u1", { subscription: sub, prefs: { morning: false, evening: false } })).ok && !store.has("push:u1"));
+  // சிறப்பு நாள் அறிவிப்பு (2026-12-05): பிறந்தநாள் · ஜென்ம நட்சத்திரம் · திங்கள் வாரப் பலன்
+  const sd = await import("../worker/src/special-days.js");
+  const eng = await import("../src/engine.js");
+  ok("special: bdayOf keeps month-day only, rejects bad dates", sd.bdayOf("19.10.2003") === "10-19" && sd.bdayOf("10-19") === "10-19" && sd.bdayOf("31.02.2000") === "" && sd.bdayOf("") === "" && sd.bdayOf("2003-10-19") === "");
+  ok("special: Feb 29 birthday on Feb 28 in non-leap year only", sd.isBirthday("02-29", new Date(2027, 1, 28)) && !sd.isBirthday("02-29", new Date(2028, 1, 28)) && sd.isBirthday("02-29", new Date(2028, 1, 29)));
+  const r3 = await p.pushSubscribe(env, "u3", { subscription: sub, prefs: { special: true }, nakIdx: 3, bday: "19.10.2003" });
+  ok("push: special-only subscription kept; stores MM-DD, never the year", r3.ok && r3.prefs.special === true && (() => { const rec = JSON.parse(store.get("push:u3")); return rec.bday === "10-19" && !JSON.stringify(rec).includes("2003"); })());
+  const mon = new Date(2027, 0, 11); // திங்கள்
+  const st0 = sd.dayStars(mon);
+  const hs = eng.generateHoroscope("2027-01-11", eng.calcMuhurtham(mon, 13.08, 80.27).sunrise, 13.08, 80.27, true, "lahiri");
+  ok("special: day nakshatra = sunrise nakshatra", st0 && st0.nakshatra === hs.nakshatra);
+  const items = sd.specialItems({ name: "அருள்", bday: "01-11", nakIdx: st0.nakIdx, moonRashiIdx: 2 }, mon);
+  const keys = items.map((x) => x.key);
+  ok("special: birthday + janma + weekly (Monday) all present", keys.includes("birthday") && keys.includes("janma") && keys.includes("weekly"));
+  ok("special: Tamil-only text, names the person and star", items.every((x) => !/[A-Za-z]/.test(x.title + x.body + x.line)) && /அருள்/.test(items[0].title) && items.find((x) => x.key === "janma").title.includes(st0.nakshatra));
+  ok("special: no weekly item on other weekdays", !sd.specialItems({ nakIdx: 0, moonRashiIdx: 0 }, new Date(2027, 0, 12)).some((x) => x.key === "weekly"));
+  ok("special: nothing without birthday/star data", sd.specialItems({}, mon).length === 0);
+  const wk = sd.weekOutlook({ nakIdx: 5, moonRashiIdx: 7 }, mon);
+  const expect = { good: [], chandra: [] }; const WD = ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"];
+  for (let i = 0; i < 7; i++) { const d = new Date(2027, 0, 11 + i); const x = sd.dayStars(d); const lab = `${WD[d.getDay()]} ${d.getDate()}`; if (((x.moonRashiIdx - 7 + 12) % 12) + 1 === 8) expect.chandra.push(lab); else if (eng.calcTaraBala(5, x.nakIdx).mood === "good") expect.good.push(lab); }
+  ok("special: weekly good days = tara good minus chandrashtama days", JSON.stringify(wk) === JSON.stringify(expect) && wk.good.every((g) => !wk.chandra.includes(g)));
+  const wa = await import("../worker/src/wa-daily.js");
+  const pd = wa.dayPanchangFor(13.08, 80.27, mon);
+  const txt = wa.dailyMessageText({ name: "அருள்", bday: "01-11", nakIdx: st0.nakIdx, moonRashiIdx: 2, geo: { lat: 13.08, lon: 80.27 } }, pd);
+  ok("wa: daily text carries birthday + janma + weekly lines", /பிறந்தநாள் வாழ்த்துகள்/.test(txt) && /ஜென்ம நட்சத்திரம்/.test(txt) && /இந்த வாரம்/.test(txt));
+  const tp = wa.dailyTemplateParams({ name: "அருள்", bday: "01-11", nakIdx: st0.nakIdx, moonRashiIdx: 2, geo: { lat: 13.08, lon: 80.27 } }, pd);
+  ok("wa: template personal param mentions birthday, ≤180, no newline", /பிறந்தநாள்/.test(tp[7]) && tp[7].length <= 180 && !/\n/.test(tp[7]));
 }
 
 // ── கிருஷ்ணமூர்த்தி முறை (worker/src/kp.js, 2026-12-02) ──

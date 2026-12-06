@@ -7,7 +7,9 @@
 // applies, so this is a throttle, not the primary defence.
 // ═══════════════════════════════════════════════════════════════════
 export async function rateLimit(env, key, max, windowSec) {
-  if (!env.RL) return memLimit(key, max, windowSec); // KV இல்லை — இந்த isolate-இன் நினைவகத்தில் மட்டும் (best-effort)
+  // 2026-12-05: KV `RL` இணைக்கப்பட்டாலும் இயல்பில் நினைவக வரம்பு — KV வழி ஒவ்வொரு அழைப்புக்கும் 2 எழுத்து; இலவசத் திட்டம் நாளுக்கு 1,000 எழுத்து மட்டும்
+  // (அது தீர்ந்தால் WhatsApp/push சந்தா சேமிப்பும் தோல்வியடையும்). KV வரம்பு வேண்டுமெனில் (கட்டணத் திட்டம்) wrangler.toml-இல் RL_KV_RATELIMIT = "on".
+  if (!env.RL || env.RL_KV_RATELIMIT !== "on") return memLimit(key, max, windowSec);
   const now = Math.floor(Date.now() / 1000);
   const window = Math.floor(now / windowSec);
   const k = `rl:${key}:${window}`;

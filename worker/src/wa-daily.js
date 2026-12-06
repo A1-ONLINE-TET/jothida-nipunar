@@ -11,7 +11,7 @@
 //     அதனால் தினசரிச் செய்தி = template (8 பகுதி — டெம்ப்ளேட் உரை docs/PLAY-STORE.md 6ஆ); பயனர் 24 மணி நேரத்துக்குள் ஏதேனும்
 //     பதில் அனுப்பியிருந்தால் (`lastInbound`) முழு விரிவான உரைச் செய்தி.
 //   • சந்தா சேமிப்பு: KV `RL` — `wa:<uid>` (பதிவு), `wap:<எண்>` → uid (webhook "நிறுத்து"-க்கு). KV இல்லையெனில் enabled:false.
-//   • கட்டணம்: 30 நாள் = PRICES.wa_month (products.js; ₹49). Razorpay keys இல்லாத சோதனைக் காலத்தில் இலவசமாகச் சேரலாம் (licensed() போலவே).
+//   • கட்டணம்: 30 நாள் = PRICES.wa_month (products.js; ₹30 அறிமுக விலை = நாளொன்றுக்கு ₹1). Razorpay keys இல்லாத சோதனைக் காலத்தில் இலவசமாகச் சேரலாம் (licensed() போலவே).
 //     காலாவதி + 3 நாள் சலுகை வரை அனுப்பப்படும்; முடிவுக்கு 3 நாள் முன் ஒரு நினைவூட்டல் (18:00 cron).
 //   • சேமிப்பது: WhatsApp எண், தோராய இடம் (0.01°), நட்சத்திர/ராசி எண், மொழி, பெயர், வடிவம், காலாவதி நாள் — பிறப்பு விவரம் இல்லை.
 //     நிறுத்தினால் (செயலி அல்லது WhatsApp-இல் "நிறுத்து"/"STOP") பதிவு நீக்கம்/முடக்கம். privacy.html + Data safety-இல் சொல்லப்பட்டுள்ளது.
@@ -24,6 +24,8 @@ import { gowriForDay, VARA_SOOLAM } from "../../src/components/tools-data.js";
 import { tamilDatesForMonth, computeFestivals } from "./festivals.js";
 import { computeVratham } from "./vratham.js";
 import { tithiChangeTime } from "./push.js";
+import { specialItems, bdayOf } from "./special-days.js";
+import { computeRasiPalan } from "./compute.js";
 import { verifyPaid, payEnabled, PRICES } from "./pay.js";
 
 export const WA_KIND = "wa_month";
@@ -77,19 +79,22 @@ function recFromBody(body, existing, nowMs) {
     nakIdx: Number.isInteger(body.nakIdx) && body.nakIdx >= 0 && body.nakIdx < 27 ? body.nakIdx : (existing ? existing.nakIdx : null),
     moonRashiIdx: Number.isInteger(body.moonRashiIdx) && body.moonRashiIdx >= 0 && body.moonRashiIdx < 12 ? body.moonRashiIdx : (existing ? existing.moonRashiIdx : null),
     name: clamp(body.name, 40) || (existing && existing.name) || "",
+    bday: bdayOf(body.bday) || (existing && existing.bday) || "", // "MM-DD" மட்டும் — பிறந்தநாள் வாழ்த்து வரி
     since: (existing && existing.since) || nowMs, updatedAt: nowMs,
   };
 }
 
 // body: { phone, format, lang, geo:{lat,lon}, nakIdx, moonRashiIdx, name, razorpay_order_id/payment_id/signature }
-export async function waSubscribe(env, uid, body, nowMs = Date.now()) {
+// memberUntil (ms) = ஆண்டு உறுப்பினர் முடிவு — அதுவரை சந்தா (கட்டணம் இல்லை; index.js சரிபார்க்கும்)
+export async function waSubscribe(env, uid, body, nowMs = Date.now(), charge = null, memberUntil = 0) {
   if (!waEnabled(env)) return { ok: false, error: "disabled" };
   const phone = normalizePhone(body && body.phone);
   if (!phone) return { ok: false, error: "bad phone" };
-  if (payEnabled(env) && !(await verifyPaid(env, body, WA_KIND))) return { ok: false, error: "payment" };
+  if (payEnabled(env) && !(await (charge ? charge(WA_KIND) : verifyPaid(env, body, WA_KIND)))) return { ok: false, error: "payment" };
   const existing = await getRec(env, uid);
   const base = existing && Number(existing.paidUntil) > nowMs ? Number(existing.paidUntil) : nowMs;
-  const rec = { ...recFromBody(body, existing, nowMs), phone, paidUntil: base + SUB_DAYS * DAY, stopped: false, reminded: "" };
+  const until = memberUntil > nowMs ? Math.max(memberUntil, existing && Number(existing.paidUntil) > nowMs ? Number(existing.paidUntil) : 0) : base + SUB_DAYS * DAY;
+  const rec = { ...recFromBody(body, existing, nowMs), phone, paidUntil: until, stopped: false, reminded: "" };
   if (existing && existing.phone && existing.phone !== phone) await env.RL.delete(PKEY(existing.phone));
   await env.RL.put(KEY(uid), JSON.stringify(rec));
   await env.RL.put(PKEY(phone), uid);
@@ -203,6 +208,51 @@ export function dayPanchangFor(lat, lon, now = civilNow()) {
   };
 }
 
+// சந்தாதாரரின் ராசி பலன் — சந்திர ராசி எண்ணிலிருந்து அன்றைய கோசாரம் (பிறப்பு விவரம் தேவையில்லை; இடம்+ராசி+நாள் வாரியாக cache)
+const rasiCache = new Map();
+function rasiData(rec, p) {
+  if (rec.moonRashiIdx == null || !p || !p.iso) return null;
+  const geo = rec.geo || { lat: 13.08, lon: 80.27 };
+  const k = `${geo.lat},${geo.lon},${rec.moonRashiIdx},${p.iso}`;
+  if (!rasiCache.has(k)) {
+    let d = null;
+    try {
+      const r = computeRasiPalan(rec.moonRashiIdx, p.iso, geo.lat, geo.lon);
+      const g = r && r.gochara ? r.gochara : null;
+      d = {
+        rashi: (r && r.rashi) || RASHIS[rec.moonRashiIdx],
+        mood: g ? g.overallMood : null,
+        good: g ? g.results.filter((x) => x.effect === "good").map((x) => x.ta) : [],
+        sani: r && r.sadeSati && r.sadeSati.active ? r.sadeSati.phase : "",
+        lucky: Array.isArray(r && r.luckyNums) ? r.luckyNums : [],
+        remedy: r && r.remedy && r.remedy.dayInfo ? String(r.remedy.dayInfo.remedy || "") : "",
+      };
+    } catch (_) { d = null; }
+    if (rasiCache.size > 2000) rasiCache.clear();
+    rasiCache.set(k, d);
+  }
+  return rasiCache.get(k);
+}
+// ஒற்றை வரி (template param-க்கு) — "உங்கள் ராசி (…) — நிலை"
+export function rasiPalanLine(rec, p) {
+  const d = rasiData(rec, p);
+  if (!d || !d.mood) return "";
+  const phrase = d.mood === "good" ? "இன்று பொதுவாகச் சாதகமான நாள்" : d.mood === "caution" ? "இன்று கவனத்துடன் செயல்படுங்கள்" : "இன்று நடுநிலையான நாள்";
+  return `உங்கள் ராசி (${d.rashi}) — ${phrase}`;
+}
+// விரிவான ராசி பலன் வரிகள் (உரைச் செய்திக்கு — நிலை + சாதகக் கோள் + சனி நிலை + அதிர்ஷ்ட எண் + இன்றைய பரிகாரம்)
+export function rasiPalanBlock(rec, p) {
+  const line = rasiPalanLine(rec, p);
+  if (!line) return [];
+  const d = rasiData(rec, p);
+  const out = [line];
+  if (d.good.length) out.push(`சாதகக் கோள்கள்: ${d.good.join(", ")}`);
+  if (d.sani) out.push(`${d.sani} நடைபெறுகிறது — பொறுமையும் கவனமும் நல்லது`);
+  if (d.lucky.length) out.push(`அதிர்ஷ்ட எண்: ${d.lucky.join(", ")}`);
+  if (d.remedy) out.push(`இன்றைய பரிகாரம்: ${d.remedy}`);
+  return out;
+}
+
 // சந்தாதாரரின் தனிப்பட்ட வரி (தாரா பலம், சந்திராஷ்டமம்) — பிறப்பு விவரம் இல்லாமல் நட்சத்திர/ராசி எண்ணிலிருந்து மட்டும்
 export function personalLine(rec, p) {
   const parts = [];
@@ -212,22 +262,40 @@ export function personalLine(rec, p) {
   return parts.join(" · ");
 }
 
+// சிறப்பு நாள் வரிகள் (பிறந்தநாள் / ஜென்ம நட்சத்திரம் / திங்கள் வாரப் பலன் — special-days.js; push அறிவிப்பின் அதே)
+function specialOf(rec, p) {
+  try { return p && p.dateObj ? specialItems(rec, p.dateObj) : []; } catch (_) { return []; }
+}
+
 // முழு உரைச் செய்தி (24 மணி நேரக் காலத்துக்குள் / சோதனை)
+// WhatsApp உரையில் வண்ண எழுத்து இல்லை; *தடிமன்* (asterisk) மட்டுமே ஆதரிக்கப்படும் →
+// ஒவ்வொரு தலைப்பும் தடிமனாக + வெற்று வரிகளால் பிரிவுகள் தனித்து (நல்ல நேரம் / தவிர்க்க / ராசி பலன்).
 export function dailyMessageText(rec, p) {
+  const b = (s) => `*${s}*`;
   const L = [];
-  L.push(`இன்றைய பஞ்சாங்கம் — ${p.dateLine}, ${p.weekday}`);
-  if (p.tamilDate) L.push(`தமிழ்த் தேதி: ${p.tamilDate}`);
-  L.push(`திதி: ${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`);
-  L.push(`நட்சத்திரம்: ${p.nakshatra}${p.nakUntil ? ` — ${p.nakUntil}` : ""}`);
-  L.push(`யோகம்: ${p.yogam} · கரணம்: ${p.karanam} · சந்திர ராசி: ${p.moonRashi}`);
-  L.push(`உதயம் ${p.sunrise} · அஸ்தமனம் ${p.sunset}`);
-  if (p.good) L.push(`நல்ல நேரம்: ${p.good}`);
-  if (p.abhijit) L.push(`அபிஜித்: ${p.abhijit}`);
-  L.push(`தவிர்க்க — ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`);
-  L.push(`சூலம்: ${p.soolam}${p.chandrashtama ? ` · சந்திராஷ்டம ராசி: ${p.chandrashtama}` : ""}`);
-  if (p.specials.length) L.push(`இன்று: ${p.specials.join(", ")}`);
+  L.push(`${b("இன்றைய பஞ்சாங்கம்")} — ${p.dateLine}, ${p.weekday}`);
+  if (p.tamilDate) L.push(`${b("தமிழ்த் தேதி")} ${p.tamilDate}`);
+  L.push("");
+  L.push(`${b("திதி")} ${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`);
+  L.push(`${b("நட்சத்திரம்")} ${p.nakshatra}${p.nakUntil ? ` — ${p.nakUntil}` : ""}`);
+  L.push(`${b("யோகம்")} ${p.yogam} · ${b("கரணம்")} ${p.karanam}`);
+  L.push(`${b("சந்திர ராசி")} ${p.moonRashi} · ${b("உதயம்")} ${p.sunrise} · ${b("அஸ்தமனம்")} ${p.sunset}`);
+  L.push("");
+  if (p.good) L.push(`${b("நல்ல நேரம்")} ${p.good}`);
+  if (p.abhijit) L.push(`${b("அபிஜித்")} ${p.abhijit}`);
+  L.push(`${b("தவிர்க்க வேண்டிய நேரம்")} — ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`);
+  L.push(`${b("சூலம்")} ${p.soolam}${p.chandrashtama ? ` · ${b("சந்திராஷ்டம ராசி")} ${p.chandrashtama}` : ""}`);
+  if (p.specials.length) L.push(`${b("இன்று")} ${p.specials.join(", ")}`);
+  const rpLines = rasiPalanBlock(rec, p);
   const pl = personalLine(rec, p);
-  if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
+  if (rpLines.length || pl) {
+    L.push("");
+    if (rpLines.length) { L.push(b(`உங்கள் ராசி பலன்`)); for (const l of rpLines) L.push(l); }
+    if (pl) L.push(`${rec.name ? rec.name + ", " : ""}உங்களுக்கு: ${pl}`);
+  }
+  const sp = specialOf(rec, p);
+  if (sp.length) { L.push(""); for (const x of sp) L.push(`${b(x.title)} — ${x.body}`); }
+  L.push("");
   L.push(rec.format === "pdf" ? `PDF: ${SITE}/?open=daily&pdf=1` : `உங்கள் தினப்பலன்: ${SITE}/?open=daily`);
   L.push("— Sathya Astro");
   return L.join("\n");
@@ -237,6 +305,8 @@ export function dailyMessageText(rec, p) {
 const param = (s, n = 180) => String(s || "—").replace(/\s+/g, " ").trim().slice(0, n) || "—";
 export function dailyTemplateParams(rec, p) {
   const pl = personalLine(rec, p);
+  const d = rasiData(rec, p);
+  const rp = rasiPalanLine(rec, p) + (d && d.lucky && d.lucky.length ? ` · அதிர்ஷ்ட எண் ${d.lucky.join(",")}` : "");
   return [
     param(`${p.dateLine}, ${p.weekday}${p.tamilDate ? ` (${p.tamilDate})` : ""}`),
     param(`${p.tithi}${p.paksham ? ` (${p.paksham})` : ""}${p.tithiUntil ? ` — ${p.tithiUntil}` : ""}`),
@@ -245,7 +315,7 @@ export function dailyTemplateParams(rec, p) {
     param(p.good ? `${p.good}${p.abhijit ? ` · அபிஜித் ${p.abhijit}` : ""}` : p.abhijit ? `அபிஜித் ${p.abhijit}` : "—"),
     param(`ராகு காலம் ${p.rahu} · எமகண்டம் ${p.yama} · குளிகை ${p.kuligai}`),
     param(p.specials.length ? p.specials.join(", ") : `சூலம் ${p.soolam}${p.chandrashtama ? ` · சந்திராஷ்டமம் ${p.chandrashtama}` : ""}`),
-    param(pl || "இன்று வழக்கமான நாள்"),
+    param([...specialOf(rec, p).filter((x) => x.key !== "weekly").map((x) => x.title), rp, pl].filter(Boolean).join(" · ") || "இன்று வழக்கமான நாள்"),
   ];
 }
 
@@ -297,9 +367,11 @@ export async function sendWaDaily(env, nowMs = Date.now()) {
       let r;
       if (windowOpen(rec, nowMs)) r = await sendText(env, rec.phone, dailyMessageText(rec, p));
       else { r = await sendTemplate(env, rec.phone, tpl, dailyTemplateParams(rec, p)); if (!r.ok && r.code === 132001) r = await sendText(env, rec.phone, dailyMessageText(rec, p)); } // 132001 = template இல்லை → உரை முயற்சி
+      const before = `${rec.failCount || 0}|${!!rec.stopped}`;
       if (r.ok) { sent++; rec.lastSent = p.iso; rec.failCount = 0; }
       else { failed++; rec.failCount = (rec.failCount || 0) + 1; if (r.code === 131026 || r.code === 131030) rec.stopped = true; } // எண் WhatsApp-இல் இல்லை / அனுமதி பட்டியலில் இல்லை
-      await env.RL.put(k.name, JSON.stringify(rec));
+      // KV எழுத்து நிலை மாறினால் மட்டும் (இலவசத் திட்டம் = நாளுக்கு 1,000 எழுத்து; ஒவ்வொரு சந்தாதாரருக்கும் தினமும் எழுதினால் வரம்பு தீரும்)
+      if (`${rec.failCount || 0}|${!!rec.stopped}` !== before) await env.RL.put(k.name, JSON.stringify(rec));
     }
   } while (cursor);
   return { sent, failed, expired, stopped };

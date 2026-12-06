@@ -59,6 +59,12 @@ EPHEMERIS_MODE = "swiss"
 #                          wrangler secret put GEMINI_API_KEY      (Gemini)
 AI_PROVIDER = "gemini"
 
+# ── WhatsApp தினசரிப் பஞ்சாங்கம் (worker/src/wa-daily.js) ──
+# WA_PHONE_ID = அனுப்பும் எண்ணின் Phone number ID (ரகசியம் அல்ல — ID மட்டும்).
+# இப்போது = Meta TEST number (5 எண்களுக்கு மட்டும்). சொந்த எண் + Business verification முடிந்தபின்
+# இதை உண்மை எண்ணின் Phone number ID ஆக மாற்றினால் போதும். (WA_TOKEN/WA_APP_SECRET/WA_VERIFY_TOKEN = secrets.)
+WA_PHONE_ID = "1491556010705161"
+
 # ── கைபேசி அறிவிப்புகள் (Web Push, 2026-12-02) ──
 # Public VAPID key (ரகசியம் அல்ல). ஜோடி: VAPID_PRIVATE_KEY secret (API வழி 2026-12-02 set). சந்தா சேமிப்புக்கு KV `RL` கட்டாயம் —
 # KV இல்லாத வரை /api/push/status enabled:false (கணக்குப் பக்கத்தில் அறிவிப்பு toggle தோன்றாது). src/push.js (worker).
@@ -70,9 +76,20 @@ VAPID_SUBJECT = "https://www.sathyaastro.com"
 # limiting + shared JWKS cache later, create a namespace
 #   (Dashboard → Storage & Databases → KV → Create, name it RL)
 # then uncomment the two lines below and paste its id:
-# [[kv_namespaces]]
-# binding = "RL"
-# id = "PASTE_KV_NAMESPACE_ID"
+[[kv_namespaces]]
+binding = "RL"
+id = "19e7a0ee635f447ca755fbbee2beeb07"
+
+# ── மனித ஜோதிடர் பாலம் (worker/src/bridge.js, 2026-12-05) — ஒரே Durable Object (SQLite; இலவசத் திட்டத்திலும்) ──
+# பணப்பை, அமர்வு, நிமிடக் கட்டணம், அரட்டை WebSocket. நிர்வாகி: secret BRIDGE_ADMINS (மின்னஞ்சல்/uid, காற்புள்ளியால்).
+# குரல் TURN (விருப்பம்): secrets TURN_KEY_ID + TURN_KEY_TOKEN (Cloudflare Realtime → TURN). migration tag-ஐ மாற்றாதே.
+[[durable_objects.bindings]]
+name = "BRIDGE"
+class_name = "BridgeHub"
+
+[[migrations]]
+tag = "v1-bridge"
+new_sqlite_classes = ["BridgeHub"]
 
 # ── Keep-warm cron ───────────────────────────────────────────────────
 # Pings the Swiss-Ephemeris backend every 10 minutes so the free-tier
