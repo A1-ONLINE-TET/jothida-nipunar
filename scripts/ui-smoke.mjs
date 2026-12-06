@@ -292,7 +292,7 @@ try {
   // ஜோதிடம் கற்போம் (2026-12-06) — முகப்பு ஓடு → /learn/ நிலையான பக்கம் → முதல் பாடம் → சிறு தேர்வு (சரியான விடைகள்) → முடிந்ததாகக் குறி
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" }); await page.locator(".home-v3").waitFor({ timeout: 30000 });
   await page.locator("[data-home-service=learn]").click(); await page.waitForURL(/\/learn\/$/, { timeout: 15000 });
-  ok((await page.locator("[data-learn-lesson]").count()) >= 16, "learn: index lists ≥16 lessons");
+  ok((await page.locator("[data-learn-lesson]").count()) >= 28, "learn: index lists ≥28 lessons");
   await page.locator("[data-learn-start]").click(); await page.locator("[data-learn-why]").waitFor({ timeout: 10000 });
   ok((await page.locator("figure.fig svg").count()) >= 2, "learn: lesson 1 diagrams");
   const ans = JSON.parse(await page.locator(".qz").getAttribute("data-answers"));
