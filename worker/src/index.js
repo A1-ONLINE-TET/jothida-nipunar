@@ -26,7 +26,7 @@ import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaRemi
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { BridgeHub, handleBridge, bridgeSocket, iceServers, chargeFor, undoCharge, hubCaller } from "./bridge.js";
 import { appCheckGate, appCheckMode } from "./appcheck.js";
-import { phoneLoginOn, deviceGate, checkDevice, deviceIdOf, maskPhone, phoneOf } from "./device-lock.js";
+import { phoneLoginOn, deviceGate, checkDevice, precheckDevice, deviceIdOf, maskPhone, phoneOf } from "./device-lock.js";
 import { otpConfigured, otpClientConfig, verifyWidgetToken } from "./otp.js";
 export { BridgeHub }; // Durable Object class — wrangler.toml [[durable_objects.bindings]] BRIDGE
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NEED_CAT } from "./ask.js";
@@ -358,14 +358,41 @@ export default {
         const c = otpClientConfig(env);
         return json(env, origin, c ? { ok: true, ...c } : { ok: false });
       }
+      // ── /api/auth/otp-precheck {phone, request?} — OTP அனுப்பும் முன் 1:1 பிணைப்புச் சரிபார்ப்பு (2026-12-06 — உரிமையாளர்:
+      // "வேறு சாதனத்தில் அதே எண்ணுக்கும், அதே சாதனத்தில் வேறு எண்ணுக்கும் OTP அனுப்பக் கூடாது"). பதிவு இல்லை; SMS செலவு இல்லை.
+      // phoneOther (எண் வேறு சாதனத்தில்) எனில் `request:true` → சாதன மாற்றக் கோரிக்கை (உள்நுழையாமலே — நிர்வாகி ஒப்புதல் பின் மட்டும் மாற்றம்).
+      if (url.pathname === "/api/auth/otp-precheck") {
+        if (!phoneLoginOn(env)) return json(env, origin, { ok: true, state: "off" });
+        if (!(await rateLimit(env, `otp:pre:${user.sub}`, 30, 600))) return json(env, origin, { error: "tooMany" }, 429);
+        if (!local && !(await rateLimit(env, `otp:preip:${ip}`, 120, 3600))) return json(env, origin, { error: "tooMany" }, 429);
+        const body = await request.json().catch(() => ({}));
+        const phone = clampStr(body && body.phone, 20), device = deviceIdOf(request);
+        const d = await precheckDevice(phone, device, hubCaller(env));
+        if (d.state === "badPhone") return json(env, origin, { error: "badNumber" }, 400);
+        if (d.state === "device_required") return json(env, origin, { error: "device_required" }, 400);
+        if (d.state === "phoneOther" && body && body.request === true && !d.requested) {
+          if (!(await rateLimit(env, `otp:req:${device}`, 3, 86400))) return json(env, origin, { error: "tooMany" }, 429);
+          const res = await hubCaller(env)("_dev", { uid: user.sub, internal: true }, { op: "request", phone, device, note: clampStr(body.note, 200) });
+          const requested = !!(res && res.j && res.j.ok && res.j.r && res.j.r.requested);
+          if (requested) await notifyOwner(env, { kind: "alert", comment: `சாதன மாற்றக் கோரிக்கை: ${maskPhone(phone)} — கணக்கு › ஜோதிடர் மேசை › நிர்வாகம்` }).catch(() => {});
+          return json(env, origin, { ok: false, state: "phoneOther", since: d.at, requested });
+        }
+        return json(env, origin, { ok: d.state === "ok" || d.state === "unchecked", state: d.state, since: d.at, requested: d.requested });
+      }
       if (url.pathname === "/api/auth/otp-verify") {
         if (!otpConfigured(env)) return json(env, origin, { error: "otp_unavailable" }, 503);
         if (!(await rateLimit(env, `otp:vf:${user.sub}`, 12, 600))) return json(env, origin, { error: "tooMany" }, 429);
         if (!local && !(await rateLimit(env, `otp:ip:${ip}`, 40, 3600))) return json(env, origin, { error: "tooMany" }, 429);
         const body = await request.json().catch(() => ({}));
-        const r = await verifyWidgetToken(env, clampStr(body && body.token, 4096));
+        // backstop: precheck-ஐத் தவிர்த்து நேரடியாக அழைத்தாலும் 1:1 மீறலுக்கு token இல்லை (MSG91 சரிபார்த்த உண்மை எண்ணுடன்)
+        const device = deviceIdOf(request);
+        const gate = phoneLoginOn(env) ? async (e164) => {
+          const d = await precheckDevice(e164, device, hubCaller(env));
+          return d.state === "phoneOther" || d.state === "deviceOther" || d.state === "device_required" ? d.state : null;
+        } : null;
+        const r = await verifyWidgetToken(env, clampStr(body && body.token, 4096), gate);
         if (r.ok) return json(env, origin, { ok: true, token: r.token });
-        return json(env, origin, { error: r.error }, r.error === "otp_unavailable" ? 503 : 400);
+        return json(env, origin, { error: r.error }, r.error === "otp_unavailable" ? 503 : 400);   // 423 அல்ல — api.js 423-இல் பூட்டு event அனுப்பும்; திரை இங்கேயே சொல்லும்
       }
 
       // ── ஒரு எண் = ஒரு சாதனம் (worker/src/device-lock.js; PHONE_LOGIN = "on" ஆனால் மட்டும்) ──

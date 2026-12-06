@@ -18,9 +18,21 @@ export const phoneLoginOn = (env) => String((env && env.PHONE_LOGIN) || "").toLo
 // சரிபார்த்த எண் இல்லாமலும் அழைக்கக்கூடியவை: நிலை அறிதல், சாதன மாற்றக் கோரிக்கை, OTP அனுப்பு/சரிபார், முகப்பின் பொது வானியல் எண்கள்
 export const OPEN_PATHS = new Set([
   "/api/auth/status", "/api/auth/device-request",
-  "/api/auth/otp-config", "/api/auth/otp-verify",
+  "/api/auth/otp-config", "/api/auth/otp-precheck", "/api/auth/otp-verify",
   "/api/eph-grid",
 ]);
+
+// OTP அனுப்பும் முன் (பதிவு இல்லாமல்): இந்த எண் + இந்தச் சாதனம் 1:1 ஆக இருக்க முடியுமா?
+// → { state: "ok" | "phoneOther" (எண் வேறு சாதனத்தில்) | "deviceOther" (சாதனத்தில் வேறு எண்) | "unchecked" (hub அடையவில்லை — தடுக்காது), at?, requested? }
+export async function precheckDevice(phone, device, hubCall) {
+  if (!/^\+\d{8,15}$/.test(phone || "")) return { state: "badPhone" };
+  if (!device) return { state: "device_required" };
+  let res = null;
+  try { res = await hubCall("_dev", { uid: "pre", internal: true }, { op: "pre", phone, device }); } catch (_) { res = null; }
+  if (!res || !res.j || !res.j.ok) return { state: "unchecked" };
+  const r = res.j.r || {};
+  return { state: r.state || "unchecked", at: r.at || null, requested: !!r.requested };
+}
 
 export function deviceIdOf(request) {
   const v = String(request.headers.get("X-Device-Id") || "").toLowerCase();

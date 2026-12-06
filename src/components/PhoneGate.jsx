@@ -11,12 +11,12 @@ import { Check, ShieldCheck } from "lucide-react";
 import { useLang } from "../i18n/index.js";
 import { normalizePhone } from "./Onboarding.jsx";
 import { currentPhone, signOutToAnonymous, signInCustom } from "../firebase.js";
-import { apiAuthStatus, apiDeviceRequest, apiOtpVerify } from "../api.js";
+import { apiAuthStatus, apiDeviceRequest, apiOtpVerify, apiOtpPrecheck } from "../api.js";
 import { otpSend, otpResend, otpVerify } from "../msg91.js";
 import "./onboarding.css";
 
 const RESEND_S = 30;
-const OTP_ERRS = new Set(["badNumber", "badCode", "expired", "tooMany", "network", "unavailable"]);
+const OTP_ERRS = new Set(["badNumber", "badCode", "expired", "tooMany", "network", "unavailable", "phoneOther", "deviceOther"]);
 const errKey = (e) => {
   const m = (e && e.message) || "";
   if (m === "otp_unavailable") return "unavailable";
@@ -64,6 +64,14 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
     const e164 = normalizePhone(phone);
     if (!e164) { setErr("ob.phone.err"); return; }
     setBusy(true); setErr("");
+    // 1:1 பிணைப்பு — OTP (SMS) அனுப்பும் முன்னே சேவையகத்தில் (2026-12-06): எண் வேறு சாதனத்தில் → பூட்டுத் திரை (மாற்றக் கோரிக்கை);
+    // இந்தச் சாதனத்தில் ஏற்கனவே வேறு எண் → மறுப்பு. சேவையகம் அடையாவிட்டால் தடுக்காது (otp-verify-இல் மீண்டும் சரிபார்க்கும்).
+    if (!resend) {
+      let pre = null;
+      try { pre = await apiOtpPrecheck(e164); } catch (e) { const k = errKey(e); if (k !== "failed") { setBusy(false); setErr(`otp.err.${k}`); return; } }
+      if (pre && pre.state === "phoneOther") { setPhone(e164); setLock({ phone: e164, since: pre.since, requested: !!pre.requested, pre: true }); setStage("locked"); setBusy(false); return; }
+      if (pre && pre.state === "deviceOther") { setBusy(false); setErr("otp.err.deviceOther"); return; }
+    }
     const r = resend ? await otpResend() : await otpSend(e164);
     setBusy(false);
     if (!r.ok) { setErr(`otp.err.${r.error || "failed"}`); return; }
@@ -83,11 +91,27 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
   };
   const request = async () => {
     setBusy(true); setErr("");
-    try { const r = await apiDeviceRequest(""); setLock((l) => ({ ...(l || {}), requested: !!r.requested || (l && l.requested) })); if (!r.requested && r.device && r.device !== "locked") { await settle(currentPhone()); return; } }
-    catch (_) { setErr("otp.err.network"); }
+    try {
+      if (lock && lock.pre) {   // OTP-க்கு முன்னே பூட்டு — உள்நுழையாமலே கோரிக்கை (நிர்வாகி ஒப்புதல் பின் மட்டும் மாற்றம்)
+        const r = await apiOtpPrecheck(lock.phone, true);
+        setLock((l) => ({ ...(l || {}), requested: !!r.requested || !!(l && l.requested) }));
+      } else {
+        const r = await apiDeviceRequest("");
+        setLock((l) => ({ ...(l || {}), requested: !!r.requested || (l && l.requested) }));
+        if (!r.requested && r.device && r.device !== "locked") { await settle(currentPhone()); return; }
+      }
+    } catch (e) { setErr(`otp.err.${errKey(e) === "tooMany" ? "tooMany" : "network"}`); }
     setBusy(false);
   };
-  const recheck = async () => { setBusy(true); setErr(""); await settle(currentPhone()); };
+  const recheck = async () => {
+    setBusy(true); setErr("");
+    if (lock && lock.pre) {   // ஒப்புதல் வந்ததா → எண் திரைக்குத் திரும்பி OTP அனுப்பலாம்
+      let pre = null; try { pre = await apiOtpPrecheck(lock.phone); } catch (_) { pre = null; }
+      if (pre && pre.ok) { setLock(null); setStage("number"); setBusy(false); return; }
+      setLock((l) => ({ ...(l || {}), requested: !!(pre && pre.requested) || !!(l && l.requested) })); setBusy(false); return;
+    }
+    await settle(currentPhone());
+  };
   const otherNumber = async () => {
     setBusy(true); setErr("");
     await signOutToAnonymous();

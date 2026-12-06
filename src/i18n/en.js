@@ -1411,6 +1411,8 @@ export default {
   "otp.err.network": "No internet connection. Please connect and try again.",
   "otp.err.unavailable": "Verification is not available right now. Please try again later.",
   "otp.err.failed": "Something went wrong. Please try again.",
+  "otp.err.phoneOther": "This number is registered on another phone. No code was sent.",
+  "otp.err.deviceOther": "This phone already has a registered number. Sign in with that number — one number per phone.",
   "lock.title": "This number is registered on another phone",
   "lock.body": "One mobile number works on one phone only. To move to this phone, send a change request; it will open here once approved.",
   "lock.since": "Registered since {date}",

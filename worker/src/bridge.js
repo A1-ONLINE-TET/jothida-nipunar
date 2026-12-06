@@ -422,13 +422,26 @@ export class BridgeHub {
         if (!id.internal) fail("forbidden", 403);
         const phone = clip(b.phone, 20), device = clip(b.device, 64);
         if (!/^\+\d{8,15}$/.test(phone) || !/^[a-f0-9]{32}$/.test(device)) fail("bad device");
-        if (b.op === "check") {
+        // கடுமையான 1:1 (2026-12-06 — உரிமையாளர்: "ஒரு சாதனத்துக்கு ஒரே எண்; வேறு சாதனத்தில் அதே எண்ணுக்கும், அதே சாதனத்தில்
+        // வேறு எண்ணுக்கும் OTP அனுப்பக் கூடாது"): phone→device மட்டுமல்ல, device→phone-உம் ஒன்றே.
+        //   "pre"   = பதிவு செய்யாமல் சரிபார் (OTP அனுப்பும் முன்; otp-verify-இல் மீண்டும்) → ok | phoneOther | deviceOther
+        //   "check" = உள்நுழைந்த அழைப்பு: இல்லையேல் பதிவு (new), பொருந்தினால் ok, இல்லையேல் locked
+        if (b.op === "pre" || b.op === "check") {
           return this.tx(() => {
             const row = this.one("SELECT * FROM devlock WHERE phone=?", phone);
-            if (!row) { this.run("INSERT INTO devlock(phone, device, uid, at, seen) VALUES(?,?,?,?,?)", phone, device, uid, t, t); return { state: "new" }; }
+            const other = this.one("SELECT phone, at FROM devlock WHERE device=? AND phone<>?", device, phone);
+            if (b.op === "pre") {
+              if (row && row.device !== device) { const rq = this.one("SELECT device FROM devreq WHERE phone=?", phone); return { state: "phoneOther", at: row.at, requested: !!(rq && rq.device === device) }; }
+              if (!row && other) return { state: "deviceOther", phone: other.phone, at: other.at };
+              return { state: "ok" };
+            }
+            if (!row) {
+              if (other) return { state: "locked", reason: "deviceOther", at: other.at, requested: false };   // இந்தச் சாதனம் ஏற்கனவே வேறு எண்ணுக்கு
+              this.run("INSERT INTO devlock(phone, device, uid, at, seen) VALUES(?,?,?,?,?)", phone, device, uid, t, t); return { state: "new" };
+            }
             if (row.device === device) { this.run("UPDATE devlock SET uid=?, seen=? WHERE phone=?", uid, t, phone); return { state: "ok" }; }
             const rq = this.one("SELECT device FROM devreq WHERE phone=?", phone);
-            return { state: "locked", at: row.at, requested: !!(rq && rq.device === device) };
+            return { state: "locked", reason: "phoneOther", at: row.at, requested: !!(rq && rq.device === device) };
           });
         }
         if (b.op === "request") {

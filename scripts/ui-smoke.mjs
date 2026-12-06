@@ -51,6 +51,7 @@ const handle = async (path, body) => {
     case "/api/auth/device-request": return { requested: true };
     case "/api/auth/otp-config": return { ok: false };               // MSG91 Widget (2026-12-06) — போலி (நிஜ widget/verify = test-otp.mjs)
     case "/api/auth/otp-verify": return { ok: true, token: "mock" };
+    case "/api/auth/otp-precheck": return body && body.request ? { ...(preMock || {}), ok: false, requested: true } : (preMock || { ok: true, state: "ok" });   // 1:1 சாதனப் பிணைப்பு (2026-12-06)
     case "/api/push/status": return { enabled: true, publicKey: "smoke", prefs: null }; // அறிவிப்பு அட்டை (3 toggle) வரைந்து தெரிய
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
@@ -66,6 +67,7 @@ const handle = async (path, body) => {
   }
 };
 let authMock = null;
+let preMock = null;   // /api/auth/otp-precheck போலி — null = அனுமதி
 const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const waitServer = async () => { for (let i = 0; i < 60; i++) { try { const r = await fetch(`http://localhost:${PORT}/`); if (r.ok) return; } catch (_) {} await new Promise((r) => setTimeout(r, 500)); } throw new Error("preview server did not start"); };
 let fails = 0; const ok = (cond, label) => { if (cond) console.log("  ✓", label); else { fails++; console.log("  ✗", label); } };
@@ -309,6 +311,17 @@ try {
   ok((await page.locator("[data-otp-send]").count()) === 1 && (await page.locator("nav.bottom-nav").count()) === 0, "otp: gate replaces the app until verified");
   await page.locator("[data-otp-phone]").fill("98765"); await page.locator("[data-otp-send]").click();
   ok((await page.locator("[data-otp-error]").count()) === 1, "otp: short number rejected before sending");
+  // கடுமையான 1:1 (2026-12-06): SMS அனுப்பும் முன் சேவையக precheck — அதே சாதனத்தில் வேறு எண் → மறுப்பு; அதே எண் வேறு சாதனத்தில் → பூட்டுத் திரை + கோரிக்கை
+  preMock = { ok: false, state: "deviceOther" };
+  await page.locator("[data-otp-phone]").fill("9876543210"); await page.locator("[data-otp-send]").click(); await page.waitForTimeout(400);
+  ok(/ஏற்கனவே ஒரு எண்/.test((await page.textContent("[data-otp-error]")) || ""), "otp: second number on this device refused before SMS");
+  ok((await page.locator("[data-otp-code]").count()) === 0, "otp: no code screen after refusal");
+  preMock = { ok: false, state: "phoneOther", since: Date.UTC(2026, 11, 1), requested: false };
+  await page.locator("[data-otp-send]").click(); await page.locator("[data-otp-locked]").waitFor({ timeout: 10000 });
+  ok(/\+919876543210/.test((await page.textContent("[data-phone-gate]")) || ""), "otp: number on another device → lock screen before SMS");
+  await page.locator("[data-lock-request]").click(); await page.locator("[data-lock-requested]").waitFor({ timeout: 10000 });
+  ok(true, "otp: pre-lock change request sent without sign-in");
+  preMock = null;
   await bad("otp gate");
   authMock = { phoneLogin: true, device: "locked", phone: "+91••••••3210", since: Date.UTC(2026, 11, 1), requested: false, appCheck: "missing", appCheckMode: "monitor" };
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" }); await page.locator("[data-otp-locked]").waitFor({ timeout: 40000 });

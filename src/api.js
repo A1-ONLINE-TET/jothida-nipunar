@@ -101,6 +101,8 @@ export async function apiDeviceRequest(note = "") { return post("/api/auth/devic
 // கைபேசி எண் OTP (MSG91 Widget; worker/src/otp.js). config → {ok, widgetId, token}; verify(access-token) → {ok, token}
 export async function apiOtpConfig() { return post("/api/auth/otp-config", {}); }
 export async function apiOtpVerify(token) { return post("/api/auth/otp-verify", { token }); }
+// OTP அனுப்பும் முன்: இந்த எண் + இந்தச் சாதனம் 1:1 ஆகுமா → {ok, state: ok|phoneOther|deviceOther|off, since, requested}; request:true = சாதன மாற்றக் கோரிக்கை
+export async function apiOtpPrecheck(phone, request = false) { return post("/api/auth/otp-precheck", request ? { phone, request: true } : { phone }); }
 
 // Full birth report — replaces the client's old runAllEngines pipeline.
 export async function apiCompute(birth) {

@@ -102,7 +102,8 @@ async function mintCustomToken(env, uid, claims) {
 
 // ── widget access-token → சரிபார் → வெற்றி எனில் Firebase custom token ──
 // accessToken = உலாவியின் widget verifyOtp தந்தது (கையொப்பமிட்ட JWT).
-export async function verifyWidgetToken(env, accessToken) {
+// gate(e164) (விருப்பம்) → null = அனுமதி; இல்லையேல் பிழைக் குறி (எ.கா. 1:1 சாதனப் பிணைப்பு மீறல்) — token உருவாக்கப்படாது
+export async function verifyWidgetToken(env, accessToken, gate = null) {
   if (!otpConfigured(env)) return { ok: false, error: "otp_unavailable" };
   const tok = String(accessToken || "").trim();
   if (!tok || tok.length > 4096) return { ok: false, error: "badCode" };
@@ -125,6 +126,7 @@ export async function verifyWidgetToken(env, accessToken) {
   // `message` = MSG91 சரிபார்த்த உண்மை எண் (நாட்டுக்குறியுடன்) — உலாவி சொல்வதை நம்பாமல் இதையே நம்புகிறோம்
   const e164 = toE164(j.message);
   if (!e164) return { ok: false, error: "failed" };
+  if (gate) { const deny = await gate(e164); if (deny) return { ok: false, error: deny }; }
   try {
     const uid = await phoneUid(e164);
     const token = await mintCustomToken(env, uid, { phone: e164 });

@@ -1499,7 +1499,17 @@ export default function AstrologyApp() {
   screenRef.current = screen;
   useEffect(() => {
     const away = () => [SCREEN.SPLASH, SCREEN.ONBOARD, SCREEN.PHONE].includes(screenRef.current);
-    const onNeed = () => { if (away()) return; setLockInfo(null); goTo(SCREEN.PHONE); };
+    // 401 phone_required → உடனே திருப்பாமல் சேவையக நிலையை மீண்டும் கேள் (2026-12-06: சரிபார்த்த நொடியில் பழைய token-உடன் சென்ற
+    // அழைப்பின் தாமதப் பதில் பயனரை OTP திரைக்குத் திருப்பி "சரிபார்த்த எண்" அட்டையில் நிறுத்தியது — refresh செய்தால் மட்டும் உள்ளே)
+    const onNeed = () => {
+      if (away()) return;
+      apiAuthStatus().then((st) => {
+        if (!st || !st.phoneLogin) return;
+        setAuthSt(st);
+        if (st.device === "phone_required" || st.device === "device_required") { setLockInfo(null); goTo(SCREEN.PHONE); }
+        else if (st.device === "locked") { setLockInfo({ phone: st.phone, since: st.since, requested: st.requested }); goTo(SCREEN.PHONE); }
+      }).catch(() => {});
+    };
     const onLocked = () => {
       if (screenRef.current === SCREEN.PHONE && lockInfo) return;
       apiAuthStatus().then((st) => {
@@ -2077,7 +2087,9 @@ export default function AstrologyApp() {
     <PhoneGate key={lockInfo ? "locked" : "otp"} startLocked={lockInfo} initialPhone={formData.phone || ""}
       onVerified={(e164)=>{
         setLockInfo(null);
-        setAuthSt((st)=> st ? { ...st, device: "ok" } : st);
+        // சேவையக நிலையை உண்மையாகப் புதுப்பி (device "new"/"ok") — பழைய "phone_required" நிலை மீண்டும் gate-ஐத் தூண்டாது
+        setAuthSt((st)=> st ? { ...st, device: "ok" } : { phoneLogin: true, device: "ok" });
+        apiAuthStatus().then((st)=>{ if (st) setAuthSt(st); }).catch(()=>{});
         if (e164 && !formData.phone) setFormData((f)=>({ ...f, phone: e164 }));
         goTo(SCREEN.HOME);
       }} />

@@ -3,7 +3,7 @@
 //   2. சாதனப் பூட்டு (BridgeHub, உண்மை SQLite): முதல் சாதனம் பதிவு · அதே சாதனம் · வேறு சாதனம் பூட்டு · கோரிக்கை · நிர்வாகி ஒப்புதல்/மறுப்பு · தரவு நீக்கம்
 //   3. Worker முழு வழி (index.js fetch; போலி Google JWKS + DO): phone_required 401 · முதல் சாதனம் · வேறு சாதனம் 423 · திறந்த பாதைகள் · CORS · PHONE_LOGIN off
 import { verifyAppCheckToken, appCheckGate, _setJwksFetcher } from "../worker/src/appcheck.js";
-import { checkDevice, deviceGate, deviceIdOf, phoneOf, maskPhone, _clearDeviceCache, OPEN_PATHS } from "../worker/src/device-lock.js";
+import { checkDevice, deviceGate, deviceIdOf, phoneOf, maskPhone, precheckDevice, _clearDeviceCache, OPEN_PATHS } from "../worker/src/device-lock.js";
 import { BridgeHub } from "../worker/src/bridge.js";
 import { fakeState } from "./lib/fake-do.mjs";
 
@@ -64,7 +64,7 @@ const hubCall = async (action, id, body) => {
   try { return { status: 200, j: { ok: true, r: await hub.rpc(action, id, body) } }; }
   catch (e) { return { status: e.status || 400, j: { ok: false, error: e.code } }; }
 };
-const DEV_A = "a".repeat(32), DEV_B = "b".repeat(32), PH = "+919876543210";
+const DEV_A = "a".repeat(32), DEV_B = "b".repeat(32), DEV_C = "c".repeat(32), PH = "+919876543210";
 const U = (o = {}) => ({ sub: "uid1", phone_number: PH, ...o });
 
 ok(phoneOf(U()) === PH && phoneOf({ sub: "x" }) === "" && phoneOf({ phone_number: "9876543210" }) === "", "phoneOf: E.164 only");
@@ -82,8 +82,24 @@ ok(r.state === "locked" && r.at === T && !r.requested, "second device locked");
 ok((await checkDevice(U({ sub: "uid-other" }), DEV_B, hubCall)).state === "locked", "same number via another account still locked on another device");
 ok((await checkDevice(U(), DEV_A, hubCall)).state === "ok", "first device still works after another tried");
 ok(st.db.prepare("SELECT COUNT(*) n FROM devlock").get().n === 1, "one lock row per number");
-// இரண்டாவது எண் — தனி
-ok((await checkDevice({ sub: "uid2", phone_number: "+919000000001" }, DEV_B, hubCall)).state === "new", "another number can register device B");
+// ── கடுமையான 1:1 (2026-12-06): சாதனத்துக்கும் ஒரே எண் · OTP-க்கு முன் `pre` பதிவு செய்யாது ──
+const PRE = (phone, device) => hub.rpc("_dev", { uid: "pre", internal: true }, { op: "pre", phone, device });
+ok((await PRE(PH, DEV_A)).state === "ok", "pre: bound pair → ok");
+let pr = await PRE(PH, DEV_B);
+ok(pr.state === "phoneOther" && pr.at === T && !pr.requested, "pre: number on another device → phoneOther (no SMS)");
+pr = await PRE("+919000000002", DEV_A);
+ok(pr.state === "deviceOther" && pr.phone === PH, "pre: device already has a number → deviceOther (no SMS)");
+ok((await PRE("+919000000002", DEV_C)).state === "ok", "pre: fresh number + fresh device → ok");
+ok(st.db.prepare("SELECT COUNT(*) n FROM devlock").get().n === 1, "pre never registers");
+r = await checkDevice({ sub: "uid9", phone_number: "+919000000002" }, DEV_A, hubCall);
+ok(r.state === "locked" && !r.requested, "check: second number on a bound device → locked, not registered");
+ok(st.db.prepare("SELECT COUNT(*) n FROM devlock").get().n === 1, "still one row");
+ok((await precheckDevice("9876", DEV_A, hubCall)).state === "badPhone", "precheckDevice: malformed number");
+ok((await precheckDevice(PH, "", hubCall)).state === "device_required", "precheckDevice: no device id");
+ok((await precheckDevice(PH, DEV_B, hubCall)).state === "phoneOther", "precheckDevice: phoneOther passthrough");
+ok((await precheckDevice(PH, DEV_A, async () => { throw new Error("down"); })).state === "unchecked", "precheckDevice: store down → unchecked (not blocked)");
+// இரண்டாவது எண் — தனிச் சாதனம்
+ok((await checkDevice({ sub: "uid2", phone_number: "+919000000001" }, DEV_C, hubCall)).state === "new", "another number can register another device");
 // internal மட்டும்
 let threw = false; try { await hub.rpc("_dev", { uid: "uid1" }, { op: "check", phone: PH, device: DEV_B }); } catch (e) { threw = e.code === "forbidden"; }
 ok(threw, "_dev not callable without internal flag");
