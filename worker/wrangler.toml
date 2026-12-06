@@ -49,10 +49,10 @@ FIREBASE_APP_ID = "1:120041380116:web:31d9f926683fd37bd40a01"
 APP_CHECK = "monitor"
 
 # ── கைபேசி எண் OTP உள்நுழைவு + ஒரு எண் = ஒரு சாதனம் (worker/src/device-lock.js, 2026-12-06) ──
-# "on" = எல்லா API அழைப்புக்கும் சரிபார்த்த கைபேசி எண் (Firebase Phone Auth) + பதிவான சாதனம் கட்டாயம்.
-# முன்தேவை (Firebase console): Authentication → Sign-in method → Phone இயக்கம் + Blaze திட்டம் + Authorized domains.
-# அதுவரை "off" — இல்லையேல் யாரும் உள்நுழைய முடியாது.
-PHONE_LOGIN = "off"
+# "on" = எல்லா API அழைப்புக்கும் சரிபார்த்த கைபேசி எண் (MSG91 widget OTP → Firebase custom token) + பதிவான சாதனம் கட்டாயம்.
+# முன்தேவை (worker secrets): MSG91_AUTHKEY, MSG91_WIDGET_ID, MSG91_WIDGET_TOKEN, FIREBASE_SA (ஜோதிடர்-d1c8c SA JSON) — நான்கும் சேர்ந்த பின் மட்டும்.
+# இல்லையேல் /api/auth/otp-config {ok:false}, otp-verify 503 → யாரும் உள்நுழைய முடியாது.
+PHONE_LOGIN = "on"
 
 # Comma-separated list of allowed browser origins (NO trailing slash).
 # Only these sites may call the API. Add your production domain(s).
