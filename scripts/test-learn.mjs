@@ -5,13 +5,14 @@ import { fileURLToPath } from "node:url";
 import { buildLearn } from "./build-learn.mjs";
 import { RASHIS as E_RASHIS, NAKSHATRAS as E_NAKS, DASHA_LORDS, EXALT_RASHI, DEBIL_RASHI, OWN_RASHI } from "../src/constants.js";
 import { RASHIS, NAKS, RASHI_LORD, EXAMPLE } from "../learn-src/diagrams.mjs";
+import { STAGES } from "../learn-src/course.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("  ✗ " + m); } };
 
 const lessons = await buildLearn({ quiet: true });
-ok(lessons.length >= 16, `பாடங்கள் ≥16 (${lessons.length})`);
+ok(lessons.length >= 28, `பாடங்கள் ≥28 (${lessons.length})`);
 
 // பகிர்ந்த அட்டவணைகள் engine-உடன் ஒன்றே
 ok(JSON.stringify(RASHIS) === JSON.stringify(E_RASHIS), "ராசிப் பெயர்கள் = engine");
@@ -44,7 +45,7 @@ for (const l of lessons) {
   ok(Array.isArray(l.learn) && l.learn.length >= 3, `${tag}: learn ≥3`);
   ok(Array.isArray(l.recap) && l.recap.length >= 4, `${tag}: recap ≥4`);
   ok(l.why.replace(/<[^>]+>/g, "").length >= 200, `${tag}: "ஏன் தேவை" விரிவாக (≥200 எழுத்து)`);
-  ok(Number.isInteger(l.stage) && l.stage >= 0 && l.stage <= 4, `${tag}: stage`);
+  ok(Number.isInteger(l.stage) && l.stage >= 0 && l.stage < STAGES.length, `${tag}: stage`);
   ok(Array.isArray(l.quiz) && l.quiz.length === 5, `${tag}: 5 கேள்விகள்`);
   (l.quiz || []).forEach((q, i) => {
     ok(Array.isArray(q.opts) && q.opts.length === 4 && Number.isInteger(q.a) && q.a >= 0 && q.a < 4 && q.why && q.q, `${tag}: கேள்வி ${i + 1} அமைப்பு`);
