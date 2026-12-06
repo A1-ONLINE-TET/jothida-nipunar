@@ -17,7 +17,7 @@
 //     நிறுத்தினால் (செயலி அல்லது WhatsApp-இல் "நிறுத்து"/"STOP") பதிவு நீக்கம்/முடக்கம். privacy.html + Data safety-இல் சொல்லப்பட்டுள்ளது.
 //   • PDF வடிவம்: சேவையகம் PDF உருவாக்காது (தமிழ் எழுத்து வடிவமைப்புக்கு உலாவி தேவை) — செய்தியில் "PDF" இணைப்பு
 //     (`/?open=daily&pdf=1`) → செயலி தினப்பலன் திறந்து PDF-ஐத் தானாகத் திறக்கும். சேவையக PDF இணைப்பு (Render backend) = அடுத்த படி.
-//   • உரை: தமிழ் மட்டும் (URL + "Sathya Astro" தவிர); emoji இல்லை; எண்/நேரம் engine-இலிருந்து மட்டும்.
+//   • உரை: தமிழ் மட்டும் (URL + "தமிழ் நண்பன் அஸ்ட்ரோ" தவிர); emoji இல்லை; எண்/நேரம் engine-இலிருந்து மட்டும்.
 // ═══════════════════════════════════════════════════════════════════
 import { generateHoroscope, calcMuhurtham, calcTaraBala, civilNow, NAKSHATRAS, RASHIS } from "../../src/engine.js";
 import { gowriForDay, VARA_SOOLAM } from "../../src/components/tools-data.js";
@@ -297,7 +297,7 @@ export function dailyMessageText(rec, p) {
   if (sp.length) { L.push(""); for (const x of sp) L.push(`${b(x.title)} — ${x.body}`); }
   L.push("");
   L.push(rec.format === "pdf" ? `PDF: ${SITE}/?open=daily&pdf=1` : `உங்கள் தினப்பலன்: ${SITE}/?open=daily`);
-  L.push("— Sathya Astro");
+  L.push("— தமிழ் நண்பன் அஸ்ட்ரோ");
   return L.join("\n");
 }
 
@@ -340,7 +340,7 @@ export const sendTemplate = (env, to, name, params, lang = "ta") => waSend(env, 
 const windowOpen = (rec, nowMs) => Number(rec.lastInbound) > 0 && nowMs - Number(rec.lastInbound) < 23 * 3600000;
 
 async function sendWelcome(env, rec) {
-  const text = `வணக்கம்${rec.name ? ` ${rec.name}` : ""}. Sathya Astro WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா தொடங்கியது. ஒவ்வொரு நாளும் காலை 06:00-க்கு இன்றைய பஞ்சாங்கம் இங்கே வரும். நிறுத்த "நிறுத்து" என்று பதில் அனுப்புங்கள்.`;
+  const text = `வணக்கம்${rec.name ? ` ${rec.name}` : ""}. தமிழ் நண்பன் அஸ்ட்ரோ WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா தொடங்கியது. ஒவ்வொரு நாளும் காலை 06:00-க்கு இன்றைய பஞ்சாங்கம் இங்கே வரும். நிறுத்த "நிறுத்து" என்று பதில் அனுப்புங்கள்.`;
   const r = env.WA_TEMPLATE_WELCOME ? await sendTemplate(env, rec.phone, env.WA_TEMPLATE_WELCOME, [param(rec.name || "அன்பரே", 60)]) : await sendText(env, rec.phone, text);
   return !!r.ok;
 }
@@ -380,7 +380,7 @@ export async function sendWaDaily(env, nowMs = Date.now()) {
 // ── cron 18:00 IST — காலாவதி நினைவூட்டல் (முடிவுக்கு ≤3 நாள்; ஒரு காலத்துக்கு ஒரு முறை) ──
 export function renewText(rec) {
   const d = new Date(Number(rec.paidUntil));
-  return `${rec.name ? rec.name + ", " : ""}உங்கள் WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா ${d.getDate()} ${TA_MONTHS[d.getMonth()]} அன்று முடிகிறது. தொடர: ${SITE} → கணக்கு → WhatsApp தினசரிப் பஞ்சாங்கம் → புதுப்பி. — Sathya Astro`;
+  return `${rec.name ? rec.name + ", " : ""}உங்கள் WhatsApp தினசரிப் பஞ்சாங்கச் சந்தா ${d.getDate()} ${TA_MONTHS[d.getMonth()]} அன்று முடிகிறது. தொடர: ${SITE} → கணக்கு → WhatsApp தினசரிப் பஞ்சாங்கம் → புதுப்பி. — தமிழ் நண்பன் அஸ்ட்ரோ`;
 }
 export async function sendWaReminders(env, nowMs = Date.now()) {
   if (!waEnabled(env)) return { sent: 0, skipped: "disabled" };
@@ -438,8 +438,8 @@ export async function waWebhookHandle(env, payload, nowMs = Date.now()) {
       const text = m.type === "text" && m.text ? String(m.text.body || "") : m.type === "button" && m.button ? String(m.button.text || m.button.payload || "") : "";
       out.handled++;
       rec.lastInbound = nowMs;
-      if (STOP_RE.test(text)) { rec.stopped = true; out.stopped++; await env.RL.put(KEY(uid), JSON.stringify(rec)); if (waEnabled(env)) await sendText(env, phone, "தினசரிப் பஞ்சாங்கச் செய்திகள் நிறுத்தப்பட்டன. மீண்டும் பெற \"தொடங்கு\" என்று அனுப்புங்கள் அல்லது செயலியின் கணக்குப் பக்கத்தில் தொடங்குங்கள். — Sathya Astro"); continue; }
-      if (RESUME_RE.test(text) && rec.stopped) { rec.stopped = false; out.resumed++; await env.RL.put(KEY(uid), JSON.stringify(rec)); if (waEnabled(env)) await sendText(env, phone, isActive(rec, nowMs) ? "தினசரிப் பஞ்சாங்கம் மீண்டும் தொடங்கியது. நாளை காலை 06:00 முதல் வரும். — Sathya Astro" : `சந்தா காலாவதியானது. புதுப்பிக்க: ${SITE} → கணக்கு → WhatsApp தினசரிப் பஞ்சாங்கம். — Sathya Astro`); continue; }
+      if (STOP_RE.test(text)) { rec.stopped = true; out.stopped++; await env.RL.put(KEY(uid), JSON.stringify(rec)); if (waEnabled(env)) await sendText(env, phone, "தினசரிப் பஞ்சாங்கச் செய்திகள் நிறுத்தப்பட்டன. மீண்டும் பெற \"தொடங்கு\" என்று அனுப்புங்கள் அல்லது செயலியின் கணக்குப் பக்கத்தில் தொடங்குங்கள். — தமிழ் நண்பன் அஸ்ட்ரோ"); continue; }
+      if (RESUME_RE.test(text) && rec.stopped) { rec.stopped = false; out.resumed++; await env.RL.put(KEY(uid), JSON.stringify(rec)); if (waEnabled(env)) await sendText(env, phone, isActive(rec, nowMs) ? "தினசரிப் பஞ்சாங்கம் மீண்டும் தொடங்கியது. நாளை காலை 06:00 முதல் வரும். — தமிழ் நண்பன் அஸ்ட்ரோ" : `சந்தா காலாவதியானது. புதுப்பிக்க: ${SITE} → கணக்கு → WhatsApp தினசரிப் பஞ்சாங்கம். — தமிழ் நண்பன் அஸ்ட்ரோ`); continue; }
       await env.RL.put(KEY(uid), JSON.stringify(rec));
     }
   }

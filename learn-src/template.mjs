@@ -36,7 +36,7 @@ function head({ title, desc, url, jsonld, image = "cover" }) {
 
 function topbar(back) {
   return `<header class="top">
-  <a class="top-logo" href="/" aria-label="செயலிக்குச் செல்ல"><img src="/logo/sathya-astro.webp" alt="ஜோதிட நிபுணர்" width="98" height="40" /></a>
+  <a class="top-logo" href="/" aria-label="செயலிக்குச் செல்ல"><img src="/logo/sathya-astro.webp" alt="தமிழ் நண்பன் அஸ்ட்ரோ" width="98" height="40" /></a>
   <a class="top-course" href="/learn/">${COURSE}</a>
   ${back ? `<a class="top-btn" href="/learn/">பாடங்கள்</a>` : `<a class="top-btn" href="/">செயலி</a>`}
 </header>`;
