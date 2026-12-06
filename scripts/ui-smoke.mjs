@@ -49,6 +49,9 @@ const handle = async (path, body) => {
     case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399, annual: 399, babyname: 49, muhurtham: 79, wa_month: 30 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
     case "/api/auth/status": return authMock || { result: null };   // OTP வாயில் (2026-12-06) — இயல்பில் அணைந்த நிலை
     case "/api/auth/device-request": return { requested: true };
+    case "/api/auth/otp-send": return { ok: true };                  // MSG91 OTP (2026-12-06) — போலி (நிஜ send/verify = test-otp.mjs)
+    case "/api/auth/otp-resend": return { ok: true };
+    case "/api/auth/otp-verify": return { ok: true, token: "mock" };
     case "/api/push/status": return { enabled: true, publicKey: "smoke", prefs: null }; // அறிவிப்பு அட்டை (3 toggle) வரைந்து தெரிய
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };

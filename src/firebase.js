@@ -11,8 +11,7 @@
 import { initializeApp } from "firebase/app";
 import {
   getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider,
-  linkWithPopup, signInWithCredential, signOut, deleteUser,
-  RecaptchaVerifier, linkWithPhoneNumber, signInWithPhoneNumber, PhoneAuthProvider,
+  linkWithPopup, signInWithCredential, signOut, deleteUser, signInWithCustomToken,
 } from "firebase/auth";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken as getAppCheckTokenRaw } from "firebase/app-check";
 import {
@@ -174,62 +173,36 @@ export async function loadProfilesCloud() {
   } catch (_) { return null; }
 }
 
-// ── கைபேசி எண் OTP உள்நுழைவு (2026-12-06; சேவையகம் worker/src/device-lock.js) ──
-// இந்தச் சாதனத்தின் பெயரில்லாக் கணக்கோடு எண்ணை இணைக்கும் (uid மாறாது — சேமித்த ஜாதகங்கள்/உரிமங்கள் அப்படியே).
-// அந்த எண் ஏற்கனவே வேறு கணக்கு எனில் அந்தக் கணக்குக்கு மாறும் (மேகப் பட்டியல் App.jsx-இல் இணையும்).
-let phoneVerifier = null;
-let phoneConfirm = null;
-export function currentPhone() { return (auth && auth.currentUser && auth.currentUser.phoneNumber) || ""; }
-export function resetPhoneVerifier() {
-  try { if (phoneVerifier) phoneVerifier.clear(); } catch (_) { /* ignore */ }
-  phoneVerifier = null;
+// ── கைபேசி எண் OTP உள்நுழைவு (2026-12-06; SMS = MSG91, சேவையகம் worker/src/otp.js) ──
+// எண்/சரிபார்ப்பு endpoint-கள் src/api.js-இல் (apiOtpSend/apiOtpVerify/apiOtpResend) — சேவையகம் MSG91-ஐ அழைக்கும்.
+// வெற்றி எனில் சேவையகம் Firebase custom token தரும் → இங்கே signInWithCustomToken (அந்த எண்ணுக்கான நிலையான uid).
+// சாதனம் மாறினாலும் (நிர்வாகி ஒப்புதல் பின்) அதே uid = அதே கணக்கு.
+const PHONE_KEY = "jn_phone";
+let verifiedPhone = "";
+try { verifiedPhone = (typeof localStorage !== "undefined" && localStorage.getItem(PHONE_KEY)) || ""; } catch (_) { verifiedPhone = ""; }
+function rememberPhone(e164) {
+  verifiedPhone = /^\+\d{8,15}$/.test(String(e164 || "")) ? e164 : "";
+  try { if (typeof localStorage !== "undefined") { if (verifiedPhone) localStorage.setItem(PHONE_KEY, verifiedPhone); else localStorage.removeItem(PHONE_KEY); } } catch (_) { /* ignore */ }
 }
-function phoneErr(e) {
-  const c = (e && e.code) || "";
-  if (c === "auth/invalid-verification-code" || c === "auth/missing-verification-code") return "badCode";
-  if (c === "auth/code-expired" || c === "auth/session-expired") return "expired";
-  if (c === "auth/too-many-requests" || c === "auth/quota-exceeded") return "tooMany";
-  if (c === "auth/invalid-phone-number" || c === "auth/missing-phone-number") return "badNumber";
-  if (c === "auth/network-request-failed") return "network";
-  if (c === "auth/operation-not-allowed" || c === "auth/unauthorized-domain" || c === "auth/captcha-check-failed" || c === "auth/invalid-app-credential") return "unavailable";
-  return "failed";
+// custom-token உள்நுழைவில் auth.currentUser.phoneNumber வராது — சரிபார்த்த எண்ணை நாமே நினைவில் வைக்கிறோம்.
+export function currentPhone() {
+  return verifiedPhone || (auth && auth.currentUser && auth.currentUser.phoneNumber) || "";
 }
-// e164 = "+919876543210"; containerId = திரையில் உள்ள வெற்று div (மறைந்த reCAPTCHA அங்கே)
-export async function sendPhoneCode(e164, containerId, lang = "ta") {
-  if (!auth) return { ok: false, error: "unavailable" };
+export function resetPhoneVerifier() { /* MSG91 பாதையில் reCAPTCHA இல்லை — பொருந்துமைக்காக */ }
+
+// சேவையகம் தந்த custom token-உடன் உள்நுழைவு; e164 = சரிபார்த்த எண் (நினைவில் வைக்க). → {ok}|{ok:false,error}
+export async function signInCustom(token, e164 = "") {
+  if (!auth || !token) return { ok: false, error: "failed" };
   try {
-    auth.languageCode = lang === "en" || lang === "hi" ? lang : "ta";
-    if (!phoneVerifier) phoneVerifier = new RecaptchaVerifier(auth, containerId, { size: "invisible" });
-    const u = auth.currentUser;
-    phoneConfirm = u && !u.phoneNumber
-      ? await linkWithPhoneNumber(u, e164, phoneVerifier)
-      : await signInWithPhoneNumber(auth, e164, phoneVerifier);
-    return { ok: true };
-  } catch (e) {
-    resetPhoneVerifier();
-    return { ok: false, error: phoneErr(e) };
-  }
-}
-export async function confirmPhoneCode(code) {
-  if (!auth || !phoneConfirm) return { ok: false, error: "expired" };
-  try {
-    await phoneConfirm.confirm(String(code || "").trim());
+    await signInWithCustomToken(auth, token);
+    rememberPhone(e164);
+    try { if (auth.currentUser) await auth.currentUser.getIdToken(true); } catch (_) { /* ignore */ }
+    return { ok: true, phone: currentPhone() };
   } catch (e) {
     const c = (e && e.code) || "";
-    if (c === "auth/credential-already-in-use" || c === "auth/account-exists-with-different-credential") {
-      const cred = PhoneAuthProvider.credentialFromError(e);
-      if (!cred) return { ok: false, error: "failed" };
-      try { await signInWithCredential(auth, cred); }
-      catch (e2) { return { ok: false, error: phoneErr(e2) }; }
-      phoneConfirm = null; resetPhoneVerifier();
-      return { ok: true, switched: true, phone: currentPhone() };
-    }
-    return { ok: false, error: phoneErr(e) };
+    if (c === "auth/network-request-failed") return { ok: false, error: "network" };
+    return { ok: false, error: "failed" };
   }
-  phoneConfirm = null; resetPhoneVerifier();
-  // புதிய ID token-இல் phone_number வர வேண்டும் (சேவையகம் அதைச் சரிபார்க்கும்)
-  try { if (auth.currentUser) await auth.currentUser.getIdToken(true); } catch (_) { /* ignore */ }
-  return { ok: true, switched: false, phone: currentPhone() };
 }
 
 // ── Account: who is signed in ───────────────────────────────────────
@@ -237,7 +210,7 @@ export function accountInfo() {
   const u = auth && auth.currentUser;
   if (!u) return { ready: false, linked: false, email: "", name: "", phone: "" };
   const g = (u.providerData || []).find((p) => p.providerId === "google.com");
-  return { ready: true, linked: !u.isAnonymous && !!g, email: (g && g.email) || u.email || "", name: (g && g.displayName) || u.displayName || "", phone: u.phoneNumber || "" };
+  return { ready: true, linked: !u.isAnonymous && !!g, email: (g && g.email) || u.email || "", name: (g && g.displayName) || u.displayName || "", phone: currentPhone() };
 }
 
 // Is Google sign-in usable from this address? The Firebase project must have
@@ -299,6 +272,7 @@ export async function linkGoogle() {
 // fresh anonymous user is created straight away so the app keeps working.
 export async function signOutToAnonymous() {
   if (!auth) return false;
+  rememberPhone("");
   try { await signOut(auth); } catch (_) { /* ignore */ }
   await ensureAnonymous();
   return true;
@@ -323,6 +297,7 @@ export async function deleteAccountData() {
     // signed out instead (it holds no data any more).
     try { await signOut(auth); } catch (_) { /* ignore */ }
   }
+  rememberPhone("");
   await ensureAnonymous();
   return { ok: true };
 }

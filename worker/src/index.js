@@ -26,7 +26,8 @@ import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaRemi
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
 import { BridgeHub, handleBridge, bridgeSocket, iceServers, chargeFor, undoCharge, hubCaller } from "./bridge.js";
 import { appCheckGate, appCheckMode } from "./appcheck.js";
-import { phoneLoginOn, deviceGate, checkDevice, deviceIdOf, maskPhone } from "./device-lock.js";
+import { phoneLoginOn, deviceGate, checkDevice, deviceIdOf, maskPhone, phoneOf } from "./device-lock.js";
+import { otpConfigured, sendOtp, verifyOtp, resendOtp, normalizeMobile } from "./otp.js";
 export { BridgeHub }; // Durable Object class — wrangler.toml [[durable_objects.bindings]] BRIDGE
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NEED_CAT } from "./ask.js";
 import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
@@ -335,7 +336,7 @@ export default {
       // ── /api/auth/status — OTP உள்நுழைவு இயக்கத்தில் உள்ளதா, இந்தச் சாதனம் இந்த எண்ணுக்குப் பதிவானதா (முதல் சரிபார்த்த அழைப்பு பதியும்) ──
       if (url.pathname === "/api/auth/status") {
         const on = phoneLoginOn(env);
-        const d = on ? await checkDevice(user, deviceIdOf(request), hubCaller(env)) : { state: "off", phone: user.phone_number || "" };
+        const d = on ? await checkDevice(user, deviceIdOf(request), hubCaller(env)) : { state: "off", phone: phoneOf(user) };
         return json(env, origin, { phoneLogin: on, device: d.state, phone: d.phone ? maskPhone(d.phone) : "", since: d.at || null,
           requested: !!d.requested, appCheck: appCheck.state, appCheckMode: appCheckMode(env) });
       }
@@ -350,6 +351,31 @@ export default {
         if (requested && !d.requested) await notifyOwner(env, { kind: "alert", comment: `சாதன மாற்றக் கோரிக்கை: ${maskPhone(d.phone)} — கணக்கு › ஜோதிடர் மேசை › நிர்வாகம்` }).catch(() => {});
         return json(env, origin, { requested });
       }
+      // ── கைபேசி எண் OTP (MSG91 வழியே; worker/src/otp.js) — அனுப்பு / சரிபார் / மீண்டும் ──
+      // இந்த மூன்றும் OPEN_PATHS-இல் (சரிபார்ப்புக்கு முன் அழைக்கப்படும்); எண்/IP வாரியாக வரம்பு.
+      if (url.pathname === "/api/auth/otp-send" || url.pathname === "/api/auth/otp-resend") {
+        if (!otpConfigured(env)) return json(env, origin, { error: "otp_unavailable" }, 503);
+        const body = await request.json().catch(() => ({}));
+        const e164 = clampStr(body && body.mobile, 20);
+        const mobile = normalizeMobile(e164);
+        if (!mobile) return json(env, origin, { error: "badNumber" }, 400);
+        if (!(await rateLimit(env, `otp:send:${mobile}`, 5, 3600))) return json(env, origin, { error: "tooMany" }, 429);
+        if (!local && !(await rateLimit(env, `otp:ip:${ip}`, 20, 3600))) return json(env, origin, { error: "tooMany" }, 429);
+        const r = url.pathname === "/api/auth/otp-resend" ? await resendOtp(env, e164) : await sendOtp(env, e164);
+        return json(env, origin, r.ok ? { ok: true } : { error: r.error }, r.ok ? 200 : (r.error === "otp_unavailable" ? 503 : 400));
+      }
+      if (url.pathname === "/api/auth/otp-verify") {
+        if (!otpConfigured(env)) return json(env, origin, { error: "otp_unavailable" }, 503);
+        const body = await request.json().catch(() => ({}));
+        const e164 = clampStr(body && body.mobile, 20);
+        const mobile = normalizeMobile(e164);
+        if (!mobile) return json(env, origin, { error: "badNumber" }, 400);
+        if (!(await rateLimit(env, `otp:vf:${mobile}`, 10, 600))) return json(env, origin, { error: "tooMany" }, 429);
+        const r = await verifyOtp(env, e164, clampStr(body && body.otp, 10));
+        if (r.ok) return json(env, origin, { ok: true, token: r.token });
+        return json(env, origin, { error: r.error }, r.error === "otp_unavailable" ? 503 : 400);
+      }
+
       // ── ஒரு எண் = ஒரு சாதனம் (worker/src/device-lock.js; PHONE_LOGIN = "on" ஆனால் மட்டும்) ──
       const lockOut = await deviceGate(env, user, request, url.pathname, hubCaller(env));
       if (lockOut) return json(env, origin, lockOut.json, lockOut.status);

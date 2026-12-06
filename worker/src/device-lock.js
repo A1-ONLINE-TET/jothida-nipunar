@@ -15,15 +15,20 @@
 
 export const phoneLoginOn = (env) => String((env && env.PHONE_LOGIN) || "").toLowerCase() === "on";
 
-// சரிபார்த்த எண் இல்லாமலும் அழைக்கக்கூடியவை: நிலை அறிதல், சாதன மாற்றக் கோரிக்கை, முகப்பின் பொது வானியல் எண்கள்
-export const OPEN_PATHS = new Set(["/api/auth/status", "/api/auth/device-request", "/api/eph-grid"]);
+// சரிபார்த்த எண் இல்லாமலும் அழைக்கக்கூடியவை: நிலை அறிதல், சாதன மாற்றக் கோரிக்கை, OTP அனுப்பு/சரிபார், முகப்பின் பொது வானியல் எண்கள்
+export const OPEN_PATHS = new Set([
+  "/api/auth/status", "/api/auth/device-request",
+  "/api/auth/otp-send", "/api/auth/otp-verify", "/api/auth/otp-resend",
+  "/api/eph-grid",
+]);
 
 export function deviceIdOf(request) {
   const v = String(request.headers.get("X-Device-Id") || "").toLowerCase();
   return /^[a-f0-9]{32}$/.test(v) ? v : "";
 }
 export function phoneOf(user) {
-  const p = user && user.phone_number;
+  // Firebase phone provider → `phone_number`; MSG91 custom-token → `phone` claim (worker/src/otp.js)
+  const p = (user && (user.phone_number || user.phone)) || "";
   return typeof p === "string" && /^\+\d{8,15}$/.test(p) ? p : "";
 }
 export function maskPhone(p) {

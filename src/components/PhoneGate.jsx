@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // கைபேசி எண் சரிபார்ப்பு (OTP) + சாதனப் பூட்டுத் திரை (2026-12-06 — உரிமையாளர்: "ஒருவருக்கு ஒரு மொபைல் எண், OTP, சிங்கிள் டிவைஸ் மட்டும்").
-//   எண் → 6 இலக்கச் சரிபார்ப்பு எண் (Firebase Phone Auth; மறைந்த reCAPTCHA) → சேவையகத்தில் சாதனப் பதிவு (/api/auth/status).
+//   எண் → சரிபார்ப்பு எண் (SMS = MSG91; சேவையகம் worker/src/otp.js) → வெற்றி எனில் சேவையகம் தரும் custom token-உடன்
+//   signInCustom (அந்த எண்ணுக்கான நிலையான uid) → சேவையகத்தில் சாதனப் பதிவு (/api/auth/status).
 //   அந்த எண் வேறு சாதனத்தில் பதிவாகியிருந்தால் → பூட்டுத் திரை: மாற்றக் கோரிக்கை (நிர்வாகி ஒப்புதல்) / வேறு எண்.
 // props: embedded (நுழைவுப் பக்கத்தின் ஒரு படியாக — தலைப்பு/சின்னம் இல்லாமல்), initialPhone, startLocked, onVerified(e164)
 // ═══════════════════════════════════════════════════════════════════
@@ -8,12 +9,17 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ShieldCheck } from "lucide-react";
 import { useLang } from "../i18n/index.js";
 import { normalizePhone } from "./Onboarding.jsx";
-import { sendPhoneCode, confirmPhoneCode, resetPhoneVerifier, currentPhone, signOutToAnonymous } from "../firebase.js";
-import { apiAuthStatus, apiDeviceRequest } from "../api.js";
+import { currentPhone, signOutToAnonymous, signInCustom } from "../firebase.js";
+import { apiAuthStatus, apiDeviceRequest, apiOtpSend, apiOtpResend, apiOtpVerify } from "../api.js";
 import "./onboarding.css";
 
 const RESEND_S = 30;
-const BOX_ID = "jn-recaptcha";
+const OTP_ERRS = new Set(["badNumber", "badCode", "expired", "tooMany", "network", "unavailable"]);
+const errKey = (e) => {
+  const m = (e && e.message) || "";
+  if (m === "otp_unavailable") return "unavailable";
+  return OTP_ERRS.has(m) ? m : "failed";
+};
 
 function fmtSince(ms, lang) {
   if (!ms) return "";
@@ -33,7 +39,6 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
   const codeRef = useRef(null);
   const numRef = useRef(null);
 
-  useEffect(() => () => resetPhoneVerifier(), []);
   useEffect(() => { if (wait <= 0) return undefined; const id = setTimeout(() => setWait((w) => w - 1), 1000); return () => clearTimeout(id); }, [wait]);
   useEffect(() => {
     const el = stage === "code" ? codeRef.current : stage === "number" ? numRef.current : null;
@@ -53,21 +58,24 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
     onVerified(e164 || currentPhone());
   };
 
-  const send = async () => {
+  const send = async (resend = false) => {
     const e164 = normalizePhone(phone);
     if (!e164) { setErr("ob.phone.err"); return; }
     setBusy(true); setErr("");
-    const r = await sendPhoneCode(e164, BOX_ID, lang);
+    try { await (resend ? apiOtpResend(e164) : apiOtpSend(e164)); }
+    catch (e) { setBusy(false); setErr(`otp.err.${errKey(e)}`); return; }
     setBusy(false);
-    if (!r.ok) { setErr(`otp.err.${r.error}`); return; }
     setPhone(e164); setCode(""); setStage("code"); setWait(RESEND_S);
   };
   const verify = async () => {
-    if (!/^\d{6}$/.test(code)) { setErr("otp.err.badCode"); return; }
+    if (!/^\d{4,6}$/.test(code)) { setErr("otp.err.badCode"); return; }
     setBusy(true); setErr("");
-    const r = await confirmPhoneCode(code);
-    if (!r.ok) { setBusy(false); setErr(`otp.err.${r.error}`); return; }
-    await settle(r.phone || phone);
+    let token = "";
+    try { const r = await apiOtpVerify(phone, code); token = (r && r.token) || ""; }
+    catch (e) { setBusy(false); setErr(`otp.err.${errKey(e)}`); return; }
+    const si = await signInCustom(token, phone);
+    if (!si.ok) { setBusy(false); setErr(`otp.err.${si.error || "failed"}`); return; }
+    await settle(phone);
   };
   const request = async () => {
     setBusy(true); setErr("");
@@ -91,7 +99,7 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
         <p className="ob-hint">{t("otp.hint")}</p>
         <input ref={numRef} className="ob-input ob-num" data-otp-phone value={phone} maxLength={17} inputMode="tel" type="tel" autoComplete="tel"
           placeholder={t("ob.phone.placeholder")} onChange={(e) => { setPhone(e.target.value.replace(/[^\d+ ]/g, "")); setErr(""); }} onKeyDown={onKey(send)} />
-        <button type="button" className="ob-next ob-otp-btn" data-otp-send disabled={busy} onClick={send}>{busy ? t("otp.sending") : t("otp.send")}</button>
+        <button type="button" className="ob-next ob-otp-btn" data-otp-send disabled={busy} onClick={() => send()}>{busy ? t("otp.sending") : t("otp.send")}</button>
       </>)}
 
       {stage === "code" && (<>
@@ -103,8 +111,8 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
         <div className="ob-otp-links">
           {wait > 0
             ? <span className="ob-hint" data-otp-wait>{t("otp.resendIn", { s: wait })}</span>
-            : <button type="button" className="ob-link" data-otp-resend disabled={busy} onClick={send}>{t("otp.resend")}</button>}
-          <button type="button" className="ob-link" data-otp-change disabled={busy} onClick={() => { resetPhoneVerifier(); setStage("number"); setCode(""); setErr(""); }}>{t("otp.change")}</button>
+            : <button type="button" className="ob-link" data-otp-resend disabled={busy} onClick={() => send(true)}>{t("otp.resend")}</button>}
+          <button type="button" className="ob-link" data-otp-change disabled={busy} onClick={() => { setStage("number"); setCode(""); setErr(""); }}>{t("otp.change")}</button>
         </div>
       </>)}
 
@@ -126,7 +134,6 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
       </>)}
 
       {err ? <p className="ob-error" role="alert" data-otp-error>{t(err)}</p> : null}
-      <div id={BOX_ID} />
     </div>
   );
 
