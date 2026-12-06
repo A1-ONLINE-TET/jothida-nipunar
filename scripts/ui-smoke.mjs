@@ -47,6 +47,8 @@ const handle = async (path, body) => {
     case "/api/festivals": case "/api/vratham": return { result: [] };
     case "/api/porutham": { const g = (o) => ({ ...o, lat: Number.isFinite(Number(o.lat)) ? Number(o.lat) : NaN, lon: Number.isFinite(Number(o.lon)) ? Number(o.lon) : NaN, tzOffset: 5.5 }); return { result: c.computePorutham(g(body.bride || {}), g(body.groom || {}), body.ayanamsaKey || "lahiri", { brideTime: !!(body.bride && body.bride.timeGiven), groomTime: !!(body.groom && body.groom.timeGiven) }) }; }
     case "/api/pay/status": return { enabled: true, licenses: true, prices: { chat: 49, predict: 49, daily: 12, full: 249, marriage: 129, career: 129, wealth: 129, health: 129, education: 129, porutham: 99, yearly: 149, super: 399, annual: 399, babyname: 49, muhurtham: 79, wa_month: 30 } }; // கட்டணப் பொத்தான்கள்/பூட்டுகள் வரைந்து தெரியும்படி (checkout திறக்கப்படாது)
+    case "/api/auth/status": return authMock || { result: null };   // OTP வாயில் (2026-12-06) — இயல்பில் அணைந்த நிலை
+    case "/api/auth/device-request": return { requested: true };
     case "/api/push/status": return { enabled: true, publicKey: "smoke", prefs: null }; // அறிவிப்பு அட்டை (3 toggle) வரைந்து தெரிய
     case "/api/wa/status": return { enabled: true, pay: true, price: 49, days: 30, sub: null }; // WhatsApp சந்தா அட்டை (கணக்கு) வரைந்து தெரிய
     case "/api/report/yearly": return { result: c.computeYearlyReport(h(), birth, body.year || 2026) };
@@ -61,6 +63,7 @@ const handle = async (path, body) => {
     default: return { result: null };
   }
 };
+let authMock = null;
 const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
 const waitServer = async () => { for (let i = 0; i < 60; i++) { try { const r = await fetch(`http://localhost:${PORT}/`); if (r.ok) return; } catch (_) {} await new Promise((r) => setTimeout(r, 500)); } throw new Error("preview server did not start"); };
 let fails = 0; const ok = (cond, label) => { if (cond) console.log("  ✓", label); else { fails++; console.log("  ✗", label); } };
@@ -298,6 +301,20 @@ try {
   ok(/முடிந்ததாகக் குறிக்கப்பட்டது/.test((await page.textContent(".qz-res")) || ""), "learn: quiz pass marks lesson done");
   await page.goto(`http://localhost:${PORT}/learn/`, { waitUntil: "domcontentloaded" });
   ok((await page.locator(".ls.done").count()) === 1, "learn: index shows 1 lesson done");
+  // கைபேசி எண் OTP + ஒரு எண் = ஒரு சாதனம் (2026-12-06) — சேவையகம் PHONE_LOGIN="on" எனச் சொன்னால் தொடக்கத்திலேயே சரிபார்ப்புத் திரை; வேறு சாதனம் → பூட்டுத் திரை + கோரிக்கை
+  authMock = { phoneLogin: true, device: "phone_required", phone: "", since: null, requested: false, appCheck: "missing", appCheckMode: "monitor" };
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" }); await page.locator("[data-phone-gate]").waitFor({ timeout: 40000 });
+  ok((await page.locator("[data-otp-send]").count()) === 1 && (await page.locator("nav.bottom-nav").count()) === 0, "otp: gate replaces the app until verified");
+  await page.locator("[data-otp-phone]").fill("98765"); await page.locator("[data-otp-send]").click();
+  ok((await page.locator("[data-otp-error]").count()) === 1, "otp: short number rejected before sending");
+  await bad("otp gate");
+  authMock = { phoneLogin: true, device: "locked", phone: "+91••••••3210", since: Date.UTC(2026, 11, 1), requested: false, appCheck: "missing", appCheckMode: "monitor" };
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" }); await page.locator("[data-otp-locked]").waitFor({ timeout: 40000 });
+  ok(/••••••3210/.test((await page.textContent("[data-phone-gate]")) || ""), "lock: masked number shown");
+  await page.locator("[data-lock-request]").click(); await page.locator("[data-lock-requested]").waitFor({ timeout: 15000 });
+  ok(true, "lock: change request sent");
+  await bad("lock screen");
+  authMock = null;
   const real = errors.filter((e) => !/ERR_FAILED/.test(e)); ok(real.length === 0, "no page/console errors" + (real.length ? " — " + real.slice(0, 3).join(" | ") : ""));
   await browser.close();
 } catch (e) { fails++; console.log("  ✗ smoke crashed:", e.message); }

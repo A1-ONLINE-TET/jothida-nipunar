@@ -87,6 +87,15 @@ select.ob-input { padding-right: 30px; background-image: linear-gradient(45deg, 
 }
 .ob-next:active { transform: scale(0.985); }
 
+/* கைபேசி எண் சரிபார்ப்பு (PhoneGate.jsx, 2026-12-06) */
+.ob-otp-btn { margin-top: 14px; }
+.ob-otp-btn:disabled { opacity: 0.6; cursor: default; }
+.ob-otp-code { text-align: center; font-size: 26px; letter-spacing: 10px; }
+.ob-otp-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.ob-otp-links .ob-hint { margin: 0; }
+.ob-link { min-height: 40px; padding: 0 4px; border: 0; background: none; font-family: inherit; font-size: 15px; font-weight: 700; color: #c2580c; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ob-link:disabled { opacity: 0.5; cursor: default; }
+
 @media (max-width: 350px) {
   .ob-shell { padding-left: 12px; padding-right: 12px; }
   .ob-card { padding: 18px 13px 16px; }

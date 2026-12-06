@@ -29,7 +29,7 @@ const RashiFinderScreen = toolScreen("RashiFinderScreen");
 import { NAME_SYLLABLES, VARA_SOOLAM, gowriForDay } from "./components/tools-data.js";
 import { shareCardOrText, withSiteLink } from "./share-card.js";
 import { NotebookPen, Share2, Users, Heart, HeartPulse, Briefcase, Coins, GraduationCap, Hourglass, ChevronRight, ChevronLeft, ChevronDown, FileText, Sparkles, Star, UserRound, Plus, Trash2, Settings, ShieldCheck, Baby, Home, Store, Plane, Lock } from "lucide-react";
-import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport, apiNamingReport, apiMuhurthamReport } from "./api.js";
+import { apiAsk, apiAskPremium, apiLicenseIssue, apiYearlyReport, apiFullReport, apiNamingReport, apiMuhurthamReport, apiAuthStatus } from "./api.js";
 import { payStatus, payFor } from "./pay.js";
 import { chartKey, pairKey, yearlyKey, namingKey, muhurthamKey, CAT_PRODUCT, AREA_PRODUCTS, LICENSED, memberUntil } from "./products.js";
 import { hasLic, addLicense, onLicenses, syncLicensesCloud, getLicenses } from "./license.js";
@@ -54,6 +54,7 @@ import {
 import { saveProfilesCloud, loadProfilesCloud, getAuthError, onUser, accountInfo, linkGoogle } from "./firebase.js";
 import { sendReport } from "./report.js";
 import Onboarding from "./components/Onboarding.jsx";
+import PhoneGate from "./components/PhoneGate.jsx";
 import { getLang, hasLang, setLang as setAppLang, useLang, t as tt, term } from "./i18n/index.js";
 import { useProse } from "./prose.js";
 const AccountExtras = lazy(() => import("./components/AccountExtras.jsx"));
@@ -537,7 +538,7 @@ function markOnboarded() {
   try { localStorage.setItem(ONBOARD_KEY, "1"); } catch (e) { /* storage unavailable — skip */ }
 }
 
-const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19, RASHIFINDER:21, JAMAKKOL:22, PRASHNA:23, BRIDGE:24, BRIDGE_CHAT:25, ASTRO:26 };
+const SCREEN = { SPLASH:0, AUTH:1, FORM:2, LOADING:3, RESULT:4, PREMIUM:5, PORUTHAM:6, DAILY:7, CALENDAR:8, HOME:9, WELCOME:10, CHAT:11, ADVISORY:12, ONBOARD:20, ACCOUNT:13, SERVICES:14, RASI:15, NUMEROLOGY:16, NAMES:17, FESTIVALS:18, NAVAGRAHA:19, RASHIFINDER:21, JAMAKKOL:22, PRASHNA:23, BRIDGE:24, BRIDGE_CHAT:25, ASTRO:26, PHONE:27 };
 
 // முகப்பு கேள்வி அட்டைகள் — தட்டினால் FORM → ஜாதகம் → அந்தப் பகுதிக்கு நேரடி
 const HOME_QUESTIONS = [
@@ -978,6 +979,18 @@ export default function AstrologyApp() {
   // மேகப் பிரதியை அழித்துவிடக் கூடாது.
   // நண்பர் பரிந்துரை (?ref=) — தொடக்கத்தில் ஒருமுறை (post() token-க்குக் காத்திருக்கும்; பாலம் இல்லையேல் குறியீடு பின்னர்)
   useEffect(() => { claimReferral().catch(() => {}); }, []);
+  // ── கைபேசி எண் OTP + ஒரு எண் = ஒரு சாதனம் (2026-12-06; சேவையகம் worker/src/device-lock.js, PHONE_LOGIN) ──
+  // authSt = /api/auth/status ({phoneLogin, device, phone, since, requested}); தொடக்கத்தில் ஒருமுறை. சேவையகம் 401 phone_required /
+  // 423 device_locked சொன்னால் (api.js event) → PHONE திரை. lockInfo = பூட்டுத் திரைக்கான விவரம்.
+  const [authSt, setAuthSt] = useState(null);
+  const [lockInfo, setLockInfo] = useState(null);
+  const authStRef = useRef(null);
+  authStRef.current = authSt;
+  useEffect(() => {
+    let alive = true;
+    apiAuthStatus().then((st) => { if (alive) setAuthSt(st); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   const cloudUidRef = useRef(null);
   const profilesRef = useRef(profiles);
   profilesRef.current = profiles;
@@ -1413,7 +1426,7 @@ export default function AstrologyApp() {
   const skipPop = useRef(0);
   const obStepCtl = useRef(null);   // நுழைவுப் படி அமைப்பான் — கைபேசியின் "பின்" ஒரு படி பின்னோக்கிச் செல்ல (Onboarding பதிவுசெய்யும்)
   const histOK = typeof window !== "undefined" && !!window.history && typeof window.history.pushState === "function";
-  const NAV_TRANSIENT = [SCREEN.SPLASH, SCREEN.LOADING, SCREEN.WELCOME, SCREEN.AUTH];
+  const NAV_TRANSIENT = [SCREEN.SPLASH, SCREEN.LOADING, SCREEN.WELCOME, SCREEN.AUTH, SCREEN.PHONE];
   const NAV_TABS = [SCREEN.DAILY, SCREEN.RESULT, SCREEN.ADVISORY, SCREEN.ACCOUNT];
   const histWrite = (kind, entry) => {
     if (!histOK) return;
@@ -1481,13 +1494,44 @@ export default function AstrologyApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [advancedView, screen]);
 
+  // சேவையகம்: சரிபார்த்த எண் இல்லை (401) / வேறு சாதனம் (423) → PHONE திரை (தொடக்கத் திரை, நுழைவுப் பக்கங்களில் அல்ல — அங்கே OTP படியே உள்ளது)
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  useEffect(() => {
+    const away = () => [SCREEN.SPLASH, SCREEN.ONBOARD, SCREEN.PHONE].includes(screenRef.current);
+    const onNeed = () => { if (away()) return; setLockInfo(null); goTo(SCREEN.PHONE); };
+    const onLocked = () => {
+      if (screenRef.current === SCREEN.PHONE && lockInfo) return;
+      apiAuthStatus().then((st) => {
+        setAuthSt(st);
+        if (st && st.device === "locked") { setLockInfo({ phone: st.phone, since: st.since, requested: st.requested }); if (screenRef.current !== SCREEN.SPLASH) goTo(SCREEN.PHONE); }
+      }).catch(() => {});
+    };
+    window.addEventListener("jn-phone-required", onNeed);
+    window.addEventListener("jn-device-locked", onLocked);
+    return () => { window.removeEventListener("jn-phone-required", onNeed); window.removeEventListener("jn-device-locked", onLocked); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goTo, lockInfo]);
+  // நிலை தாமதமாக வந்தால் (தொடக்கத் திரை முடிந்த பின்) — அப்போதும் சரிபார்ப்பு / பூட்டுத் திரைக்கு
+  useEffect(() => {
+    const st = authSt;
+    if (!st || !st.phoneLogin || [SCREEN.SPLASH, SCREEN.ONBOARD, SCREEN.PHONE].includes(screen)) return;
+    if (st.device === "locked") { setLockInfo({ phone: st.phone, since: st.since, requested: st.requested }); goTo(SCREEN.PHONE); }
+    else if (st.device === "phone_required" || st.device === "device_required") { setLockInfo(null); goTo(SCREEN.PHONE); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSt, screen]);
+
   useEffect(() => {
     // முதல்-முறை → Welcome; திரும்பும் user → நேரடி HOME (onboarding மீண்டும் காட்டாது)
     if(screen===SCREEN.SPLASH){ const t=setTimeout(()=>{
       const saved=loadProfiles(); if(saved.length>0){loadProfile(saved[0]);}
       // முதல்-முறை (விவரம்+மொழி இல்லை) → முழு நுழைவு; மொழி மட்டும் இல்லை (பழைய பயனர்) → மொழிப் படி மட்டும்; இல்லையேல் முகப்பு.
-      if(!isOnboarded()) goTo(SCREEN.ONBOARD);
+      const st = authStRef.current;
+      const needPhone = !!(st && st.phoneLogin && (st.device === "phone_required" || st.device === "device_required"));
+      if (st && st.phoneLogin && st.device === "locked") { setLockInfo({ phone: st.phone, since: st.since, requested: st.requested }); goTo(SCREEN.PHONE); }
+      else if(!isOnboarded()) goTo(SCREEN.ONBOARD);
       else if(!hasLang()) goTo(SCREEN.ONBOARD);
+      else if(needPhone) { setLockInfo(null); goTo(SCREEN.PHONE); }
       else {
         // அறிவிப்பைத் தட்டினால் (?open=daily|calendar) — அந்தப் பக்கம் நேரடியாக (2026-12-02); URL-இலிருந்து param நீக்கம்
         let open = ""; try { const sp = new URLSearchParams(window.location.search); open = sp.get("open") || ""; if (sp.get("pdf") === "1") pendingDailyPdfRef.current = true; if (open) window.history.replaceState(null, "", window.location.pathname); } catch (_) { open = ""; }
@@ -2028,6 +2072,17 @@ export default function AstrologyApp() {
   // ═══════ WELCOME (first-time onboarding) — premium introduction ═══════
   // முதல்-முறை user-க்கு மட்டும். "தொடங்குங்கள்" → onboarded flag + HOME.
   // (Auth silent-anonymous — தனி sign-in தேவையில்லை; auth logic தொடாதது.)
+  // ── கைபேசி எண் சரிபார்ப்பு / சாதனப் பூட்டு (2026-12-06) — சரிபார்த்ததும் முகப்பு ──
+  if(screen===SCREEN.PHONE) return (
+    <PhoneGate key={lockInfo ? "locked" : "otp"} startLocked={lockInfo} initialPhone={formData.phone || ""}
+      onVerified={(e164)=>{
+        setLockInfo(null);
+        setAuthSt((st)=> st ? { ...st, device: "ok" } : st);
+        if (e164 && !formData.phone) setFormData((f)=>({ ...f, phone: e164 }));
+        goTo(SCREEN.HOME);
+      }} />
+  );
+
   // ── நுழைவு (ஒரு பக்கத்தில் ஒரு கேள்வி; மொழி → … → பிறந்த இடம்) ──
   if(screen===SCREEN.ONBOARD) {
     // ஏற்கனவே விவரம் உள்ளவர் (பழைய பயனர்) — மொழிப் படி மட்டும்; புதியவர் — எல்லாப் படிகளும்.
@@ -2042,6 +2097,7 @@ export default function AstrologyApp() {
         registerStep={(fn)=>{ obStepCtl.current = fn; }}
         onAdvance={(n)=>histWrite("push", { jn: SCREEN.ONBOARD, view: String(n) })}
         onBackStep={()=>histBack(1)}
+        otp={!!(authSt && authSt.phoneLogin) && !onlyLang}
         onDone={(d)=>{
           if(d.lang) setAppLang(d.lang);
           if(!onlyLang){

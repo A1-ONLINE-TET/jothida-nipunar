@@ -12,7 +12,9 @@ import { initializeApp } from "firebase/app";
 import {
   getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider,
   linkWithPopup, signInWithCredential, signOut, deleteUser,
+  RecaptchaVerifier, linkWithPhoneNumber, signInWithPhoneNumber, PhoneAuthProvider,
 } from "firebase/auth";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken as getAppCheckTokenRaw } from "firebase/app-check";
 import {
   getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, arrayUnion,
 } from "firebase/firestore/lite";
@@ -34,6 +36,22 @@ export const firebaseReady = Boolean(cfg.apiKey && cfg.projectId);
 export const app = firebaseReady ? initializeApp(cfg) : null;
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
+
+// ── Firebase App Check (2026-12-06) — reCAPTCHA Enterprise (பின்னணியில், பயனருக்குத் தெரியாது) ──
+// site key பொது (ரகசியம் அல்ல). Google Cloud → reCAPTCHA → Create key (Website; domains: www.sathyaastro.com,
+// sathyaastro.com, jothida-nipunar.pages.dev) → Firebase console → App Check → web app-இல் அதே key பதிவு.
+// key இல்லையேல் App Check அணைந்திருக்கும் (சேவையகம் APP_CHECK = "monitor" — தடுக்காது).
+const APPCHECK_SITE_KEY = import.meta.env.VITE_APPCHECK_SITE_KEY || "";
+let appCheck = null;
+if (app && APPCHECK_SITE_KEY && typeof window !== "undefined") {
+  try { appCheck = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
+  catch (_) { appCheck = null; }
+}
+// API அழைப்புகளின் `X-Firebase-AppCheck` — கிடைக்காவிட்டால் "" (அழைப்பு தொடரும்; enforce நிலையில் சேவையகம் மறுக்கும்)
+export async function appCheckToken() {
+  if (!appCheck) return "";
+  try { const r = await getAppCheckTokenRaw(appCheck, false); return (r && r.token) || ""; } catch (_) { return ""; }
+}
 
 // Every visitor gets an anonymous Firebase user so the app has a valid ID
 // token to call the Worker with — no login screen needed. A user who links
@@ -156,12 +174,70 @@ export async function loadProfilesCloud() {
   } catch (_) { return null; }
 }
 
+// ── கைபேசி எண் OTP உள்நுழைவு (2026-12-06; சேவையகம் worker/src/device-lock.js) ──
+// இந்தச் சாதனத்தின் பெயரில்லாக் கணக்கோடு எண்ணை இணைக்கும் (uid மாறாது — சேமித்த ஜாதகங்கள்/உரிமங்கள் அப்படியே).
+// அந்த எண் ஏற்கனவே வேறு கணக்கு எனில் அந்தக் கணக்குக்கு மாறும் (மேகப் பட்டியல் App.jsx-இல் இணையும்).
+let phoneVerifier = null;
+let phoneConfirm = null;
+export function currentPhone() { return (auth && auth.currentUser && auth.currentUser.phoneNumber) || ""; }
+export function resetPhoneVerifier() {
+  try { if (phoneVerifier) phoneVerifier.clear(); } catch (_) { /* ignore */ }
+  phoneVerifier = null;
+}
+function phoneErr(e) {
+  const c = (e && e.code) || "";
+  if (c === "auth/invalid-verification-code" || c === "auth/missing-verification-code") return "badCode";
+  if (c === "auth/code-expired" || c === "auth/session-expired") return "expired";
+  if (c === "auth/too-many-requests" || c === "auth/quota-exceeded") return "tooMany";
+  if (c === "auth/invalid-phone-number" || c === "auth/missing-phone-number") return "badNumber";
+  if (c === "auth/network-request-failed") return "network";
+  if (c === "auth/operation-not-allowed" || c === "auth/unauthorized-domain" || c === "auth/captcha-check-failed" || c === "auth/invalid-app-credential") return "unavailable";
+  return "failed";
+}
+// e164 = "+919876543210"; containerId = திரையில் உள்ள வெற்று div (மறைந்த reCAPTCHA அங்கே)
+export async function sendPhoneCode(e164, containerId, lang = "ta") {
+  if (!auth) return { ok: false, error: "unavailable" };
+  try {
+    auth.languageCode = lang === "en" || lang === "hi" ? lang : "ta";
+    if (!phoneVerifier) phoneVerifier = new RecaptchaVerifier(auth, containerId, { size: "invisible" });
+    const u = auth.currentUser;
+    phoneConfirm = u && !u.phoneNumber
+      ? await linkWithPhoneNumber(u, e164, phoneVerifier)
+      : await signInWithPhoneNumber(auth, e164, phoneVerifier);
+    return { ok: true };
+  } catch (e) {
+    resetPhoneVerifier();
+    return { ok: false, error: phoneErr(e) };
+  }
+}
+export async function confirmPhoneCode(code) {
+  if (!auth || !phoneConfirm) return { ok: false, error: "expired" };
+  try {
+    await phoneConfirm.confirm(String(code || "").trim());
+  } catch (e) {
+    const c = (e && e.code) || "";
+    if (c === "auth/credential-already-in-use" || c === "auth/account-exists-with-different-credential") {
+      const cred = PhoneAuthProvider.credentialFromError(e);
+      if (!cred) return { ok: false, error: "failed" };
+      try { await signInWithCredential(auth, cred); }
+      catch (e2) { return { ok: false, error: phoneErr(e2) }; }
+      phoneConfirm = null; resetPhoneVerifier();
+      return { ok: true, switched: true, phone: currentPhone() };
+    }
+    return { ok: false, error: phoneErr(e) };
+  }
+  phoneConfirm = null; resetPhoneVerifier();
+  // புதிய ID token-இல் phone_number வர வேண்டும் (சேவையகம் அதைச் சரிபார்க்கும்)
+  try { if (auth.currentUser) await auth.currentUser.getIdToken(true); } catch (_) { /* ignore */ }
+  return { ok: true, switched: false, phone: currentPhone() };
+}
+
 // ── Account: who is signed in ───────────────────────────────────────
 export function accountInfo() {
   const u = auth && auth.currentUser;
-  if (!u) return { ready: false, linked: false, email: "", name: "" };
+  if (!u) return { ready: false, linked: false, email: "", name: "", phone: "" };
   const g = (u.providerData || []).find((p) => p.providerId === "google.com");
-  return { ready: true, linked: !u.isAnonymous && !!g, email: (g && g.email) || u.email || "", name: (g && g.displayName) || u.displayName || "" };
+  return { ready: true, linked: !u.isAnonymous && !!g, email: (g && g.email) || u.email || "", name: (g && g.displayName) || u.displayName || "", phone: u.phoneNumber || "" };
 }
 
 // Is Google sign-in usable from this address? The Firebase project must have

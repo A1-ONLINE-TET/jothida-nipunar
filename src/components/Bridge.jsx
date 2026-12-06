@@ -683,6 +683,14 @@ function AdminPane({ fmtD }) {
               <button className="br-btn ghost" onClick={() => op({ op: "payoutMark", id: p.id, paid: false, ref: window.prompt(t("br.adm.reason")) || "" })}>{t("br.adm.reject")}</button></div></div>
         ))}
       </div>
+      {/* சாதன மாற்றக் கோரிக்கைகள் (ஒரு எண் = ஒரு சாதனம், 2026-12-06) — ஒப்புதல் = பழைய சாதனப் பதிவு நீக்கம்; அடுத்து உள்நுழையும் சாதனம் பதிவாகும் */}
+      {(o.devReqs || []).length > 0 && <div className="br-card" data-br-devreqs><div className="br-sub-h">{t("br.adm.devReqs")} ({o.devReqs.length})</div>
+        {o.devReqs.map((r) => (
+          <div className="br-adm-row" key={r.phone}><b>{r.phone}</b><small>{t("br.adm.devAsked", { date: fmtD(r.at) })}{r.since ? ` · ${t("br.adm.devSince", { date: fmtD(r.since) })}` : ""}</small>
+            <div className="br-astro-foot"><button className="br-btn" data-br-dev-approve onClick={() => { if (window.confirm(t("br.adm.devConfirm", { phone: r.phone }))) op({ op: "devReset", phone: r.phone, approve: true }); }}>{t("br.adm.approve")}</button>
+              <button className="br-btn ghost" onClick={() => op({ op: "devReset", phone: r.phone, approve: false })}>{t("br.adm.reject")}</button></div></div>
+        ))}
+      </div>}
       <div className="br-card"><div className="br-sub-h">{t("br.adm.reports")} ({o.reports.length})</div>
         {o.reports.map((r) => <div className="br-adm-row" key={r.id}><b>{r.reason}</b><small>{fmtD(r.at)} · {r.sid}</small><button className="br-link small" onClick={() => op({ op: "reportDone", id: r.id })}>{t("br.adm.done")}</button></div>)}
       </div>

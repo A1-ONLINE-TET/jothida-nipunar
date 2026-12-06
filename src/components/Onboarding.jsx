@@ -10,10 +10,13 @@
 //   searchPlaces — async (text) → [{ shortLabel, displayName, lat, lon, countryCode }]   (almanac.searchPlacesOSM)
 //   guessZone    — (countryCode, lat, lon) → IANA நேர மண்டலம் அல்லது ""
 //   onDone       — (விவரங்கள்) → செயலி உள்ளே
+//   otp          — true = கைபேசி எண் படி OTP சரிபார்ப்பு (PhoneGate; சேவையகம் PHONE_LOGIN="on" — 2026-12-06)
 // ═══════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Check, MapPin } from "lucide-react";
 import { LANGS, useLang, hasLang } from "../i18n/index.js";
+import PhoneGate from "./PhoneGate.jsx";
+import { currentPhone } from "../firebase.js";
 import "./onboarding.css";
 
 export const ALL_STEPS = ["lang", "name", "phone", "gender", "dob", "time", "place"];
@@ -54,7 +57,7 @@ export function dayPart(h12, min, ampm) {
 }
 
 export default function Onboarding({ steps = ALL_STEPS, initial = {}, searchPlaces, guessZone = () => "", onDone = () => {},
-  registerStep, onAdvance, onBackStep }) {
+  registerStep, onAdvance, onBackStep, otp = false }) {
   const { lang, t, tList, setLang } = useLang();
   const [i, setI] = useState(0);
   const [err, setErr] = useState("");
@@ -96,7 +99,7 @@ export default function Onboarding({ steps = ALL_STEPS, initial = {}, searchPlac
   const check = () => {
     if (step === "lang") return langPicked ? "" : "ob.lang.title";
     if (step === "name") return name.trim().length >= 2 ? "" : "ob.name.err";
-    if (step === "phone") return normalizePhone(phone) ? "" : "ob.phone.err";
+    if (step === "phone") return otp ? (currentPhone() ? "" : "otp.needVerify") : normalizePhone(phone) ? "" : "ob.phone.err";
     if (step === "gender") return gender ? "" : "ob.gender.err";
     if (step === "dob") {
       const now = new Date();
@@ -112,7 +115,7 @@ export default function Onboarding({ steps = ALL_STEPS, initial = {}, searchPlac
   const finish = () => {
     onDone({
       lang: langPicked || lang,
-      name: name.trim(), phone: normalizePhone(phone), gender,
+      name: name.trim(), phone: (otp && currentPhone()) || normalizePhone(phone), gender,
       dob: day && month && yearNum ? `${pad2(day)}.${pad2(month)}.${yearNum}` : "",
       tob: hour ? `${pad2(hour)}:${pad2(Math.max(0, minute))}` : "", sec: second >= 0 ? String(second) : "", ampm: ampm || "AM",
       pob: place.trim(), pobLat: geo ? geo.lat : null, pobLon: geo ? geo.lon : null, pobSource: geo ? geo.source : null, pobTz: geo ? geo.tz : "",
@@ -193,7 +196,10 @@ export default function Onboarding({ steps = ALL_STEPS, initial = {}, searchPlac
             placeholder={t("ob.name.placeholder")} onChange={(e) => { setName(e.target.value); setErr(""); }} onKeyDown={onKey} />
         </>)}
 
-        {step === "phone" && (<>
+        {step === "phone" && otp && (
+          <PhoneGate embedded initialPhone={phone} onVerified={(e164) => { setPhone(e164); setErr(""); if (i < steps.length - 1) { setI(i + 1); onAdvance && onAdvance(i + 1); } else finish(); }} />
+        )}
+        {step === "phone" && !otp && (<>
           <h1 className="ob-title">{t("ob.phone.title")}</h1>
           <p className="ob-hint">{t("ob.phone.hint")}</p>
           <input ref={firstField} className="ob-input ob-num" data-ob-phone value={phone} maxLength={17} inputMode="tel" type="tel" autoComplete="tel" enterKeyHint="next"
@@ -293,12 +299,12 @@ export default function Onboarding({ steps = ALL_STEPS, initial = {}, searchPlac
         {err ? <p className="ob-error" role="alert" data-ob-error>{t(err)}</p> : null}
       </section>
 
-      <footer className="ob-foot">
+      {step === "phone" && otp && !currentPhone() ? null : <footer className="ob-foot">
         <button type="button" className="ob-next" data-ob-next onClick={next}>
           {last && step !== "lang" ? t("common.enter") : t("common.next")}
           <ChevronRight size={20} strokeWidth={2.4} />
         </button>
-      </footer>
+      </footer>}
     </main>
   );
 }

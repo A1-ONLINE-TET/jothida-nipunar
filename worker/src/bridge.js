@@ -71,6 +71,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS refcode (uid TEXT PRIMARY KEY, code TEXT UNIQUE, at INTEGER)`,
   `CREATE TABLE IF NOT EXISTS referral (uid TEXT PRIMARY KEY, referrer TEXT, at INTEGER, rewarded INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS firstpay (uid TEXT PRIMARY KEY, at INTEGER)`,
+  // ஒரு கைபேசி எண் = ஒரு சாதனம் (2026-12-06; worker/src/device-lock.js) — எண் (E.164) → முதலில் பதிவான சாதனம்; மாற்றக் கோரிக்கை → நிர்வாகி ஒப்புதல்
+  `CREATE TABLE IF NOT EXISTS devlock (phone TEXT PRIMARY KEY, device TEXT, uid TEXT, at INTEGER, seen INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS devreq (phone TEXT PRIMARY KEY, device TEXT, uid TEXT, note TEXT, at INTEGER)`,
 ];
 
 const ACTIVE = new Set(["requested", "active"]);
@@ -414,6 +417,29 @@ export class BridgeHub {
         return r;
       }
       case "balance": return { balance: this.bal(uid) };
+      // ── சாதனப் பூட்டு (Worker மட்டும்; device-lock.js) ──
+      case "_dev": {
+        if (!id.internal) fail("forbidden", 403);
+        const phone = clip(b.phone, 20), device = clip(b.device, 64);
+        if (!/^\+\d{8,15}$/.test(phone) || !/^[a-f0-9]{32}$/.test(device)) fail("bad device");
+        if (b.op === "check") {
+          return this.tx(() => {
+            const row = this.one("SELECT * FROM devlock WHERE phone=?", phone);
+            if (!row) { this.run("INSERT INTO devlock(phone, device, uid, at, seen) VALUES(?,?,?,?,?)", phone, device, uid, t, t); return { state: "new" }; }
+            if (row.device === device) { this.run("UPDATE devlock SET uid=?, seen=? WHERE phone=?", uid, t, phone); return { state: "ok" }; }
+            const rq = this.one("SELECT device FROM devreq WHERE phone=?", phone);
+            return { state: "locked", at: row.at, requested: !!(rq && rq.device === device) };
+          });
+        }
+        if (b.op === "request") {
+          const row = this.one("SELECT device FROM devlock WHERE phone=?", phone);
+          if (!row || row.device === device) return { requested: false };
+          this.run("INSERT INTO devreq(phone, device, uid, note, at) VALUES(?,?,?,?,?) ON CONFLICT(phone) DO UPDATE SET device=excluded.device, uid=excluded.uid, note=excluded.note, at=excluded.at",
+            phone, device, uid, clip(b.note, 200), t);
+          return { requested: true };
+        }
+        fail("bad op");
+      }
       // பணப்பையிலிருந்து பொருள் வாங்கல் — Worker மட்டும் (தொகை சேவையக விலை அட்டவணையிலிருந்து); ref ஒருமுறை மட்டும்
       case "_spend": {
         if (!id.internal) fail("forbidden", 403);
@@ -564,6 +590,8 @@ export class BridgeHub {
           this.run("DELETE FROM block WHERE user=?", uid);
           this.run("DELETE FROM ticket WHERE uid=?", uid);
           this.run("DELETE FROM refcode WHERE uid=?", uid);
+          this.run("DELETE FROM devlock WHERE uid=?", uid);   // பதிவான சாதனத்திலிருந்தே நீக்குகிறார் — அடுத்த உள்நுழைவு மீண்டும் பதியும்
+          this.run("DELETE FROM devreq WHERE uid=?", uid);
           this.run("UPDATE astro SET status='deleted', online=0, bio='', payout_info='', email='', note='பயனர் தரவை நீக்கினார்', updated=? WHERE uid=?", t, uid);
         });
         return { ok: true, balance: this.bal(uid) };
@@ -648,6 +676,7 @@ export class BridgeHub {
           payouts: this.q("SELECT p.*, a.name AS name FROM payout p LEFT JOIN astro a ON a.uid=p.astro WHERE p.status='requested' ORDER BY p.req"),
           reports: this.q("SELECT r.*, s.astro AS astro, s.user AS user FROM report r LEFT JOIN sess s ON s.id=r.sid WHERE r.done=0 ORDER BY r.at DESC LIMIT 50"),
           active: this.q("SELECT * FROM sess WHERE status IN ('requested','active')").map((s) => this.sessView(s, "admin")),
+          devReqs: this.q("SELECT r.phone, r.note, r.at, l.at AS since, l.seen AS seen FROM devreq r LEFT JOIN devlock l ON l.phone=r.phone ORDER BY r.at"),
         };
       }
       case "decide": {
@@ -678,6 +707,12 @@ export class BridgeHub {
         const uid = clip(b.uid, 128); const amt = intIn(b.amount, 1, 10_000_000);
         if (!uid || amt === null) fail("bad grant");
         return { balance: this.tx(() => this.move(uid, amt, "bonus", "admin", clip(b.note, 100) || "நிர்வாக வரவு")) };
+      }
+      // சாதன மாற்றம் ஒப்புதல்: பழைய பதிவு நீக்கம் → அந்த எண் அடுத்து உள்நுழையும் சாதனமே பதிவாகும். மறுப்பு: கோரிக்கை மட்டும் நீக்கம்.
+      case "devReset": {
+        const phone = clip(b.phone, 20); if (!phone) fail("bad phone");
+        this.tx(() => { if (b.approve !== false) this.run("DELETE FROM devlock WHERE phone=?", phone); this.run("DELETE FROM devreq WHERE phone=?", phone); });
+        return { ok: true };
       }
       case "reportDone": { this.run("UPDATE report SET done=1 WHERE id=?", intIn(b.id, 1, 1e12) || 0); return { ok: true }; }
       default: fail("bad op");
@@ -733,6 +768,8 @@ export function identityOf(env, user) {
   const google = fb.sign_in_provider === "google.com" || !!(fb.identities && fb.identities["google.com"]);
   return { uid: user.sub, email: user.email || "", verified: !!user.email_verified, provider: google ? "google.com" : (fb.sign_in_provider || ""), admin: isBridgeAdmin(env, user) };
 }
+// device-lock.js-க்கு (சாதனப் பூட்டு) — பாலம் இல்லாத சூழலில் null (வாயில் தடுக்காது)
+export function hubCaller(env) { return bridgeEnabled(env) ? (action, id, body) => callHub(env, action, id, body) : async () => null; }
 async function callHub(env, action, id, body) {
   const res = await hub(env).fetch("https://hub/rpc", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, id, body }) });
   const j = await res.json().catch(() => ({ ok: false, error: "server" }));

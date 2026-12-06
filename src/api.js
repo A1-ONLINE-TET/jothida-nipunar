@@ -5,7 +5,8 @@
 // Firebase ID token, and results are date-revived (Worker JSON turns
 // Date objects into ISO strings — we turn them back).
 // ═══════════════════════════════════════════════════════════════════
-import { getIdToken } from "./firebase.js";
+import { getIdToken, appCheckToken } from "./firebase.js";
+import { deviceId } from "./device.js";
 import { licenseTokens } from "./license.js";
 import { getLang } from "./i18n/index.js";
 
@@ -45,8 +46,22 @@ export function reviveDates(v) {
   return v;
 }
 
+// எல்லா அழைப்பிலும்: சாதன அடையாளம் (ஒரு எண் = ஒரு சாதனம்) + App Check token (2026-12-06)
+async function extraHeaders() {
+  const ac = await appCheckToken();
+  return { "X-Device-Id": deviceId(), ...(ac ? { "X-Firebase-AppCheck": ac } : {}) };
+}
+// சேவையகம் "சரிபார்த்த எண் தேவை" (401 phone_required) / "வேறு சாதனத்தில் பதிவு" (423) சொன்னால் — App.jsx OTP / பூட்டுத் திரையைக் காட்டும்
+function authSignal(status, err) {
+  try {
+    if (status === 401 && (err === "phone_required" || err === "device_required")) window.dispatchEvent(new Event("jn-phone-required"));
+    else if (status === 423) window.dispatchEvent(new Event("jn-device-locked"));
+  } catch (_) { /* ignore */ }
+}
+
 async function post(path, body) {
   const token = await getIdToken();
+  const xh = await extraHeaders();
   // 2026-12-02: வாங்கிய உரிமங்களின் token-கள் எல்லா அழைப்பிலும் `lic` ஆக — கட்டணப் பகுதிகளை சேவையகம் அதன் வழியே திறக்கும்
   const lic = licenseTokens();
   const res = await fetch(BASE + path, {
@@ -55,12 +70,14 @@ async function post(path, body) {
       "Content-Type": "application/json",
       ...(token ? { Authorization: "Bearer " + token } : {}),
       "X-Access-Code": accessCode(),
+      ...xh,
     },
     body: JSON.stringify({ ...(body || {}), ...(lic.length ? { lic } : {}) }),
   });
   if (res.status === 403) { onAccessDenied(); throw new Error("access denied"); }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
+    authSignal(res.status, err.error);
     const e = new Error(err.error || `HTTP ${res.status}`); e.status = res.status; e.locked = !!err.locked; throw e;
   }
   return res.json();
@@ -69,12 +86,17 @@ async function post(path, body) {
 async function get(path) {
   const token = await getIdToken();
   const res = await fetch(BASE + path, {
-    headers: { ...(token ? { Authorization: "Bearer " + token } : {}), "X-Access-Code": accessCode() },
+    headers: { ...(token ? { Authorization: "Bearer " + token } : {}), "X-Access-Code": accessCode(), ...(await extraHeaders()) },
   });
   if (res.status === 403) { onAccessDenied(); throw new Error("access denied"); }
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) { const err = await res.json().catch(() => ({})); authSignal(res.status, err.error); throw new Error(`HTTP ${res.status}`); }
   return res.json();
 }
+
+// OTP உள்நுழைவு நிலை: {phoneLogin, device: off|ok|new|locked|phone_required|device_required|unchecked, phone (மறைத்தது), since, requested, appCheck}
+export async function apiAuthStatus() { return post("/api/auth/status", {}); }
+// வேறு சாதனத்தில் பதிவான எண் — சாதன மாற்றக் கோரிக்கை (நிர்வாகி ஒப்புதல் பின்) → {requested}
+export async function apiDeviceRequest(note = "") { return post("/api/auth/device-request", { note }); }
 
 // Full birth report — replaces the client's old runAllEngines pipeline.
 export async function apiCompute(birth) {

@@ -38,6 +38,21 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 # Firebase project that mints the ID tokens (public, not a secret).
 FIREBASE_PROJECT_ID = "jothidar-d1c8c"
+# App Check tokens are issued for the project NUMBER and the web app ID (public, not secrets).
+FIREBASE_PROJECT_NUMBER = "120041380116"
+FIREBASE_APP_ID = "1:120041380116:web:31d9f926683fd37bd40a01"
+
+# ── Firebase App Check (worker/src/appcheck.js, 2026-12-06) ──
+# "off" | "monitor" (சரிபார்த்து /api/auth/status-இல் காட்டும், தடுக்காது) | "enforce" (செல்லாத/இல்லாத token → 401).
+# client-இல் reCAPTCHA Enterprise site key (src/firebase.js APPCHECK_SITE_KEY) வைத்து, Firebase console-இல் சரிபார்த்த
+# அழைப்புகள் ~100% ஆன பின் மட்டும் "enforce".
+APP_CHECK = "monitor"
+
+# ── கைபேசி எண் OTP உள்நுழைவு + ஒரு எண் = ஒரு சாதனம் (worker/src/device-lock.js, 2026-12-06) ──
+# "on" = எல்லா API அழைப்புக்கும் சரிபார்த்த கைபேசி எண் (Firebase Phone Auth) + பதிவான சாதனம் கட்டாயம்.
+# முன்தேவை (Firebase console): Authentication → Sign-in method → Phone இயக்கம் + Blaze திட்டம் + Authorized domains.
+# அதுவரை "off" — இல்லையேல் யாரும் உள்நுழைய முடியாது.
+PHONE_LOGIN = "off"
 
 # Comma-separated list of allowed browser origins (NO trailing slash).
 # Only these sites may call the API. Add your production domain(s).

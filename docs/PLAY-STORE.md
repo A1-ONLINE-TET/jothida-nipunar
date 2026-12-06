@@ -141,7 +141,8 @@ AI ஜோதிட உதவியாளர்
 | Data type | Collected | Shared | Optional? | Purpose |
 |---|---|---|---|---|
 | Personal info → **Name** | Yes | No | Required (ஜாதகத்துக்கு) | App functionality |
-| Personal info → **Phone number** | Yes | No | Required | App functionality (ஆதரவுத் தொடர்பு) |
+| Personal info → **Phone number** | Yes | No | Required | App functionality, Account management, Fraud prevention/security (2026-12-06: OTP உள்நுழைவு — Firebase Authentication SMS அனுப்பும்; ஒரு எண் = ஒரு சாதனம்) |
+| Device or other IDs (செயலியே உருவாக்கும் சீரற்ற சாதனக் குறி `jn_device` — IMEI/விளம்பர எண் அல்ல) | Yes | No | Required | Fraud prevention/security, Account management (ஒரு எண் = ஒரு சாதனம்) |
 | Personal info → **Email address** | Yes | No | Optional (Google இணைத்தால் மட்டும்) | Account management |
 | Personal info → **User IDs** | Yes | No | Required | App functionality, Account management |
 | Personal info → **Other info** (பிறந்த தேதி, நேரம், ஊர், பாலினம்) | Yes | No | Required | App functionality |
@@ -152,7 +153,8 @@ AI ஜோதிட உதவியாளர்
 | Personal info → **Other info** (ஜோதிடர் மட்டும்: யுபிஐ முகவரி — பணம் செலுத்த) | Yes | No | Optional | App functionality |
 
 - சேகரிக்காதவை: Location, Health and fitness, Photos/Videos, Audio recordings, Files, Calendar, Contacts,
-  App activity, Web browsing, App info and performance (crash/diagnostics SDK இல்லை), Device or other IDs.
+  App activity, Web browsing, App info and performance (crash/diagnostics SDK இல்லை). (Device or other IDs — 2026-12-06 முதல் சேகரிக்கப்படுகிறது; மேலே அட்டவணை.)
+- Firebase App Check (reCAPTCHA Enterprise) — செயலி உண்மையானதா என்ற சரிபார்ப்பு; Google-இன் service provider செயலாக்கம் — Data safety-இல் தனி வகை இல்லை (Fraud prevention).
 - "Shared = No" என்பதன் அடிப்படை: Firebase, Cloudflare, AI வழங்குநர் (Gemini/Claude), OpenStreetMap, WhatsApp அறிவிப்புச் சேவை
   (CallMeBot — கருத்து/புகார் உரை மட்டும்) ஆகியவை நம் சார்பாகத்
   தரவைச் செயலாக்கும் *service providers*; Play-இன் வரையறையில் அது "sharing" அல்ல. இந்த வழங்குநர்கள் தனியுரிமைக்

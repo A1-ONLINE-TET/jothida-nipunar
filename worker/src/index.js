@@ -24,7 +24,9 @@ import { buildFullReportDoc } from "./report-doc.js";
 import { pushStatus, pushSubscribe, pushUnsubscribe, sendScheduled } from "./push.js";
 import { waStatus, waSubscribe, waUpdate, waUnsubscribe, sendWaDaily, sendWaReminders, waWebhookVerify, waSignatureOk, waWebhookHandle } from "./wa-daily.js";
 import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.js";
-import { BridgeHub, handleBridge, bridgeSocket, iceServers, chargeFor, undoCharge } from "./bridge.js";
+import { BridgeHub, handleBridge, bridgeSocket, iceServers, chargeFor, undoCharge, hubCaller } from "./bridge.js";
+import { appCheckGate, appCheckMode } from "./appcheck.js";
+import { phoneLoginOn, deviceGate, checkDevice, deviceIdOf, maskPhone } from "./device-lock.js";
 export { BridgeHub }; // Durable Object class — wrangler.toml [[durable_objects.bindings]] BRIDGE
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NEED_CAT } from "./ask.js";
 import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
@@ -81,7 +83,7 @@ function corsHeaders(env, origin) {
   const h = {
     "Vary": "Origin",
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Access-Code",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Access-Code, X-Firebase-AppCheck, X-Device-Id",
     "Access-Control-Max-Age": "86400",
   };
   if (allow) h["Access-Control-Allow-Origin"] = allow;
@@ -309,6 +311,7 @@ export default {
       try { user = await authUser(request, env); }
       catch (_) { return json(env, origin, { error: "unauthorized" }, 401); }
 
+
       // ── rate limit ──
       // பொது வரம்பு தாராளம்: ஒரு ஜாதகம் திறப்பதே பல அழைப்புகள்; கைபேசி இணைய நிறுவனங்களில் பலர் ஒரே IP-ஐப் பகிர்கின்றனர்
       // (CGNAT) — குறுகிய IP வரம்பு உண்மைப் பயனர்களைத் தடுத்துவிடும். செலவுள்ள AI அழைப்புகளுக்கு மட்டும் இறுக்கமான வரம்பு.
@@ -324,6 +327,32 @@ export default {
       if (AI_PATHS.includes(url.pathname) && !(await rateLimit(env, `ai:${user.sub}`, 40, 3600))) {
         return json(env, origin, { error: "rate limited" }, 429);
       }
+
+      // ── Firebase App Check (worker/src/appcheck.js; APP_CHECK = off | monitor | enforce) ──
+      const appCheck = await appCheckGate(env, request);
+      if (appCheck.block) return json(env, origin, { error: "app_check" }, 401);
+
+      // ── /api/auth/status — OTP உள்நுழைவு இயக்கத்தில் உள்ளதா, இந்தச் சாதனம் இந்த எண்ணுக்குப் பதிவானதா (முதல் சரிபார்த்த அழைப்பு பதியும்) ──
+      if (url.pathname === "/api/auth/status") {
+        const on = phoneLoginOn(env);
+        const d = on ? await checkDevice(user, deviceIdOf(request), hubCaller(env)) : { state: "off", phone: user.phone_number || "" };
+        return json(env, origin, { phoneLogin: on, device: d.state, phone: d.phone ? maskPhone(d.phone) : "", since: d.at || null,
+          requested: !!d.requested, appCheck: appCheck.state, appCheckMode: appCheckMode(env) });
+      }
+      // ── /api/auth/device-request {note} — வேறு சாதனத்தில் பதிவான எண்: சாதன மாற்றக் கோரிக்கை (நிர்வாகி ஒப்புதல் பின் மட்டும் மாற்றம்) ──
+      if (url.pathname === "/api/auth/device-request") {
+        if (!phoneLoginOn(env)) return json(env, origin, { error: "off" }, 409);
+        const d = await checkDevice(user, deviceIdOf(request), hubCaller(env));
+        if (d.state !== "locked") return json(env, origin, { requested: false, device: d.state });
+        const body = await request.json().catch(() => ({}));
+        const res = await hubCaller(env)("_dev", { uid: user.sub, internal: true }, { op: "request", phone: d.phone, device: deviceIdOf(request), note: clampStr(body && body.note, 200) });
+        const requested = !!(res && res.j && res.j.ok && res.j.r && res.j.r.requested);
+        if (requested && !d.requested) await notifyOwner(env, { kind: "alert", comment: `சாதன மாற்றக் கோரிக்கை: ${maskPhone(d.phone)} — கணக்கு › ஜோதிடர் மேசை › நிர்வாகம்` }).catch(() => {});
+        return json(env, origin, { requested });
+      }
+      // ── ஒரு எண் = ஒரு சாதனம் (worker/src/device-lock.js; PHONE_LOGIN = "on" ஆனால் மட்டும்) ──
+      const lockOut = await deviceGate(env, user, request, url.pathname, hubCaller(env));
+      if (lockOut) return json(env, origin, lockOut.json, lockOut.status);
 
       // ── /api/geocode?q= (proxy so the client never hits Nominatim directly) ──
       if (url.pathname === "/api/geocode" && request.method === "GET") {
