@@ -132,3 +132,8 @@ h2,h3{line-height:1.4}
 .lg-row{display:flex;flex-wrap:wrap;gap:8px}
 .lg-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:#fff}
 .lg-chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* மனமும் ஜோதிடமும் — உளவியல் பெட்டி (ஒவ்வொரு பாடத்திலும்) */
+.mind{background:#f4f1fa;border-left:5px solid #5b4b8a;border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(27,58,107,.05)}
+.mind h2{margin:0 0 8px;font-size:18px;color:#4a3b78}
+.mind p{margin:6px 0}
