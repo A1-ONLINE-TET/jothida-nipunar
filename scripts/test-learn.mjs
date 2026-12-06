@@ -45,6 +45,7 @@ for (const l of lessons) {
   for (const k of ["title", "short", "whyShort", "why", "body"]) ok(typeof l[k] === "string" && l[k].trim().length > 10, `${tag}: ${k}`);
   ok(Array.isArray(l.learn) && l.learn.length >= 3, `${tag}: learn ≥3`);
   ok(Array.isArray(l.recap) && l.recap.length >= 4, `${tag}: recap ≥4`);
+  ok(typeof l.mind === "string" && l.mind.replace(/<[^>]+>/g, "").length >= 120, `${tag}: "மனமும் ஜோதிடமும்" பெட்டி (≥120 எழுத்து)`);
   ok(l.why.replace(/<[^>]+>/g, "").length >= 200, `${tag}: "ஏன் தேவை" விரிவாக (≥200 எழுத்து)`);
   ok(Number.isInteger(l.stage) && l.stage >= 0 && l.stage < STAGES.length, `${tag}: stage`);
   ok(Array.isArray(l.quiz) && l.quiz.length === 5, `${tag}: 5 கேள்விகள்`);
@@ -75,6 +76,7 @@ const idx = readFileSync(join(ROOT, "public", "learn", "index.html"), "utf8");
 ok((idx.match(/data-learn-lesson=/g) || []).length === lessons.length, "முதல் பக்கம்: எல்லாப் பாடங்களும்");
 ok(!visible(idx).match(/[A-Za-z]{2,}/), "முதல் பக்கம்: ஆங்கில எழுத்து இல்லை");
 ok(existsSync(join(ROOT, "public", "learn", "img", "cover.webp")) && idx.includes("/learn/img/cover.webp"), "முதல் பக்கம்: தலைப்புப் படம்");
+ok(/data-learn-mindset/.test(idx), "முதல் பக்கம்: கற்கும் மனநிலை பகுதி");
 const sm = readFileSync(join(ROOT, "public", "sitemap.xml"), "utf8");
 ok((sm.match(/<loc>/g) || []).length === lessons.length + 2, "sitemap: எல்லாப் பக்கங்களும்");
 
