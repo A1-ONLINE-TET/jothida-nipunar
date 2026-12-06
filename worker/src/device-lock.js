@@ -18,7 +18,7 @@ export const phoneLoginOn = (env) => String((env && env.PHONE_LOGIN) || "").toLo
 // சரிபார்த்த எண் இல்லாமலும் அழைக்கக்கூடியவை: நிலை அறிதல், சாதன மாற்றக் கோரிக்கை, OTP அனுப்பு/சரிபார், முகப்பின் பொது வானியல் எண்கள்
 export const OPEN_PATHS = new Set([
   "/api/auth/status", "/api/auth/device-request",
-  "/api/auth/otp-send", "/api/auth/otp-verify", "/api/auth/otp-resend",
+  "/api/auth/otp-config", "/api/auth/otp-verify",
   "/api/eph-grid",
 ]);
 

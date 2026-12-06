@@ -27,7 +27,7 @@ import { buildBirthPrompt, buildDailyPrompt, currentDashaInfo } from "./prompt.j
 import { BridgeHub, handleBridge, bridgeSocket, iceServers, chargeFor, undoCharge, hubCaller } from "./bridge.js";
 import { appCheckGate, appCheckMode } from "./appcheck.js";
 import { phoneLoginOn, deviceGate, checkDevice, deviceIdOf, maskPhone, phoneOf } from "./device-lock.js";
-import { otpConfigured, sendOtp, verifyOtp, resendOtp, normalizeMobile } from "./otp.js";
+import { otpConfigured, otpClientConfig, verifyWidgetToken } from "./otp.js";
 export { BridgeHub }; // Durable Object class — wrangler.toml [[durable_objects.bindings]] BRIDGE
 import { classifyQuestion, buildAskAnswer, topicLabel, isFullReadingQuestion, NEED_CAT } from "./ask.js";
 import { detectSubtopic, detectPeriod, isNowHardQuestion, SUBTOPIC_CAT } from "./subtopics.js";
@@ -351,27 +351,19 @@ export default {
         if (requested && !d.requested) await notifyOwner(env, { kind: "alert", comment: `சாதன மாற்றக் கோரிக்கை: ${maskPhone(d.phone)} — கணக்கு › ஜோதிடர் மேசை › நிர்வாகம்` }).catch(() => {});
         return json(env, origin, { requested });
       }
-      // ── கைபேசி எண் OTP (MSG91 வழியே; worker/src/otp.js) — அனுப்பு / சரிபார் / மீண்டும் ──
-      // இந்த மூன்றும் OPEN_PATHS-இல் (சரிபார்ப்புக்கு முன் அழைக்கப்படும்); எண்/IP வாரியாக வரம்பு.
-      if (url.pathname === "/api/auth/otp-send" || url.pathname === "/api/auth/otp-resend") {
-        if (!otpConfigured(env)) return json(env, origin, { error: "otp_unavailable" }, 503);
-        const body = await request.json().catch(() => ({}));
-        const e164 = clampStr(body && body.mobile, 20);
-        const mobile = normalizeMobile(e164);
-        if (!mobile) return json(env, origin, { error: "badNumber" }, 400);
-        if (!(await rateLimit(env, `otp:send:${mobile}`, 5, 3600))) return json(env, origin, { error: "tooMany" }, 429);
-        if (!local && !(await rateLimit(env, `otp:ip:${ip}`, 20, 3600))) return json(env, origin, { error: "tooMany" }, 429);
-        const r = url.pathname === "/api/auth/otp-resend" ? await resendOtp(env, e164) : await sendOtp(env, e164);
-        return json(env, origin, r.ok ? { ok: true } : { error: r.error }, r.ok ? 200 : (r.error === "otp_unavailable" ? 503 : 400));
+      // ── கைபேசி எண் OTP (MSG91 Widget; worker/src/otp.js) — அமைப்பு + access-token சரிபார் ──
+      // SMS அனுப்பு/சரிபார் உலாவியில் widget வழியே; சேவையகம் இறுதி access-token-ஐ மட்டும் MSG91-இடம் சரிபார்க்கும்.
+      if (url.pathname === "/api/auth/otp-config") {
+        // widgetId + tokenAuth (client-public) — உலாவி widget-ஐ ஏற்ற. secret எதுவும் இல்லை.
+        const c = otpClientConfig(env);
+        return json(env, origin, c ? { ok: true, ...c } : { ok: false });
       }
       if (url.pathname === "/api/auth/otp-verify") {
         if (!otpConfigured(env)) return json(env, origin, { error: "otp_unavailable" }, 503);
+        if (!(await rateLimit(env, `otp:vf:${user.sub}`, 12, 600))) return json(env, origin, { error: "tooMany" }, 429);
+        if (!local && !(await rateLimit(env, `otp:ip:${ip}`, 40, 3600))) return json(env, origin, { error: "tooMany" }, 429);
         const body = await request.json().catch(() => ({}));
-        const e164 = clampStr(body && body.mobile, 20);
-        const mobile = normalizeMobile(e164);
-        if (!mobile) return json(env, origin, { error: "badNumber" }, 400);
-        if (!(await rateLimit(env, `otp:vf:${mobile}`, 10, 600))) return json(env, origin, { error: "tooMany" }, 429);
-        const r = await verifyOtp(env, e164, clampStr(body && body.otp, 10));
+        const r = await verifyWidgetToken(env, clampStr(body && body.token, 4096));
         if (r.ok) return json(env, origin, { ok: true, token: r.token });
         return json(env, origin, { error: r.error }, r.error === "otp_unavailable" ? 503 : 400);
       }

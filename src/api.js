@@ -98,10 +98,9 @@ export async function apiAuthStatus() { return post("/api/auth/status", {}); }
 // வேறு சாதனத்தில் பதிவான எண் — சாதன மாற்றக் கோரிக்கை (நிர்வாகி ஒப்புதல் பின்) → {requested}
 export async function apiDeviceRequest(note = "") { return post("/api/auth/device-request", { note }); }
 
-// கைபேசி எண் OTP (MSG91; worker/src/otp.js). send/resend → {ok}|{error}; verify → {ok, token}|{error}
-export async function apiOtpSend(mobile) { return post("/api/auth/otp-send", { mobile }); }
-export async function apiOtpResend(mobile) { return post("/api/auth/otp-resend", { mobile }); }
-export async function apiOtpVerify(mobile, otp) { return post("/api/auth/otp-verify", { mobile, otp }); }
+// கைபேசி எண் OTP (MSG91 Widget; worker/src/otp.js). config → {ok, widgetId, token}; verify(access-token) → {ok, token}
+export async function apiOtpConfig() { return post("/api/auth/otp-config", {}); }
+export async function apiOtpVerify(token) { return post("/api/auth/otp-verify", { token }); }
 
 // Full birth report — replaces the client's old runAllEngines pipeline.
 export async function apiCompute(birth) {

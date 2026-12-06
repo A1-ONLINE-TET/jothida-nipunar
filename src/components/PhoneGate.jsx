@@ -1,7 +1,8 @@
 // ═══════════════════════════════════════════════════════════════════
 // கைபேசி எண் சரிபார்ப்பு (OTP) + சாதனப் பூட்டுத் திரை (2026-12-06 — உரிமையாளர்: "ஒருவருக்கு ஒரு மொபைல் எண், OTP, சிங்கிள் டிவைஸ் மட்டும்").
-//   எண் → சரிபார்ப்பு எண் (SMS = MSG91; சேவையகம் worker/src/otp.js) → வெற்றி எனில் சேவையகம் தரும் custom token-உடன்
-//   signInCustom (அந்த எண்ணுக்கான நிலையான uid) → சேவையகத்தில் சாதனப் பதிவு (/api/auth/status).
+//   எண் → சரிபார்ப்பு எண் (SMS = MSG91 widget, உலாவியில்; src/msg91.js) → verifyOtp தரும் access-token
+//   → சேவையகம் (worker/src/otp.js) MSG91-இடம் மீண்டும் சரிபார்த்து custom token தரும் → signInCustom
+//   (அந்த எண்ணுக்கான நிலையான uid) → சேவையகத்தில் சாதனப் பதிவு (/api/auth/status).
 //   அந்த எண் வேறு சாதனத்தில் பதிவாகியிருந்தால் → பூட்டுத் திரை: மாற்றக் கோரிக்கை (நிர்வாகி ஒப்புதல்) / வேறு எண்.
 // props: embedded (நுழைவுப் பக்கத்தின் ஒரு படியாக — தலைப்பு/சின்னம் இல்லாமல்), initialPhone, startLocked, onVerified(e164)
 // ═══════════════════════════════════════════════════════════════════
@@ -10,7 +11,8 @@ import { Check, ShieldCheck } from "lucide-react";
 import { useLang } from "../i18n/index.js";
 import { normalizePhone } from "./Onboarding.jsx";
 import { currentPhone, signOutToAnonymous, signInCustom } from "../firebase.js";
-import { apiAuthStatus, apiDeviceRequest, apiOtpSend, apiOtpResend, apiOtpVerify } from "../api.js";
+import { apiAuthStatus, apiDeviceRequest, apiOtpVerify } from "../api.js";
+import { otpSend, otpResend, otpVerify } from "../msg91.js";
 import "./onboarding.css";
 
 const RESEND_S = 30;
@@ -62,16 +64,18 @@ export default function PhoneGate({ embedded = false, initialPhone = "", startLo
     const e164 = normalizePhone(phone);
     if (!e164) { setErr("ob.phone.err"); return; }
     setBusy(true); setErr("");
-    try { await (resend ? apiOtpResend(e164) : apiOtpSend(e164)); }
-    catch (e) { setBusy(false); setErr(`otp.err.${errKey(e)}`); return; }
+    const r = resend ? await otpResend() : await otpSend(e164);
     setBusy(false);
-    setPhone(e164); setCode(""); setStage("code"); setWait(RESEND_S);
+    if (!r.ok) { setErr(`otp.err.${r.error || "failed"}`); return; }
+    setPhone(e164); if (!resend) setCode(""); setStage("code"); setWait(RESEND_S);
   };
   const verify = async () => {
     if (!/^\d{4,6}$/.test(code)) { setErr("otp.err.badCode"); return; }
     setBusy(true); setErr("");
+    const v = await otpVerify(code);           // MSG91 widget → access-token
+    if (!v.ok) { setBusy(false); setErr(`otp.err.${v.error || "badCode"}`); return; }
     let token = "";
-    try { const r = await apiOtpVerify(phone, code); token = (r && r.token) || ""; }
+    try { const r = await apiOtpVerify(v.token); token = (r && r.token) || ""; }  // சேவையகம் access-token-ஐ சரிபார் → Firebase custom token
     catch (e) { setBusy(false); setErr(`otp.err.${errKey(e)}`); return; }
     const si = await signInCustom(token, phone);
     if (!si.ok) { setBusy(false); setErr(`otp.err.${si.error || "failed"}`); return; }

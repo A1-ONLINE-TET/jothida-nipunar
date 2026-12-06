@@ -1,42 +1,45 @@
 // ═══════════════════════════════════════════════════════════════════
-// கைபேசி எண் சரிபார்ப்பு (OTP) — MSG91 வழியே (2026-12-06 — உரிமையாளர்: "நம் அப்ளிகேஷனில்
-// SMS அனுப்ப MSG91 பயன்படுத்துகிறேன்"). Firebase-இன் சொந்த SMS அல்ல.
+// கைபேசி எண் சரிபார்ப்பு (OTP) — MSG91 OTP Widget வழியே (2026-12-06 — உரிமையாளர்: SMS = MSG91,
+// இருக்கும் LOGINOTP widget-ஐப் பயன்படுத்து). Firebase-இன் சொந்த SMS அல்ல.
 // ───────────────────────────────────────────────────────────────────
 // பாய்வு:
-//   1. பயனர் எண்ணை உள்ளிடுகிறார் → /api/auth/otp-send → MSG91 OTP SMS அனுப்பும்.
-//   2. பயனர் சரிபார்ப்பு எண்ணை உள்ளிடுகிறார் → /api/auth/otp-verify → MSG91-இடம் சரிபார்ப்பு →
-//      வெற்றி எனில் சேவையகம் Firebase custom token-ஐ (phone claim-உடன்) உருவாக்கித் தரும்.
-//   3. செயலி signInWithCustomToken அழைக்கும் → அந்த எண்ணுக்கான **நிலையான uid** (phoneUid)
-//      உள்நுழைவு — சாதனம் மாறினாலும் (நிர்வாகி ஒப்புதல் பின்) அதே கணக்கு, சேமித்த ஜாதகம்/உரிமம் அப்படியே.
+//   1. உலாவி MSG91 widget (otp-provider.js) ஏற்றி — widgetId + tokenAuth-உடன் — OTP அனுப்பி/சரிபார்க்கிறது
+//      (SMS = MSG91; UI நமது சொந்தத் தமிழ்த் திரை, headless `exposeMethods`). வெற்றி எனில் widget ஒரு
+//      **access-token** (கையொப்பமிட்ட JWT) தரும்.
+//   2. உலாவி அந்த access-token-ஐ /api/auth/otp-verify-க்கு அனுப்புகிறது.
+//   3. சேவையகம் MSG91-இடம் `verifyAccessToken` (authkey) வழியே அதைச் சரிபார்த்து **உண்மையான எண்ணைப்**
+//      பெறுகிறது (உலாவி சொல்வதை நம்பாமல்) → அந்த எண்ணுக்கான **நிலையான uid** (phoneUid)-க்கு Firebase
+//      custom token (phone claim) உருவாக்கித் தருகிறது.
+//   4. உலாவி signInWithCustomToken அழைக்கும் — சாதனம் மாறினாலும் (நிர்வாகி ஒப்புதல் பின்) அதே கணக்கு.
 // சாதனப் பூட்டு (ஒரு எண் = ஒரு சாதனம்) device-lock.js-இல் தனியே (மாறவில்லை).
 //
-// MSG91 API (v5):
-//   அனுப்பு : POST control.msg91.com/api/v5/otp?template_id&mobile&otp_length  (header authkey)
-//   சரிபார் : GET  control.msg91.com/api/v5/otp/verify?mobile&otp              (header authkey)
-//   மீண்டும் : GET  control.msg91.com/api/v5/otp/retry?mobile&retrytype=text    (header authkey)
-//   mobile = நாட்டுக் குறியீடு + எண், + இல்லாமல் (எ.கா. 919876543210). இந்தியாவில் DLT template (##OTP##) தேவை.
+// MSG91 Widget:
+//   client : verify.msg91.com/otp-provider.js → initSendOTP({widgetId, tokenAuth, exposeMethods:true})
+//            → window.sendOtp / verifyOtp / retryOtp → verifyOtp வெற்றி = access-token
+//   server : POST control.msg91.com/api/v5/widget/verifyAccessToken  body {authkey, "access-token"}
+//            → {type:"success", message:"<எண், நாட்டுக்குறியுடன்>"}
 //
 // சேவையக ரகசியங்கள் (Cloudflare Worker secrets):
-//   MSG91_AUTHKEY, MSG91_TEMPLATE_ID  — MSG91 panel
-//   FIREBASE_SA                        — Firebase service account JSON (custom token கையொப்பம்)
-//   விருப்பம்: MSG91_OTP_LENGTH (இயல்பு 6), MSG91_OTP_EXPIRY (நிமிடம்)
+//   MSG91_AUTHKEY     — கணக்கின் Auth Key (access-token சரிபார்ப்பு; secret)
+//   MSG91_WIDGET_ID   — LOGINOTP widget-இன் Widget ID (உலாவிக்குத் தரப்படும் — public)
+//   MSG91_WIDGET_TOKEN — அந்த widget-இன் tokenAuth (உலாவிக்குத் தரப்படும் — public)
+//   FIREBASE_SA       — Firebase service account JSON (custom token கையொப்பம்; secret)
 // இவை இல்லாமல் endpoint-கள் {error:"otp_unavailable"} தரும்; செயலி "விரைவில்" என்று காட்டும்.
 // ═══════════════════════════════════════════════════════════════════
 
-const MSG91_BASE = "https://control.msg91.com/api/v5/otp";
+const VERIFY_URL = "https://control.msg91.com/api/v5/widget/verifyAccessToken";
 
 export const otpConfigured = (env) =>
-  !!(env && env.MSG91_AUTHKEY && env.MSG91_TEMPLATE_ID && env.FIREBASE_SA);
+  !!(env && env.MSG91_AUTHKEY && env.MSG91_WIDGET_ID && env.MSG91_WIDGET_TOKEN && env.FIREBASE_SA);
 
-function otpLen(env) {
-  const n = parseInt((env && env.MSG91_OTP_LENGTH) || "6", 10);
-  return n >= 4 && n <= 8 ? n : 6;
-}
+// உலாவிக்குத் தரப்படும் widget அமைப்பு (ரகசியம் அல்ல — client-side-ல் பயன்படும்)
+export const otpClientConfig = (env) =>
+  otpConfigured(env) ? { widgetId: env.MSG91_WIDGET_ID, token: env.MSG91_WIDGET_TOKEN } : null;
 
-// E.164 ("+919876543210") → MSG91 வடிவம் ("919876543210"); தவறெனில் ""
-export function normalizeMobile(e164) {
-  const s = String(e164 || "").trim();
-  return /^\+\d{8,15}$/.test(s) ? s.slice(1) : "";
+// MSG91 திருப்பும் எண் (நாட்டுக்குறி + இலக்கங்கள்) → E.164 ("+919876543210"); தவறெனில் ""
+function toE164(mobile) {
+  const d = String(mobile || "").replace(/\D/g, "");
+  return /^\d{8,15}$/.test(d) ? "+" + d : "";
 }
 
 // ── base64url helpers (WebCrypto custom-token கையொப்பம்) ──
@@ -97,83 +100,34 @@ async function mintCustomToken(env, uid, claims) {
   return `${signingInput}.${b64urlBytes(new Uint8Array(sig))}`;
 }
 
-// MSG91 பிழைச் செய்தி → செயலி i18n குறி (otp.err.<key>)
-function msgErr(j) {
-  const m = ((j && j.message) || "").toLowerCase();
-  if (m.includes("expire")) return "expired";
-  if (m.includes("limit") || m.includes("max")) return "tooMany";
-  if (m.includes("mobile") || m.includes("number")) return "badNumber";
-  return "failed";
-}
-
-// ── அனுப்பு ──
-export async function sendOtp(env, e164) {
+// ── widget access-token → சரிபார் → வெற்றி எனில் Firebase custom token ──
+// accessToken = உலாவியின் widget verifyOtp தந்தது (கையொப்பமிட்ட JWT).
+export async function verifyWidgetToken(env, accessToken) {
   if (!otpConfigured(env)) return { ok: false, error: "otp_unavailable" };
-  const mobile = normalizeMobile(e164);
-  if (!mobile) return { ok: false, error: "badNumber" };
-  const u = new URL(MSG91_BASE);
-  u.searchParams.set("template_id", env.MSG91_TEMPLATE_ID);
-  u.searchParams.set("mobile", mobile);
-  u.searchParams.set("otp_length", String(otpLen(env)));
-  if (env.MSG91_OTP_EXPIRY) u.searchParams.set("otp_expiry", String(env.MSG91_OTP_EXPIRY));
+  const tok = String(accessToken || "").trim();
+  if (!tok || tok.length > 4096) return { ok: false, error: "badCode" };
   let j = {};
   try {
-    const res = await fetch(u.toString(), {
+    const res = await fetch(VERIFY_URL, {
       method: "POST",
-      headers: { authkey: env.MSG91_AUTHKEY, "Content-Type": "application/json" },
-      body: "{}",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ authkey: env.MSG91_AUTHKEY, "access-token": tok }),
     });
     j = await res.json().catch(() => ({}));
   } catch (_) { return { ok: false, error: "network" }; }
-  if (((j.type || "") + "").toLowerCase() === "success") return { ok: true };
-  return { ok: false, error: msgErr(j) };
-}
-
-// ── மீண்டும் அனுப்பு ──
-export async function resendOtp(env, e164) {
-  if (!otpConfigured(env)) return { ok: false, error: "otp_unavailable" };
-  const mobile = normalizeMobile(e164);
-  if (!mobile) return { ok: false, error: "badNumber" };
-  const u = new URL(MSG91_BASE + "/retry");
-  u.searchParams.set("mobile", mobile);
-  u.searchParams.set("retrytype", "text");
-  let j = {};
-  try {
-    const res = await fetch(u.toString(), { headers: { authkey: env.MSG91_AUTHKEY } });
-    j = await res.json().catch(() => ({}));
-  } catch (_) { return { ok: false, error: "network" }; }
-  if (((j.type || "") + "").toLowerCase() === "success") return { ok: true };
-  return { ok: false, error: msgErr(j) };
-}
-
-// ── சரிபார் → வெற்றி எனில் custom token ──
-export async function verifyOtp(env, e164, otp) {
-  if (!otpConfigured(env)) return { ok: false, error: "otp_unavailable" };
-  const mobile = normalizeMobile(e164);
-  if (!mobile) return { ok: false, error: "badNumber" };
-  if (!/^\d{4,8}$/.test(String(otp || "").trim())) return { ok: false, error: "badCode" };
-  const u = new URL(MSG91_BASE + "/verify");
-  u.searchParams.set("mobile", mobile);
-  u.searchParams.set("otp", String(otp).trim());
-  let j = {};
-  try {
-    const res = await fetch(u.toString(), { headers: { authkey: env.MSG91_AUTHKEY } });
-    j = await res.json().catch(() => ({}));
-  } catch (_) { return { ok: false, error: "network" }; }
   const type = ((j.type || "") + "").toLowerCase();
-  const msg = ((j.message || "") + "").toLowerCase();
-  // பிழை நிலைகளை முதலில் (சரியான சரிபார்ப்பு எண் உறுதியான பின் மட்டுமே token — replay தவிர்ப்பு):
-  // "Mobile no. already verified"-இல் "verif" இருப்பதால் வெற்றிச் சோதனைக்கு முன் இவை.
-  if (msg.includes("already")) return { ok: false, error: "expired" };  // ஏற்கனவே பயன்பட்டது → புதிய எண் கேள்
-  if (msg.includes("expire")) return { ok: false, error: "expired" };
-  if (msg.includes("limit") || msg.includes("max")) return { ok: false, error: "tooMany" };
-  if (msg.includes("not match") || msg.includes("mismatch") || msg.includes("incorrect") || msg.includes("invalid")) return { ok: false, error: "badCode" };
-  if (type === "success" || msg.includes("verif")) {
-    try {
-      const uid = await phoneUid(e164);
-      const token = await mintCustomToken(env, uid, { phone: e164 });
-      return { ok: true, token };
-    } catch (_) { return { ok: false, error: "otp_unavailable" }; }
+  if (type !== "success") {
+    const m = ((j.message || "") + "").toLowerCase();
+    if (m.includes("expire")) return { ok: false, error: "expired" };
+    if (m.includes("limit") || m.includes("max")) return { ok: false, error: "tooMany" };
+    return { ok: false, error: "badCode" };
   }
-  return { ok: false, error: "badCode" };
+  // `message` = MSG91 சரிபார்த்த உண்மை எண் (நாட்டுக்குறியுடன்) — உலாவி சொல்வதை நம்பாமல் இதையே நம்புகிறோம்
+  const e164 = toE164(j.message);
+  if (!e164) return { ok: false, error: "failed" };
+  try {
+    const uid = await phoneUid(e164);
+    const token = await mintCustomToken(env, uid, { phone: e164 });
+    return { ok: true, token };
+  } catch (_) { return { ok: false, error: "otp_unavailable" }; }
 }
