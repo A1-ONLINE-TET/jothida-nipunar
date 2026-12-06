@@ -6,6 +6,7 @@ import { buildLearn } from "./build-learn.mjs";
 import { RASHIS as E_RASHIS, NAKSHATRAS as E_NAKS, DASHA_LORDS, EXALT_RASHI, DEBIL_RASHI, OWN_RASHI } from "../src/constants.js";
 import { RASHIS, NAKS, RASHI_LORD, EXAMPLE } from "../learn-src/diagrams.mjs";
 import { STAGES } from "../learn-src/course.mjs";
+import { CONCEPTS, USES } from "../learn-src/book/concepts.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -76,6 +77,36 @@ ok(!visible(idx).match(/[A-Za-z]{2,}/), "முதல் பக்கம்: ஆ
 ok(existsSync(join(ROOT, "public", "learn", "img", "cover.webp")) && idx.includes("/learn/img/cover.webp"), "முதல் பக்கம்: தலைப்புப் படம்");
 const sm = readFileSync(join(ROOT, "public", "sitemap.xml"), "utf8");
 ok((sm.match(/<loc>/g) || []).length === lessons.length + 2, "sitemap: எல்லாப் பக்கங்களும்");
+
+// ── கருத்து-உரிமை (BOOK-PLAN §3): ஒரு கருத்து ஒரே பாடத்தில் மட்டும்; முன்னோக்குப் பயன்பாடு இல்லை; உரிமையற்ற பயன்பாடு இல்லை
+{
+  const strip = (h) => h.replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
+  const heads = lessons.map((l) => [...l.body.matchAll(/<h([23])>([\s\S]*?)<\/h\1>/g)].map((m) => strip(m[2])));
+  const owned = {};
+  for (const [id, c] of Object.entries(CONCEPTS)) {
+    ok(Number.isInteger(c.owner) && c.owner >= 1 && c.owner <= lessons.length, `கருத்து ${id}: உரிமை அத்தியாயம் உள்ளது`);
+    ok(c.heading instanceof RegExp && c.term, `கருத்து ${id}: தலைப்பு + சொல்`);
+    (owned[c.owner] ||= []).push(id);
+    // தலைப்பு உரிமைப் பாடத்தில் இருக்க வேண்டும்; வேறு எந்தப் பாடத்திலும் இருக்கக் கூடாது (நகல்)
+    const where = heads.map((hs, i) => (hs.some((h) => c.heading.test(h)) ? i + 1 : 0)).filter(Boolean);
+    ok(where.length === 1 && where[0] === c.owner, `கருத்து ${id}: தலைப்பு உரிமைப் பாடம் ${c.owner}-இல் மட்டும் (உள்ள இடம்: ${where.join(",") || "இல்லை"})`);
+    // முன்னோக்குப் பயன்பாடு: kw முந்தைய பாடத்தில் வந்தால் அதே பத்தியில் "பாடம் <owner>" சுட்டு
+    if (c.kw) {
+      for (let i = 0; i < c.owner - 1; i++) {
+        const paras = (lessons[i].body + " " + lessons[i].why).split(/<\/(?:p|li|td|th|tr|table|ul|ol|h2|h3|div)>/).map(strip);
+        for (const p of paras) if (c.kw.test(p)) ok(new RegExp(`பாடம் ${c.owner}(?!\\d)`).test(p), `பாடம் ${i + 1}: "${id}" முன்னோக்குப் பயன்பாடு — "பாடம் ${c.owner}" சுட்டு இல்லை: ${p.slice(0, 60)}`);
+      }
+    }
+  }
+  for (let n = 1; n <= lessons.length; n++) ok((owned[n] || []).length >= 1, `பாடம் ${n}: குறைந்தது ஒரு கருத்தை உரிமையாகக் கொண்டுள்ளது`);
+  for (const [n, ids] of Object.entries(USES)) {
+    ok(new Set(ids).size === ids.length, `பாடம் ${n}: USES-இல் இரட்டிப்பு இல்லை`);
+    for (const id of ids) {
+      ok(!!CONCEPTS[id], `பாடம் ${n}: பயன்படுத்தும் கருத்து ${id} பதிவில் உள்ளது`);
+      if (CONCEPTS[id]) ok(CONCEPTS[id].owner < Number(n), `பாடம் ${n}: ${id} முன்பே (பாடம் ${CONCEPTS[id].owner}) கற்றது`);
+    }
+  }
+}
 
 console.log(`learn: ${pass} சரி, ${fail} தவறு`);
 if (fail) process.exit(1);
