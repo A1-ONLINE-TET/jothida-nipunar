@@ -97,6 +97,8 @@ export default {
   "svc.jamakkol.d": "Instant answer to a question",
   "svc.prashna.d": "Answer from the chart of this moment",
   "svc.prashna.t": "Prashna",
+  "svc.learn.t": "Learn Astrology",
+  "svc.learn.d": "Free lessons",
   "rf.sub": "Give your birth date, time and place to see your rashi, nakshatra and pada at once.",
   "rf.noTime": "Time unknown",
   "rf.noTimeOn": "Time unknown — tap if you know it",

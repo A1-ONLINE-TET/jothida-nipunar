@@ -1,0 +1,182 @@
+// ஜோதிடம் கற்போம் — பக்க வார்ப்பு (முதல் பக்கம் + பாடப் பக்கம்).
+export const SITE = "https://www.sathyaastro.com";
+export const COURSE = "ஜோதிடம் கற்போம்";
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const strip = (html) => String(html).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+function head({ title, desc, url, jsonld, image = "cover" }) {
+  return `<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}" />
+<link rel="canonical" href="${url}" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(desc)}" />
+<meta property="og:url" content="${url}" />
+<meta property="og:image" content="${SITE}/learn/img/${image}.webp" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="600" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:locale" content="ta_IN" />
+<meta name="theme-color" content="#f07a1f" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/learn/learn.css?v=__V__" />
+<script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+</head>`;
+}
+
+function topbar(back) {
+  return `<header class="top">
+  <a class="top-logo" href="/" aria-label="செயலிக்குச் செல்ல"><img src="/logo/sathya-astro.webp" alt="ஜோதிட நிபுணர்" width="98" height="40" /></a>
+  <a class="top-course" href="/learn/">${COURSE}</a>
+  ${back ? `<a class="top-btn" href="/learn/">பாடங்கள்</a>` : `<a class="top-btn" href="/">செயலி</a>`}
+</header>`;
+}
+
+const footer = `<footer class="foot">
+  <p>ஜோதிட நிபுணர் — இலவசப் பாடத்திட்டம். பாடங்கள் எங்கள் சொந்த நடையில், பாரம்பரிய நூல்களின் அடிப்படையில் எழுதப்பட்டவை.</p>
+  <p><a href="/">செயலியைத் திற</a> · <a href="/learn/">எல்லாப் பாடங்களும்</a> · <a href="/privacy.html">தனியுரிமை</a></p>
+</footer>`;
+
+// ── முதல் பக்கம் — பாடத்திட்டம் ─────────────────────────────────────────
+export function indexPage(lessons, stages) {
+  const url = `${SITE}/learn/`;
+  const title = `${COURSE} — இலவச ஜோதிடப் பாடத்திட்டம் | ஜோதிட நிபுணர்`;
+  const desc = "ஜோதிடத்தை அடிப்படையிலிருந்து படிப்படியாக, வரைபடங்களுடன் தமிழில் கற்றுக்கொள்ளுங்கள்: ராசி, கிரகம், நட்சத்திரம், பாவம், பார்வை, பஞ்சாங்கம், தசை, கோசாரம், யோகம், பலன் சொல்லும் முறை.";
+  const stageHtml = stages.map((st, si) => {
+    const items = lessons.filter((l) => l.stage === si).map((l) => `
+      <a class="ls" href="/learn/${l.slug}" data-learn-lesson="${l.slug}">
+        <span class="ls-n">${l.n}</span>
+        <span class="ls-b">
+          <span class="ls-t">${l.title}</span>
+          <span class="ls-s">${l.short}</span>
+          <span class="ls-w"><b>ஏன் தேவை:</b> ${l.whyShort}</span>
+        </span>
+        <span class="ls-done" aria-label="முடிந்தது"></span>
+      </a>`).join("");
+    return `<section class="stage">
+      <h2 class="stage-h"><span>நிலை ${si + 1}</span>${st.title}</h2>
+      <p class="stage-d">${st.desc}</p>
+      <div class="ls-list">${items}</div>
+    </section>`;
+  }).join("");
+  const jsonld = {
+    "@context": "https://schema.org", "@type": "Course", name: COURSE, description: desc, inLanguage: "ta",
+    isAccessibleForFree: true, provider: { "@type": "Organization", name: "ஜோதிட நிபுணர்", url: SITE },
+    hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${SITE}/learn/${l.slug}` })),
+  };
+  return `${head({ title, desc, url, jsonld })}
+<body class="learn idx">
+${topbar(false)}
+<main class="wrap">
+  <figure class="hero-img"><img src="/learn/img/cover.webp" width="1200" height="600" alt="ஆசிரியரும் மாணவரும் கோயில் முற்றத்தில் ராசிச் சக்கரத்தைப் பார்க்கும் காட்சி" fetchpriority="high" /></figure>
+  <section class="hero">
+    <p class="hero-k">இலவசப் பாடத்திட்டம் · ${lessons.length} பாடங்கள்</p>
+    <h1>${COURSE}</h1>
+    <p class="hero-s">ஜாதகம் பார்ப்பதற்குத் தேவையான ஒவ்வொரு அடிப்படையையும் — எது தேவை, ஏன் தேவை என்ற விளக்கத்துடன் — வரைபடங்களோடு எளிய தமிழில் படிப்படியாகக் கற்போம்.</p>
+    <div class="prog" data-learn-progress><div class="prog-bar"><i></i></div><span class="prog-t">இன்னும் தொடங்கவில்லை</span></div>
+    <a class="btn" href="/learn/${lessons[0].slug}" data-learn-start>முதல் பாடத்திலிருந்து தொடங்கு</a>
+  </section>
+
+  <section class="howto">
+    <h2>ஜாதகம் பார்க்க என்னென்ன தேவை?</h2>
+    <p>ஒரு ஜாதகம் என்பது பிறந்த நேரத்தில் வானம் எப்படி இருந்தது என்ற படம். அதைப் படிக்க ஐந்து விஷயங்கள் தெரிய வேண்டும்:</p>
+    <ol class="ol">
+      <li><b>இடம் (ராசிகள், நட்சத்திரங்கள்)</b> — வானம் 12 ராசிகளாகவும் 27 நட்சத்திரங்களாகவும் பிரிக்கப்பட்டுள்ளது. ஒவ்வொரு கிரகமும் எங்கே நிற்கிறது என்று சொல்ல இது தேவை.</li>
+      <li><b>பாத்திரங்கள் (ஒன்பது கிரகங்கள்)</b> — வாழ்க்கையின் ஒவ்வொரு பகுதியையும் ஒரு கிரகம் குறிக்கிறது. யார் என்ன தருவார் என்று அறிய இது தேவை.</li>
+      <li><b>மேடை (12 பாவங்கள்)</b> — லக்னத்திலிருந்து எண்ணும் 12 வீடுகள் வாழ்க்கையின் 12 துறைகள். பலன் எந்தத் துறையில் வரும் என்று அறிய இது தேவை.</li>
+      <li><b>பலம் (நிலை, நட்பு, பார்வை)</b> — ஒரே கிரகம் ஒருவருக்கு நன்மையும் மற்றொருவருக்குத் தாமதமும் தருவது இதனால். பலன் அளவை அறிய இது தேவை.</li>
+      <li><b>காலம் (தசை, கோசாரம்)</b> — ஜாதகத்தில் உள்ள பலன் எப்போது நடக்கும் என்று சொல்ல இது தேவை.</li>
+    </ol>
+    <p>இந்தப் பாடத்திட்டம் அதே வரிசையில் செல்கிறது. ஒவ்வொரு பாடத்தின் முடிவிலும் ஐந்து கேள்விச் சிறு தேர்வு உண்டு; நான்கு சரியெனில் அந்தப் பாடம் முடிந்ததாகக் குறிக்கப்படும் (உங்கள் கைபேசியிலேயே சேமிப்பு — உள்நுழைவு தேவையில்லை).</p>
+  </section>
+
+  ${stageHtml}
+</main>
+${footer}
+<script src="/learn/learn.js?v=__V__" defer></script>
+</body>
+</html>
+`;
+}
+
+// ── பாடப் பக்கம் ──────────────────────────────────────────────────────
+export function lessonPage(l, prev, next, total) {
+  const url = `${SITE}/learn/${l.slug}`;
+  const title = `${l.n}. ${l.title} — ${COURSE} | ஜோதிட நிபுணர்`;
+  const desc = strip(l.short + " " + l.whyShort).slice(0, 300);
+  const quiz = l.quiz.map((q, qi) => `
+    <fieldset class="qz-q" data-q="${qi}">
+      <legend><span>${qi + 1}</span>${q.q}</legend>
+      ${q.opts.map((o, oi) => `<label class="qz-o"><input type="radio" name="q${qi}" value="${oi}" /><span>${o}</span></label>`).join("")}
+      <p class="qz-why" hidden>${q.why}</p>
+    </fieldset>`).join("");
+  const answers = l.quiz.map((q) => q.a);
+  const jsonld = {
+    "@context": "https://schema.org", "@type": "LearningResource", name: l.title, description: desc, inLanguage: "ta",
+    isAccessibleForFree: true, learningResourceType: "பாடம்", position: l.n,
+    isPartOf: { "@type": "Course", name: COURSE, url: `${SITE}/learn/` },
+  };
+  return `${head({ title, desc, url, jsonld, image: l.slug.slice(0, 2) })}
+<body class="learn lesson" data-slug="${l.slug}">
+${topbar(true)}
+<main class="wrap">
+  <nav class="crumb" aria-label="வழி"><a href="/learn/">பாடங்கள்</a> › <span>பாடம் ${l.n}</span></nav>
+  <figure class="hero-img"><img src="/learn/img/${l.slug.slice(0, 2)}.webp" width="1200" height="600" alt="${esc(l.title)} — பாடப் படம்" fetchpriority="high" /></figure>
+  <section class="hero l">
+    <p class="hero-k">பாடம் ${l.n} / ${total} · சுமார் ${l.minutes} நிமிடம்</p>
+    <h1>${l.title}</h1>
+    <p class="hero-s">${l.short}</p>
+  </section>
+
+  <section class="why" data-learn-why>
+    <h2>ஜாதகம் பார்க்க இது ஏன் தேவை?</h2>
+    ${l.why}
+  </section>
+
+  <section class="goals">
+    <h2>இந்தப் பாடத்தில் கற்பவை</h2>
+    <ul class="ul">${l.learn.map((x) => `<li>${x}</li>`).join("")}</ul>
+  </section>
+
+  <article class="body">
+    ${l.body}
+  </article>
+
+  <section class="recap">
+    <h2>சுருக்கம்</h2>
+    <ul class="ul">${l.recap.map((x) => `<li>${x}</li>`).join("")}</ul>
+  </section>
+
+  ${l.app ? `<a class="app-cta" href="${l.app.href}"><b>${l.app.title}</b><span>${l.app.text}</span></a>` : ""}
+
+  <section class="quiz" data-learn-quiz>
+    <h2>சிறு தேர்வு</h2>
+    <p class="qz-intro">ஐந்தில் நான்கு சரியெனில் இந்தப் பாடம் முடிந்ததாகக் குறிக்கப்படும்.</p>
+    <form class="qz" data-answers='${JSON.stringify(answers)}'>
+      ${quiz}
+      <button type="submit" class="btn">விடைகளைச் சரிபார்</button>
+      <p class="qz-res" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <nav class="pn" aria-label="பாட வழி">
+    ${prev ? `<a class="pn-a" href="/learn/${prev.slug}"><small>முந்தைய பாடம்</small><b>${prev.n}. ${prev.title}</b></a>` : `<a class="pn-a" href="/learn/"><small>திரும்ப</small><b>பாடத்திட்டம்</b></a>`}
+    ${next ? `<a class="pn-a nx" href="/learn/${next.slug}" data-learn-next><small>அடுத்த பாடம்</small><b>${next.n}. ${next.title}</b></a>` : `<a class="pn-a nx" href="/learn/"><small>நிறைவு</small><b>பாடத்திட்டத்துக்குத் திரும்பு</b></a>`}
+  </nav>
+</main>
+${footer}
+<script src="/learn/learn.js?v=__V__" defer></script>
+</body>
+</html>
+`;
+}

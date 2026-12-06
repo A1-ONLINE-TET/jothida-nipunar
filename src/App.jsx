@@ -1897,7 +1897,8 @@ export default function AstrologyApp() {
       case "navagraha":   setToolFrom("home"); goTo(SCREEN.NAVAGRAHA); break;
       case "rashifinder": goTo(SCREEN.RASHIFINDER); break; // ராசி & நட்சத்திரம் கண்டறி (பொதுக் கருவி, 2026-12-03)
       case "jamakkol":    goTo(SCREEN.JAMAKKOL); break;
-      case "prashna":     goTo(SCREEN.PRASHNA); break; // பிரச்னம் — முகப்பு ஓடு (2026-12-04); கருவிகள் › சிறப்பு-இலும் அதே renderer
+      case "prashna":     goTo(SCREEN.PRASHNA); break;
+      case "learn":       window.location.assign("/learn/"); break; // ஜோதிடம் கற்போம் — நிலையான பாடப் பக்கங்கள் (scripts/build-learn.mjs) // பிரச்னம் — முகப்பு ஓடு (2026-12-04); கருவிகள் › சிறப்பு-இலும் அதே renderer
       case "remedy":      openResultView("remedy"); break;
       default:
         if (String(key).startsWith("need:")) openNeed(key.slice(5), "advisory");

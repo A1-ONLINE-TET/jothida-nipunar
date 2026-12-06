@@ -63,7 +63,7 @@ try {
   const nav = () => page.locator("nav.bottom-nav button");
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
   await page.locator(".home-v3").waitFor({ timeout: 60000 });
-  ok((await page.locator("[data-home-service]").count()) === 9, "home: 9 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
+  ok((await page.locator("[data-home-service]").count()) === 10, "home: 10 service tiles"); ok((await page.locator("[data-home-need]").count()) === 0, "home: no need tiles (advisory only)"); await bad("home");
   await nav().nth(1).click(); await settled(); ok((await page.locator("[data-daily-card]").count()) >= 4, "daily: cards"); ok((await page.locator("[data-pay-daily]").count()) === 1, "daily: paid AI button"); await bad("daily");
   await nav().nth(2).click(); await page.locator("[data-tab=deep]").waitFor({ timeout: 90000 }); await settled();
   ok((await page.locator("[data-summary-area]").count()) === 12, "result: 12 summary rows"); ok((await page.locator("[data-pay-predict]").count()) === 1, "result: paid AI button"); ok((await page.locator("[data-report]").count()) === 9, "result: 9 report rows (ஜாதகக் குறிப்பு இலவசம் உட்பட)"); ok((await page.locator("[data-report-buy]").count()) === 8, "result: all reports locked (no licence)"); await bad("summary");
@@ -116,6 +116,18 @@ try {
   // இன்றைய பஞ்சாங்க அட்டை இயல்பில் மடங்கியது (2026-12-02) — முதலில் விரித்து, பின் நாட்காட்டிப் பொத்தான்
   await page.locator("[data-home-today-head]").click(); await page.locator("[data-home-full-panchang]").waitFor({ timeout: 5000 });
   await page.locator("[data-home-full-panchang]").click(); await settled(); await bad("calendar");
+  // ஜோதிடம் கற்போம் (2026-12-06) — முகப்பு ஓடு → /learn/ நிலையான பக்கம் → முதல் பாடம் → சிறு தேர்வு (சரியான விடைகள்) → முடிந்ததாகக் குறி
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" }); await page.locator(".home-v3").waitFor({ timeout: 30000 });
+  await page.locator("[data-home-service=learn]").click(); await page.waitForURL(/\/learn\/$/, { timeout: 15000 });
+  ok((await page.locator("[data-learn-lesson]").count()) >= 16, "learn: index lists ≥16 lessons");
+  await page.locator("[data-learn-start]").click(); await page.locator("[data-learn-why]").waitFor({ timeout: 10000 });
+  ok((await page.locator("figure.fig svg").count()) >= 2, "learn: lesson 1 diagrams");
+  const ans = JSON.parse(await page.locator(".qz").getAttribute("data-answers"));
+  for (let i = 0; i < ans.length; i++) await page.locator(`[data-q="${i}"] input[value="${ans[i]}"]`).check();
+  await page.locator(".qz button[type=submit]").click();
+  ok(/முடிந்ததாகக் குறிக்கப்பட்டது/.test((await page.textContent(".qz-res")) || ""), "learn: quiz pass marks lesson done");
+  await page.goto(`http://localhost:${PORT}/learn/`, { waitUntil: "domcontentloaded" });
+  ok((await page.locator(".ls.done").count()) === 1, "learn: index shows 1 lesson done");
   const real = errors.filter((e) => !/ERR_FAILED/.test(e)); ok(real.length === 0, "no page/console errors" + (real.length ? " — " + real.slice(0, 3).join(" | ") : ""));
   await browser.close();
 } catch (e) { fails++; console.log("  ✗ smoke crashed:", e.message); }

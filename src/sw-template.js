@@ -5,6 +5,7 @@
 const VERSION = "__VERSION__";
 const SHELL = "jn-shell-" + VERSION;
 const FONTS = "jn-fonts-v1";
+const LEARN = "jn-learn-v1"; // பாடப் பக்கங்கள் (பதிப்பு மாறினாலும் வைத்திருக்கும்)
 const PRECACHE = "__PRECACHE__";
 // சேமித்த கோப்பு URL-ஆல் மட்டும் பொருத்தப்படும் (Vary தலைப்பால் தவறவிடக் கூடாது).
 const MATCH = { ignoreVary: true };
@@ -48,6 +49,20 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin === self.location.origin) {
     // பக்கம் திறப்பது: எப்போதும் இணையத்திலிருந்து (புதிய பதிப்பு உடனே வரும்); இணையம் இல்லையெனில் சேமித்த app.
+    // ஜோதிடம் கற்போம் (/learn/): இணையம் முதலில், படித்த பாடம் சேமிப்பில் — இணையம் இல்லாமலும் மீண்டும் திறக்கும்.
+    if (url.pathname.startsWith("/learn/") || url.pathname === "/learn") {
+      event.respondWith((async () => {
+        const cache = await caches.open(LEARN);
+        try {
+          const res = await fetch(req);
+          if (res.ok) cache.put(req, res.clone());
+          return res;
+        } catch (_) {
+          return (await cache.match(req, { ignoreVary: true, ignoreSearch: true })) || (await caches.match("/", MATCH)) || Response.error();
+        }
+      })());
+      return;
+    }
     if (req.mode === "navigate") {
       event.respondWith((async () => {
         try {

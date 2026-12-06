@@ -1,0 +1,121 @@
+/* ஜோதிடம் கற்போம் — செயலியின் அதே காவித் தோற்றம் (index.html --jn-* tokens) */
+:root{
+  --p:#e8641a; --pd:#c44f0e; --pl:#f58a45; --soft:#fff2e8; --edge:#ffd6bc;
+  --ink:#1e2a3b; --ink2:#3b4a66; --mut:#6b7a94; --line:#ece6de; --bg:#f5f6f8;
+  --good:#2e7d5b; --goodbg:#eaf5ef; --care:#c0564f; --carebg:#fbeeed; --neu:#7d6a3f; --neubg:#f8f3e6; --info:#f5f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Tamil','Latha',system-ui,sans-serif;font-size:16.5px;line-height:1.75}
+a{color:var(--pd)}
+img{max-width:100%}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:3px solid var(--p);box-shadow:0 2px 10px rgba(27,58,107,.06)}
+.top-logo img{display:block;height:40px;width:auto}
+.top-course{flex:1;font-weight:800;color:var(--ink);text-decoration:none;font-size:15px}
+.top-btn{min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid var(--p);border-radius:999px;color:var(--pd);text-decoration:none;font-weight:700;font-size:14px;background:#fff}
+.wrap{max-width:780px;margin:0 auto;padding:14px 14px 30px}
+.crumb{font-size:13px;color:var(--mut);margin:4px 2px 8px}
+.crumb a{color:var(--mut)}
+.hero{background:linear-gradient(135deg,#f07a1f,#c44f0e);color:#fff;border-radius:16px;padding:22px 20px;margin-bottom:16px;box-shadow:0 10px 30px -10px rgba(240,122,31,.45)}
+.hero h1{margin:4px 0 8px;font-size:27px;line-height:1.35;font-weight:800}
+.hero-k{margin:0;font-size:13px;font-weight:700;opacity:.92;letter-spacing:.2px}
+.hero-s{margin:0;font-size:15.5px;opacity:.96}
+.hero .btn{background:#fff;color:var(--pd);margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:linear-gradient(135deg,#f07a1f,#c44f0e);color:#fff;font:inherit;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer}
+.prog{margin-top:14px}
+.prog-bar{height:9px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .4s}
+.prog-t{display:block;font-size:13px;margin-top:4px;font-weight:600}
+section,article{scroll-margin-top:70px}
+.why,.goals,.recap,.quiz,.howto,.body{background:#fff;border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(27,58,107,.05)}
+.why{border-left:5px solid var(--p);background:var(--soft)}
+.why h2,.goals h2,.recap h2,.quiz h2,.howto h2{margin:0 0 8px;font-size:18px;color:var(--pd)}
+.why p{margin:6px 0}
+h2,h3{line-height:1.4}
+.body h2{font-size:20.5px;margin:26px 0 8px;padding-left:10px;border-left:4px solid var(--p)}
+.body h2:first-child{margin-top:4px}
+.body h3{font-size:17px;margin:18px 0 6px;color:var(--ink2)}
+.body p{margin:8px 0}
+.ul,.ol{margin:6px 0;padding-left:22px}
+.ul li,.ol li{margin:4px 0}
+.fig{margin:14px 0;text-align:center}
+.fig svg.dg{width:100%;height:auto;max-width:560px;display:block;margin:0 auto}
+.fig figcaption{font-size:13.5px;color:var(--mut);margin-top:6px}
+.note{display:block;border-radius:12px;padding:12px 14px;margin:12px 0;border:1px solid}
+.note-t{display:block;font-size:13.5px;margin-bottom:3px}
+.note.tip{background:var(--info);border-color:#e3e8f2}
+.note.tip .note-t{color:#3a5f9a}
+.note.key{background:var(--goodbg);border-color:#cfe6da}
+.note.key .note-t{color:var(--good)}
+.note.ex{background:var(--neubg);border-color:#e9dcc0}
+.note.ex .note-t{color:var(--neu)}
+.note.warn{background:var(--carebg);border-color:#f0d6d3}
+.note.warn .note-t{color:var(--care)}
+.note p{margin:4px 0}
+.tbl-wrap{overflow-x:auto;margin:12px 0;border-radius:12px;border:1px solid var(--line);background:#fff;-webkit-overflow-scrolling:touch}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px}
+.tbl th{background:#fff2e8;color:var(--pd);text-align:left;padding:8px 10px;font-weight:800;white-space:nowrap;border-bottom:2px solid var(--edge)}
+.tbl td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tr:nth-child(even) td{background:#fcfbf9}
+.tbl td.b{font-weight:700;white-space:nowrap}
+.chip{display:inline-block;padding:1px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);font-weight:700;font-size:14px;margin:2px 2px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:12px 0}
+.card{border-radius:12px;border:1px solid var(--line);border-top:4px solid var(--c);padding:10px 12px;background:#fff;font-size:14.5px;line-height:1.65}
+.card-h{font-weight:800;color:var(--c);font-size:16px;margin-bottom:4px}
+.card p{margin:3px 0}
+.app-cta{display:block;text-decoration:none;background:#fff;border:1.5px dashed var(--p);border-radius:12px;padding:12px 16px;margin-bottom:14px;color:var(--ink)}
+.app-cta b{display:block;color:var(--pd)}
+.app-cta span{font-size:14.5px;color:var(--ink2)}
+/* தேர்வு */
+.qz-intro{margin:0 0 10px;color:var(--mut);font-size:14px}
+.qz-q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.qz-q legend{font-weight:700;padding:0 4px;display:flex;gap:8px;align-items:flex-start}
+.qz-q legend span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center;margin-top:3px}
+.qz-o{display:flex;gap:10px;align-items:center;min-height:40px;padding:4px 8px;border-radius:10px;cursor:pointer}
+.qz-o:hover{background:#fff7f0}
+.qz-o input{width:18px;height:18px;accent-color:var(--p);flex:none}
+.qz-o.ok{background:var(--goodbg);color:var(--good);font-weight:700}
+.qz-o.bad{background:var(--carebg);color:var(--care)}
+.qz-why{margin:6px 4px 2px;font-size:14px;color:var(--ink2);background:var(--info);border-radius:8px;padding:6px 10px}
+.qz-res{font-weight:800;margin:10px 0 0}
+.qz-res.pass{color:var(--good)}
+.qz-res.fail{color:var(--care)}
+/* முன்/பின் */
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.pn-a{display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
+.pn-a small{color:var(--mut);font-size:12.5px}
+.pn-a b{font-size:14.5px;line-height:1.45}
+.pn-a.nx{text-align:right;border-color:var(--edge);background:var(--soft)}
+/* முதல் பக்கம் */
+.stage{margin:20px 0 6px}
+.stage-h{font-size:19px;margin:0 0 2px;display:flex;align-items:center;gap:10px}
+.stage-h span{font-size:12.5px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700}
+.stage-d{margin:0 0 10px;color:var(--mut);font-size:14.5px}
+.ls-list{display:flex;flex-direction:column;gap:10px}
+.ls{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 10px rgba(27,58,107,.05);border:1px solid transparent}
+.ls:hover{border-color:var(--edge)}
+.ls-n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--pd);font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--edge)}
+.ls-b{flex:1;display:flex;flex-direction:column;gap:2px}
+.ls-t{font-weight:800;font-size:16.5px}
+.ls-s{font-size:14.5px;color:var(--ink2)}
+.ls-w{font-size:13.5px;color:var(--mut)}
+.ls-w b{color:var(--pd);font-weight:700}
+.ls-done{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);margin-top:6px}
+.ls.done .ls-done{background:var(--good);border-color:var(--good);box-shadow:inset 0 0 0 5px #fff}
+.ls.done .ls-n{background:var(--goodbg);color:var(--good);border-color:#cfe6da}
+.foot{max-width:780px;margin:0 auto;padding:6px 16px 40px;color:var(--mut);font-size:13px;text-align:center}
+.foot p{margin:4px 0}
+.foot a{color:var(--mut)}
+@media (max-width:480px){
+  body{font-size:16px}
+  .hero h1{font-size:23px}
+  .body h2{font-size:19px}
+  .pn{grid-template-columns:1fr}
+  .pn-a.nx{text-align:left}
+  .top-course{font-size:14px}
+}
+@media print{.top,.quiz,.pn,.app-cta,.foot{display:none}.why,.goals,.recap,.body{box-shadow:none}}
+/* தலைப்புப் படம் (Canva) — காவித் தலைப்புடன் இணைந்த ஒரே அட்டை */
+.hero-img{margin:0;border-radius:16px 16px 0 0;overflow:hidden;aspect-ratio:2/1;background:#1b1f3a;box-shadow:0 10px 30px -14px rgba(30,42,59,.5)}
+.hero-img img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-img + .hero{border-radius:0 0 16px 16px}
