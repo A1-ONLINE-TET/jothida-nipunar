@@ -78,7 +78,7 @@ export async function payFor(kind, { name = "", description = "" } = {}) {
   return new Promise((resolve, reject) => {
     const rzp = new window.Razorpay({
       key: order.keyId, order_id: order.orderId, amount: order.amount, currency: "INR",
-      name: "SATHYA ASTRO", description, prefill: { name },
+      name: "TAMIL NANBAN ASTRO", description, prefill: { name },
       theme: { color: "#e8641a" },
       handler: (resp) => resolve({ razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature }),
       modal: { ondismiss: () => reject(new Error("cancelled")) },

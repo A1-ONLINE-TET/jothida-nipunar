@@ -39,7 +39,7 @@ export function namingPdfHtml(r, names, origin = "") {
     sec("பெயர் சூட்டல் நல்ல நாட்கள்", (first ? box("good", `<b>முதல் நல்ல நாள்: ${esc(fmtDay(first.iso))} (${esc(first.weekday)})</b>${first.good ? ` — நல்ல நேரம் ${esc(first.good)}` : ""}`) : "") + days + mid + placeNote(r)),
     sec("குறிப்பு", `<div class="olabox">பெயர்கள் பரிந்துரைகள் மட்டுமே — இறுதித் தேர்வு குடும்பத்தினுடையது. பெயர் சூட்டும் நாளில் ராகு காலம், எமகண்டம் தவிர்த்து நல்ல நேரத்தில் தொடங்குங்கள்.</div>`),
   ].join("");
-  return shell({ origin, title: "குழந்தைப் பெயர் அறிக்கை", name: `${r.nakshatra} · ${r.pada}ஆம் பாதம்`, sub: "பெயர் எழுத்து · பெயர்கள் · பெயர் சூட்டல் நாட்கள் · ஜோதிட நிபுணர் · SATHYA ASTRO", theme: "full", heroUrl: pdfArtUrl("children", origin), bodyHtml: body });
+  return shell({ origin, title: "குழந்தைப் பெயர் அறிக்கை", name: `${r.nakshatra} · ${r.pada}ஆம் பாதம்`, sub: "பெயர் எழுத்து · பெயர்கள் · பெயர் சூட்டல் நாட்கள் · ஜோதிட நிபுணர் · தமிழ் நண்பன் அஸ்ட்ரோ", theme: "full", heroUrl: pdfArtUrl("children", origin), bodyHtml: body });
 }
 
 const ACT_ART = { marriage: "marriage", house: "property", vehicle: "wealth", travel: "foreign", business: "business", gold: "wealth" };
@@ -57,5 +57,5 @@ export function muhurthamPdfHtml(r, personName, origin = "") {
     r.mid && r.mid.length ? sec("ஓரளவு பொருந்தும் நாட்கள்", daysTable(r.mid, false)) : "",
     sec("குறிப்பு", `<div class="olabox">ராகு காலம், எமகண்டம் தவிர்த்து நல்ல நேரத்தில் தொடங்குங்கள்.${r.activity === "marriage" ? " திருமணத்துக்கு மணமக்கள் இருவரின் நட்சத்திரத்துக்கும் பொருந்தும் நாளை ஜோதிடரிடம் உறுதி செய்யுங்கள்." : ""}</div>`),
   ].join("");
-  return shell({ origin, title: `${r.label} முகூர்த்த அறிக்கை`, name: personName || `${r.nakshatra} நட்சத்திரம்`, sub: `${r.nakshatra} · ${r.rashi} · ${r.months} மாதம் · ஜோதிட நிபுணர் · SATHYA ASTRO`, theme: "full", heroUrl: pdfArtUrl(ACT_ART[r.activity] || "full", origin), bodyHtml: body });
+  return shell({ origin, title: `${r.label} முகூர்த்த அறிக்கை`, name: personName || `${r.nakshatra} நட்சத்திரம்`, sub: `${r.nakshatra} · ${r.rashi} · ${r.months} மாதம் · ஜோதிட நிபுணர் · தமிழ் நண்பன் அஸ்ட்ரோ`, theme: "full", heroUrl: pdfArtUrl(ACT_ART[r.activity] || "full", origin), bodyHtml: body });
 }

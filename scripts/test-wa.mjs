@@ -64,7 +64,7 @@ ok((await waStatus(ep, "u9", now)).pay === true, "status.pay true with Razorpay 
 const p = dayPanchangFor(13.0827, 80.2707, new Date(2026, 11, 3, 6, 30));
 const r1 = { ...rec, format: "text" };
 const txt = dailyMessageText(r1, p);
-const stripAllowed = (s) => s.replace(/https?:\/\/\S+/g, "").replace(/\b(Sathya Astro|PDF|WhatsApp)\b/g, "");
+const stripAllowed = (s) => s.replace(/https?:\/\/\S+/g, "").replace(/\b(PDF|WhatsApp)\b/g, "");
 ok(!/[A-Za-z]/.test(stripAllowed(txt)), "daily text: no Latin outside URL/brand: " + txt.split("\n").find((l) => /[A-Za-z]/.test(stripAllowed(l))));
 ok(/திதி|நட்சத்திரம்/.test(txt) && /ராகு/.test(txt) && /நல்ல நேரம்/.test(txt), "daily text has tithi/nak/rahu/good hours");
 ok(/உங்கள் தினப்பலன்: https:\/\/www\.sathyaastro\.com\/\?open=daily/.test(txt), "text format → daily link");

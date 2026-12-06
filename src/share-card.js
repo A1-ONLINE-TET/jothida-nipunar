@@ -72,7 +72,7 @@ export async function renderShareCard({ title, subtitle, headline, headlineTone 
   });
   // கீழ்ப்பட்டை
   ctx.fillStyle = "#fff7ec"; ctx.fillRect(0, H - 120, W, 120);
-  ctx.fillStyle = MUTED; ctx.font = `600 34px ${FONT}`; ctx.fillText("Sathya Astro", PAD, H - 60);
+  ctx.fillStyle = MUTED; ctx.font = `600 34px ${FONT}`; ctx.fillText("தமிழ் நண்பன் அஸ்ட்ரோ", PAD, H - 60);
   ctx.textAlign = "right"; ctx.fillStyle = ORANGE; ctx.fillText(footer, W - PAD, H - 60); ctx.textAlign = "left";
   return new Promise((resolve) => c.toBlob((b) => resolve(b), "image/png"));
 }
@@ -118,7 +118,7 @@ function renderStatus({ logo, title, subtitle, headline, headlineTone, rows, foo
   });
   ctx.fillStyle = "#fff"; ctx.fillRect(0, H - bottom, W, bottom);
   ctx.fillStyle = ORANGE; ctx.fillRect(0, H - bottom, W, 6);
-  ctx.textAlign = "center"; ctx.fillStyle = MUTED; ctx.font = `600 38px ${FONT}`; ctx.fillText("Sathya Astro", W / 2, H - bottom + 70);
+  ctx.textAlign = "center"; ctx.fillStyle = MUTED; ctx.font = `600 38px ${FONT}`; ctx.fillText("தமிழ் நண்பன் அஸ்ட்ரோ", W / 2, H - bottom + 70);
   ctx.fillStyle = ORANGE; ctx.font = `700 44px ${FONT}`; ctx.fillText(footer, W / 2, H - bottom + 130);
   return new Promise((resolve) => c.toBlob((b) => resolve(b), "image/png"));
 }
@@ -134,13 +134,13 @@ export function withSiteLink(text) {
 
 // படமாகப் பகிர முடிந்தால் படம் + உரை; இல்லையேல் உரை (system share → WhatsApp இணைப்பு)
 export async function shareCardOrText(card, text0) {
-  const title = card.title || "Sathya Astro";
+  const title = card.title || "தமிழ் நண்பன் அஸ்ட்ரோ";
   const text = withSiteLink(text0);
   try {
     if (navigator.share && navigator.canShare) {
       const blob = await renderShareCard(card);
       if (blob) {
-        const file = new File([blob], "sathya-astro.png", { type: "image/png" });
+        const file = new File([blob], "tamil-nanban-astro.png", { type: "image/png" });
         if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title, text }); return true; }
       }
     }

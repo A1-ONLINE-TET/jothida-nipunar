@@ -5,7 +5,7 @@ import { namingPdfHtml, muhurthamPdfHtml } from "../src/extra-pdf.js";
 import { RASHIS } from "../src/engine.js";
 
 let fails = 0; const ok = (c, l) => { if (c) console.log("  ✓", l); else { fails++; console.log("  ✗", l); } };
-const latin = (s) => (String(s).match(/[A-Za-z]{2,}/g) || []).filter((w) => !["PDF", "SATHYA", "ASTRO"].includes(w));
+const latin = (s) => (String(s).match(/[A-Za-z]{2,}/g) || []).filter((w) => !["PDF"].includes(w));
 
 // ── விலை / key ──
 ok(PRICES.babyname === 4900 && PRICES.muhurtham === 7900 && LICENSED.includes("babyname") && LICENSED.includes("muhurtham"), "விலை: பெயர் ₹49 · முகூர்த்தம் ₹79; உரிமப் பொருள்கள்");
@@ -49,12 +49,12 @@ const names = { letter: "வா", m: { n: ["வருண்"], c: ["வாசு
 const h1 = namingPdfHtml(nr, names, "https://x");
 const body1 = h1.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, "");
 ok(h1.includes("வருண்") && h1.includes("வாசுகி") && h1.includes("குழந்தைப் பெயர் அறிக்கை") && h1.includes("/pdf/children.webp"), "பெயர் PDF: பெயர்கள், தலைப்பு, படம்");
-ok(!/undefined|NaN/.test(body1) && latin(body1.replace(/www\.sathyaastro\.com|SATHYA ASTRO/g, "")).length === 0, "பெயர் PDF: undefined/ஆங்கிலம் இல்லை");
+ok(!/undefined|NaN/.test(body1) && latin(body1.replace(/www\.sathyaastro\.com/g, "")).length === 0, "பெயர் PDF: undefined/ஆங்கிலம் இல்லை");
 ok(nr.good.length === 0 || (h1.match(/<tr/g) || []).length >= nr.good.length, "பெயர் PDF: நாள் அட்டவணை வரிசைகள்");
 const h2 = muhurthamPdfHtml(mr, "சோதனை", "https://x");
 const body2 = h2.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, "");
 ok(h2.includes("முகூர்த்த அறிக்கை") && h2.includes("சென்னை") && h2.includes("/pdf/marriage.webp"), "முகூர்த்த PDF: தலைப்பு, சென்னைக் குறிப்பு, படம்");
-ok(!/undefined|NaN/.test(body2) && latin(body2.replace(/www\.sathyaastro\.com|SATHYA ASTRO/g, "")).length === 0, "முகூர்த்த PDF: undefined/ஆங்கிலம் இல்லை");
+ok(!/undefined|NaN/.test(body2) && latin(body2.replace(/www\.sathyaastro\.com/g, "")).length === 0, "முகூர்த்த PDF: undefined/ஆங்கிலம் இல்லை");
 const empty = muhurthamPdfHtml({ ...mr, good: [], mid: [] }, "", "");
 ok(empty.includes("முழுமையாகப் பொருந்தும் நாள் இல்லை"), "நல்ல நாள் இல்லாதபோது கனிவான ஒரு வரி");
 

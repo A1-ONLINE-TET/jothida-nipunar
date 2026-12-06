@@ -34,7 +34,7 @@ function AccessGate({ children }) {
   };
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 24, background: "#ffffff", color: "#1f2d4d", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", textAlign: "center" }}>
-      <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" style={{ width: 128, maxWidth: "40vw", height: "auto" }} />
+      <img src="/logo/sathya-astro.webp" alt="தமிழ் நண்பன் அஸ்ட்ரோ" style={{ width: 128, maxWidth: "40vw", height: "auto" }} />
       <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "#1b3a6b" }}>ஜோதிட நிபுணர்</h2>
       <p style={{ margin: 0, fontSize: 14, color: "#3b4a66", maxWidth: 300, lineHeight: 1.7 }}>
         தொடர அணுகல் குறியீட்டை உள்ளிடுங்கள்.
@@ -74,7 +74,7 @@ class ErrorBoundary extends React.Component {
     if (!this.state.err) return this.props.children;
     return (
       <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 24, background: "#ffffff", color: "#1f2d4d", fontFamily: "'Noto Sans Tamil', system-ui, sans-serif", textAlign: "center" }}>
-        <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" style={{ width: 128, maxWidth: "40vw", height: "auto" }} />
+        <img src="/logo/sathya-astro.webp" alt="தமிழ் நண்பன் அஸ்ட்ரோ" style={{ width: 128, maxWidth: "40vw", height: "auto" }} />
         <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: "#1b3a6b" }}>சிறிய இடையூறு ஏற்பட்டது</h2>
         <p style={{ margin: 0, fontSize: 14, color: "#3b4a66", maxWidth: 320, lineHeight: 1.7 }}>
           பயன்பாட்டை மீண்டும் ஏற்றினால் சரியாகிவிடும். கீழே உள்ள பொத்தானை அழுத்துங்கள்.

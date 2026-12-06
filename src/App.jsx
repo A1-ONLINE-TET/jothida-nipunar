@@ -2070,9 +2070,9 @@ export default function AstrologyApp() {
       <div style={base}>
         <div style={{...container, paddingTop:36, paddingBottom:40, textAlign:"center",
           display:"flex", flexDirection:"column", alignItems:"center"}}>
-          {/* logo/brand — SATHYA ASTRO full logo */}
+          {/* logo/brand — தமிழ் நண்பன் badge logo */}
           <div style={{position:"relative", marginTop:12, marginBottom:18}}>
-            <img src="/logo/sathya-astro.webp" alt="SATHYA ASTRO" width="328" height="328" style={{position:"relative", width:132, maxWidth:"40vw", height:"auto", objectFit:"contain"}}/>
+            <img src="/logo/sathya-astro.webp" alt="தமிழ் நண்பன் அஸ்ட்ரோ" width="328" height="328" style={{position:"relative", width:132, maxWidth:"40vw", height:"auto", objectFit:"contain"}}/>
           </div>
           <h1 className="jn-serif" style={{fontSize:30, fontWeight:700, margin:"0 0 6px", letterSpacing:1,
             background:"linear-gradient(180deg,#ff9a3c,#f07a1f 60%,#d9610e)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text"}}>ஜோதிட நிபுணர்</h1>
@@ -3011,7 +3011,7 @@ export default function AstrologyApp() {
       }
       if (narrative) parts.push(pdfSec("விரிவுரை", `<p style="font-size:11px;line-height:1.9;white-space:pre-wrap">${escapeHtml(narrative)}</p>`));
       parts.push(pdfDasha());
-      openPdfWindow(pdfShell(`${st.short || areaKey} அறிக்கை`, formData.name, parts.slice(1).join(""), areaKey === "wealth" ? "wealth" : areaKey, parts[0], `${st.short || areaKey} · ஜோதிட நிபுணர் · SATHYA ASTRO`), "PDF");
+      openPdfWindow(pdfShell(`${st.short || areaKey} அறிக்கை`, formData.name, parts.slice(1).join(""), areaKey === "wealth" ? "wealth" : areaKey, parts[0], `${st.short || areaKey} · ஜோதிட நிபுணர் · தமிழ் நண்பன் அஸ்ட்ரோ`), "PDF");
     };
     // ஆண்டுப் பலன் அறிக்கை — /api/report/yearly (உரிமம்): வர்ஷபலன் + 12 மாதம்
     const downloadYearlyPDF = async (year) => {
@@ -3036,7 +3036,7 @@ export default function AstrologyApp() {
         }
         parts.push(pdfSec(`${mName(M.month)} ${year}`, rows.length ? rows.map(pdfLine).join("") : pdfLine("—")));
       }
-      openPdfWindow(pdfShell(`${year} ஆண்டுப் பலன்`, formData.name, parts.slice(1).join(""), "yearly", parts[0], `${year} · ஜோதிட நிபுணர் · SATHYA ASTRO`), "PDF");
+      openPdfWindow(pdfShell(`${year} ஆண்டுப் பலன்`, formData.name, parts.slice(1).join(""), "yearly", parts[0], `${year} · ஜோதிட நிபுணர் · தமிழ் நண்பன் அஸ்ட்ரோ`), "PDF");
     };
     // ஜாதகக் குறிப்பு PDF (2026-12-03 — போட்டி ஒப்பீடு "2-page kundli for the pandit"; இலவசம், உரிமம் தேவையில்லை):
     // கொடுத்த விவரம் + பிறப்புப் பஞ்சாங்கம் · ராசி/நவாம்ச கட்டம் · 9 கிரக அட்டவணை · விம்சோத்தரி தசை · கணக்கு அமைப்பு. பலன் உரை இல்லை.
@@ -3049,7 +3049,7 @@ export default function AstrologyApp() {
       const charts = pdfSec("ராசி · நவாம்சம்", `<div class="charts"><div>${chartSVGString(h.placements, h.lagna, "ராசி", false)}</div><div>${navamsaData ? chartSVGString(navamsaData, navLagnaIdx(), "நவாம்சம்", true) : ""}</div></div>`);
       const planets = pdfSec("கிரக நிலைகள்", `<table class="pt"><thead><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>நட்சத்திரம் · பாதம்</th><th>பாவம்</th><th>நிலை</th></tr></thead><tbody>${h.placements.map((p, i) => `<tr${i % 2 ? ' class="alt"' : ""}><td style="font-weight:600">${p.ta}</td><td>${p.rashi}</td><td>${escapeHtml(p.dms || "")}</td><td>${escapeHtml(p.nakshatraTa || "")} ${p.pada || ""}</td><td>${p.house || ""}</td><td>${p.isRetrograde && p.ta !== "ராகு" && p.ta !== "கேது" ? "வக்ரம்" : p.isCombust ? "அஸ்தங்கம்" : "நேர்"}</td></tr>`).join("")}</tbody></table>`);
       const settings = pdfSec("கணக்கு அமைப்பு", `<table class="info-tbl"><tr><td>அயனாம்சம்</td><td>: ${escapeHtml((AYANAMSA_SYSTEMS[ayanamsaKey] || AYANAMSA_SYSTEMS.lahiri).name)}</td></tr><tr><td>ராகு / கேது</td><td>: சராசரி (மத்திம) ராகு</td></tr><tr><td>பாவ முறை</td><td>: முழு ராசி பாவம்</td></tr><tr><td>கிரக நிலை</td><td>: ${apiSource === "api" ? "சுவிஸ் எபிமெரிஸ்" : "செயலியின் கணக்கு"}</td></tr><tr><td>நேர மண்டலம்</td><td>: ${escapeHtml(formData.pobTz || "இந்திய நேரம்")}</td></tr></table>`);
-      openPdfWindow(pdfShell("ஜாதகக் குறிப்பு", formData.name, [pan, charts, planets, pdfDasha(), settings].join(""), "full", pdfInfo(h), "கட்டம் · கிரக நிலை · தசை · ஜோதிட நிபுணர் · SATHYA ASTRO"), "PDF");
+      openPdfWindow(pdfShell("ஜாதகக் குறிப்பு", formData.name, [pan, charts, planets, pdfDasha(), settings].join(""), "full", pdfInfo(h), "கட்டம் · கிரக நிலை · தசை · ஜோதிட நிபுணர் · தமிழ் நண்பன் அஸ்ட்ரோ"), "PDF");
     };
     // அறிக்கைகள் அட்டை (சுருக்கம் tab): ஒவ்வொரு அறிக்கையும் — உரிமம் இருந்தால் PDF, இல்லையேல் விலை/வாங்கு
     const renderReportsCard = () => {
@@ -3613,7 +3613,7 @@ export default function AstrologyApp() {
                 `லக்னம்: ${horoscope.lagnaName} · ராசி: ${horoscope.moonRashi} · நட்சத்திரம்: ${horoscope.nakshatra}`,
                 ...(keyAreas ? ["marriage","career","health","children","wealth","education","property","business","foreign","spirituality"].filter(k=>keyAreas[k] && AREA_STYLE[k]).map(k=>`${AREA_STYLE[k].short}: ${stripEmoji(keyAreas[k].verdict)}`) : []),
                 bhavaPhalam?.dashaContext ? `நடப்பு தசை: ${bhavaPhalam.dashaContext.mahaLord}${bhavaPhalam.dashaContext.antarLord ? " / " + bhavaPhalam.dashaContext.antarLord + " புக்தி" : ""}` : "",
-                "— Sathya Astro",
+                "— தமிழ் நண்பன் அஸ்ட்ரோ",
               ].filter(Boolean).join("\n"), (() => {
                 // WhatsApp status அளவுப் படம் (2026-12-05): லக்னம்/ராசி/நட்சத்திரம் + நடப்பு தசை + சாதகமான பிரிவுகள் (≤5; கவனப் பிரிவுகள் படத்தில் இல்லை)
                 const goodAreas = keyAreas ? AREA_ORDER.filter(k=>keyAreas[k] && AREA_STYLE[k] && calmTone(keyAreas[k].verdictColor)==="#1e7d32").slice(0,5) : [];
@@ -4463,7 +4463,7 @@ export default function AstrologyApp() {
               const given = `<div class="two"><div>${cur.photo ? `<img src="${cur.photo}" alt="" style="width:130px;height:160px;object-fit:cover;border-radius:10px;border:1px solid #e0d4c4"/>` : ""}</div><div><table class="info-tbl">${[["பெயர்", formData.name], ["பாலினம்", formData.gender], ["பிறந்த தேதி", formData.dob], ["பிறந்த நேரம்", formData.tob ? `${formData.tob} ${formData.ampm === "PM" ? "மாலை" : "காலை"}` : "—"], ["பிறந்த இடம்", formData.pob], ...FIELDS.map(([k, lk]) => [t(lk), cur[k]])].filter(([, v]) => v).map(([a, b]) => `<tr><td>${esc(a)}</td><td>: ${esc(String(b))}</td></tr>`).join("")}</table></div></div>`;
               const jat = pdfSec("ஜாதக விவரம்", `<table class="info-tbl">${rowsJ.map(([a, b]) => `<tr><td>${esc(a)}</td><td>: ${esc(String(b || "—"))}</td></tr>`).join("")}</table>`);
               const charts = pdfSec("ராசி · நவாம்சம்", `<div class="charts"><div>${chartSVGString(horoscope.placements, horoscope.lagna, "ராசி", false)}</div><div>${navamsaData ? chartSVGString(navamsaData, navLagnaIdx(), "நவாம்சம்", true) : ""}</div></div>`);
-              openPdfWindow(pdfShell("திருமண விவரக் குறிப்பு", formData.name, [pdfSec("சுய விவரம்", given), jat, charts].join(""), "marriage", "", "ஜாதகக் கட்டத்துடன் · ஜோதிட நிபுணர் · SATHYA ASTRO"), "PDF");
+              openPdfWindow(pdfShell("திருமண விவரக் குறிப்பு", formData.name, [pdfSec("சுய விவரம்", given), jat, charts].join(""), "marriage", "", "ஜாதகக் கட்டத்துடன் · ஜோதிட நிபுணர் · தமிழ் நண்பன் அஸ்ட்ரோ"), "PDF");
             };
             return (
               <div style={{...card,marginBottom:12,padding:"16px"}} data-biodata>
@@ -6337,7 +6337,7 @@ export default function AstrologyApp() {
                   `${poruthLabel(poruthResult)} (பத்துப் பொருத்தம் ${poruthResult.totalScore}/${poruthResult.maxScore})`,
                   `பொருந்துபவை: ${poruthResult.results.filter(r=>r.ok).map(r=>r.name).join(", ") || "—"}`,
                   `பொருந்தாதவை: ${poruthResult.results.filter(r=>!r.ok).map(r=>r.name).join(", ") || "—"}`,
-                  "— Sathya Astro",
+                  "— தமிழ் நண்பன் அஸ்ட்ரோ",
                 ].join("\n"))} style={{marginTop:12,background:"#ffffff",border:"1px solid #efe4d6",borderRadius:999,padding:"8px 18px",color:"#f07a1f",fontSize: 13,fontWeight:600,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6}}>
                   <Share2 size={15}/> பகிர்
                 </button>
@@ -6615,7 +6615,7 @@ export default function AstrologyApp() {
                 muhurtham ? { label: t("daily.abhijit"), value: muhurtham.abhijit, tone: "good" } : null,
                 muhurtham ? { label: t("pan.rahu"), value: `${muhurtham.rahuKalam} · ${t("pan.yama")} ${muhurtham.yamagandam}`, tone: "bad" } : null,
               ].filter(Boolean);
-              const text = [`${formData.name} — ${dateLine}`, moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— Sathya Astro"].join("\n");
+              const text = [`${formData.name} — ${dateLine}`, moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), ...rows.map((r) => (r.label ? `${r.label}: ` : "") + r.value), "— தமிழ் நண்பன் அஸ்ட்ரோ"].join("\n");
               shareCardOrText({ title: t("daily.titleToday"), subtitle: `${formData.name} · ${dateLine}`, headline: moodText + (gochara.isChandrashtama ? " (சந்திராஷ்டமம்)" : ""), headlineTone: gochara.overallMood==="good" ? "good" : gochara.overallMood==="caution" ? "bad" : "", rows }, text);
             }} style={{position:"absolute",top:8,right:8,width:40,height:40,background:"none",border:"none",color:"#3b4a66",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label={t("common.share")}><Share2 size={18}/></button>
             <button data-daily-pdf onClick={downloadDailyPDF} style={{position:"absolute",top:8,right:48,width:40,height:40,background:"none",border:"none",color:"#3b4a66",cursor:"pointer",padding:0,display:"grid",placeItems:"center"}} aria-label="PDF"><FileText size={18}/></button>

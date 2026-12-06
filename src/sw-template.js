@@ -108,8 +108,8 @@ self.addEventListener("fetch", (event) => {
 // ── கைபேசி அறிவிப்புகள் (2026-12-02): சேவையகம் அனுப்பும் {title, body, url, tag} ──
 self.addEventListener("push", (event) => {
   let d = {};
-  try { d = event.data ? event.data.json() : {}; } catch (_) { d = { title: "Sathya Astro", body: event.data ? event.data.text() : "" }; }
-  const title = d.title || "Sathya Astro";
+  try { d = event.data ? event.data.json() : {}; } catch (_) { d = { title: "தமிழ் நண்பன் அஸ்ட்ரோ", body: event.data ? event.data.text() : "" }; }
+  const title = d.title || "தமிழ் நண்பன் அஸ்ட்ரோ";
   event.waitUntil(self.registration.showNotification(title, {
     body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png", tag: d.tag || "jn", renotify: false, lang: "ta",
     data: { url: d.url || "/" },

@@ -1,4 +1,4 @@
-# Google Play வெளியீட்டு வழிகாட்டி — ஜோதிட நிபுணர் (SATHYA ASTRO)
+# Google Play வெளியீட்டு வழிகாட்டி — ஜோதிட நிபுணர் (தமிழ் நண்பன் அஸ்ட்ரோ)
 
 இந்தக் கோப்பு app-ஐ Play Store-இல் வெளியிடத் தேவையான அனைத்தையும் ஒரே இடத்தில் தருகிறது:
 ஏற்கனவே தயாரானவை, உரிமையாளர் செய்ய வேண்டிய படிகள், Play Console-இல் நிரப்ப வேண்டிய பதில்கள்.
@@ -208,6 +208,8 @@ Play-இன் *AI-Generated Content* கொள்கை கோருபவை, 
 இல்லாத சோதனைக் காலத்தில் இலவசம்). செய்தி உரையில் பிறப்பு விவரம் இல்லை; பயனர் "நிறுத்து"/"STOP" என்று பதிலனுப்பினால் உடனே நிற்கும்.
 அமைக்கும் முறை (ஒரு முறை):
 
+0. **பெயர் (2026-12-06):** Meta Business info → *Legal business name* = **Tamil Nanban Academy** (உதயம் சான்றில் உள்ளபடியே — முகவரி, தொலைபேசியும்); வணிகக் கணக்கு / WhatsApp காட்சிப் பெயர் = **Tamil Nanban Astro**.
+   இணைப்புக்கு ஆதாரம்: இணையதள `<meta name="author">`, privacy/terms அடிக்குறிப்பு "தமிழ் நண்பன் அஸ்ட்ரோ — தமிழ் நண்பன் அகாடமியின் (Tamil Nanban Academy) சேவை". 2FA = Everyone. sathyaastro.com-க்கு மின்னஞ்சல் இல்லை (null MX) → சரிபார்ப்பு வழி = தொலைபேசி அல்லது domain (DNS TXT).
 1. **Meta Business Suite → business.facebook.com** → Settings → Accounts → WhatsApp accounts → **Add** (புதிய WhatsApp Business
    Account). developers.facebook.com-இல் ஒரு **App** (வகை Business) உருவாக்கி "WhatsApp" product சேர்க்கவும்.
 2. App → WhatsApp → API Setup: ஒரு **வணிக எண்** சேர்க்கவும் (சாதாரண WhatsApp-இல் இல்லாத எண்; உரிமையாளரின் தனி எண் வேண்டாம்).
@@ -235,7 +237,7 @@ Play-இன் *AI-Generated Content* கொள்கை கோருபவை, 
 
    {{8}}
    ```
-   Footer: "நிறுத்த 'நிறுத்து' என்று பதிலனுப்புங்கள் — Sathya Astro". ஒப்புதல் ≈ சில நிமிடம்–24 மணி. (பயனர் 24 மணிக்குள் பதில் அனுப்பியிருந்தால்
+   Footer: "நிறுத்த 'நிறுத்து' என்று பதிலனுப்புங்கள் — தமிழ் நண்பன் அஸ்ட்ரோ". ஒப்புதல் ≈ சில நிமிடம்–24 மணி. (பயனர் 24 மணிக்குள் பதில் அனுப்பியிருந்தால்
    template இல்லாமலே முழு உரை அனுப்பப்படும்; template இல்லை என்று Meta சொன்னால் (132001) உரை முயற்சிக்கப்படும்.)
    விருப்பம்: `welcome_panchangam` ({{1}} பெயர்) → var `WA_TEMPLATE_WELCOME`; `renew_panchangam` ({{1}} பெயர், {{2}} தேதி) → `WA_TEMPLATE_RENEW`.
 7. Cloudflare → Workers → `jothidarjothi` → Settings → Variables and Secrets: `WA_TOKEN`, `WA_PHONE_ID`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`
