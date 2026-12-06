@@ -56,7 +56,7 @@ PHONE_LOGIN = "on"
 
 # Comma-separated list of allowed browser origins (NO trailing slash).
 # Only these sites may call the API. Add your production domain(s).
-ALLOWED_ORIGINS = "https://www.sathyaastro.com,https://sathyaastro.com,https://jothida-nipunar.pages.dev,http://localhost:5173"
+ALLOWED_ORIGINS = "https://astro.tamilnanban.com,https://www.sathyaastro.com,https://sathyaastro.com,https://jothida-nipunar.pages.dev,http://localhost:5173"
 
 # அணுகல் குறியீட்டு வாயில்: "off" = பொதுப் பயன்பாடு (ACCESS_CODE ரகசியம் இருந்தாலும் கேட்கப்படாது).
 # மீண்டும் மூட: இதை "on" ஆக்கி, src/main.jsx-இல் ACCESS_GATE_ON = true ஆக்கவும்.
